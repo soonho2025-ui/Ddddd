@@ -1,0 +1,1280 @@
+{
+ "source": "ITU-R BS.2051 (tabulated in EBU ADM Renderer 2051_layouts.yaml)",
+ "layouts": {
+  "0+2+0": [
+   {
+    "name": "M+030",
+    "az": 30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "M-030",
+    "az": -30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   }
+  ],
+  "0+5+0": [
+   {
+    "name": "M+030",
+    "az": 30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "M-030",
+    "az": -30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "M+000",
+    "az": 0.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "LFE1",
+    "az": 45.0,
+    "el": -30.0,
+    "lfe": true,
+    "az_range": [
+     -180.0,
+     180.0
+    ],
+    "el_range": [
+     -90.0,
+     90.0
+    ]
+   },
+   {
+    "name": "M+110",
+    "az": 110.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     100.0,
+     120.0
+    ],
+    "el_range": [
+     0.0,
+     15.0
+    ]
+   },
+   {
+    "name": "M-110",
+    "az": -110.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -120.0,
+     -100.0
+    ],
+    "el_range": [
+     0.0,
+     15.0
+    ]
+   }
+  ],
+  "2+5+0": [
+   {
+    "name": "M+030",
+    "az": 30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "M-030",
+    "az": -30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "M+000",
+    "az": 0.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "LFE1",
+    "az": 45.0,
+    "el": -30.0,
+    "lfe": true,
+    "az_range": [
+     -180.0,
+     180.0
+    ],
+    "el_range": [
+     -90.0,
+     90.0
+    ]
+   },
+   {
+    "name": "M+110",
+    "az": 110.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     100.0,
+     120.0
+    ],
+    "el_range": [
+     0.0,
+     15.0
+    ]
+   },
+   {
+    "name": "M-110",
+    "az": -110.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -120.0,
+     -100.0
+    ],
+    "el_range": [
+     0.0,
+     15.0
+    ]
+   },
+   {
+    "name": "U+030",
+    "az": 30.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     30.0,
+     45.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "U-030",
+    "az": -30.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     -45.0,
+     -30.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   }
+  ],
+  "4+5+0": [
+   {
+    "name": "M+030",
+    "az": 30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "M-030",
+    "az": -30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "M+000",
+    "az": 0.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "LFE1",
+    "az": 45.0,
+    "el": -30.0,
+    "lfe": true,
+    "az_range": [
+     -180.0,
+     180.0
+    ],
+    "el_range": [
+     -90.0,
+     90.0
+    ]
+   },
+   {
+    "name": "M+110",
+    "az": 110.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     100.0,
+     120.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-110",
+    "az": -110.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -120.0,
+     -100.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "U+030",
+    "az": 30.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     30.0,
+     45.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "U-030",
+    "az": -30.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     -45.0,
+     -30.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "U+110",
+    "az": 110.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     100.0,
+     135.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "U-110",
+    "az": -110.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     -135.0,
+     -100.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   }
+  ],
+  "4+5+1": [
+   {
+    "name": "M+030",
+    "az": 30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "M-030",
+    "az": -30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "M+000",
+    "az": 0.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "LFE1",
+    "az": 45.0,
+    "el": -30.0,
+    "lfe": true,
+    "az_range": [
+     -180.0,
+     180.0
+    ],
+    "el_range": [
+     -90.0,
+     90.0
+    ]
+   },
+   {
+    "name": "M+110",
+    "az": 110.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     100.0,
+     120.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-110",
+    "az": -110.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -120.0,
+     -100.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "U+030",
+    "az": 30.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     30.0,
+     45.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "U-030",
+    "az": -30.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     -45.0,
+     -30.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "U+110",
+    "az": 110.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     100.0,
+     135.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "U-110",
+    "az": -110.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     -135.0,
+     -100.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "B+000",
+    "az": 0.0,
+    "el": -30.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": [
+     -30.0,
+     -15.0
+    ]
+   }
+  ],
+  "3+7+0": [
+   {
+    "name": "M+000",
+    "az": 0.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "M+030",
+    "az": 30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "M-030",
+    "az": -30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "U+045",
+    "az": 45.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     30.0,
+     45.0
+    ],
+    "el_range": [
+     30.0,
+     45.0
+    ]
+   },
+   {
+    "name": "U-045",
+    "az": -45.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     -45.0,
+     -30.0
+    ],
+    "el_range": [
+     30.0,
+     45.0
+    ]
+   },
+   {
+    "name": "M+090",
+    "az": 90.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     60.0,
+     150.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-090",
+    "az": -90.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -150.0,
+     -60.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M+135",
+    "az": 135.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     60.0,
+     150.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-135",
+    "az": -135.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -150.0,
+     -60.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "UH+180",
+    "az": 180.0,
+    "el": 45.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": [
+     45.0,
+     90.0
+    ]
+   },
+   {
+    "name": "LFE1",
+    "az": 45.0,
+    "el": -30.0,
+    "lfe": true,
+    "az_range": [
+     30.0,
+     90.0
+    ],
+    "el_range": [
+     -30.0,
+     -15.0
+    ]
+   },
+   {
+    "name": "LFE2",
+    "az": -45.0,
+    "el": -30.0,
+    "lfe": true,
+    "az_range": [
+     -90.0,
+     -30.0
+    ],
+    "el_range": [
+     -30.0,
+     -15.0
+    ]
+   }
+  ],
+  "4+9+0": [
+   {
+    "name": "M+030",
+    "az": 30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     30.0,
+     45.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-030",
+    "az": -30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -45.0,
+     -30.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M+000",
+    "az": 0.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "LFE1",
+    "az": 45.0,
+    "el": -30.0,
+    "lfe": true,
+    "az_range": [
+     -180.0,
+     180.0
+    ],
+    "el_range": [
+     -90.0,
+     90.0
+    ]
+   },
+   {
+    "name": "M+090",
+    "az": 90.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     85.0,
+     110.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-090",
+    "az": -90.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -110.0,
+     -85.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M+135",
+    "az": 135.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     120.0,
+     150.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-135",
+    "az": -135.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -150.0,
+     -120.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "U+045",
+    "az": 45.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     30.0,
+     45.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "U-045",
+    "az": -45.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     -45.0,
+     -30.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "U+135",
+    "az": 135.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     100.0,
+     150.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "U-135",
+    "az": -135.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     -150.0,
+     -100.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "M+SC",
+    "az": 15.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     5.0,
+     60.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-SC",
+    "az": -15.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -60.0,
+     -5.0
+    ],
+    "el_range": null
+   }
+  ],
+  "9+10+3": [
+   {
+    "name": "M+060",
+    "az": 60.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     45.0,
+     60.0
+    ],
+    "el_range": [
+     0.0,
+     5.0
+    ]
+   },
+   {
+    "name": "M-060",
+    "az": -60.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -60.0,
+     -45.0
+    ],
+    "el_range": [
+     0.0,
+     5.0
+    ]
+   },
+   {
+    "name": "M+000",
+    "az": 0.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": [
+     0.0,
+     5.0
+    ]
+   },
+   {
+    "name": "LFE1",
+    "az": 45.0,
+    "el": -30.0,
+    "lfe": true,
+    "az_range": [
+     30.0,
+     90.0
+    ],
+    "el_range": [
+     -30.0,
+     -15.0
+    ]
+   },
+   {
+    "name": "M+135",
+    "az": 135.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     110.0,
+     135.0
+    ],
+    "el_range": [
+     0.0,
+     15.0
+    ]
+   },
+   {
+    "name": "M-135",
+    "az": -135.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -135.0,
+     -110.0
+    ],
+    "el_range": [
+     0.0,
+     15.0
+    ]
+   },
+   {
+    "name": "M+030",
+    "az": 30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     22.5,
+     30.0
+    ],
+    "el_range": [
+     0.0,
+     5.0
+    ]
+   },
+   {
+    "name": "M-030",
+    "az": -30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -30.0,
+     -22.5
+    ],
+    "el_range": [
+     0.0,
+     5.0
+    ]
+   },
+   {
+    "name": "M+180",
+    "az": 180.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": [
+     0.0,
+     15.0
+    ]
+   },
+   {
+    "name": "LFE2",
+    "az": -45.0,
+    "el": -30.0,
+    "lfe": true,
+    "az_range": [
+     -90.0,
+     -30.0
+    ],
+    "el_range": [
+     -30.0,
+     -15.0
+    ]
+   },
+   {
+    "name": "M+090",
+    "az": 90.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": [
+     0.0,
+     15.0
+    ]
+   },
+   {
+    "name": "M-090",
+    "az": -90.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": [
+     0.0,
+     15.0
+    ]
+   },
+   {
+    "name": "U+045",
+    "az": 45.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     45.0,
+     60.0
+    ],
+    "el_range": [
+     30.0,
+     45.0
+    ]
+   },
+   {
+    "name": "U-045",
+    "az": -45.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     -60.0,
+     -45.0
+    ],
+    "el_range": [
+     30.0,
+     45.0
+    ]
+   },
+   {
+    "name": "U+000",
+    "az": 0.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": [
+     30.0,
+     45.0
+    ]
+   },
+   {
+    "name": "T+000",
+    "az": 0.0,
+    "el": 90.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "U+135",
+    "az": 135.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     110.0,
+     135.0
+    ],
+    "el_range": [
+     30.0,
+     45.0
+    ]
+   },
+   {
+    "name": "U-135",
+    "az": -135.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     -135.0,
+     -110.0
+    ],
+    "el_range": [
+     30.0,
+     45.0
+    ]
+   },
+   {
+    "name": "U+090",
+    "az": 90.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": [
+     30.0,
+     45.0
+    ]
+   },
+   {
+    "name": "U-090",
+    "az": -90.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": [
+     30.0,
+     45.0
+    ]
+   },
+   {
+    "name": "U+180",
+    "az": 180.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": [
+     30.0,
+     45.0
+    ]
+   },
+   {
+    "name": "B+000",
+    "az": 0.0,
+    "el": -30.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": [
+     -30.0,
+     -15.0
+    ]
+   },
+   {
+    "name": "B+045",
+    "az": 45.0,
+    "el": -30.0,
+    "lfe": false,
+    "az_range": [
+     45.0,
+     60.0
+    ],
+    "el_range": [
+     -30.0,
+     -15.0
+    ]
+   },
+   {
+    "name": "B-045",
+    "az": -45.0,
+    "el": -30.0,
+    "lfe": false,
+    "az_range": [
+     -60.0,
+     -45.0
+    ],
+    "el_range": [
+     -30.0,
+     -15.0
+    ]
+   }
+  ],
+  "0+7+0": [
+   {
+    "name": "M+030",
+    "az": 30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     30.0,
+     45.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-030",
+    "az": -30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -45.0,
+     -30.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M+000",
+    "az": 0.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "LFE1",
+    "az": 45.0,
+    "el": -30.0,
+    "lfe": true,
+    "az_range": [
+     -180.0,
+     180.0
+    ],
+    "el_range": [
+     -90.0,
+     90.0
+    ]
+   },
+   {
+    "name": "M+090",
+    "az": 90.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     85.0,
+     110.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-090",
+    "az": -90.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -110.0,
+     -85.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M+135",
+    "az": 135.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     120.0,
+     150.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-135",
+    "az": -135.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -150.0,
+     -120.0
+    ],
+    "el_range": null
+   }
+  ],
+  "4+7+0": [
+   {
+    "name": "M+030",
+    "az": 30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     30.0,
+     45.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-030",
+    "az": -30.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -45.0,
+     -30.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M+000",
+    "az": 0.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": null,
+    "el_range": null
+   },
+   {
+    "name": "LFE1",
+    "az": 45.0,
+    "el": -30.0,
+    "lfe": true,
+    "az_range": [
+     -180.0,
+     180.0
+    ],
+    "el_range": [
+     -90.0,
+     90.0
+    ]
+   },
+   {
+    "name": "M+090",
+    "az": 90.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     85.0,
+     110.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-090",
+    "az": -90.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -110.0,
+     -85.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M+135",
+    "az": 135.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     120.0,
+     150.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "M-135",
+    "az": -135.0,
+    "el": 0.0,
+    "lfe": false,
+    "az_range": [
+     -150.0,
+     -120.0
+    ],
+    "el_range": null
+   },
+   {
+    "name": "U+045",
+    "az": 45.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     30.0,
+     45.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "U-045",
+    "az": -45.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     -45.0,
+     -30.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "U+135",
+    "az": 135.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     100.0,
+     150.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   },
+   {
+    "name": "U-135",
+    "az": -135.0,
+    "el": 30.0,
+    "lfe": false,
+    "az_range": [
+     -150.0,
+     -100.0
+    ],
+    "el_range": [
+     30.0,
+     55.0
+    ]
+   }
+  ]
+ }
+}

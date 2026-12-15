@@ -1,0 +1,70 @@
+{
+ "R14300_1": {
+  "step": "offline196 (package test test_offline196.Host.test_actual_host)",
+  "check": "passed"
+ },
+ "R14300_2": {
+  "step": "offline196 (package test test_offline196.Host.test_actual_host)",
+  "check": "passed"
+ },
+ "R14300_3": {
+  "step": "offline196 (package test test_offline196.Host.test_actual_host)",
+  "check": "passed"
+ },
+ "R14300_4": {
+  "step": "offline196 (package test test_offline196.Host.test_actual_host)",
+  "check": "passed"
+ },
+ "R15073_1": {
+  "step": "hosts193 (run A)",
+  "check": "private host timeout: REAPER waited at its first-run question (before the helper)"
+ },
+ "R15073_2": {
+  "step": "project194",
+  "check": "passed"
+ },
+ "R15073_3": {
+  "step": "project194",
+  "check": "passed"
+ },
+ "R17143_1": {
+  "step": "hosts193",
+  "check": "baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692"
+ },
+ "R17143_2": {
+  "step": "native192",
+  "check": "baseline geometry (same take check as hosts193)"
+ },
+ "R17143_3": {
+  "step": "host204",
+  "check": "passed"
+ },
+ "R17143_4": {
+  "step": "host204",
+  "check": "passed"
+ },
+ "R17143_5": {
+  "step": "host204",
+  "check": "passed"
+ },
+ "R17143_6": {
+  "step": "host190",
+  "check": "blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt)"
+ },
+ "R17143_7": {
+  "step": "daw191",
+  "check": "passed"
+ },
+ "R17143_8": {
+  "step": "daw212",
+  "check": "expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs)"
+ },
+ "R22172_1": {
+  "step": "hosts193 (run C)",
+  "check": "baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite"
+ },
+ "R22172_2": {
+  "step": "daw212 (run C)",
+  "check": "input missing: REAPER did not write trace.tsv within 240 s"
+ }
+}

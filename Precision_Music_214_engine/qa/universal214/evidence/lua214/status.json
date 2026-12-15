@@ -1,0 +1,1356 @@
+{
+ "summary": {
+  "FAILED": 34,
+  "UNVERIFIED": 2,
+  "EXECUTED": 66,
+  "BLOCKED": 5
+ },
+ "functions": 107,
+ "unmapped_entries": 2021,
+ "test_outcomes": {
+  "PASS": 1484,
+  "FAIL": 1,
+  "SKIP": 8
+ },
+ "lua": "Lua 5.4 (Debian liblua5.4.so.0) and REAPER's embedded Lua",
+ "records": [
+  {
+   "technology_id": "LT05762",
+   "file": "qa/finish212/daw212.lua",
+   "line": 7,
+   "function": "norm",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05763",
+   "file": "qa/finish212/daw212.lua",
+   "line": 8,
+   "function": "dec",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05764",
+   "file": "qa/finish212/daw212.lua",
+   "line": 9,
+   "function": "near",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s)",
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05765",
+   "file": "qa/finish212/daw212.lua",
+   "line": 13,
+   "function": "put",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05766",
+   "file": "qa/finish212/daw212.lua",
+   "line": 14,
+   "function": "opened",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s)",
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05767",
+   "file": "qa/finish212/daw212.lua",
+   "line": 23,
+   "function": "slot",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s)",
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05768",
+   "file": "qa/finish212/daw212.lua",
+   "line": 41,
+   "function": "update",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05769",
+   "file": "qa/finish212/daw212.lua",
+   "line": 45,
+   "function": "original",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05770",
+   "file": "qa/finish212/daw212.lua",
+   "line": 64,
+   "function": "active",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s)",
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05771",
+   "file": "qa/finish212/daw212.lua",
+   "line": 70,
+   "function": "empty",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s)",
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05772",
+   "file": "qa/finish212/daw212.lua",
+   "line": 78,
+   "function": "routes",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05773",
+   "file": "qa/finish212/daw212.lua",
+   "line": 81,
+   "function": "owned",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05774",
+   "file": "qa/finish212/daw212.lua",
+   "line": 88,
+   "function": "validate",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05775",
+   "file": "qa/finish212/daw212.lua",
+   "line": 118,
+   "function": "add",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05776",
+   "file": "qa/finish212/daw212.lua",
+   "line": 160,
+   "function": "clock",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05777",
+   "file": "qa/finish212/daw212.lua",
+   "line": 168,
+   "function": "marks",
+   "status": "UNVERIFIED",
+   "reason": "ran only against a simulated `reaper` table written by the package's own tests; no REAPER session run here entered it",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05778",
+   "file": "qa/finish212/daw212.lua",
+   "line": 191,
+   "function": "header",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05779",
+   "file": "qa/finish212/daw212.lua",
+   "line": 198,
+   "function": "capture",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05780",
+   "file": "qa/finish212/daw212.lua",
+   "line": 247,
+   "function": "transaction",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05781",
+   "file": "qa/finish212/daw212.lua",
+   "line": 268,
+   "function": "cleanup",
+   "status": "UNVERIFIED",
+   "reason": "ran only against a simulated `reaper` table written by the package's own tests; no REAPER session run here entered it",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT05782",
+   "file": "qa/finish212/daw212.lua",
+   "line": 293,
+   "function": "main",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s)",
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+    "table"
+   ]
+  },
+  {
+   "technology_id": "LT06048",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 4,
+   "function": "norm",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06049",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 6,
+   "function": "read",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06050",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 13,
+   "function": "fresh",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06051",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 22,
+   "function": "crc",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06052",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 27,
+   "function": "project",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06053",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 31,
+   "function": "audio",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06054",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 32,
+   "function": "near",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06055",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 33,
+   "function": "envelope",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06056",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 50,
+   "function": "effect",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06057",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 78,
+   "function": "notation",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06058",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 107,
+   "function": "tempo",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06059",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 123,
+   "function": "media",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06060",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 141,
+   "function": "render",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06061",
+   "file": "skills/precision-production/scripts/daw191.lua",
+   "line": 155,
+   "function": "main",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06062",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line": 5,
+   "function": "read",
+   "status": "BLOCKED",
+   "reason": "entered inside REAPER, but every session that ran it stopped on something this machine does not have: REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))"
+   ]
+  },
+  {
+   "technology_id": "LT06063",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line": 12,
+   "function": "fresh",
+   "status": "BLOCKED",
+   "reason": "entered inside REAPER, but every session that ran it stopped on something this machine does not have: REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))"
+   ]
+  },
+  {
+   "technology_id": "LT06064",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line": 15,
+   "function": "canonical",
+   "status": "BLOCKED",
+   "reason": "pure Lua, but only called from REAPER-dependent code (render, run); no package path runs it outside REAPER",
+   "needs_reaper": false,
+   "hosts_at_entry": []
+  },
+  {
+   "technology_id": "LT06065",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line": 16,
+   "function": "render",
+   "status": "BLOCKED",
+   "reason": "needs REAPER's ReaScript host (calls the REAPER API); not entered in any REAPER session run here",
+   "needs_reaper": true,
+   "hosts_at_entry": []
+  },
+  {
+   "technology_id": "LT06066",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line": 33,
+   "function": "run",
+   "status": "BLOCKED",
+   "reason": "entered inside REAPER, but every session that ran it stopped on something this machine does not have: REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))"
+   ]
+  },
+  {
+   "technology_id": "LT06187",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 5,
+   "function": "norm",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06188",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 6,
+   "function": "read",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06189",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 13,
+   "function": "unopened",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06190",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 14,
+   "function": "project",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06191",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 18,
+   "function": "near",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 19,
+   "function": "track",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 20,
+   "function": "current",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06194",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 26,
+   "function": "unique_save",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06195",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 32,
+   "function": "export",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06196",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 47,
+   "function": "confirm_media",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06197",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 61,
+   "function": "tempo",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06198",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 73,
+   "function": "baseline",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06199",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 99,
+   "function": "notation",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06200",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 127,
+   "function": "automate",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06201",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 157,
+   "function": "run",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (native192: baseline geometry (same take check as hosts193))"
+   ]
+  },
+  {
+   "technology_id": "LT06219",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 5,
+   "function": "norm",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193 (run C): baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite)",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193: baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692)"
+   ]
+  },
+  {
+   "technology_id": "LT06220",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 6,
+   "function": "read",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193 (run C): baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite)",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193: baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692)"
+   ]
+  },
+  {
+   "technology_id": "LT06221",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 13,
+   "function": "unopened",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193 (run C): baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite)",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193: baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692)"
+   ]
+  },
+  {
+   "technology_id": "LT06222",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 14,
+   "function": "project",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193 (run C): baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite)",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193: baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692)"
+   ]
+  },
+  {
+   "technology_id": "LT06223",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 18,
+   "function": "near",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193 (run C): baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite)",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193: baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692)"
+   ]
+  },
+  {
+   "technology_id": "LT06224",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 19,
+   "function": "track",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193 (run C): baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite)",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193: baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692)"
+   ]
+  },
+  {
+   "technology_id": "LT06225",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 20,
+   "function": "current",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193 (run C): baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite)",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193: baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692)"
+   ]
+  },
+  {
+   "technology_id": "LT06226",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 26,
+   "function": "unique_save",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193 (run C): baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite)",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193: baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692)"
+   ]
+  },
+  {
+   "technology_id": "LT06227",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 32,
+   "function": "export",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06228",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 52,
+   "function": "confirm_media",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193 (run C): baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite)",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193: baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692)"
+   ]
+  },
+  {
+   "technology_id": "LT06229",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 66,
+   "function": "tempo",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193 (run C): baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite)",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193: baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692)"
+   ]
+  },
+  {
+   "technology_id": "LT06230",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 78,
+   "function": "baseline",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193 (run C): baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite)",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193: baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692)"
+   ]
+  },
+  {
+   "technology_id": "LT06231",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 104,
+   "function": "notation",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193 (run C): baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite)",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193: baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692)"
+   ]
+  },
+  {
+   "technology_id": "LT06232",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 132,
+   "function": "automate",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193 (run C): baseline geometry: rendered 147,648 frames vs 147,692 expected; peak 0.416, finite)",
+    "REJECTED REAPER 7.86/linux-x86_64 (hosts193: baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692)"
+   ]
+  },
+  {
+   "technology_id": "LT06233",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 163,
+   "function": "markers",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06234",
+   "file": "skills/precision-production/scripts/offline196/gain.lua",
+   "line": 184,
+   "function": "run",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06235",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 6,
+   "function": "norm",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06236",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 7,
+   "function": "read",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06237",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 14,
+   "function": "near",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06238",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 17,
+   "function": "decimal",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06239",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 18,
+   "function": "checksum",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06240",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 30,
+   "function": "put",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06241",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 31,
+   "function": "model",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06242",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 41,
+   "function": "preflight",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06243",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 67,
+   "function": "filename",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06244",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 71,
+   "function": "fresh",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06245",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 72,
+   "function": "session",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06246",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 79,
+   "function": "lock",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06247",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 105,
+   "function": "envelope",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06248",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 121,
+   "function": "tempos",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06249",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 148,
+   "function": "midi",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06250",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 180,
+   "function": "output",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06251",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 200,
+   "function": "save",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06252",
+   "file": "skills/precision-production/scripts/offline196/project.lua",
+   "line": 206,
+   "function": "run",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06284",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 6,
+   "function": "norm",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06285",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 7,
+   "function": "read",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "nil"
+   ]
+  },
+  {
+   "technology_id": "LT06286",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 14,
+   "function": "near",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "nil"
+   ]
+  },
+  {
+   "technology_id": "LT06287",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 17,
+   "function": "decimal",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "nil"
+   ]
+  },
+  {
+   "technology_id": "LT06288",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 18,
+   "function": "checksum",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "nil"
+   ]
+  },
+  {
+   "technology_id": "LT06289",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 30,
+   "function": "put",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "nil"
+   ]
+  },
+  {
+   "technology_id": "LT06290",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 31,
+   "function": "model",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "nil"
+   ]
+  },
+  {
+   "technology_id": "LT06291",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 41,
+   "function": "preflight",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path; pure Lua",
+   "needs_reaper": false,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64",
+    "nil"
+   ]
+  },
+  {
+   "technology_id": "LT06292",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 67,
+   "function": "filename",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06293",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 71,
+   "function": "fresh",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06294",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 72,
+   "function": "session",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06295",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 79,
+   "function": "lock",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06296",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 105,
+   "function": "envelope",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06297",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 121,
+   "function": "tempos",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06298",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 148,
+   "function": "midi",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06299",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 180,
+   "function": "output",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06300",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 195,
+   "function": "save",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  },
+  {
+   "technology_id": "LT06301",
+   "file": "skills/precision-production/scripts/platform194/project.lua",
+   "line": 201,
+   "function": "run",
+   "status": "EXECUTED",
+   "reason": "entered inside REAPER 7.86/linux-x86_64 (binary SHA-256 equal to the package's pin) through the package's own REAPER path",
+   "needs_reaper": true,
+   "hosts_at_entry": [
+    "REAPER 7.86/linux-x86_64"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "what": "android213 JNI bridge on Android itself (214)",
+ "emulator": {
+  "system_image": "system-images;android-30;default;x86_64 r11 (sdk_phone_x86_64, Android 11, API 30)",
+  "fingerprint": "Android/sdk_phone_x86_64/generic_x86_64:11/RSR1.210722.013.A2/10067904:userdebug/test-keys",
+  "runtime": "ART 2.1.0",
+  "abilist": [
+   "x86_64",
+   "x86"
+  ],
+  "acceleration": "none (TCG software emulation, no KVM)",
+  "emulator": "37.3.10",
+  "boot_seconds": 300
+ },
+ "ndk": {
+  "version": "r30",
+  "zip_sha1": "5107f898313790e449e87eee2183d9a20602dee9",
+  "platform": "android-24",
+  "libs_sha256": {
+   "x86_64": "c2aedc00105c14808272cf87efb4da71d6d008e7b9fa9ed4242308ed0aa27d54",
+   "x86": "cbe9d0b1140f2dce3e22451b1f5e23c2640601ebd8d64663b0f0cb9ff7ec14ba",
+   "arm64-v8a": "e992756c9dbc394637e006f7005601e14a3c9f0da9d4af156eae400bc2cca36c",
+   "armeabi-v7a": "03671fcf3e998ab8e6f5417feac0e74885ec6694e65b48149f5479b80383c23c"
+  }
+ },
+ "runs": [
+  {
+   "how": "dalvikvm64 -Dpm213.lib=libpm213jni.so (x86_64) PmKernelDesktopTest, 5 cases",
+   "result": "ALL PASS (5/5)"
+  },
+  {
+   "how": "dalvikvm32 (x86) same",
+   "result": "ALL PASS (5/5)"
+  },
+  {
+   "how": "adb install APK (aapt2/d8/zipalign/apksigner, lib/ for 4 ABIs) + am instrument PmApkCheck; System.loadLibrary from lib/x86_64",
+   "result": "ALL PASS cases=5, version=213000, INSTRUMENTATION_CODE 0"
+  },
+  {
+   "how": "adb install --abi x86 + am instrument; lib/x86",
+   "result": "ALL PASS cases=5"
+  },
+  {
+   "how": "pytest qa/universal214/test_android214_emulator.py",
+   "result": "3 passed in 91.74s (pytest_emulator.log)"
+  }
+ ],
+ "not_shown": [
+  "physical phone",
+  "ARM ABI under ART (no ARM image/translation on this x86_64 host; ARM ran only as static bionic executables under qemu-user, test_android214_ndk.py)"
+ ],
+ "note": "The emulator was shut down after these runs to free memory; in a later full test run test_android214_emulator.py SKIPs (never passes) when no booted device answers adb."
+}

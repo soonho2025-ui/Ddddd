@@ -1,0 +1,499 @@
+"""Legacy execution bridge: connects every legacy technology of the original package to one input.
+
+For each of the legacy technologies found by the static audit (legacy_technology_ledger.json) this module
+decides, for the CURRENT input, one of the nine statuses with evidence, and really calls the function when a
+binding to the input exists:
+
+* Python functions are imported from a sandbox copy of the original package, one subprocess per module.
+  Arguments are bound from an *observed invocation contract* (how the legacy tests called the function,
+  recorded by evidence/tools/legacy_tracer.py) or, when no test called it, from the signature by name.
+  Array arguments are bound to the input signal (mono mixdown or the (frames, channels) matrix), sample-rate
+  arguments to the input rate, audio path arguments to a WAV copy of the input; constants come from the
+  observed test call.  A profiler records every package function that runs inside a call, so functions that
+  ran as part of processing this input are recorded too (how="transitive").
+* A function is EXECUTED (signal-shaped output) or ANALYSIS_ONLY (any other output) only when it was really
+  called with input-derived data and returned finite output within the time budget.
+* Lua sources need REAPER's Lua host (BLOCKED); C/C++/JS sources are only counted as run when a sandboxed call
+  built or ran them on this input, and per-function execution inside a native binary is not traced
+  (UNVERIFIED).
+
+The sandbox: a copy of the package under the run directory; external programs other than a short allow-list
+(ffmpeg, ffprobe, gcc/g++/cc, node, and binaries or Python scripts inside the sandbox) are refused, file
+writes and deletes outside the sandbox are refused, and network connections other than to localhost are
+refused.  Refusals are recorded as BLOCKED with the program, path or host.
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _load_natcov_collect():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("pm214_natcov_collect", os.path.join(HERE, "tools", "natcov214", "collect.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+NC = _load_natcov_collect()
+SR_NAMES = {"sr", "fs", "rate", "sample_rate", "samplerate", "sampling_rate", "sample_rate_hz", "sr_hz", "fs_hz"}
+SR_VALUES = {8000, 11025, 16000, 22050, 24000, 32000, 44100, 48000, 88200, 96000, 176400, 192000}
+AUDIO_NAMES = {"x", "y", "audio", "signal", "sig", "samples", "data", "mono", "wave", "waveform", "buf", "buffer",
+               "frames", "block", "mix", "a", "s", "src_audio", "audio_data", "pcm", "track", "input_signal"}
+STEREO_NAMES = {"stereo", "lr", "st"}
+PATH_IN_NAMES = {"path", "wav", "wav_path", "input_path", "infile", "in_path", "audio_path", "src", "source",
+                 "file", "filename", "input", "input_file", "source_path", "src_path", "wav_file"}
+PATH_OUT_NAMES = {"out", "output", "out_path", "dst", "dest", "target", "output_path", "outfile", "out_file",
+                  "destination", "dst_path", "out_wav"}
+DIR_NAMES = {"dir", "directory", "folder", "root", "workdir", "out_dir", "output_dir", "tmp", "tmpdir", "work_dir",
+             "base", "base_dir", "outdir"}
+AUDIO_EXT = {".wav", ".wave", ".flac", ".mp3", ".aif", ".aiff", ".ogg", ".opus", ".m4a", ".aac", ".w64", ".caf"}
+STATUSES = ("EXECUTED", "ANALYSIS_ONLY", "IDENTITY_APPLIED", "NOT_APPLICABLE", "CONFLICT_RESOLVED", "BLOCKED",
+            "UNSUPPORTED", "FAILED", "UNVERIFIED")
+
+
+def py_index(pkg, rel):
+    """For one source file: {(def line, audit qualname): (co_firstlineno, Python __qualname__)}.
+    The static audit names a nested function "outer.inner"; Python names it "outer.<locals>.inner", and a
+    decorated function's code starts at its first decorator line."""
+    import ast
+    try:
+        tree = ast.parse(open(os.path.join(pkg, rel), encoding="utf-8", errors="replace").read())
+    except (SyntaxError, OSError, ValueError):
+        return {}
+    out = {}
+
+    def walk(node, aq, pq, in_func):
+        for ch in ast.iter_child_nodes(node):
+            if isinstance(ch, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                a = aq + ch.name
+                q = pq + ch.name
+                first = min([ch.lineno] + [d.lineno for d in ch.decorator_list])
+                out[(ch.lineno, a)] = (first, q)
+                walk(ch, a + ".", q + ".<locals>.", True)
+            elif isinstance(ch, ast.ClassDef):
+                walk(ch, aq + ch.name + ".", pq + ch.name + ".", in_func)
+            else:
+                walk(ch, aq, pq, in_func)
+    walk(tree, "", "", False)
+    return out
+
+
+def find_package(start=None):
+    """The original package: the engine's own tree (working copy) or the sibling folder of the release."""
+    base = os.path.abspath(start or os.path.join(HERE, "..", ".."))
+    if os.path.exists(os.path.join(base, "skills", "precision-production", "scripts")):
+        return base
+    parent = os.path.dirname(base)
+    for name in sorted(os.listdir(parent)):
+        p = os.path.join(parent, name)
+        if name.startswith("Precision_Music_212") and os.path.isdir(os.path.join(p, "skills")):
+            return p
+    return None
+
+
+def load_contracts(paths):
+    """Merge tracer outputs into {(file, line, qualname): [contract, ...]} (at most 3 distinct per function)."""
+    out = {}
+    for p in paths:
+        if not os.path.exists(p):
+            continue
+        with open(p) as fh:
+            for line in fh:
+                try:
+                    j = json.loads(line)
+                except ValueError:
+                    continue
+                if "qualname" not in j:
+                    continue
+                k = (j["file"], j["line"], j["qualname"])
+                lst = out.setdefault(k, [])
+                if len(lst) < 3 and all(c["sigkey"] != j["sigkey"] for c in lst):
+                    c = {"argnames": j["argnames"], "args": j["args"], "sigkey": j["sigkey"],
+                         "ret": j.get("ret"), "via_test": j.get("via_test")}
+                    if "free" in j:
+                        c["free"] = j["free"]
+                    lst.append(c)
+    return out
+
+
+def compact_contracts(contracts, path):
+    rows = [{"file": k[0], "line": k[1], "qualname": k[2], "contracts": v} for k, v in sorted(contracts.items())]
+    with open(path, "w") as fh:
+        json.dump(rows, fh)
+    return len(rows)
+
+
+def read_contracts(path):
+    if not path or not os.path.exists(path):
+        return {}
+    return {(r["file"], r["line"], r["qualname"]): r["contracts"] for r in json.load(open(path))}
+
+
+# ----------------------------------------------------------------------------------------------- parent side
+def _sandbox(pkg, work):
+    dst = os.path.join(work, "pkg")
+    if not os.path.exists(dst):
+        shutil.copytree(pkg, dst, symlinks=False, ignore=shutil.ignore_patterns("__pycache__", ".git"))
+    return dst
+
+
+def _write_inputs(work, x, sr, input_path):
+    """Input data shared with the workers: float64 frames, a 24-bit WAV copy and the original file copy."""
+    from . import io213
+    os.makedirs(work, exist_ok=True)
+    np.save(os.path.join(work, "input_frames.npy"), np.ascontiguousarray(x, dtype=np.float64))
+    wav = os.path.join(work, "input.wav")
+    if not os.path.exists(wav):
+        io213.write_wav(wav, x, sr, 24, False)
+    orig = None
+    if input_path:
+        ext = os.path.splitext(input_path)[1].lower()
+        orig = os.path.join(work, "input_original" + ext)
+        if not os.path.exists(orig):
+            shutil.copyfile(input_path, orig)
+    return {"frames": os.path.join(work, "input_frames.npy"), "wav": wav, "original": orig, "sr": int(sr),
+            "channels": int(x.shape[1]), "frames_n": int(x.shape[0])}
+
+
+def load_v5(store):
+    """Tracer-v5 store: {"dir", "index": {file: {"bundle", "targets": {"line|qualname": [uid, ...]}}}}, or None."""
+    if not store:
+        return None
+    store = os.path.abspath(store)
+    ix = os.path.join(store, "index.json")
+    if not os.path.exists(ix):
+        return None
+    with open(ix) as fh:
+        index = json.load(fh)
+    return {"dir": store, "index": index["files"], "blobs": os.path.join(store, "blobs"),
+            "audio_hashes": os.path.join(store, "audio_hashes.json"), "built": index.get("built")}
+
+
+def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_timeout=20.0, module_budget=240.0,
+        progress=None, v5=None):
+    """Evaluate every legacy row for this input. Returns (records, summary)."""
+    t0 = time.perf_counter()
+    work = os.path.abspath(work)
+    pkg = pkg or find_package()
+    if pkg is None:
+        recs = [_rec(r, "BLOCKED", "original package folder not found next to the engine") for r in rows]
+        return recs, summarize(recs, t0)
+    os.makedirs(work, exist_ok=True)
+    sand = _sandbox(pkg, work)
+    inp = _write_inputs(work, x, sr, input_path)
+    py = {}
+    other = []
+    for r in rows:
+        f = r["original_source_file"]
+        if f.endswith(".py"):
+            py.setdefault(f, []).append(r)
+        else:
+            other.append(r)
+    jobs = []
+    by_key = {}
+    for f, rs in sorted(py.items()):
+        idx = py_index(sand, f)
+        plan = []
+        v5f = (v5 or {}).get("index", {}).get(f) if v5 else None
+        for r in rs:
+            first, pq = idx.get((r["line"], r["original_function"]), (r["line"], r["original_function"]))
+            by_key[(f, first, pq)] = r["technology_id"]
+            item = {"technology_id": r["technology_id"], "line": first, "qualname": pq,
+                    "audit_qualname": r["original_function"], "contracts": contracts.get((f, first, pq), [])}
+            if v5f:
+                item["v5_targets"] = v5f["targets"].get("%d|%s" % (first, pq), [])
+            plan.append(item)
+        jobs.append((f, plan, ({"bundle": os.path.join(v5["dir"], "bundles", v5f["bundle"]), "blobs": v5["blobs"],
+                                 "audio_hashes": v5["audio_hashes"]} if v5f else None)))
+    res_dir = os.path.join(work, "results"); os.makedirs(res_dir, exist_ok=True)
+    out_dir = os.path.join(work, "outputs"); os.makedirs(out_dir, exist_ok=True)
+    running = []
+    pending = list(jobs)
+    attempts_by_file = {}
+    done = {}
+    env = dict(os.environ, PYTHONHASHSEED="0", MPLBACKEND="Agg", QT_QPA_PLATFORM="offscreen", HOME=work,
+               TMPDIR=os.path.join(work, "tmp"), PYTHONDONTWRITEBYTECODE="1")
+    env.pop("DISPLAY", None)
+    # natcov: native/JS/Lua code that legacy functions build or run on this input is counted per function
+    ncov = os.path.join(work, "natcov")
+    os.makedirs(ncov, exist_ok=True)
+    smap = NC.source_map(pkg)
+    with open(os.path.join(work, "natcov_sources.json"), "w") as fh:
+        json.dump(smap, fh)
+    env.update(PM214_NATCOV_DIR=ncov, PM214_NATCOV_SOURCES=os.path.join(work, "natcov_sources.json"))
+    os.makedirs(env["TMPDIR"], exist_ok=True)
+    while pending or running:
+        while pending and len(running) < workers:
+            f, plan, v5job = pending.pop(0)[:3]
+            attempt = sum(1 for x in attempts_by_file.get(f, []))
+            attempts_by_file.setdefault(f, []).append(1)
+            h = hashlib.sha1(f.encode()).hexdigest()[:12] + ("" if not attempt else ".r%d" % attempt)
+            jf = os.path.join(res_dir, h + ".jobs.json")
+            rf = os.path.join(res_dir, h + ".jsonl")
+            with open(jf, "w") as fh:
+                json.dump({"file": f, "plan": plan, "pkg": sand, "work": work, "inp": inp, "call_timeout": call_timeout,
+                           "out_dir": out_dir, "v5": v5job}, fh)
+            budget = min(module_budget, 30.0 + call_timeout * max(1, len(plan)))
+            p = subprocess.Popen([sys.executable, "-I", "-B", os.path.join(HERE, "legacy_worker.py"), jf, rf],
+                                 cwd=work, env=env, stdout=subprocess.DEVNULL, stderr=open(rf + ".err", "w"))
+            running.append((p, f, plan, rf, time.perf_counter(), budget, v5job))
+        time.sleep(0.05)
+        still = []
+        for p, f, plan, rf, ts, budget, v5job in running:
+            rc = p.poll()
+            if rc is None and time.perf_counter() - ts < budget:
+                still.append((p, f, plan, rf, ts, budget, v5job)); continue
+            timed_out = rc is None
+            if timed_out:
+                p.kill(); p.wait()
+            got = _read_results(rf)
+            left = [it for it in plan if it["technology_id"] not in got]
+            if left and not timed_out and rc != 0 and len(attempts_by_file.get(f, [])) <= 6:
+                # the worker died (native crash): the function being evaluated is charged with the crash and a fresh
+                # worker continues with the rest, so one crashing function cannot cost its neighbours their evaluation
+                begun = _last_begun(rf)
+                crashed = next((it for it in left if it["technology_id"] == begun), left[0])
+                got[crashed["technology_id"]] = {
+                    "technology_id": crashed["technology_id"], "status": "FAILED", "how": "none",
+                    "reason": "worker process died (exit %s, native crash) while this function was evaluated: %s" % (rc, _tail(rf + ".err"))}
+                rest = [it for it in left if it is not crashed]
+                if rest:
+                    pending.append((f, rest, v5job))
+                done.update(got)
+                continue
+            for item in plan:
+                if item["technology_id"] not in got:
+                    why = ("module time budget of %.0f s exceeded before this function was evaluated" % budget) if timed_out \
+                        else "worker ended (exit %s) before this function was evaluated: %s" % (rc, _tail(rf + ".err"))
+                    got[item["technology_id"]] = {"technology_id": item["technology_id"], "status": "BLOCKED" if timed_out else "FAILED",
+                                                  "reason": why, "how": "none"}
+            done.update(got)
+            if progress:
+                progress(len(done), len(rows))
+        running = still
+    # transitive executions: functions entered while an input-dependent call succeeded
+    trans = {}
+    for rf in os.listdir(res_dir):
+        if rf.endswith(".jsonl"):
+            for line in open(os.path.join(res_dir, rf)):
+                j = json.loads(line)
+                if j.get("kind") == "transitive":
+                    for k in j["entered"]:
+                        trans.setdefault(tuple(k), j["via"])
+    for k, via in trans.items():
+        tid = by_key.get(tuple(k) if isinstance(k, list) else k)
+        if tid is None:
+            continue
+        cur = done.get(tid)
+        if cur and cur["status"] in ("EXECUTED", "ANALYSIS_ONLY"):
+            continue
+        prev = {kk: cur.get(kk) for kk in ("status", "reason")} if cur else None
+        done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": "transitive", "via": via,
+                     "reason": "ran inside %s while it processed this input" % via, "direct_attempt": prev}
+    # native / JS / Lua sources
+    ran_files = {}
+    for rf in os.listdir(res_dir):
+        if rf.endswith(".jsonl"):
+            for line in open(os.path.join(res_dir, rf)):
+                j = json.loads(line)
+                if j.get("kind") == "external":
+                    for f in j.get("source_files", []):
+                        ran_files.setdefault(f, j["via"])
+    try:
+        nat = NC.collect(rows, ncov, smap, pkg)["functions"]
+    except Exception as e:     # noqa: BLE001
+        nat = {}
+        sys.stderr.write("natcov collection failed: %r\n" % (e,))
+    mach = _machine_evidence()
+    for r in other:
+        f = r["original_source_file"]
+        tid = r["technology_id"]
+        ext = f.rsplit(".", 1)[-1]
+        ev = nat.get(tid)
+        me = mach.get(tid)
+        if ev and ev.get("ran"):
+            done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": "native_" + ev["how"], "via": ran_files.get(f),
+                         "calls": ev["count"],
+                         "reason": "%s counted %d call(s) of this function while legacy functions processed this input"
+                                   % ({"gcov": "gcov", "v8": "V8 precise coverage"}.get(ev["how"], ev["how"]), ev["count"])}
+        elif ext == "lua":
+            lu = (me or {}).get("lua") or {}
+            ms = lu.get("status")
+            if ms == "EXECUTED":
+                st, why = "NOT_APPLICABLE", "REAPER session script function, verified on this machine (%s); it works on the " \
+                          "package's fixed synthetic REAPER session (project/configuration files), never on the input audio" \
+                          % lu.get("reason", "EXECUTED")
+            elif ms in ("FAILED", "BLOCKED", "UNVERIFIED"):
+                st, why = ms, "machine-level result of this REAPER script function (not input-dependent): " + lu.get("reason", "")
+            elif lu.get("needs_reaper", True):
+                st, why = "BLOCKED", "REAPER Lua script function: needs REAPER's ReaScript host and no REAPER session " \
+                                     "evidence for it is recorded (evidence/lua214/status.json)"
+            else:
+                st, why = "NOT_APPLICABLE", "pure Lua helper of a REAPER project script (no REAPER API use, Lua 5.4 bytecode " \
+                                            "analysis): it takes project paths/configuration, never the input audio"
+            done[tid] = {"technology_id": tid, "status": st, "how": "machine_evidence" if ms else "none", "reason": why}
+        elif f in ran_files or (ev and ev.get("compiled")):
+            done[tid] = {"technology_id": tid, "status": "UNVERIFIED", "how": "native", "via": ran_files.get(f),
+                         "reason": "this source was built or run on this input (%s) but this function's own code was not "
+                                   "counted (gcov/V8 recorded no call of it)" % (ran_files.get(f) or "instrumented build")}
+        else:
+            done[tid] = {"technology_id": tid, "status": "UNSUPPORTED", "how": "none",
+                         "reason": "%s source: no Python caller built or ran it for this input, and no invocation contract "
+                                   "binds it to audio directly" % ext}
+        if me and me.get("tests"):
+            done[tid]["machine_evidence"] = me["tests"]
+    recs = []
+    for r in rows:
+        d = done.get(r["technology_id"]) or _rec(r, "UNVERIFIED", "no result recorded")
+        d.setdefault("file", r["original_source_file"]); d.setdefault("function", r["original_function"])
+        recs.append(d)
+    return recs, summarize(recs, t0)
+
+
+_MACH = None
+
+
+def _machine_evidence():
+    """Function-level evidence from the package's own tests on this machine (evidence/natcov214/functions.json,
+    evidence/lua214/status.json): attached to non-Python rows as context. For Lua rows the machine-level REAPER result
+    is the per-input status when it is FAILED/BLOCKED/UNVERIFIED (those do not depend on the input)."""
+    global _MACH
+    if _MACH is None:
+        _MACH = {}
+        ev = os.path.join(HERE, "evidence")
+        p = os.path.join(ev, "natcov214", "functions.json")
+        if os.path.exists(p):
+            for tid, e in json.load(open(p)).get("functions", {}).items():
+                _MACH.setdefault(tid, {})["tests"] = {"how": e["how"], "ran": e["ran"], "calls": e["count"]}
+        p = os.path.join(ev, "lua214", "status.json")
+        if os.path.exists(p):
+            for x in json.load(open(p)).get("records", []):
+                d = _MACH.setdefault(x["technology_id"], {})
+                d["lua"] = x
+                d["tests"] = {"how": "lua_hook", "status": x["status"], "hosts_at_entry": x.get("hosts_at_entry")}
+        p = os.path.join(ev, "lua214", "analysis.json")
+        if os.path.exists(p):
+            for x in json.load(open(p)):
+                if "technology_id" in x:
+                    _MACH.setdefault(x["technology_id"], {}).setdefault("lua", x)
+    return _MACH
+
+
+def _rec(r, status, reason):
+    return {"technology_id": r["technology_id"], "status": status, "reason": reason, "how": "none",
+            "file": r["original_source_file"], "function": r["original_function"]}
+
+
+def _tail(p, n=300):
+    try:
+        return open(p).read()[-n:].strip().replace("\n", " | ")
+    except OSError:
+        return ""
+
+
+def _last_begun(rf):
+    last = None
+    if os.path.exists(rf):
+        for line in open(rf):
+            try:
+                j = json.loads(line)
+            except ValueError:
+                continue
+            if j.get("kind") == "begin":
+                last = j.get("begin")
+            elif "technology_id" in j and j["technology_id"] == last:
+                last = None
+    return last
+
+
+def _read_results(rf):
+    got = {}
+    if os.path.exists(rf):
+        for line in open(rf):
+            try:
+                j = json.loads(line)
+            except ValueError:
+                continue
+            if "technology_id" in j:
+                got[j["technology_id"]] = j
+    return got
+
+
+def summarize(recs, t0=None):
+    c = {s: 0 for s in STATUSES}
+    how = {}
+    for r in recs:
+        c[r["status"]] = c.get(r["status"], 0) + 1
+        if r["status"] in ("EXECUTED", "ANALYSIS_ONLY"):
+            how[r.get("how", "?")] = how.get(r.get("how", "?"), 0) + 1
+    real = c["EXECUTED"] + c["ANALYSIS_ONLY"]
+    s = {"technologies": len(recs), "status_counts": c, "really_ran_on_this_input": real,
+         "really_ran_ratio": round(real / len(recs), 4) if recs else None, "ran_by": how,
+         "every_technology_has_status_and_reason": all(r.get("status") in STATUSES and r.get("reason") for r in recs)}
+    blk = {}
+    for r in recs:
+        if r["status"] == "BLOCKED":
+            k = r["reason"].split(":")[0][:80]
+            blk[k] = blk.get(k, 0) + 1
+    s["blocked_reasons"] = dict(sorted(blk.items(), key=lambda kv: -kv[1])[:15])
+    if t0 is not None:
+        s["seconds"] = round(time.perf_counter() - t0, 1)
+    return s
+
+
+def trials(recs, x, sr, work, goal=None):
+    """Measure every signal-shaped legacy output with the engine's candidate metrics (independent trial records)."""
+    from . import candidates as C
+    out = []
+    for r in recs:
+        p = r.get("output_file")
+        if not p or not os.path.exists(p):
+            continue
+        try:
+            y = np.load(p)
+            y = y[:, None] if y.ndim == 1 else y
+            if y.shape[1] != x.shape[1] and y.shape[0] in (1, 2) and y.shape[1] > 8:
+                y = y.T
+            y = y.astype(np.float64)
+            m = C.measure(x, y, sr, {"ceiling_dbtp": (goal or {}).get("ceiling_dbtp")}, [], {})
+            n = min(len(x), len(y))
+            a = x[:n].mean(1); b = y[:n].mean(1)
+            diff = float(10 * np.log10((np.mean((a - b) ** 2) + 1e-30) / (np.mean(a ** 2) + 1e-30)))
+            out.append({"technology_id": r["technology_id"], "function": r.get("function"), "file": r.get("file"),
+                        "metrics": dict({k: m.get(k) for k in ("finite", "length_samples", "lufs", "true_peak_dbtp", "clip_runs",
+                                                                "lsd_db_vs_original", "transient_change", "snr_est_db")},
+                                        input_length_samples=int(len(x)), difference_vs_input_db=diff,
+                                        output_identical_to_input=bool(len(x) == len(y) and y.shape == x.shape and np.array_equal(x, y))),
+                        "status": "EVALUATED"})
+        except Exception as e:  # measurement failure is recorded, not hidden
+            out.append({"technology_id": r["technology_id"], "status": "FAILED", "error": "%s: %s" % (type(e).__name__, str(e)[:200])})
+    return out
+
+
+def graph_lists(recs, summary):
+    """Legacy part of the processing graph (spec 4.3) for this input."""
+    def ids(*st):
+        return sorted(r["technology_id"] for r in recs if r["status"] in st)
+    via = {}
+    for r in recs:
+        if r.get("how") == "transitive":
+            via.setdefault(r["via"], []).append(r["technology_id"])
+    ext = {}
+    for r in recs:
+        if r["status"] == "BLOCKED":
+            ext.setdefault(r["reason"].split(":")[0][:90], []).append(r["technology_id"])
+    return {"rows": len(recs), "summary": {k: v for k, v in (summary or {}).items() if k != "blocked_reasons"},
+            "1_applicable": ids("EXECUTED", "ANALYSIS_ONLY", "FAILED", "UNVERIFIED"),
+            "2_prerequisites_observed": {k: sorted(v) for k, v in via.items()},
+            "8_analysis_only": ids("ANALYSIS_ONLY"), "executed_signal_output": ids("EXECUTED"),
+            "not_applicable": ids("NOT_APPLICABLE"), "unsupported": ids("UNSUPPORTED"), "failed": ids("FAILED"),
+            "10_external_environment": {k: len(v) for k, v in sorted(ext.items(), key=lambda kv: -len(kv[1]))}}
