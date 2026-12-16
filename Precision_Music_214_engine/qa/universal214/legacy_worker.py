@@ -21,10 +21,19 @@ import subprocess
 import sys
 import time
 
+_PARENT = os.getppid()   # legacy_bridge, which started this worker
+
 import numpy as np
 
 import faulthandler
 faulthandler.enable(file=sys.stderr, all_threads=True)  # a native crash leaves its stack in the .err file
+try:  # one legacy function that allocates without bound gets MemoryError (recorded as FAILED) instead of the kernel
+    import resource  # killing this or a neighbouring worker; PM214_WORKER_MEM_GB=0 turns the cap off
+    _gb = float(os.environ.get("PM214_WORKER_MEM_GB", "3"))
+    if _gb > 0:
+        resource.setrlimit(resource.RLIMIT_DATA, (int(_gb * 2 ** 30), int(_gb * 2 ** 30)))
+except (ImportError, ValueError, OSError):
+    pass
 
 if os.environ.get("PM214_NATCOV_DIR"):
     # function-level evidence for C/C++ (gcov), JS (V8 call counts) and Lua (call hook) that legacy functions build
@@ -99,6 +108,52 @@ def _inside(p):
     return rp == WORK or rp.startswith(WORK + os.sep) or rp == "/dev/null"
 
 
+_real_remove = os.remove
+_real_copyfile = shutil.copyfile
+# the run's input copies (frames, WAV, original file) and the converted input files the replay hands out: every function
+# gets the input read-only.  A function that writes to a path the replay bound to the input writes to its own copy
+# (the replay never links the input into a call's paths); a write that would reach one of these files is refused.
+PROTECTED = set()
+
+
+def _protected(p):
+    if not PROTECTED or isinstance(p, int):
+        return False
+    try:
+        return os.path.realpath(os.fspath(p)) in PROTECTED
+    except (TypeError, ValueError):
+        return False
+
+
+def protect(p):
+    if p:
+        PROTECTED.add(os.path.realpath(p))
+
+
+# files opened (any mode) during one replayed call: shows whether a call actually read an input copy that the replay
+# wrote under a relative file name (replay5.bare_audio_name)
+OPENED = set()
+OPENED_NAMES = set()
+
+
+def _note_open(p, read=True):
+    if not read or len(OPENED) >= 200000 or isinstance(p, int):
+        return
+    try:
+        q = os.fspath(p)
+        if isinstance(q, bytes):
+            q = q.decode("utf-8", "surrogateescape")
+        OPENED.add(os.path.realpath(q))
+        OPENED_NAMES.add(os.path.basename(q))
+    except Exception:       # noqa: BLE001
+        pass
+
+
+def _refuse_protected(p):
+    raise SandboxRefusal("write to the input refused: every function gets the input read-only (%s)" %
+                         os.path.basename(os.fspath(p)))
+
+
 def _rel_pkg(p):
     rp = os.path.realpath(p)
     return os.path.relpath(rp, PKG) if rp.startswith(PKG + os.sep) else None
@@ -109,9 +164,14 @@ def _popen_init(self, args, *a, **kw):
     if kw.get("shell") and isinstance(args, str):
         argv = args.split()
     argv = [os.fspath(v) if isinstance(v, os.PathLike) else (v.decode() if isinstance(v, bytes) else str(v)) for v in argv]
+    for v in argv[1:64]:
+        if os.sep in v or os.path.splitext(v)[1]:
+            _note_open(v)
     exe = argv[0] if argv else ""
     base = os.path.basename(exe)
     ok = base in ALLOW_EXE or (os.path.isabs(exe) and _inside(exe))
+    if not ok and base == "ldconfig" and argv[1:] == ["-p"]:
+        ok = True       # read-only library cache listing (ctypes.util.find_library); writes nothing
     if not ok and (exe == sys.executable or base.startswith("python")):
         script = next((v for v in argv[1:] if not v.startswith("-")), None)
         ok = bool(script) and os.path.exists(script) and _inside(script)
@@ -131,15 +191,27 @@ def _guard_write(path, mode="r", flags=0):
     w = any(c in str(mode) for c in "wax+") or flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND)
     if w and not isinstance(path, int) and not _inside(path):
         raise SandboxRefusal("write outside the sandbox refused: %s" % path)
+    if w and not isinstance(path, int) and _protected(path):
+        lp = os.fspath(path)
+        if os.path.islink(lp):
+            # a link to the input (left by an older replay step): the write goes to a private copy at the link's place
+            tgt = os.path.realpath(lp)
+            _real_remove(lp)
+            if not ("w" in str(mode) or flags & os.O_TRUNC):
+                _real_copyfile(tgt, lp)
+            return
+        _refuse_protected(path)
 
 
 def _open(file, mode="r", *a, **kw):
     _guard_write(file, mode)
+    _note_open(file, "r" in str(mode) or "+" in str(mode))
     return _real_open(file, mode, *a, **kw)
 
 
 def _os_open(path, flags, *a, **kw):
     _guard_write(path, flags=flags)
+    _note_open(path, (flags & os.O_ACCMODE) in (os.O_RDONLY, os.O_RDWR))
     return _real_os_open(path, flags, *a, **kw)
 
 
@@ -154,6 +226,9 @@ def _wrap_path_op(fn, name):
     def g(p, *a, **kw):
         if not _inside(p):
             raise SandboxRefusal("%s outside the sandbox refused: %s" % (name, p))
+        if name not in ("mkdir", "makedirs") and _protected(p) and not (isinstance(p, (str, bytes, os.PathLike))
+                                                                       and os.path.islink(p)):
+            _refuse_protected(p)
         return fn(p, *a, **kw)
     return g
 
@@ -162,8 +237,36 @@ def _wrap_two(fn, name):
     def g(a1, a2, *a, **kw):
         if not _inside(a2) or (name in ("rename", "replace", "move") and not _inside(a1)):
             raise SandboxRefusal("%s outside the sandbox refused: %s -> %s" % (name, a1, a2))
+        for q, moved in ((a1, name in ("rename", "replace", "move")), (a2, True)):
+            if moved and _protected(q):
+                if isinstance(q, (str, bytes, os.PathLike)) and os.path.islink(q):
+                    if q is a2 and name in ("copy", "copy2", "copyfile", "copytree"):
+                        _real_remove(q)    # copying onto a link to the input: replace the link, never its target
+                    continue
+                _refuse_protected(q)
         return fn(a1, a2, *a, **kw)
     return g
+
+
+def _guard_soundfile():
+    """libsndfile opens files in C, past the Python open() guard: SoundFile write modes are checked here. Only the
+    real python-soundfile module is patched, once it is loaded (never imported here: the package's own
+    qa/compat/soundfile.py adapter must stay importable under that name, as in the package's test runner)."""
+    _sf = sys.modules.get("soundfile")
+    if _sf is None or not hasattr(_sf, "_snd") or not hasattr(_sf, "SoundFile"):
+        return
+    real = _sf.SoundFile.__init__
+    if getattr(real, "_pm214", False):
+        return
+
+    def init(self, file, mode="r", *a, **kw):
+        if isinstance(file, (str, bytes, os.PathLike)):
+            if any(c in str(mode) for c in "wx+"):
+                _guard_write(file, "w" if "w" in str(mode) or "x" in str(mode) else "r+")
+            _note_open(file, "r" in str(mode))
+        return real(self, file, mode, *a, **kw)
+    init._pm214 = True
+    _sf.SoundFile.__init__ = init
 
 
 def _refuse(name):
@@ -173,6 +276,9 @@ def _refuse(name):
 
 
 def install_guards():
+    for q in (INP.get("wav"), INP.get("original"), INP.get("frames")):
+        protect(q)
+    _guard_soundfile()
     subprocess.Popen.__init__ = _popen_init
     builtins.open = _open
     io.open = _open
@@ -211,6 +317,39 @@ def tmp_path(ext=""):
     return os.path.join(d, "o%d%s" % (_tmpn[0], ext))
 
 
+def _clean_tmp(n0):
+    """Remove the scratch entries made while one function was evaluated (replay sandboxes, folder snapshots filled
+    with copies of the input): its record is written and signal outputs live in OUT_DIR. Cached input conversions
+    (replay5 Ctx.input_as) are kept for the next functions."""
+    import shutil
+    ctx = _V5.get("ctx") if isinstance(globals().get("_V5"), dict) else None
+    keep = {os.path.dirname(v) for v in getattr(ctx, "_conv", {}).values()} if ctx is not None else set()
+    # normalized inputs (normalized_ctx, cached for the next functions) and their own conversions stay as well
+    for nctx, _note, _x in list(_NORM.values()):
+        keep.add(os.path.dirname(nctx.wav_path))
+        keep.update(os.path.dirname(v) for v in getattr(nctx, "_conv", {}).values())
+    d = os.path.join(WORK, "tmp", "w%d" % os.getpid())
+    for n in range(n0 + 1, _tmpn[0] + 1):
+        for p in (os.path.join(d, "o%d" % n),) + tuple(os.path.join(d, x) for x in _tmp_names_with(n, d)):
+            if p in keep or not os.path.lexists(p):
+                continue
+            try:
+                if os.path.isdir(p) and not os.path.islink(p):
+                    shutil.rmtree(p, ignore_errors=True)
+                else:
+                    os.remove(p)
+            except OSError:
+                pass
+
+
+def _tmp_names_with(n, d):
+    pre = "o%d." % n
+    try:
+        return [x for x in os.listdir(d) if x.startswith(pre)]
+    except OSError:
+        return []
+
+
 def tmp_dir():
     p = tmp_path("")
     os.makedirs(p, exist_ok=True)
@@ -226,9 +365,12 @@ def frames(dtype="float64"):
 
 
 def in_path(ext):
-    if ext and INP.get("original") and INP["original"].lower().endswith(ext):
-        return INP["original"]
-    return INP["wav"]
+    """A private copy of the input file (the original file when its extension matches, else the WAV copy) for one
+    binding: a function that writes to its input path changes only its own copy."""
+    src = INP["original"] if (ext and INP.get("original") and INP["original"].lower().endswith(ext)) else INP["wav"]
+    p = tmp_path(os.path.splitext(src)[1])
+    _real_copyfile(src, p)
+    return p
 
 
 class Unbound(Exception):
@@ -279,8 +421,12 @@ def v5_state():
         _V5["shas"] = shas
         _V5["ctx"] = replay5.Ctx(PKG, V5["blobs"], SR, frames, mono, in_path, tmp_dir, _import_rel, NFR, NCH, INP["wav"],
                                  INP.get("original"))
+        _V5["ctx"].protect = protect
         _V5["recs"] = recs
     return _V5
+
+
+ADAPT = []      # declared input adaptations (channel mapping) used by the current evaluation's 213-style binding
 
 
 def bind_array(name, d):
@@ -306,13 +452,17 @@ def bind_array(name, d):
                 return conv(frames()), "input frames (%d, %d)" % (NFR, NCH)
             if b == 1:
                 return conv(mono()[:, None]), "mono mixdown as (frames, 1)"
-            raise NotApplicable("needs %d-channel frames; the input has %d channel(s) (no channels are invented)" % (b, NCH))
+            y, h = _load_replay5().adapt_channels(frames(), b)
+            ADAPT.append("%s: %s" % (name, h))
+            return conv(y), h
         if b >= max(minlen, 64) and a <= 8:
             if a == NCH:
                 return conv(frames().T.copy()), "input channels-first (%d, %d)" % (NCH, NFR)
             if a == 1:
                 return conv(mono()[None, :]), "mono mixdown as (1, frames)"
-            raise NotApplicable("needs %d channels (channels-first); the input has %d" % (a, NCH))
+            y, h = _load_replay5().adapt_channels(frames(), a)
+            ADAPT.append("%s: %s (channels-first)" % (name, h))
+            return conv(y.T.copy()), h + " (channels-first)"
     raise Unbound("array argument '%s' of shape %s is an intermediate representation, not the input signal" % (name, shape))
 
 
@@ -618,7 +768,7 @@ def bind_by_name(fn_obj):
         elif n in BYTES_NAMES and p.default is p.empty and p.annotation in (bytes, "bytes"):
             kwargs[name] = _real_open(INP["wav"], "rb").read(); notes[name] = "bytes of the input WAV file"; derived = True
         elif n in PATH_IN_NAMES and p.default is p.empty:
-            kwargs[name] = INP["wav"]; notes[name] = "input audio file"; derived = True
+            kwargs[name] = in_path(".wav"); notes[name] = "input audio file"; derived = True
         elif n in PATH_OUT_NAMES and p.default is p.empty:
             kwargs[name] = tmp_path(".wav" if "wav" in n else ""); notes[name] = "sandbox output path"
         elif n in DIR_NAMES and p.default is p.empty:
@@ -728,7 +878,19 @@ def nonfinite_scalars(v, depth=0):
     return n
 
 
+_QT = []
+
+
+def _qt_app():
+    """Qt widgets abort the process unless a QApplication exists; the package's own Qt tests create one first
+    (QApplication.instance() or QApplication([])), so the worker does the same once the code under test loaded Qt."""
+    if not _QT and "PyQt5.QtWidgets" in sys.modules:
+        W = sys.modules["PyQt5.QtWidgets"]
+        _QT.append(W.QApplication.instance() or W.QApplication([]))
+
+
 def call(fn, args, kwargs):
+    _qt_app()
     ENTERED.clear()
     sink = io.StringIO()
     signal.signal(signal.SIGALRM, _alarm)
@@ -745,7 +907,67 @@ def call(fn, args, kwargs):
     finally:
         sys.setprofile(None)
         signal.setitimer(signal.ITIMER_REAL, 0)
+    LAST_RES[0] = res
     return res, exit_code, time.perf_counter() - t0
+
+
+LAST_RES = [None]
+PAGE_DIR = os.path.join(OUT_DIR, "pages")
+PAGE_MAX = 48 << 20
+
+
+def _is_page(b):
+    head = b[:2048].lstrip().lower()
+    return head.startswith((b"<!doctype html", b"<html")) and b"<script" in b.lower()
+
+
+def _save_pages(tid, rec, n0):
+    """HTML pages a package call produced while it ran in this evaluation (returned as text/bytes, or written into its
+    scratch folder) are kept for the Chromium step of the bridge, which runs the pages' own scripts with V8 coverage.
+    The input level of the call is kept with the page (pages built from constants run input-independently)."""
+    level = rec.get("input_level") or ("input" if rec.get("how") == "direct" else rec.get("how"))
+    found = []
+    res = LAST_RES[0]
+    for v in ([res] if not isinstance(res, (list, tuple)) else list(res)[:4]):
+        if isinstance(v, str):
+            v = v.encode("utf-8", "surrogatepass")
+        if isinstance(v, (bytes, bytearray)) and len(v) <= PAGE_MAX and _is_page(bytes(v)):
+            found.append(bytes(v))
+    d = os.path.join(WORK, "tmp", "w%d" % os.getpid())
+    for n in range(n0 + 1, _tmpn[0] + 1):
+        for root in [os.path.join(d, "o%d" % n)] + [os.path.join(d, x) for x in _tmp_names_with(n, d)]:
+            if not os.path.isdir(root):
+                continue
+            for dp, dn, fs in os.walk(root):
+                for f in fs:
+                    if f.lower().endswith((".html", ".htm")) and len(found) < 6:
+                        p = os.path.join(dp, f)
+                        try:
+                            if os.path.getsize(p) <= PAGE_MAX:
+                                b = _real_open(p, "rb").read()
+                                if _is_page(b):
+                                    found.append(b)
+                        except OSError:
+                            pass
+    if not found:
+        return
+    os.makedirs(PAGE_DIR, exist_ok=True)
+    seen = set()
+    for k, b in enumerate(found[:6]):
+        import hashlib
+        h = hashlib.sha256(b).hexdigest()
+        if h in seen:
+            continue
+        seen.add(h)
+        p = os.path.join(PAGE_DIR, "%s_%d.html" % (tid, k))
+        with _real_open(p, "wb") as fh:
+            fh.write(b)
+        with _real_open(os.path.join(PAGE_DIR, "pages.jsonl"), "a") as fh:
+            fh.write(json.dumps({"page": p, "via": tid, "input_level": level, "sha256": h, "bytes": len(b)}) + "\n")
+
+
+OOM_REASON = ("out of memory: needed more than this worker's memory cap of %s GB (RLIMIT_DATA, PM214_WORKER_MEM_GB; "
+              "set by the legacy bridge on this 15 GB machine) (resource limit)" % os.environ.get("PM214_WORKER_MEM_GB", "3"))
 
 
 def classify_error(e):
@@ -758,7 +980,7 @@ def classify_error(e):
     if isinstance(e, ImportError):
         return "BLOCKED", "import failed: %s" % str(e)[:200]
     if isinstance(e, MemoryError):
-        return "BLOCKED", "out of memory (resource limit)"
+        return "BLOCKED", OOM_REASON
     return None, None
 
 
@@ -790,6 +1012,7 @@ def make_instance(cls, plan_by_q, self_desc=None):
     """Instance from the observed constructor call, else the instance state observed in the method's own
     test call, else a constructor bound by parameter names."""
     init_q = cls.__qualname__ + ".__init__"
+    _qt_app()
     tried = []
     for c in plan_by_q.get(init_q, []):
         try:
@@ -833,50 +1056,235 @@ def _guard_kind(e, at):
 _NORM = {}
 
 
-def normalized_ctx(rate, max_s=None):
-    """Replay context with the input resampled to `rate` (polyphase, scipy) and optionally cut to max_s seconds."""
-    key = (rate, max_s)
+def normalized_ctx(rate, max_s=None, nch=None):
+    """Replay context with the input resampled to `rate` (polyphase, scipy), optionally cut to max_s seconds and
+    mapped to nch channels (replay5.adapt_channels: dual mono / ITU-R BS.775 fold-down). Returns (ctx, note)."""
+    key = (rate, max_s, nch)
     if key in _NORM:
         return _NORM[key]
     st = v5_state()
     from math import gcd
     from scipy.signal import resample_poly
     x = np.asarray(FR, dtype=np.float64)
+    parts = []
+    if nch and nch != x.shape[1]:
+        x, how = st["mod"].adapt_channels(x, int(nch))
+        parts.append("channels %d -> %d (%s)" % (NCH, nch, how))
     if rate != SR:
         g = gcd(int(rate), int(SR))
         x = resample_poly(x, int(rate) // g, int(SR) // g, axis=0)
+        parts.append("resampled %d -> %d Hz (polyphase)" % (SR, rate))
     if max_s and len(x) > int(max_s * rate):
         x = x[:int(max_s * rate)]
+        parts.append("cut to the first %g s" % max_s)
     x = np.ascontiguousarray(x)
-    p = os.path.join(tmp_dir(), "input_%d.wav" % rate)
+    p = os.path.join(tmp_dir(), "input_%d_%s.wav" % (rate, nch or "n"))
     import soundfile as sf
     sf.write(p, np.clip(x, -1, 1), int(rate), subtype="FLOAT")
+    protect(p)
     m = x.mean(axis=1) if x.shape[1] > 1 else x[:, 0].copy()
     ctx = st["mod"].Ctx(PKG, V5["blobs"], int(rate), lambda: x.copy(), lambda: m.copy(), lambda ext: p, tmp_dir,
                         _import_rel, len(x), x.shape[1], p, None)
-    note = "input resampled %d -> %d Hz (polyphase)%s because the function's own guard requires it" % (
-        SR, rate, (" and cut to the first %g s" % max_s) if max_s and len(FR) > max_s * SR else "")
-    _NORM[key] = (ctx, note)
+    ctx.protect = protect
+    note = "input %s because the function's own guard requires it" % ", ".join(parts or ["unchanged"])
+    _NORM[key] = (ctx, note, x)
     return _NORM[key]
 
 
 _RATE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*khz", re.I)
-_SPAN_RE = re.compile(r"(\d+(?:\.\d+)?)\s*\.\.\s*(\d+(?:\.\d+)?)\s*s\b")
+# "48k mono/stereo", "44.1k PCM": a rate written with a bare k, only where an audio word follows (a count such as
+# "8k frames" is not a rate)
+_KRATE_RE = re.compile(r"\b(8|11\.025|16|22\.05|24|32|44\.1|48|88\.2|96)\s*k\b(?=\s*(?:mono|stereo|audio|sample.?rate|"
+                       r"rate|wav|pcm|signal)\b|\s*[/,;)]|\s*$)", re.I)
+_HZ_RE = re.compile(r"\b(8000|11025|16000|22050|24000|32000|44100|48000|88200|96000)\s*hz\b", re.I)
+_SPAN_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:\.\.|\u2013|\u2014|-|to)\s*(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds)\b", re.I)
+_LEN_RE = re.compile(r"\blength\b|duration|\bseconds?\b|too long|\bframes\b", re.I)
+_CH_RE = re.compile(r"mono/stereo|stereo|two[- ]channel|2[- ]channel|1 or 2 channels|mono", re.I)
 
 
 def _norm_hint(texts):
-    """(rate, max_s) asked for by a precondition message, when it differs from the input."""
+    """(rate, max_s, nch) asked for by a precondition message, when it differs from the input."""
     for t in texts:
-        m = _RATE_RE.search(t or "")
-        if m:
-            rate = int(round(float(m.group(1)) * 1000))
-            if rate in (16000, 22050, 24000, 32000, 44100, 48000, 88200, 96000) and rate != SR:
-                ms = _SPAN_RE.search(t)
-                return rate, (float(ms.group(2)) if ms else None)
-            ms = _SPAN_RE.search(t)
-            if ms and NFR > float(ms.group(2)) * SR:
-                return SR, float(ms.group(2))
+        t = t or ""
+        m = _RATE_RE.search(t)
+        rate = int(round(float(m.group(1)) * 1000)) if m else None
+        if rate is None:
+            m2 = _HZ_RE.search(t)
+            rate = int(m2.group(1)) if m2 else None
+        if rate is None:
+            m3 = _KRATE_RE.search(t)
+            rate = int(round(float(m3.group(1)) * 1000)) if m3 else None
+        if rate not in (8000, 11025, 16000, 22050, 24000, 32000, 44100, 48000, 88200, 96000):
+            rate = None
+        ms = _SPAN_RE.search(t)
+        max_s = float(ms.group(2)) if ms and NFR > float(ms.group(2)) * SR else None
+        cm = _CH_RE.search(t)
+        nch = None
+        if cm and NCH > 2:
+            nch = 2
+        elif cm and cm.group(0).lower() == "stereo" and NCH == 1 and "mono" not in t.lower():
+            nch = 2
+        if (rate and rate != SR) or nch or (ms and NFR > float(ms.group(2)) * SR):
+            return (rate or SR), max_s, nch
     return None
+
+
+_RATE_WORD = re.compile(r"sample.?rate|samplerate|\brate\b|khz|\bhz\b", re.I)
+# a package WAV reader that rejects the input copy without naming what it needs (lab190.read_wav: 48 kHz, 1-2
+# channels; backlog109: '48k mono/stereo and frame budget')
+_FMT_REJECT = re.compile(r"unsupported format|frame budget", re.I)
+_RATES = (8000, 11025, 16000, 22050, 24000, 32000, 44100, 48000, 88200, 96000)
+_SR_NAMES = ("SR", "RATE", "SAMPLE_RATE", "SAMPLERATE", "FS", "SR_HZ", "TARGET_SR")
+
+
+def _sr_const(m):
+    """A module's own sample-rate constant, or None."""
+    for n in _SR_NAMES:
+        v = getattr(m, n, None)
+        if isinstance(v, int) and not isinstance(v, bool) and v in _RATES:
+            return v
+    return None
+
+
+def _in_pkg(m):
+    f = getattr(m, "__file__", None)
+    return bool(f) and os.path.realpath(f).startswith(PKG + os.sep)
+
+
+def _module_rate_hint(mod, texts):
+    """A guard that asks for 'the specified sample rate' without a number: the module's own sample-rate constant
+    (SR, RATE, SAMPLE_RATE, ...) is the rate it means. A package WAV reader that rejects the input copy as an
+    'unsupported format': the module's rate, or (a module without one) the single rate the package modules it imports
+    declare, and at most two channels (the readers take mono or stereo only)."""
+    if mod is None:
+        return None
+    fmt = any(_FMT_REJECT.search(t or "") for t in texts)
+    if not fmt and not any(_RATE_WORD.search(t or "") for t in texts):
+        return None
+    for n in _SR_NAMES:
+        v = getattr(mod, n, None)
+        if isinstance(v, int) and not isinstance(v, bool) and v in _RATES and v != SR:
+            return v, None, (2 if NCH > 2 else None)
+    if not fmt:
+        return None
+    r = _sr_const(mod)
+    if r is None:
+        seen = set()
+        for o in list(vars(mod).values()):
+            if inspect.ismodule(o) and _in_pkg(o):
+                w = _sr_const(o)
+                if w:
+                    seen.add(w)
+        r = seen.pop() if len(seen) == 1 else None
+    r = r or SR
+    if r != SR or NCH > 2:
+        return r, None, (2 if NCH > 2 else None)
+    return None
+
+
+def _recorded_geometry(r, ctx_blob):
+    """(rate, channels) of the audio in a recorded call: a sample-rate argument, the header of recorded WAV bytes, or
+    the channel axis of a recorded audio array. None where the record does not say."""
+    rate, nch, _ = _recorded_geometry3(r, ctx_blob)
+    return rate, nch
+
+
+def _recorded_geometry3(r, ctx_blob):
+    """(rate, channels, seconds) of the audio in a recorded call (see _recorded_geometry); seconds from a recorded
+    audio file / folder snapshot / WAV bytes header, or an audio array's length at the recorded rate."""
+    rate = nch = secs = None
+    alen = None
+    for n, vr in (r.get("args") or {}).items():
+        if not isinstance(vr, dict):
+            continue
+        if vr.get("k") == "path" and vr.get("kind") == "dir":
+            for f in (vr.get("snap") or {}).get("files", []):
+                a = f.get("audio") if isinstance(f, dict) else None
+                if isinstance(a, dict) and a.get("sr") and a.get("frames"):
+                    rate = rate or a["sr"]
+                    nch = nch or a.get("channels")
+                    secs = secs or a["frames"] / float(a["sr"])
+                    break
+        elif vr.get("k") == "path" and isinstance(vr.get("audio"), dict) and vr["audio"].get("sr") and vr["audio"].get("frames"):
+            secs = secs or vr["audio"]["frames"] / float(vr["audio"]["sr"])
+        elif vr.get("k") == "bytes" and vr.get("wav") and vr.get("sha"):
+            try:
+                import soundfile as sf
+                info = sf.info(io.BytesIO(ctx_blob(vr["sha"])))
+                secs = secs or info.frames / float(info.samplerate)
+            except Exception:       # noqa: BLE001
+                pass
+        elif vr.get("k") == "arr" and (vr.get("audio_like") or vr.get("audio_named")):
+            sh = vr.get("shape") or []
+            if sh and alen is None:
+                alen = max(sh) if len(sh) == 2 and min(sh) <= 16 else sh[0]
+    rate2, nch2 = _recorded_geometry_base(r, ctx_blob)
+    rate, nch = rate or rate2, nch or nch2
+    if secs is None and alen and rate:
+        secs = alen / float(rate)
+    return rate, nch, secs
+
+
+def _recorded_geometry_base(r, ctx_blob):
+    rate = nch = None
+    for n, vr in (r.get("args") or {}).items():
+        if not isinstance(vr, dict):
+            continue
+        k = vr.get("k")
+        v = vr.get("v")
+        if k == "lit" and isinstance(v, int) and not isinstance(v, bool) and v in (8000, 11025, 16000, 22050, 24000,
+                32000, 44100, 48000, 88200, 96000) and n.lower() in ("sr", "fs", "rate", "sample_rate", "samplerate",
+                                                                   "sampling_rate", "sr_hz", "fs_hz"):
+            rate = rate or v
+        elif k == "bytes" and vr.get("wav") and vr.get("sha"):
+            try:
+                import soundfile as sf
+                info = sf.info(io.BytesIO(ctx_blob(vr["sha"])))
+                rate, nch = rate or info.samplerate, nch or info.channels
+            except Exception:       # noqa: BLE001
+                pass
+        elif k == "path" and isinstance(vr.get("audio"), dict):
+            rate = rate or vr["audio"].get("sr")
+            nch = nch or vr["audio"].get("channels")
+        elif k == "arr" and (vr.get("audio_like") or vr.get("audio_named")):
+            sh = vr.get("shape") or []
+            if len(sh) == 2 and 1 <= min(sh) <= 16:
+                nch = nch or min(sh)
+    return rate, nch
+
+
+@contextlib.contextmanager
+def _normalized_globals(rate, max_s, nch):
+    """The by-name / test-contract bindings read the input from module globals: they see the normalized input here."""
+    global FR, SR, NFR, NCH, INP
+    ctx, note, x = normalized_ctx(rate, max_s, nch)
+    saved = (FR, SR, NFR, NCH, INP)
+    FR, SR = x, int(rate)
+    NFR, NCH = x.shape
+    INP = dict(INP, wav=ctx.wav_path, original=None)
+    try:
+        yield note
+    finally:
+        FR, SR, NFR, NCH, INP = saved
+
+
+PF_UIDS = []     # producers whose replay failed in the current evaluate_v5 (their recorded geometry is a hint)
+
+
+def _length_hint(hint, texts, uids):
+    """A guard that bounds the length without saying the bound: the recorded call's own audio duration (the test's
+    audio, which passed the guard) is the cut, declared like any other normalization."""
+    if not _LEN_RE.search(" ".join(t or "" for t in texts)) or (hint and hint[1]):
+        return hint
+    st = v5_state()
+    for u in uids:
+        rr, rc, rs = _recorded_geometry3(st["recs"].get(u, {}), st["ctx"].blob)
+        if rs and NFR > rs * SR * 1.0001 and rs >= 0.05:
+            rs = round(rs, 3)
+            if hint:
+                return hint[0], rs, hint[2]
+            return SR, rs, (rc if rc and rc < NCH else None)
+    return hint
 
 
 def evaluate_v5(item, mod):
@@ -885,17 +1293,45 @@ def evaluate_v5(item, mod):
     if not targets or not V5.get("bundle"):
         return None, []
     st = v5_state()
+    del PF_UIDS[:]
     rec, attempts = _evaluate_v5(item, st["ctx"], None)
     if rec is not None and rec.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
         return rec, attempts
     texts = list(attempts) + ([rec.get("error", "")] if rec else [])
-    hint = _norm_hint(texts)
+    cands = []
+    hint = _norm_hint(texts) or _module_rate_hint(mod, texts)
+    guarded = [rec["trace_call"]] if rec is not None and rec.get("status") in ("FAILED", "NOT_APPLICABLE") and \
+        rec.get("trace_call") and rec.get("error") else []
+    if not hint and (guarded or PF_UIDS):
+        # the function's guard (or the guard of a producer in its chain) rejected the input without saying what it
+        # needs: the recorded call's own audio geometry (sample rate, channel count) is the declared adaptation target
+        for u in list(dict.fromkeys(guarded + PF_UIDS)):
+            rr, rc, _ = _recorded_geometry3(st["recs"].get(u, {}), st["ctx"].blob)
+            if (rr and rr != SR) or (rc and rc < NCH):
+                hint = (rr or SR, None, rc if rc and rc < NCH else None)
+                break
     if hint:
-        ctx, note = normalized_ctx(*hint)
+        cands.append(hint)
+    # a length bound the guard does not state: cut to the recorded call's own audio duration, tried only after the
+    # attempt without a cut (the whole input is used whenever the guard accepts it)
+    hl = _length_hint(hint, texts, list(dict.fromkeys(guarded + PF_UIDS + list(targets))))
+    if hl and hl not in cands:
+        cands.append(hl)
+    last = None
+    for hint in cands[:2]:
+        ctx, note, _ = normalized_ctx(*hint)
         rec2, att2 = _evaluate_v5(item, ctx, note)
         if rec2 is not None and rec2.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
+            rec2.setdefault("adaptation", []).insert(0, note)
             return rec2, attempts + att2
         attempts = attempts + ["after normalization (%s): %s" % (note, "; ".join(att2)[:200] or (rec2 or {}).get("reason", "")[:200])]
+        last = (note, rec2, att2)
+    if rec is not None and last is not None:
+        # the declared normalization was tried and did not get the function through: what stopped it then is kept
+        # with the record (the status stays the one of the attempt on the input as given)
+        note, rec2, att2 = last
+        rec["normalization_attempt"] = {"note": note, "status": (rec2 or {}).get("status"),
+                                        "reason": (((rec2 or {}).get("reason") or "") or "; ".join(att2))[:240]}
     return rec, attempts
 
 
@@ -924,12 +1360,12 @@ def _evaluate_v5(item, ctx, norm_note):
         def chain(rp=rp, uid=uid, holder=holder):
             fn, a, kw = rp.target_callable(uid)
             holder["bound"] = True
-            res = fn(*a, **kw)
+            res = R5.call_in_sandbox(fn, a, kw, rp.sandbox())
             if inspect.isgenerator(res):
                 import itertools
                 res = list(itertools.islice(res, 100000))
             return res
-        GUESS.clear(); DIRSUB.clear()
+        GUESS.clear(); DIRSUB.clear(); OPENED.clear(); OPENED_NAMES.clear()
         try:
             res, exit_code, dt = call(chain, [], {})
         except R5.NotApplicable as e:
@@ -939,6 +1375,8 @@ def _evaluate_v5(item, ctx, norm_note):
             continue
         except R5.ProducerFailed as e:
             attempts.append("replay of %s: producer %s failed on this input (%s)" % (uid, e.qualname, e.err[:160]))
+            if re.match(r"(ValueError|AssertionError)\b", e.err or ""):
+                PF_UIDS.append(e.uid)     # a guard in a producer: its recorded audio geometry can be the target
             continue
         except BaseException as e:
             stt, why = classify_error(e)
@@ -960,6 +1398,21 @@ def _evaluate_v5(item, ctx, norm_note):
         rec = dict(base, how="direct", contract_source="v5-replay", trace_call=uid, via_test=recs[uid].get("via_test"),
                    binding=notes, producers_run=len(rp.ran), seconds=round(dt, 4), result=describe(res),
                    nonfinite_values=nonfinite_scalars(res), input_level=lvl)
+        if rp.adapted:
+            rec["adaptation"] = list(dict.fromkeys(rp.adapted))
+        if rp.rebuilt:
+            rec["native_rebuilt"] = list(dict.fromkeys(rp.rebuilt))
+        if rp.bare_files:
+            used = any(os.path.realpath(f) in OPENED or os.path.basename(f) in OPENED_NAMES for f in rp.bare_files)
+            if used:
+                notes["guessed_input_files"] = "the call opened the input copy written under the recorded file name " \
+                                               "for reading"
+            else:
+                # the input copy was never read: the call's result does not depend on it
+                rec["input_level"] = rp.plan_without_bare(uid) or "none"
+                notes["guessed_input_files"] = "the input copy written under the recorded file name was never opened " \
+                                               "for reading by the call (not counted as input-derived)"
+            rec["binding"] = notes
         if exit_code not in (None, 0):
             failures.append({"uid": uid, "error": "SystemExit(%s)" % exit_code, "at": None, "guard": None, "binding": notes})
             continue
@@ -996,26 +1449,69 @@ def _evaluate_v5(item, ctx, norm_note):
                     at=f["at"], binding=f["binding"],
                     reason="replayed on this input with the whole provenance chain and raised %s" % f["error"][:200]), attempts
     if const_only and not attempts:
-        # every traced call is constants-only: run one as evidence, it cannot say anything about this input
-        uid = const_only[0]
-        rp = R5.Replay(recs, ctx, st["shas"])
+        # every traced call is constants-only (no input-derived value can reach it): run it inside this input's run with
+        # the test's recorded constants (214 phase 3: input-independent execution, counted separately from execution on
+        # the input). A failure of this constant run leaves the function NOT_APPLICABLE with the error as evidence.
+        why = ("none of its %d traced call(s) receives audio, an audio file, audio bytes, a sample rate or a value "
+               "computed from them" % len(const_only))
         ev = {}
-        try:
-            def chain(rp=rp, uid=uid):
-                fn, a, kw = rp.target_callable(uid)
-                return fn(*a, **kw)
-            res, exit_code, dt = call(chain, [], {})
-            same = describe(res).get("t") == (recs[uid].get("ret") or {}).get("t")
-            ev = {"constants_run": "returned %s%s" % (describe(res).get("t"), " (same type as in the test)" if same else "")}
-        except BaseException as e:
-            ev = {"constants_run": "raised %s: %s" % (type(e).__name__, str(e)[:120])}
-        return dict(base, status="NOT_APPLICABLE", contract_source="v5-replay", trace_call=uid, evidence=ev,
-                    reason="takes no audio-derived input: none of its %d traced call(s) receives audio, an audio file, audio "
-                           "bytes, a sample rate or a value computed from them" % len(const_only)), attempts
+        for uid in const_only[:3]:
+            rp = R5.Replay(recs, ctx, st["shas"])
+            ENTERED.clear()
+            try:
+                def chain(rp=rp, uid=uid):
+                    fn, a, kw = rp.target_callable(uid)
+                    return R5.call_in_sandbox(fn, a, kw, rp.sandbox())
+                res, exit_code, dt = call(chain, [], {})
+            except BaseException as e:
+                stt, w2 = classify_error(e)
+                ev.setdefault("constants_run", "raised %s: %s" % (type(e).__name__, str(e)[:120]))
+                continue
+            if exit_code not in (None, 0):
+                ev.setdefault("constants_run", "exited with code %s" % exit_code)
+                continue
+            entered = sorted(ENTERED)
+            d = describe(res)
+            same = d.get("t") == (recs[uid].get("ret") or {}).get("t")
+            emit({"kind": "transitive_none", "via": tid, "entered": entered})
+            return dict(base, status="EXECUTED", how="constant_replay", input_level="none", contract_source="v5-replay",
+                        trace_call=uid, via_test=recs[uid].get("via_test"), binding=dict(rp.notes), seconds=round(dt, 4),
+                        result=d, nonfinite_values=nonfinite_scalars(res),
+                        reason="input-independent execution: ran in this input's run with the test's recorded constant "
+                               "arguments and returned %s%s; %s, so the result does not depend on the input"
+                               % (d.get("t"), " (same type as in the test)" if same else "", why)), attempts
+        return dict(base, status="NOT_APPLICABLE", contract_source="v5-replay", trace_call=const_only[0], evidence=ev,
+                    reason="takes no audio-derived input: %s; the constant replay in this run %s"
+                           % (why, ev.get("constants_run", "did not complete"))), attempts
     return None, attempts
 
 
 def evaluate(item, mod, plan_by_q):
+    _guard_soundfile()
+    ADAPT.clear()
+    rec = _evaluate(item, mod, plan_by_q)
+    if rec.get("status") not in ("EXECUTED", "ANALYSIS_ONLY", "BLOCKED") and rec.get("contract_source") != "v5-replay":
+        texts = [rec.get("error", ""), rec.get("reason", "")]
+        hint = _norm_hint(texts) or _module_rate_hint(mod, texts)
+        if hint:
+            # declared adaptation for the test-contract / by-name bindings too: the input in the rate / channel layout the
+            # function's own guard asks for
+            with _normalized_globals(*hint) as note:
+                ADAPT.clear()
+                rec2 = evaluate_v4(item, mod, plan_by_q)
+            if rec2.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
+                rec2["adaptation"] = [note] + list(dict.fromkeys(ADAPT))
+                rec2["first_attempt"] = {k: rec.get(k) for k in ("status", "reason")}
+                return rec2
+            rec["normalization_attempt"] = {"note": note, "status": rec2.get("status"),
+                                            "reason": (rec2.get("reason") or "")[:240]}
+    if ADAPT and rec.get("status") in ("EXECUTED", "ANALYSIS_ONLY") and not rec.get("adaptation") and \
+            rec.get("contract_source") != "v5-replay":
+        rec["adaptation"] = list(dict.fromkeys(ADAPT))
+    return rec
+
+
+def _evaluate(item, mod, plan_by_q):
     tid, qn = item["technology_id"], item["qualname"]
     base = {"technology_id": tid, "how": "none"}
     try:
@@ -1048,6 +1544,7 @@ def evaluate_v4(item, mod, plan_by_q):
     tid, qn = item["technology_id"], item["qualname"]
     base = {"technology_id": tid, "how": "none"}
     nested = None
+    const_cand = None
     if "<locals>" in qn:
         if not item.get("contracts"):
             return dict(base, status="UNSUPPORTED", reason="nested function: no test call observed, and its enclosing "
@@ -1117,6 +1614,8 @@ def evaluate_v4(item, mod, plan_by_q):
         if not derived:
             attempts.append("the %s binding uses no input-derived data (constants only), so it says nothing about this input"
                             % ("observed test" if source == "test" else "by-name"))
+            if const_cand is None:
+                const_cand = (fn, args, kwargs, notes, source)
             continue
         try:
             res, exit_code, dt = call(fn, args, kwargs)
@@ -1163,13 +1662,60 @@ def evaluate_v4(item, mod, plan_by_q):
         return rec
     if not attempts:
         attempts = ["no binding"]
-    # constants-only bindings: the function cannot take this input
+    # constants-only bindings: no input-derived value can reach the function; run it inside this input's run with those
+    # constants (214 phase 3: input-independent execution, counted separately)
     if all("constants only" in a for a in attempts):
-        return dict(base, status="NOT_APPLICABLE", reason="takes no audio-derived input (" + attempts[0] + ")")
+        ev = None
+        if const_cand is not None:
+            fn, args, kwargs, notes, source = const_cand
+            ENTERED.clear()
+            try:
+                res, exit_code, dt = call(fn, args, kwargs)
+                if exit_code in (None, 0):
+                    entered = sorted(ENTERED)
+                    emit({"kind": "transitive_none", "via": tid, "entered": entered})
+                    d = describe(res)
+                    return dict(base, status="EXECUTED", how="constant_call", input_level="none", contract_source=source,
+                                binding=notes, seconds=round(dt, 4), result=d, nonfinite_values=nonfinite_scalars(res),
+                                reason="input-independent execution: called in this input's run with the %s binding, which "
+                                       "uses no input-derived data (constants/defaults only), and returned %s; the result "
+                                       "does not depend on the input" % ("observed test" if source == "test" else
+                                                                         "by-name (defaults and sandbox paths)", d.get("t")))
+                ev = "exited with code %s" % exit_code
+            except BaseException as e:
+                ev = "raised %s: %s" % (type(e).__name__, str(e)[:120])
+        return dict(base, status="NOT_APPLICABLE", reason="takes no audio-derived input (" + attempts[0] + ")" +
+                    ("; the constant call in this run %s" % ev if ev else ""))
     return dict(base, status="UNSUPPORTED", reason="; ".join(dict.fromkeys(attempts))[:500])
 
 
+def _exit_with_parent(ppid, interval=1.0):
+    """Stop this worker as soon as its parent is gone. legacy_bridge enforces the module time budget and reads the
+    results; a bridge killed from outside (a time limit's SIGKILL, for one) cannot stop its workers, which would run
+    on as orphans (seen once: the demo killed by a test's time limit). A daemon thread polls the parent once a second
+    and ends the process with os._exit, as the bridge's own kill does (results already written stay readable).
+    The thread blocks every signal, so SIGALRM (the per-call time limit) and SIGINT still reach the main thread and
+    interrupt its blocking calls as before; its small stack keeps it out of the memory cap's way."""
+    import threading
+
+    def watch():
+        while os.getppid() == ppid:
+            time.sleep(interval)
+        os._exit(70)
+
+    old_mask = signal.pthread_sigmask(signal.SIG_BLOCK, signal.valid_signals())
+    old_stack = threading.stack_size(256 * 1024)
+    try:
+        t = threading.Thread(target=watch, name="pm214-parent-watch", daemon=True)
+        t.start()
+    finally:
+        threading.stack_size(old_stack)
+        signal.pthread_sigmask(signal.SIG_SETMASK, old_mask)
+    return t
+
+
 def main():
+    _exit_with_parent(JOB.get("parent") or _PARENT)   # the bridge writes its own process id into the job
     install_guards()
     os.chdir(tmp_dir())
     plan = JOB["plan"]
@@ -1199,6 +1745,7 @@ def main():
     emit({"kind": "import", "file": REL, "seconds": round(time.perf_counter() - t0, 3)})
     for it in plan:
         emit({"kind": "begin", "begin": it["technology_id"]})
+        n0 = _tmpn[0]
         try:
             rec = evaluate(it, mod, plan_by_q)
         except BaseException as e:  # never lose a technology
@@ -1206,10 +1753,22 @@ def main():
             rec = {"technology_id": it["technology_id"], "status": st or "FAILED", "how": "none",
                    "reason": why or "evaluation error %s: %s" % (type(e).__name__, str(e)[:200])}
         emit(rec)
+        if rec.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
+            try:
+                _save_pages(it["technology_id"], rec, n0)
+            except Exception:       # noqa: BLE001 - page capture never changes a record
+                pass
+        LAST_RES[0] = None
+        _clean_tmp(n0)
         if EXTERNAL_LOG:
             emit({"kind": "external", "via": it["technology_id"], "calls": EXTERNAL_LOG[:20],
                   "source_files": sorted({f for x in EXTERNAL_LOG for f in x["source_files"]})})
             EXTERNAL_LOG.clear()
+        if rec.get("reason") == OOM_REASON:
+            # memory the failed call left behind (caches, fragmentation) would make every later function in this
+            # process hit the cap too: end here; the bridge starts a fresh worker for the rest (exit 75 = not a crash)
+            OUT.flush()
+            os._exit(75)
 
 
 if __name__ == "__main__":

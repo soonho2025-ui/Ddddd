@@ -10,6 +10,7 @@
 
 Python 3.11 이상, numpy, scipy, soundfile, mido, cryptography, packaging, pyloudnorm, mpmath, scikit-learn.
 선택: PyQt5, OR-Tools(원본 테스트 일부), Android NDK r30·SDK(안드로이드 검사), REAPER 7.86 Linux x86_64 + xvfb-run + xdotool(REAPER Lua 검사), iproute2(네트워크 네임스페이스 서버 검사).
+선택(브라우저 UI): playwright 1.63 + Chromium(`qa/universal214/tools/ui214/`, 원본 `qa/ui192.py`와 `panel204.js` 실행).
 
 ## 실행
 
@@ -26,6 +27,8 @@ PM214_REAPER_ROOT=/경로/REAPER python3 -m pytest -q qa/universal214/test_reape
 ```
 
 필요한 도구가 없는 검사는 SKIP으로 표시되고 PASS로 세지 않습니다.
+
+자세한 결과와 남은 항목은 `qa/universal214/REPORT_214_KO.md`에 있습니다.
 
 ## 기존 기술(6,322개) 실행층
 

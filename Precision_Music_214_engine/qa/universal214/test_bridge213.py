@@ -66,8 +66,11 @@ def test_bridge_rejects_wrong_token_and_bad_paths(srv):
 
 def test_cli_demo_and_registry_export(tmp_path):
     env = dict(os.environ)
+    # the demo runs the engine and then the whole legacy evaluation (6,322 technologies) on the generated example,
+    # about as long as one batch input (the legacy layer alone took 32-55 min per input in batch214c): the 900 s this
+    # limit had was too short, so the limit is a safety bound only
     r = subprocess.run([sys.executable, "-I", "-B", os.path.join(ROOT, "precision214.py"), "--demo", "--out", str(tmp_path / "demo")],
-                       capture_output=True, text=True, timeout=900, cwd=ROOT, env=env)
+                       capture_output=True, text=True, timeout=7200, cwd=ROOT, env=env)
     assert r.returncode == 3, r.stdout + r.stderr        # recommendation waits for approval
     assert "recommended:" in r.stdout and "originals unchanged: [True]" in r.stdout
     out = str(tmp_path / "reg.json")

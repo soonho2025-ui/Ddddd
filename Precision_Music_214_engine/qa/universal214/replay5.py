@@ -26,15 +26,120 @@ import io
 import json
 import os
 import pickle
+import sys
 import re
 
 import numpy as np
+
+# ---- declared channel adaptation (214, phase 3) -------------------------------------------------------------------
+# Used instead of refusing a channel-count mismatch. Every mapping is a fixed, standard one and is recorded with the
+# call; nothing is upmixed and no independent channel information is invented. The fold-down tables are the same as
+# k_spatial._TO_20 / _TO_51 (ITU-R BS.775 coefficients; test_harness214 checks they stay equal).
+_G = 1 / np.sqrt(2)
+CH_ORDER = {1: ["FC"], 2: ["FL", "FR"], 6: ["FL", "FR", "FC", "LFE", "BL", "BR"],
+            8: ["FL", "FR", "FC", "LFE", "BL", "BR", "SL", "SR"],
+            12: ["FL", "FR", "FC", "LFE", "BL", "BR", "SL", "SR", "TFL", "TFR", "TBL", "TBR"]}
+FOLD_20 = {"FL": {"L": 1.0}, "FR": {"R": 1.0}, "FC": {"L": _G, "R": _G}, "LFE": {},
+           "BL": {"L": _G}, "BR": {"R": _G}, "SL": {"L": _G}, "SR": {"R": _G}, "BC": {"L": 0.5, "R": 0.5},
+           "FLC": {"L": 1.0}, "FRC": {"R": 1.0}, "TFL": {"L": _G}, "TFR": {"R": _G}, "TBL": {"L": _G * _G},
+           "TBR": {"R": _G * _G}, "TFC": {"L": 0.5, "R": 0.5}, "TC": {"L": 0.5, "R": 0.5}, "TBC": {"L": _G * 0.5, "R": _G * 0.5}}
+FOLD_51 = {"FL": {"L": 1.0}, "FR": {"R": 1.0}, "FC": {"C": 1.0}, "LFE": {"LFE": 1.0},
+           "BL": {"Ls": _G}, "BR": {"Rs": _G}, "SL": {"Ls": _G}, "SR": {"Rs": _G}, "BC": {"Ls": 0.5, "Rs": 0.5},
+           "FLC": {"L": _G, "C": _G}, "FRC": {"R": _G, "C": _G}, "TFL": {"L": _G}, "TFR": {"R": _G},
+           "TBL": {"Ls": _G}, "TBR": {"Rs": _G}, "TFC": {"C": _G}, "TC": {"Ls": 0.5, "Rs": 0.5}, "TBC": {"Ls": 0.5, "Rs": 0.5}}
+
+
+def _fold(x, names, table, outs):
+    M = np.zeros((len(outs), len(names)))
+    for j, n in enumerate(names):
+        for o, g in table[n].items():
+            M[outs.index(o), j] = g
+    return np.asarray(x, float) @ M.T
+
+
+def adapt_channels(x, nout):
+    """(frames, nin) -> ((frames, nout), note). Declared mappings:
+    1 -> 2: dual mono L = R (a degenerate stereo field, S = 0; no independent L/R information is created);
+    1 -> N > 2: dual mono in the front pair FL = FR, every other channel digital silence;
+    2 -> N > 2: L/R into FL/FR, every other channel digital silence (nothing is upmixed);
+    6/8/12 -> 2: ITU-R BS.775 fold-down (LFE dropped), WAVE default channel order assumed;
+    8/12 -> 6: fold-down to 5.1 with the same table family;
+    N -> M otherwise: channels shared by both default layouts are copied, the rest of the source is folded to the
+    front pair with the 2.0 table, missing channels are digital silence; unknown layouts keep the first min(N, M)
+    channels and silence the rest."""
+    x = np.asarray(x)
+    nin = x.shape[1]
+    n = len(x)
+    if nin == nout:
+        return x, None
+    if nout == 1:
+        return x.mean(axis=1, keepdims=True), "mono mixdown (mean of %d channels)" % nin
+    if nin == 1 and nout == 2:
+        return np.repeat(x, 2, axis=1), "dual mono from the mono input (L = R; S = 0; no independent L/R information is created)"
+    if nin == 1:
+        y = np.zeros((n, nout), x.dtype)
+        y[:, 0] = y[:, 1] = x[:, 0]
+        return y, "mono input as dual mono in the front pair (FL = FR) of a %d-channel bed, other channels digital silence" % nout
+    if nin == 2 and nout > 2:
+        y = np.zeros((n, nout), x.dtype)
+        y[:, :2] = x
+        return y, "stereo input in the front pair (FL/FR) of a %d-channel bed, other channels digital silence (no upmix)" % nout
+    src, dst = CH_ORDER.get(nin), CH_ORDER.get(nout)
+    if src and nout == 2:
+        return _fold(x, src, FOLD_20, ["L", "R"]).astype(x.dtype), \
+            "%d-channel input folded down to stereo (ITU-R BS.775 table, LFE dropped, WAVE default order)" % nin
+    if src and nout == 6 and nin > 6:
+        return _fold(x, src, FOLD_51, ["L", "R", "C", "LFE", "Ls", "Rs"]).astype(x.dtype), \
+            "%d-channel input folded down to 5.1 (BS.775-family table, WAVE default order)" % nin
+    if src and dst:
+        y = np.zeros((n, nout), x.dtype)
+        rest = []
+        for j, c in enumerate(src):
+            if c in dst:
+                y[:, dst.index(c)] += x[:, j]
+            else:
+                rest.append(c)
+                for o, g in FOLD_20[c].items():
+                    y[:, 0 if o == "L" else 1] += g * x[:, j]
+        return y, ("%d-channel input mapped to the %d-channel default layout (shared channels copied%s; missing channels "
+                   "digital silence)" % (nin, nout, ", %s folded to the front pair" % "/".join(rest) if rest else ""))
+    y = np.zeros((n, nout), x.dtype)
+    k = min(nin, nout)
+    y[:, :k] = x[:, :k]
+    return y, "unknown layout: first %d of %d input channels kept, other channels digital silence" % (k, nin)
+
 
 SR_NAMES = {"sr", "fs", "rate", "sample_rate", "samplerate", "sampling_rate", "sample_rate_hz", "sr_hz", "fs_hz",
             "fs_out", "sr_out", "target_sr", "source_rate", "rate_hz"}
 SR_VALUES = {8000, 11025, 16000, 22050, 24000, 32000, 44100, 48000, 88200, 96000, 176400, 192000}
 NOT_SR = {"n", "size", "length", "nfft", "n_fft", "hop", "win", "window", "count", "frames", "seed", "limit",
           "max_frames", "samples", "n_samples", "max_samples", "budget", "max_cells", "max_states", "replicates"}
+NATCOV = bool(os.environ.get("PM214_NATCOV_DIR"))
+NATIVE_EXT = {"", ".so", ".bin", ".exe", ".out", ".elf"}
+
+# literals that are properties of the signal by their parameter name: replaced by the input's own value (214 phase 3)
+CH_NAMES = {"channels", "nch", "n_channels", "num_channels", "channel_count", "nchannels", "n_ch", "chans", "numchannels"}
+FRAME_NAMES = {"frames", "n_frames", "nframes", "num_frames", "n_samples", "num_samples", "nsamples", "frame_count",
+               "length_samples", "total_frames", "sample_count"}
+DUR_NAMES = {"seconds", "duration", "duration_s", "dur", "secs", "length_s", "duration_sec", "dur_s", "total_seconds",
+             "length_seconds"}
+MAX_PROP_SECONDS = 600.0
+
+
+def prop_literal(name, v):
+    """'channels' / 'frames' / 'seconds' when a recorded literal is a property of the signal by its parameter name."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    n = (name or "").lower()
+    if n in CH_NAMES and isinstance(v, int) and 1 <= v <= 64:
+        return "channels"
+    if n in FRAME_NAMES and isinstance(v, int) and v >= 1:
+        return "frames"
+    if n in DUR_NAMES and v > 0:
+        return "seconds"
+    return None
+
+
 AUDIO_NAMES = {"x", "y", "z", "audio", "signal", "sig", "samples", "data", "mono", "wave", "waveform", "buf", "buffer",
                "frames", "block", "mix", "src_audio", "audio_data", "pcm", "track", "input_signal", "left", "right",
                "dry", "wet", "ref", "reference", "source", "target", "stereo", "lr", "st", "master", "stem", "stems",
@@ -42,6 +147,20 @@ AUDIO_NAMES = {"x", "y", "z", "audio", "signal", "sig", "samples", "data", "mono
                "rendered", "output", "out_audio", "input_audio", "xs", "ys", "channel", "channels_data", "vocal",
                "voice", "speech", "music", "drums", "bass", "noise", "noisy", "clean"}
 AUDIO_EXT = {".wav", ".wave", ".flac", ".mp3", ".aif", ".aiff", ".ogg", ".opus", ".m4a", ".aac", ".w64", ".caf"}
+# argument names that name a file the call creates (never bound to the input)
+OUTISH = ("out", "dst", "dest", "target", "save", "write", "report", "export", "render", "result")
+
+
+def bare_audio_name(v):
+    """A relative audio file name without any folder ('a1.wav'): the tracer records such strings as literals (only
+    strings with a folder separator are recorded as paths), although the test had written that file itself."""
+    return isinstance(v, str) and 0 < len(v) <= 200 and "/" not in v and "\\" not in v and not v.startswith(".") \
+        and os.path.splitext(v)[1].lower() in AUDIO_EXT and re.fullmatch(r"[\w\-. ]+", v) is not None
+
+
+def _outish(name):
+    n = (name or "").lower()
+    return any(t in n for t in OUTISH)
 
 
 class Unbound(Exception):
@@ -104,6 +223,14 @@ class Ctx:
         self.frames, self.mono, self.in_path, self.tmp_dir, self.import_rel = frames_fn, mono_fn, in_path_fn, tmp_dir_fn, import_rel
         self.nfr, self.nch, self.wav_path, self.orig_path = nfr, nch, wav_path, orig_path
         self._conv = {}
+        self._adapt = {}
+        self.protect = None     # set by the worker: marks a file as the input (read-only for every function)
+
+    def adapted(self, nout):
+        """The input frames mapped to nout channels with a declared standard mapping (cached): (array, note)."""
+        if nout not in self._adapt:
+            self._adapt[nout] = adapt_channels(np.asarray(self.frames(), dtype=np.float64), nout)
+        return self._adapt[nout]
 
     def blob(self, sha):
         p = os.path.join(self.blobs, sha[:2], sha)
@@ -143,8 +270,20 @@ class Ctx:
                                timeout=120)
         except Exception as e:
             raise Unbound("the input could not be converted to %s (%s)" % (ext, type(e).__name__))
+        if self.protect:
+            self.protect(p)
         self._conv[key] = p
         return p
+
+    def input_copy(self, ext, dst, info=None):
+        """A private copy of the input as an audio file at dst: a function may overwrite or remove it freely, the
+        input itself (and its cached conversions) stays unchanged."""
+        import shutil
+        src = self.input_as(ext, info)
+        if os.path.lexists(dst):
+            os.remove(dst)
+        shutil.copyfile(src, dst)
+        return dst
 
     def wav_bytes_like(self, original):
         """The input encoded as WAV bytes in the sample format of the recorded WAV bytes."""
@@ -167,6 +306,72 @@ class Ctx:
             sf.write(buf, np.clip(np.asarray(self.frames(), dtype=np.float64), -1, 1), self.sr, format="WAV", subtype="PCM_16")
         return buf.getvalue(), sub
 
+
+
+def call_in_sandbox(fn, a, kw, sandbox, retries=60):
+    """Call fn; when it refuses to create a file that a previous replay step left inside the replay's own sandbox
+    (exclusive create -> FileExistsError), remove that leftover plus whatever this failed attempt itself created, and
+    call again.  The recorded call ran on a fresh folder; the leftover exists only because the replay pre-filled the
+    folder from a snapshot or an earlier step.  Only paths inside the sandbox are ever removed."""
+    import shutil
+    _qt_app()
+    root = os.path.realpath(sandbox) + os.sep
+
+    def listing():
+        out = set()
+        for d, ds, fs in os.walk(root):
+            for f in fs:
+                out.add(os.path.join(d, f))
+        return out
+    pre = listing()
+    for _ in range(retries):
+        try:
+            return fn(*a, **kw)
+        except FileExistsError as e:
+            # os.link/rename report the existing target as filename2; FileExistsError(path) raised by package code
+            # carries the path only as its argument
+            f = getattr(e, "filename2", None) or getattr(e, "filename", None)
+            if not f and len(e.args) == 1 and isinstance(e.args[0], (str, os.PathLike)):
+                f = e.args[0]
+            if not f:
+                raise
+            lf = os.path.abspath(os.fspath(f))
+            if os.path.islink(lf) and (os.path.realpath(os.path.dirname(lf)) + os.sep).startswith(root):
+                # the replay itself linked the input audio here (the path held audio when the test was traced);
+                # the function creates its own file at this path, so only the link is removed, never its target
+                os.remove(lf)
+                pre.discard(lf)
+                continue
+            rf = os.path.realpath(lf)
+            if not rf.startswith(root):
+                raise
+            for made in sorted(listing() - pre):
+                if os.path.realpath(made).startswith(root):
+                    os.remove(made)
+            if os.path.isdir(rf) and not os.path.islink(rf):
+                shutil.rmtree(rf)
+            elif os.path.lexists(rf):
+                os.remove(rf)
+            pre.discard(rf)
+    return fn(*a, **kw)
+
+_QT = []
+
+
+def _qt_app():
+    """Qt widgets abort the process unless a QApplication exists; the package's own Qt tests create one first
+    (QApplication.instance() or QApplication([])), so the replay does the same when the code under test loaded Qt."""
+    if not _QT and "PyQt5.QtWidgets" in sys.modules:
+        W = sys.modules["PyQt5.QtWidgets"]
+        _QT.append(W.QApplication.instance() or W.QApplication([]))
+
+
+def write_restored(fp, data):
+    """Write recorded bytes; executables built by the test (ELF or #! script) get their execute bit back."""
+    with open(fp, "wb") as fh:
+        fh.write(data)
+    if data[:4] == b"\x7fELF" or data[:2] == b"#!":
+        os.chmod(fp, 0o755)
 
 def navigate(value, path):
     for step in path or []:
@@ -217,6 +422,14 @@ class Replay:
         self.memo = {}          # uid -> result (or instance)
         self.pathmap = {}       # original path -> sandbox path
         self.notes = collections.OrderedDict()
+        self.adapted = []      # declared input adaptations used by this replay (channel mapping, ...)
+        self.bare_files = []   # input copies written under relative audio file names (see bare_audio_name)
+        self.pin_map = {}      # sha256 of a recorded test audio file/bytes -> sha256 of the input copy that replaced it
+        self._json_copies = {}
+        self.input_copies = {}  # realpath -> path of every private input copy this replay wrote
+        self._restored_json = []  # [path, recorded sha256, recorded bytes, digest last written] of restored JSON files
+        self._ignore_bare = False
+        self.rebuilt = []      # package build calls re-run so native code is instrumented (PM214_NATCOV_DIR)
         self.root = None
         self.ran = []           # producer uids actually executed
         self._plan = {}
@@ -297,6 +510,14 @@ class Replay:
             if isinstance(v, (int, float)) and not isinstance(v, bool) and int(v) == v and int(v) in SR_VALUES and \
                     (name.lower() in SR_NAMES or name.lower() not in NOT_SR):
                 return "weak"
+            if prop_literal(name, v):
+                return "weak"
+            if not self._ignore_bare and bare_audio_name(v) and not _outish(name):
+                return "strong"
+            return None
+        if k == "pathstr":
+            if not self._ignore_bare and os.path.splitext(vr.get("s") or "")[1].lower() in AUDIO_EXT and not _outish(name):
+                return "strong"
             return None
         lv = None
         if k in ("list", "tuple", "set", "frozenset"):
@@ -374,6 +595,10 @@ class Replay:
                     raise Unbound("producer result has no %s (%s)" % (path, type(e).__name__))
                 self.note(name, ("recreated by %s (object holding a native handle)" if lvl == "native" else
                                  "recomputed on the input by %s" if lvl else "recomputed by %s (no input involved)") % self.recs[uid]["qualname"])
+                if lvl and k == "lit" and isinstance(vr.get("v"), str) and isinstance(v, str) and v != vr["v"]:
+                    # a digest the test computed from its audio, recomputed on the input: the recorded digest wherever
+                    # else it appears (a fixture JSON, a manifest) is the same pin and follows the recomputed one
+                    self._pin_digest(vr["v"], v)
                 return v
         if k == "lit":
             v = vr.get("v")
@@ -381,6 +606,20 @@ class Replay:
                     (name.lower() in SR_NAMES or name.lower() not in NOT_SR):
                 self.note(name, "input sample rate %d Hz" % self.ctx.sr)
                 return float(self.ctx.sr) if isinstance(v, float) else int(self.ctx.sr)
+            pk = prop_literal(name, v)
+            if pk == "channels":
+                self.note(name, "input channel count %d (recorded %s)" % (self.ctx.nch, v))
+                return int(self.ctx.nch)
+            if pk == "frames":
+                self.note(name, "input frame count %d (recorded %s)" % (self.ctx.nfr, v))
+                return int(self.ctx.nfr)
+            if pk == "seconds":
+                d = self.ctx.nfr / float(self.ctx.sr)
+                cap = d > MAX_PROP_SECONDS
+                d = min(d, MAX_PROP_SECONDS)
+                out = float(d) if isinstance(v, float) else max(1, int(round(d)))
+                self.note(name, "input duration %.3f s%s (recorded %s)" % (d, ", capped" if cap else "", v))
+                return out
             return copy.deepcopy(v)
         if k == "bigint":
             return int(vr["v"])
@@ -395,6 +634,16 @@ class Replay:
         if k == "blobstr":
             return self.ctx.blob(vr["sha"]).decode("utf-8", "surrogatepass")
         if k == "pathstr":
+            ext = os.path.splitext(vr.get("s") or "")[1].lower()
+            if not self._ignore_bare and ext in AUDIO_EXT and not _outish(name):
+                # a Path the tracer could not resolve to a recorded file (the test's temporary audio file): the input
+                # is written there (a private copy); counted as input-derived only if the call opens it for reading
+                mp = self.map_path(vr["s"], "file")
+                self._copy_in(ext, mp)
+                self.bare_files.append(mp)
+                self.note(name, "audio file path %r (not recorded by the tracer): the input (%s) written there"
+                          % (os.path.basename(vr["s"]), ext))
+                return __import__("pathlib").Path(mp)
             return __import__("pathlib").Path(vr["s"])
         if k == "path":
             p = self._path(name, vr, depth)
@@ -438,6 +687,7 @@ class Replay:
         if k == "bytes":
             if vr.get("wav") and (vr.get("sha") or vr.get("head_sha")):
                 b, sub = self.ctx.wav_bytes_like(self.ctx.blob(vr.get("sha") or vr["head_sha"]))
+                self._pin(vr.get("sha"), b)
                 self.note(name, "input encoded as WAV bytes (%s)" % sub)
                 return bytearray(b) if vr.get("cls") == "bytearray" else b
             if not vr.get("sha"):
@@ -532,14 +782,19 @@ class Replay:
                 elif b == 1:
                     v, h = conv(self.ctx.mono()[:, None]), "mono mixdown as (frames, 1)"
                 else:
-                    raise NotApplicable("argument '%s' needs %d-channel frames; the input has %d channel(s) (no channels are invented)" % (name, b, nch))
+                    y, h = self.ctx.adapted(b)
+                    v = conv(y)
+                    self.adapted.append("%s: %s" % (name, h))
             else:
                 if a == nch:
                     v, h = conv(np.ascontiguousarray(self.ctx.frames().T)), "input channels-first"
                 elif a == 1:
                     v, h = conv(self.ctx.mono()[None, :]), "mono mixdown as (1, frames)"
                 else:
-                    raise NotApplicable("argument '%s' needs %d channels (channels-first); the input has %d" % (name, a, nch))
+                    y, h = self.ctx.adapted(a)
+                    v = conv(np.ascontiguousarray(y.T))
+                    h += " (channels-first)"
+                    self.adapted.append("%s: %s" % (name, h))
         else:
             raise Unbound("argument '%s' of shape %s is not a signal" % (name, shape))
         self.note(name, how or h)
@@ -561,18 +816,26 @@ class Replay:
         kind = vr.get("kind")
         ext = vr.get("ext") or ""
         if kind == "file" and ext in AUDIO_EXT:
-            p = self.ctx.input_as(ext)
             mp = self.map_path(s, "file")
-            if not os.path.exists(mp):
+            if not os.path.exists(mp) or os.path.islink(mp):
+                # a private copy, never a link: a function that writes to this path must not reach the input. It is
+                # written in the sample format of the test's file (same samples; e.g. float64 or PCM16 WAV)
+                info = vr.get("audio") or {}
+                sub = info.get("subtype") if ext in (".wav", ".wave", ".flac", ".aif", ".aiff", ".w64", ".caf") else None
                 try:
-                    os.symlink(p, mp)
-                except OSError:
-                    import shutil
-                    shutil.copyfile(p, mp)
+                    self._copy_in(ext, mp, {"subtype": sub} if sub else None)
+                except Unbound:
+                    self._copy_in(ext, mp)
+                    sub = None
+                self._pin(vr.get("sha"), mp)
+                if sub:
+                    self.note(name + "#format", "input written as %s %s (the test file's sample format)" % (ext, sub))
             self.note(name, "input audio file (%s)" % ext)
             return mp
         if kind == "file":
             mp = self.map_path(s, "file")
+            if NATCOV and vr.get("written_by"):
+                self._rebuild_native(name, [vr], cons, depth)
             if not os.path.exists(mp):
                 if not vr.get("sha"):
                     raise Unbound("argument '%s' needs the %s file %s, which was too large to record" % (name, ext or "data", os.path.basename(s)))
@@ -583,27 +846,63 @@ class Replay:
                         j2, used = self._remap_json(j)
                         if used:
                             self.note(name, "fixture JSON with its audio paths mapped to the input")
-                        data = json.dumps(j2).encode()
+                        made = self._materialize_beside(mp, j2)
+                        if made:
+                            self.note(name + "#names", "relative audio file name(s) %s in the JSON file: the input "
+                                                       "written at each name beside it (the test had written its own "
+                                                       "file there)" % ", ".join(repr(m) for m in made[:6]))
+                            self._pin_refs_in(j2, [os.path.dirname(mp)])
+                        j2, ch = self._apply_pins(j2)
+                        if ch:
+                            self.note(name + "#pins", "digest pins in the JSON file set to the input copies")
+                        if used or ch:
+                            # rewritten only when something was mapped: the recorded bytes stay byte-exact otherwise
+                            # (a digest of the JSON file itself may be pinned elsewhere)
+                            new = json.dumps(j2).encode()
+                            if vr.get("sha"):
+                                self._pin(vr["sha"], new)    # a pin of this JSON file itself follows the rewrite
+                            data = new
                     except Exception:
                         pass
-                with open(mp, "wb") as fh:
-                    fh.write(data)
+                write_restored(mp, data)
+                if ext == ".json" and vr.get("sha"):
+                    self._track_json(mp, vr["sha"], self.ctx.blob(vr["sha"]), data)
             return mp
         if kind == "dir":
             mp = self.map_path(s, "dir")
             snap = vr.get("snap") or {}
-            for f in snap.get("files", []):
+            if NATCOV:
+                self._rebuild_native(name, [f for f in snap.get("files", [])], cons, depth)
+            # audio files first: their replacement digests are known before the folder's JSON files are restored
+            files = sorted(snap.get("files", []), key=lambda f: 0 if f.get("ext") in AUDIO_EXT else 1)
+            for f in files:
                 fp = os.path.join(mp, f["rel"])
                 os.makedirs(os.path.dirname(fp), exist_ok=True)
                 if os.path.exists(fp):
                     continue
                 if f.get("ext") in AUDIO_EXT:
-                    import shutil
-                    shutil.copyfile(self.ctx.input_as(f["ext"]), fp)
+                    info = f.get("audio") or {}
+                    sub = info.get("subtype") if f["ext"] in (".wav", ".wave", ".flac", ".aif", ".aiff", ".w64", ".caf") else None
+                    try:
+                        self._copy_in(f["ext"], fp, {"subtype": sub} if sub else None)
+                    except Unbound:
+                        self._copy_in(f["ext"], fp)
+                    self._pin(f.get("sha"), fp)
                     self.note(name, "folder with its audio files replaced by the input")
                 elif f.get("sha"):
-                    with open(fp, "wb") as fh:
-                        fh.write(self.ctx.blob(f["sha"]))
+                    data = orig = self.ctx.blob(f["sha"])
+                    if f.get("ext") == ".json" and self.pin_map:
+                        try:
+                            j2, ch = self._apply_pins(json.loads(data))
+                            if ch:
+                                data = json.dumps(j2, ensure_ascii=False, indent=1).encode()
+                                self._pin(f["sha"], data)   # a pin of this JSON file itself follows the rewrite
+                                self.note(name + "#pins", "digest pins in %s set to the input copies" % f["rel"])
+                        except ValueError:
+                            pass
+                    write_restored(fp, data)
+                    if f.get("ext") == ".json":
+                        self._track_json(fp, f["sha"], orig, data)
             return mp
         p = self.map_path(s, "new")
         # the path did not exist when the recorded call was made; a file left there by an earlier replayed call is removed
@@ -615,13 +914,44 @@ class Replay:
                 pass
         return p
 
+    def _is_elf(self, f):
+        sha = f.get("sha")
+        if not sha or (f.get("ext") or "") not in NATIVE_EXT:
+            return False
+        try:
+            with open(os.path.join(self.ctx.blobs, sha[:2], sha), "rb") as fh:
+                return fh.read(4) == b"\x7fELF"
+        except OSError:
+            return False
+
+    def _rebuild_native(self, name, files, cons, depth):
+        """Function-level native evidence (gcov) needs binaries built on this machine with the instrumented compiler
+        command: a recorded ELF file that a package call built is rebuilt by re-running that build call (its own recorded
+        arguments) instead of being restored from the trace store. On any failure the recorded binary is restored."""
+        builders = []
+        for f in files:
+            wb = f.get("written_by")
+            if wb and wb in self.recs and _before(wb, cons) and wb not in builders and self._is_elf(f):
+                builders.append(wb)
+        for wb in builders:
+            qn = self.recs[wb].get("qualname")
+            try:
+                self.run_producer(wb, depth + 1)
+                self.rebuilt.append(qn)
+                self.note(name, "native code rebuilt on this machine by %s (instrumented build, not the recorded binary)" % qn)
+            except Exception as e:      # noqa: BLE001 - fall back to the recorded binary
+                self.note(name + "#rebuild", "rebuild by %s raised %s; the recorded binary was restored" % (qn, type(e).__name__))
+
     def _remap_json(self, j):
         used = [False]
 
         def walk(o):
             if isinstance(o, str) and os.path.splitext(o)[1].lower() in AUDIO_EXT and ("/" in o or os.sep in o):
                 used[0] = True
-                return self.ctx.input_as(os.path.splitext(o)[1].lower())
+                ext = os.path.splitext(o)[1].lower()
+                if ext not in self._json_copies:
+                    self._json_copies[ext] = self._copy_in(ext, os.path.join(self.sandbox(), "json_input" + ext))
+                return self._json_copies[ext]
             if isinstance(o, str) and o in self.pathmap:
                 return self.pathmap[o]
             if isinstance(o, list):
@@ -739,15 +1069,16 @@ class Replay:
             return o, parts[-1] == "__init__", parent
         return o, False, None
 
-    def bind(self, r, depth=0, fn=None, cls=None):
+    def bind(self, r, depth=0, fn=None, cls=None, skip=()):
         self._cons.append(r["uid"])
         try:
-            return self._bind(r, depth, fn, cls)
+            return self._bind(r, depth, fn, cls, skip)
         finally:
             self._cons.pop()
 
-    def _bind(self, r, depth=0, fn=None, cls=None):
-        names = r.get("argnames") or []
+    def _bind(self, r, depth=0, fn=None, cls=None, skip=()):
+        # for __init__ the recorded 'self' is the object the call builds: a fresh instance is created, never restored
+        names = [n for n in (r.get("argnames") or []) if n not in skip]
         args = r.get("args") or {}
         vals = {}
         lens = {}
@@ -756,17 +1087,337 @@ class Replay:
             if isinstance(vr, dict) and vr.get("k") == "arr" and self._subst_array(n, vr) and vr.get("shape"):
                 lens[n] = vr["shape"]
         audio_lens = {s[0] for s in lens.values() if s} | {max(s) for s in lens.values() if len(s) == 2}
+        # relative audio names inside list/mapping arguments next to a folder argument are written first (the test wrote
+        # those files into that folder itself), so producers that read or hash them (the caller's pins) see the copies
+        self._bind_nested_names(names, args, vals, depth)
         for n in names:
+            if n in vals:
+                continue
             vr = args.get(n)
             if vr is None:
                 raise Unbound("argument '%s' was not recorded" % n)
             if vr.get("k") == "lit" and isinstance(vr.get("v"), int) and not isinstance(vr.get("v"), bool) and \
-                    vr["v"] in audio_lens and vr["v"] >= 1024 and "from" not in vr:
+                    vr["v"] in audio_lens and vr["v"] >= 1024 and "from" not in vr and n.lower() not in SR_NAMES:
+                # (a sample-rate argument is never a length, even when the test's audio was exactly one second long)
                 vals[n] = self.ctx.nfr
                 self.note(n, "input length (%d frames)" % self.ctx.nfr)
                 continue
             vals[n] = self.value(n, vr, depth)
+        self._bind_bare_names(names, args, vals)
+        self._pin_file_refs(names, vals)
+        self._repin_json()
+        if self.pin_map:
+            for n in list(vals):
+                nv, ch = self._apply_pins(vals[n])
+                if ch:
+                    vals[n] = nv
+                    self.note(n + "#pins", "sha256 pin(s) of the test's audio file set to the digest of the input copy "
+                                           "that replaced it (the caller's own pin of the file it passes)")
         return vals
+
+    def _bind_bare_names(self, names, args, vals):
+        """Relative audio file names: the test wrote that file itself (in a folder argument, or in its working folder)
+        before the call. The input is written at that name (a private copy) in the restored folder argument, or in the
+        replay's sandbox (then the argument becomes that file's full path). A sha256 argument that pins the file passed
+        is the caller's own digest of its file: it is set to the digest of the input copy."""
+        bare = [n for n in names if isinstance(args.get(n), dict) and args[n].get("k") == "lit" and "from" not in args[n]
+                and bare_audio_name(args[n].get("v")) and not _outish(n)]
+        if not bare or self._ignore_bare:
+            return
+        roots = [n for n in names if isinstance(args.get(n), dict) and args[n].get("k") == "path"
+                 and args[n].get("kind") == "dir" and isinstance(vals.get(n), (str, os.PathLike))]
+        roots.sort(key=lambda n: 0 if n.lower() in ("root", "base", "folder", "dir", "directory", "workdir") else 1)
+        written = []
+        for n in bare:
+            nm = args[n]["v"]
+            ext = os.path.splitext(nm)[1].lower()
+            if roots:
+                fp = os.path.join(os.fspath(vals[roots[0]]), nm)
+                self._copy_in(ext, fp)
+                self.note(n, "relative audio file name %r: the input (%s) written at that name in the folder "
+                             "argument '%s'" % (nm, ext, roots[0]))
+            else:
+                d = os.path.join(self.sandbox(), "bare%d" % len(self.bare_files))
+                os.makedirs(d, exist_ok=True)
+                fp = self._copy_in(ext, os.path.join(d, nm))
+                vals[n] = fp
+                self.note(n, "relative audio file name %r: the input (%s) written at that name in the replay's "
+                             "sandbox (passed with its folder)" % (nm, ext))
+            written.append(fp)
+            self.bare_files.append(fp)
+        if len(written) == 1:
+            import hashlib
+            with open(written[0], "rb") as fh:
+                h = hashlib.sha256(fh.read()).hexdigest()
+            for n in names:
+                vr = args.get(n)
+                if isinstance(vr, dict) and vr.get("k") == "lit" and isinstance(vr.get("v"), str) and \
+                        re.fullmatch("[0-9a-f]{64}", vr["v"]) and re.search("sha|digest|hash", n, re.I):
+                    vals[n] = h
+                    self.note(n, "sha256 of the input copy passed as %r (the caller's own pin of the file it passes; "
+                                 "the recorded value pinned the test's file)" % os.path.basename(written[0]))
+
+    def _bind_nested_names(self, names, args, vals, depth):
+        """Relative audio file names inside list / mapping arguments ({'path': 'mono.wav', 'sha256': ...}, a list of
+        tracks or examples) next to a folder argument: the test had written those files into that folder itself before
+        the call, and the recording kept the folder's name, not its contents. Before any other argument is computed,
+        the input is written at each such name in the restored folder (a private copy; a file the folder already holds
+        is left as it is), so a producer that reads or hashes the file (the caller's own pin) sees the copy. The
+        folder argument is computed here; the names are recorded as a declared adaptation."""
+        if self._ignore_bare:
+            return
+        dirs = [n for n in names if isinstance(args.get(n), dict) and args[n].get("k") == "path"
+                and args[n].get("kind") == "dir"]
+        if not dirs:
+            return
+        found = []
+
+        def walk(vr, d, out):
+            # out: a key on the way down names a file the call creates ({'export': {'file': 'stem.wav'}})
+            if d > 6 or not isinstance(vr, dict) or out:
+                return
+            k = vr.get("k")
+            if k == "lit" and "from" not in vr and bare_audio_name(vr.get("v")):
+                found.append(vr["v"])
+            elif k in ("list", "tuple", "set", "frozenset"):
+                for e in (vr.get("items") or [])[:256]:
+                    walk(e, d + 1, out)
+            elif k == "dict":
+                for kv in (vr.get("items") or [])[:256]:
+                    if isinstance(kv, (list, tuple)) and len(kv) == 2:
+                        kn = kv[0].get("v") if isinstance(kv[0], dict) and kv[0].get("k") == "lit" else ""
+                        walk(kv[1], d + 1, _outish(kn if isinstance(kn, str) else ""))
+        for n in names:
+            vr = args.get(n)
+            if n in dirs or _outish(n) or not isinstance(vr, dict) or \
+                    vr.get("k") not in ("list", "tuple", "set", "frozenset", "dict"):
+                continue
+            walk(vr, 0, False)
+        if not found:
+            return
+        dirs.sort(key=lambda n: 0 if n.lower() in ("root", "base", "folder", "dir", "directory", "workdir") else 1)
+        root = dirs[0]
+        if root not in vals:
+            vals[root] = self.value(root, args[root], depth)
+        rp = os.fspath(vals[root])
+        made = []
+        for nm in sorted(set(found)):
+            fp = os.path.join(rp, nm)
+            if os.path.lexists(fp):
+                continue
+            self._copy_in(os.path.splitext(nm)[1].lower(), fp)
+            self.bare_files.append(fp)
+            made.append(nm)
+        if made:
+            self.note(root + "#names", "relative audio file name(s) %s inside the arguments: the input written at each "
+                                       "name in the folder argument '%s' (the test had written its own file there)"
+                      % (", ".join(repr(m) for m in made[:6]) + (" ..." if len(made) > 6 else ""), root))
+
+    def _materialize_beside(self, mp, j):
+        """Bare audio file names inside a JSON file restored at mp (a request or manifest that names its audio files
+        relative to its own folder): the input is written at each name beside the file (a private copy), unless a file
+        is already there. Returns the names written."""
+        if self._ignore_bare:
+            return []
+        found = []
+
+        def walk(o, out, d):
+            # out: a key on the way down names a file the call creates ({'export': {'file': 'stem.wav'}})
+            if d > 8 or out:
+                return
+            if isinstance(o, str):
+                if bare_audio_name(o):
+                    found.append(o)
+            elif isinstance(o, list):
+                for e in o[:256]:
+                    walk(e, out, d + 1)
+            elif isinstance(o, dict):
+                for kk, vv in list(o.items())[:256]:
+                    walk(vv, _outish(kk) if isinstance(kk, str) else out, d + 1)
+        walk(j, False, 0)
+        made = []
+        root = os.path.dirname(mp)
+        for nm in sorted(set(found)):
+            fp = os.path.join(root, nm)
+            if os.path.lexists(fp):
+                continue
+            self._copy_in(os.path.splitext(nm)[1].lower(), fp)
+            self.bare_files.append(fp)
+            made.append(nm)
+        return made
+
+    def _copy_in(self, ext, dst, info=None):
+        """Ctx.input_copy, remembered: file references that name this copy are pinned to its digest."""
+        p = self.ctx.input_copy(ext, dst, info)
+        self.input_copies[os.path.realpath(p)] = p
+        return p
+
+    def _pin_file_refs(self, names, vals):
+        """A file reference passed as a mapping ({'path': name, 'sha256': digest} and the like) whose path names an
+        input copy written by this replay (directly, or relative to a folder argument): the digest is the caller's own
+        pin of the file it references, so the recorded digest (of the test's file) is pinned to the copy's digest."""
+        if not self.input_copies:
+            return
+        roots = [os.fspath(v) for v in vals.values() if isinstance(v, (str, os.PathLike)) and os.path.isdir(v)]
+        for n in names:
+            if n in vals:
+                self._pin_refs_in(vals[n], roots)
+
+    def _pin_refs_in(self, obj, roots):
+        """Pin digests of file references in obj (mappings whose path value names an input copy, absolute or relative to
+        one of roots) to the copy's digest."""
+        if not self.input_copies:
+            return
+
+        def target(v):
+            if not isinstance(v, (str, os.PathLike)):
+                return None
+            s = os.fspath(v)
+            if os.path.splitext(s)[1].lower() not in AUDIO_EXT:
+                return None
+            for c in ([s] if os.path.isabs(s) else [os.path.join(r, s) for r in roots]):
+                rp = os.path.realpath(c)
+                if rp in self.input_copies:
+                    return rp
+            return None
+
+        def walk(o, depth):
+            if depth > 6:
+                return
+            if isinstance(o, dict):
+                files = {target(v) for v in o.values()} - {None}
+                if len(files) == 1:
+                    fp = files.pop()
+                    for k, v in o.items():
+                        if isinstance(k, str) and isinstance(v, str) and re.search("sha|digest|hash", k, re.I):
+                            m = re.fullmatch(r"(?:sha256:)?([0-9a-fA-F]{64})", v)
+                            if m:
+                                self._pin(m.group(1).lower(), fp)
+                for v in o.values():
+                    walk(v, depth + 1)
+            elif isinstance(o, (list, tuple)):
+                for e in o[:256]:
+                    walk(e, depth + 1)
+        walk(obj, 0)
+
+    def _pin(self, old, data_or_path):
+        """Record that the test's audio (content sha256 `old`) was replaced by this input copy: a literal equal to
+        `old` anywhere in a later argument is the caller's digest pin of that file and is set to the copy's digest."""
+        if not (isinstance(old, str) and re.fullmatch("[0-9a-f]{64}", old)):
+            return
+        import hashlib
+        if isinstance(data_or_path, (bytes, bytearray)):
+            h = hashlib.sha256(bytes(data_or_path)).hexdigest()
+        else:
+            hh = hashlib.sha256()
+            with open(data_or_path, "rb") as fh:
+                for b in iter(lambda: fh.read(1 << 20), b""):
+                    hh.update(b)
+            h = hh.hexdigest()
+        self._set_pin(old, h)
+
+    def _set_pin(self, old, h):
+        """pin_map[old] = h, kept transitive (a pin whose target is `old` follows on to h)."""
+        h = self.pin_map.get(h, h)
+        if h == old:
+            return
+        for k, v in list(self.pin_map.items()):
+            if v == old:
+                self.pin_map[k] = h
+        self.pin_map[old] = h
+
+    def _pin_digest(self, old, new):
+        hx = re.compile(r"(?:sha256:)?([0-9a-fA-F]{64})")
+        a, b = hx.fullmatch(old or ""), hx.fullmatch(new or "")
+        if a and b and a.group(1).lower() != b.group(1).lower():
+            self._set_pin(a.group(1).lower(), b.group(1).lower())
+
+    def _track_json(self, fp, sha, orig, written):
+        import hashlib
+        self._restored_json.append([fp, sha, orig, hashlib.sha256(written).hexdigest()])
+
+    def _repin_json(self):
+        """JSON fixtures restored before a pin was known (the pin came from a later argument): rewritten with every
+        pin now known, as long as no replayed call has changed the file since; a pin of the JSON file itself follows."""
+        if not self._restored_json or not self.pin_map:
+            return
+        import hashlib
+        for ent in self._restored_json:
+            fp, sha, orig, last = ent
+            try:
+                with open(fp, "rb") as fh:
+                    cur = fh.read()
+            except OSError:
+                continue
+            if hashlib.sha256(cur).hexdigest() != last:
+                continue
+            try:
+                j2, ch = self._apply_pins(json.loads(orig))
+            except ValueError:
+                continue
+            if not ch:
+                continue
+            new = json.dumps(j2, ensure_ascii=False, indent=1).encode()
+            if new == cur:
+                continue
+            write_restored(fp, new)
+            ent[3] = hashlib.sha256(new).hexdigest()
+            self._set_pin(sha, ent[3])
+            self.note(os.path.basename(fp) + "#pins", "digest pins in %s set to the input copies" % os.path.basename(fp))
+
+    def _apply_pins(self, v, depth=0):
+        """v with every string equal to a remapped digest pin replaced (new containers only where something changed)."""
+        if depth > 12:
+            return v, False
+        if isinstance(v, str):
+            if v in self.pin_map:
+                return self.pin_map[v], True
+            low = v.lower()
+            if low.startswith("sha256:") and low[7:] in self.pin_map:
+                return v[:7] + self.pin_map[low[7:]], True
+            return v, False
+        if isinstance(v, (bytes, bytearray)) and len(v) == 64:
+            try:
+                t = bytes(v).decode("ascii")
+            except UnicodeDecodeError:
+                return v, False
+            if t in self.pin_map:
+                return type(v)(self.pin_map[t].encode()), True
+            return v, False
+        if isinstance(v, dict):
+            out, ch = None, False
+            for kk, vv in v.items():
+                nv, c = self._apply_pins(vv, depth + 1)
+                if c:
+                    if out is None:
+                        out = copy.copy(v)
+                    out[kk] = nv
+                    ch = True
+            return (out if ch else v), ch
+        if isinstance(v, (list, tuple)):
+            items, ch = [], False
+            for e in v:
+                nv, c = self._apply_pins(e, depth + 1)
+                items.append(nv)
+                ch = ch or c
+            if not ch:
+                return v, False
+            if isinstance(v, tuple):
+                try:
+                    return type(v)(items), True
+                except TypeError:
+                    return tuple(items), True
+            return items, True
+        return v, False
+
+    def plan_without_bare(self, uid):
+        """The input level of a call when relative audio file names are not counted (used when the call never opened
+        the input copy written under such a name)."""
+        saved, self._plan, self._ignore_bare = self._plan, {}, True
+        try:
+            return self.plan_call(uid)
+        finally:
+            self._plan, self._ignore_bare = saved, False
 
     def run_producer(self, uid, depth=0):
         if uid in self.memo:
@@ -786,24 +1437,24 @@ class Replay:
         if r.get("generator"):
             raise Unbound("producer %s is a generator" % r["qualname"])
         fn, is_init, cls = self.function_of(r, depth)
-        vals = self.bind(r, depth, fn, cls)
+        vals = self.bind(r, depth, fn, cls, ("self",) if is_init else ())
         names = list(r.get("argnames") or [])
         try:
             if is_init:
                 inst = cls.__new__(cls)
                 rest = [n for n in names if n != "self"]
                 a, kw = _sig_bind(cls.__init__, rest, vals)
-                cls.__init__(inst, *a, **kw)
+                call_in_sandbox(cls.__init__, (inst,) + tuple(a), kw, self.sandbox())
                 res = inst
             elif names and names[0] == "self" and cls is not None:
                 obj = vals["self"]
                 bound = getattr(obj, r["qualname"].split(".")[-1])
                 a, kw = _sig_bind(bound, names[1:], vals)
-                out = bound(*a, **kw)
+                out = call_in_sandbox(bound, a, kw, self.sandbox())
                 res = _SelfOrResult(obj, out)
             else:
                 a, kw = _sig_bind(fn, names, vals)
-                res = fn(*a, **kw)
+                res = call_in_sandbox(fn, a, kw, self.sandbox())
         except (Unbound, NotApplicable):
             raise
         except BaseException as e:
@@ -818,7 +1469,7 @@ class Replay:
         """(callable, args, kwargs) for the target record, after the whole provenance chain ran."""
         r = self.recs[uid]
         fn, is_init, cls = self.function_of(r)
-        vals = self.bind(r, 0, fn, cls)
+        vals = self.bind(r, 0, fn, cls, ("self",) if is_init else ())
         names = list(r.get("argnames") or [])
         if is_init:
             rest = [n for n in names if n != "self"]

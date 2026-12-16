@@ -5,6 +5,7 @@ Usage (inside an X display, e.g. xvfb-run -a): run_reaper_hosts.py PKG_COPY REAP
 The pins each path demands (tree digest, executable digest, exact version, request digests) are computed from the
 package's own functions and the installation; nothing in the package is changed. Each step's result (or the
 exception) is written to OUT_JSON. Use with natcov (PM214_NATCOV_DIR) to record ReaScript function entries."""
+import shutil
 import json
 import os
 import sys
@@ -106,7 +107,7 @@ def project194_step():
     return dict(plan_status=report.get("status"), result=brief(r), files=len(f))
 
 
-def operator_reaper(script, wait_for, timeout=240):
+def operator_reaper(script, wait_for, timeout=240, plugin_dir=None, baseline=None):
     """The operator step the package leaves to a person: a private copy of the installation (the original tree is
     never written), a fresh reaper.ini with no plug-in paths and dummy audio, HOME in the temporary folder, and the
     package's script as the -new argument. Waits for REAPER to quit or for the expected output files."""
@@ -119,8 +120,11 @@ def operator_reaper(script, wait_for, timeout=240):
         shutil.copytree(home, app, symlinks=True)
         empty = Path(d) / "empty"
         empty.mkdir()
-        (app / "reaper.ini").write_text("[REAPER]\n" + "".join("%s=%s\n" % (k, empty) for k in (
-            "vstpath", "vstpath64", "clap_path_linux-x86_64", "lv2path")) + "linux_audio_mode=3\nrenderbsnew=128\n")
+        paths = {k: empty for k in ("vstpath", "vstpath64", "clap_path_linux-x86_64", "lv2path")}
+        if plugin_dir:      # only the package's own freshly built plug-in folder, never system plug-ins
+            paths["vstpath"] = paths["vstpath64"] = plugin_dir
+        (app / "reaper.ini").write_text("[REAPER]\n" + "".join("%s=%s\n" % kv for kv in paths.items())
+                                        + "linux_audio_mode=3\nrenderbsnew=128\n")
         env = {"HOME": d, "PATH": "/usr/bin:/bin", "DISPLAY": os.environ.get("DISPLAY", ""),
                "XAUTHORITY": os.environ.get("XAUTHORITY", ""), "LANG": "C.UTF-8"}
         argv = [str(app / "reaper"), "-newinst", "-nosplash", "-cfgfile", str(app / "reaper.ini"), "-new", str(script)]
@@ -132,11 +136,26 @@ def operator_reaper(script, wait_for, timeout=240):
             if p.poll() is not None:
                 quit_by_itself = True
                 break
-            if all((Path(script).parent / w).exists() for w in wait_for):
+            if all((Path(script).parent / w).exists() and (not baseline or w not in baseline or
+                                                          lab.sha((Path(script).parent / w).read_bytes()) != baseline[w])
+                   for w in wait_for):
                 seen_at = seen_at or time.time()
                 if time.time() - seen_at > 5:
                     break
             time.sleep(0.2)
+        diag = None
+        if p.poll() is None and os.environ.get("PM214_REAPER_DIAG"):
+            # operator view at the moment of giving up: visible window titles and a screenshot of the X display
+            try:
+                ids = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "."], capture_output=True,
+                                     text=True, timeout=10).stdout.split()
+                diag = {"windows": [subprocess.run(["xdotool", "getwindowname", i], capture_output=True, text=True,
+                                                   timeout=5).stdout.strip() for i in ids]}
+                shot = os.path.join(os.environ["PM214_REAPER_DIAG"], "%s_%d.png" % (Path(script).stem, int(t0)))
+                subprocess.run(["import", "-window", "root", shot], timeout=20)
+                diag["screenshot"] = shot
+            except Exception as e:   # noqa: BLE001
+                diag = {"error": repr(e)}
         if p.poll() is None:
             os.killpg(p.pid, signal.SIGTERM)
             try:
@@ -145,7 +164,7 @@ def operator_reaper(script, wait_for, timeout=240):
                 os.killpg(p.pid, signal.SIGKILL)
                 p.wait()
         return dict(seconds=round(time.time() - t0, 1), quit_by_itself=quit_by_itself, returncode=p.returncode,
-                    outputs={w: (Path(script).parent / w).exists() for w in wait_for})
+                    outputs={w: (Path(script).parent / w).exists() for w in wait_for}, diagnostics=diag)
 
 
 def host204_step():
@@ -159,15 +178,34 @@ def host204_step():
     return out
 
 
+FX_FILE = os.path.join(os.environ.get("TMPDIR", "/tmp"), "pm214_fx_answer.txt")
+
+
 def host190_step():
+    """host190 asks the operator for an installed effect. The effect offered is the package's own VST3
+    (qa/finish212 focus212.compile_native: 'PM Focus 212' by 'Precision Music', built here from the package sources,
+    no third-party plug-in); REAPER sees only that folder."""
     import host190
     import tempfile
+    import focus212
     with tempfile.TemporaryDirectory(prefix="pm214-h190-") as d:
+        build = Path(d) / "build"
+        build.mkdir()
+        lv2, vst, info = focus212.compile_native(build)
+        plugins = Path(d) / "plugins"
+        plugins.mkdir()
+        shutil.copytree(build / focus212.VST, plugins / focus212.VST)
+        fx = "VST3: PM Focus 212 (Precision Music)"
+        Path(FX_FILE).write_text(fx)
         kit = Path(d) / "kit"
         r = host190.prepare(str(kit))
-        op = operator_reaper(kit / "run.lua", ["receipt.txt"])
+        try:
+            op = operator_reaper(kit / "run.lua", ["receipt.txt"], timeout=90, plugin_dir=str(plugins))
+        finally:
+            os.remove(FX_FILE)
         rep = host190.inspect(str(kit), r["contract_sha256"])
-    return dict(prepare=r.get("status"), operator=op, inspect=brief(rep))
+        built = {k: v for k, v in info["modules"].items() if k.endswith(".so")}
+    return dict(prepare=r.get("status"), effect=fx, plugin_modules=built, operator=op, inspect=brief(rep))
 
 
 def daw191_step():
@@ -192,11 +230,13 @@ def daw212_step():
         rep = daw212.stage(None, dict(demo=True), str(kit))
         luas = sorted(p.name for p in kit.glob("*.lua"))
         placeholders = {}
-        for n in ("trace.tsv", "dry.wav", "X.wav", "repeat.wav"):   # demo kit ships stand-ins: REAPER must rewrite them
+        for n in ("trace.tsv", "dry.wav", "X.wav", "repeat.wav"):
+            # the kit ships per-job reservation files ("PM212/<nonce>/<name>"): the script opens them r+b and overwrites
+            # them in place, so they stay; the driver waits until REAPER has rewritten every one of them
             if (kit / n).exists():
                 placeholders[n] = lab.sha((kit / n).read_bytes())
-                (kit / n).unlink()
-        op = operator_reaper(kit / luas[0], ["trace.tsv", "dry.wav", "X.wav", "repeat.wav"]) if luas else None
+        op = operator_reaper(kit / luas[0], ["trace.tsv", "dry.wav", "X.wav", "repeat.wav"],
+                             timeout=int(os.environ.get("PM214_D212_TIMEOUT", "240")), baseline=placeholders) if luas else None
         after = sorted(p.name for p in kit.iterdir())
         rewritten = {n: (kit / n).exists() and lab.sha((kit / n).read_bytes()) != h for n, h in placeholders.items()}
         ins = daw212.inspect(str(kit), rep["plan_sha256"])
@@ -205,6 +245,7 @@ def daw212_step():
 
 res = {"reaper_root": str(home), "tree_sha256": TREE, "image_sha256": IMAGE, "version": VERSION, "steps": {}}
 helper = None
+os.environ["PM214_FX_FILE"] = FX_FILE
 if os.environ.get("DISPLAY"):   # the operator's answer to REAPER's first-run question (see answer_first_run.sh)
     import subprocess
     helper = subprocess.Popen(["sh", os.path.join(os.path.dirname(os.path.abspath(__file__)), "answer_first_run.sh"),

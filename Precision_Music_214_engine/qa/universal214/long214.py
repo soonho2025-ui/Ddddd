@@ -318,8 +318,34 @@ def segment_records(src, ch, sr, start, frames, info, layout_override=None):
 _QA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def _seg_cli(job_file):
-    """Worker process entry: run the segment jobs listed in `job_file` (each writes its own result file)."""
+def _exit_with_parent(ppid, interval=1.0):
+    """Stop this segment worker as soon as the run that started it is gone (a parent killed from outside cannot stop
+    its workers, which would otherwise compute on as orphans). Same watch as legacy_worker._exit_with_parent: a daemon
+    thread that blocks every signal polls the parent once a second; a segment result is written to a temporary file
+    and renamed, so ending mid-segment leaves no partial result for --resume to read."""
+    import signal
+    import threading
+
+    def watch():
+        while os.getppid() == ppid:
+            time.sleep(interval)
+        os._exit(70)
+
+    old_mask = signal.pthread_sigmask(signal.SIG_BLOCK, signal.valid_signals())
+    old_stack = threading.stack_size(256 * 1024)
+    try:
+        t = threading.Thread(target=watch, name="pm214-parent-watch", daemon=True)
+        t.start()
+    finally:
+        threading.stack_size(old_stack)
+        signal.pthread_sigmask(signal.SIG_SETMASK, old_mask)
+    return t
+
+
+def _seg_cli(job_file, parent=None):
+    """Worker process entry: run the segment jobs listed in `job_file` (each writes its own result file); the worker
+    ends with the run that started it (`parent`, that run's process id)."""
+    _exit_with_parent(parent or os.getppid())
     with open(job_file) as fh:
         jobs = json.load(fh)
     for j in jobs:
@@ -340,7 +366,8 @@ def run_segment_jobs(jobs, workers):
             jf = os.path.join(os.path.dirname(todo[0][6]), "jobs_%02d.json" % i)
             with open(jf, "w") as fh:
                 json.dump([list(j) for j in todo[i::w]], fh)
-            code = ("import sys; sys.path.insert(0, %r); from universal214 import long214; long214._seg_cli(%r)" % (_QA, jf))
+            code = ("import sys; sys.path.insert(0, %r); from universal214 import long214; long214._seg_cli(%r, %d)"
+                    % (_QA, jf, os.getpid()))
             procs.append(subprocess.Popen([sys.executable, "-I", "-c", code], stdout=subprocess.DEVNULL,
                                           stderr=subprocess.PIPE, text=True))
         for p in procs:
@@ -1141,13 +1168,25 @@ def legacy_segments(job, src, ch, bounds, lwork, rows, contracts_path, v5_path, 
                 import shutil
                 for sub in ("pkg", "outputs", "tmp"):
                     shutil.rmtree(os.path.join(wd, "run", sub), ignore_errors=True)
-            return {"records": recs, "summary": {kk: vv for kk, vv in summ.items() if isinstance(vv, (int, float, str, dict, list))},
-                    "start_s": s0 / job.sr, "seconds_of_audio": f / job.sr}
+            seg_summ = {kk: vv for kk, vv in summ.items() if isinstance(vv, (int, float, str, dict, list))}
+            # the segment's own summary next to its run (input integrity, page and command-line runs), as for a
+            # normal input's ledger
+            with open(os.path.join(wd, "legacy_summary.json"), "w") as fh:
+                json.dump(dict(seg_summ, segment=k, start_s=s0 / job.sr, seconds_of_audio=f / job.sr), fh, indent=1,
+                          default=str)
+            return {"records": recs, "summary": seg_summ, "start_s": s0 / job.sr, "seconds_of_audio": f / job.sr}
         per.append((k, job.step(name, one)))
     recs = _agg_legacy([(k, r["records"]) for k, r in per])
     total_s = sum(f for _, f in bounds) / job.sr
     cov = sum(r["seconds_of_audio"] for _, r in per)
     summ = LB.summarize(recs)
+    # every segment's input-copy integrity (the input itself is never changed by a legacy function), keyed by segment
+    integ = {}
+    for k, r in per:
+        for fn, v in ((r.get("summary") or {}).get("input_integrity") or {}).items():
+            integ["seg_%05d:%s" % (k, fn)] = v
+    if integ:
+        summ["input_integrity"] = integ
     summ.update(segments_run=[k for k, _ in per], segments_total=len(bounds), audio_covered_s=round(cov, 3),
                 audio_total_s=round(total_s, 3), selection=which,
                 note="legacy functions take a whole signal in memory: in long mode each chosen analysis segment is one "

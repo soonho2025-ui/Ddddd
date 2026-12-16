@@ -85,9 +85,20 @@ def main(pkg, ledger, hook, outcomes, analysis, out, sessions_path=None):
             unmapped += 1
             continue
         if rp.startswith("REAPER "):
-            chk = sessions.get(sid, {}).get("check", "passed")
+            chk = sessions.get(sid, {}).get("check", "passed" if not sessions else "unlabeled session (no package check recorded)")
             rp = rp if chk == "passed" else "REJECTED " + rp + " (" + sessions.get(sid, {}).get("step", "?") + ": " + chk + ")"
         seen.setdefault(hit["technology_id"], set()).add(rp)
+    # scripts that REAPER ran but whose every session was rejected (functions not entered there were not reached)
+    file_rejected, file_ok = {}, set()
+    for tid0, ss in seen.items():
+        f0 = next((r["original_source_file"] for r in rows if r["technology_id"] == tid0), None)
+        for x in ss:
+            if x.startswith("REJECTED "):
+                file_rejected.setdefault(f0, set()).add(x[len("REJECTED "):])
+            elif x.startswith("REAPER "):
+                file_ok.add(f0)
+    for f0 in file_ok:
+        file_rejected.pop(f0, None)
     callers = {}
     for a in an.values():
         for c in a.get("calls_local", []):
@@ -117,6 +128,9 @@ def main(pkg, ledger, hook, outcomes, analysis, out, sessions_path=None):
         elif s:
             st, why = "UNVERIFIED", "ran only against a simulated `reaper` table written by the package's own tests; " \
                                     "no REAPER session run here entered it"
+        elif need and file_rejected.get(r["original_source_file"]):
+            st, why = "BLOCKED", "not reached: this script did run inside REAPER, but every session stopped before entering " \
+                                 "this function: " + "; ".join(sorted(file_rejected[r["original_source_file"]]))
         elif need:
             st, why = "BLOCKED", "needs REAPER's ReaScript host (calls the REAPER API%s); not entered in any REAPER session run here" % (
                 "" if a.get("direct_reaper") else " through " + ", ".join(c for c in a.get("calls_local", [])))

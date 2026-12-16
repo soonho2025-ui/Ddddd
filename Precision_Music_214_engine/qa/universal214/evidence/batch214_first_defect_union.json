@@ -1,0 +1,635 @@
+{
+ "inputs": 14,
+ "technologies": 6322,
+ "union_really_ran": 2503,
+ "union_best_status_counts": {
+  "NOT_APPLICABLE": 1624,
+  "UNSUPPORTED": 1788,
+  "EXECUTED": 1114,
+  "ANALYSIS_ONLY": 1389,
+  "FAILED": 284,
+  "BLOCKED": 2,
+  "UNVERIFIED": 121
+ },
+ "union_ran_by_best_tier": {
+  "input_strong": 1582,
+  "input_transitive": 737,
+  "input_native": 72,
+  "input_weak": 112,
+  "input_independent": 0
+ },
+ "union_ran_input_derived": 2503,
+ "union_ran_on_input_samples": 2391,
+ "unexplained_records": {},
+ "unexplained_total": 0,
+ "per_input": [
+  {
+   "input": "drums_bpm_tone",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 2128,
+    "UNSUPPORTED": 1879,
+    "EXECUTED": 819,
+    "ANALYSIS_ONLY": 1122,
+    "FAILED": 260,
+    "BLOCKED": 2,
+    "UNVERIFIED": 112
+   },
+   "really_ran": 1941,
+   "ran_by_tier": {
+    "input_strong": 1121,
+    "input_transitive": 671,
+    "input_native": 38,
+    "input_weak": 111,
+    "input_independent": 0
+   },
+   "ran_input_derived": 1941,
+   "ran_on_input_samples": 1830,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1228.3,
+   "record_files": 1
+  },
+  {
+   "input": "drums_protect",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 2129,
+    "UNSUPPORTED": 1879,
+    "EXECUTED": 821,
+    "ANALYSIS_ONLY": 1119,
+    "FAILED": 260,
+    "BLOCKED": 2,
+    "UNVERIFIED": 112
+   },
+   "really_ran": 1940,
+   "ran_by_tier": {
+    "input_strong": 1121,
+    "input_transitive": 673,
+    "input_native": 38,
+    "input_weak": 108,
+    "input_independent": 0
+   },
+   "ran_input_derived": 1940,
+   "ran_on_input_samples": 1832,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1238.3,
+   "record_files": 1
+  },
+  {
+   "input": "environmental",
+   "audio_type": "environmental",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 2104,
+    "UNSUPPORTED": 1878,
+    "ANALYSIS_ONLY": 1151,
+    "EXECUTED": 823,
+    "FAILED": 252,
+    "BLOCKED": 2,
+    "UNVERIFIED": 112
+   },
+   "really_ran": 1974,
+   "ran_by_tier": {
+    "input_strong": 1154,
+    "input_transitive": 673,
+    "input_native": 38,
+    "input_weak": 109,
+    "input_independent": 0
+   },
+   "ran_input_derived": 1974,
+   "ran_on_input_samples": 1865,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1444.7,
+   "record_files": 1
+  },
+  {
+   "input": "hires96",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 2100,
+    "UNSUPPORTED": 1880,
+    "ANALYSIS_ONLY": 1145,
+    "EXECUTED": 833,
+    "FAILED": 250,
+    "BLOCKED": 2,
+    "UNVERIFIED": 112
+   },
+   "really_ran": 1978,
+   "ran_by_tier": {
+    "input_strong": 1154,
+    "input_transitive": 687,
+    "input_native": 38,
+    "input_weak": 99,
+    "input_independent": 0
+   },
+   "ran_input_derived": 1978,
+   "ran_on_input_samples": 1879,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1233.4,
+   "record_files": 1
+  },
+  {
+   "input": "mono_pitch",
+   "audio_type": "monophonic_pitched",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 2102,
+    "UNSUPPORTED": 1878,
+    "ANALYSIS_ONLY": 1148,
+    "EXECUTED": 828,
+    "FAILED": 253,
+    "UNVERIFIED": 112,
+    "BLOCKED": 1
+   },
+   "really_ran": 1976,
+   "ran_by_tier": {
+    "input_strong": 1157,
+    "input_transitive": 676,
+    "input_native": 38,
+    "input_weak": 105,
+    "input_independent": 0
+   },
+   "ran_input_derived": 1976,
+   "ran_on_input_samples": 1871,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1128.9,
+   "record_files": 1
+  },
+  {
+   "input": "nodrums_bpm",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 2129,
+    "UNSUPPORTED": 1881,
+    "EXECUTED": 817,
+    "ANALYSIS_ONLY": 1118,
+    "FAILED": 263,
+    "BLOCKED": 2,
+    "UNVERIFIED": 112
+   },
+   "really_ran": 1935,
+   "ran_by_tier": {
+    "input_strong": 1121,
+    "input_transitive": 669,
+    "input_native": 38,
+    "input_weak": 107,
+    "input_independent": 0
+   },
+   "ran_input_derived": 1935,
+   "ran_on_input_samples": 1828,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1227.4,
+   "record_files": 1
+  },
+  {
+   "input": "noisy_mp3",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 2093,
+    "UNSUPPORTED": 1875,
+    "ANALYSIS_ONLY": 1159,
+    "EXECUTED": 835,
+    "FAILED": 246,
+    "BLOCKED": 2,
+    "UNVERIFIED": 112
+   },
+   "really_ran": 1994,
+   "ran_by_tier": {
+    "input_strong": 1163,
+    "input_transitive": 686,
+    "input_native": 38,
+    "input_weak": 107,
+    "input_independent": 0
+   },
+   "ran_input_derived": 1994,
+   "ran_on_input_samples": 1887,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1242.7,
+   "record_files": 1
+  },
+  {
+   "input": "percussion",
+   "audio_type": "percussion",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 2134,
+    "UNSUPPORTED": 1883,
+    "EXECUTED": 816,
+    "ANALYSIS_ONLY": 1114,
+    "FAILED": 261,
+    "BLOCKED": 2,
+    "UNVERIFIED": 112
+   },
+   "really_ran": 1930,
+   "ran_by_tier": {
+    "input_strong": 1116,
+    "input_transitive": 668,
+    "input_native": 38,
+    "input_weak": 108,
+    "input_independent": 0
+   },
+   "ran_input_derived": 1930,
+   "ran_on_input_samples": 1822,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1174.4,
+   "record_files": 1
+  },
+  {
+   "input": "speech_denoise",
+   "audio_type": "speech",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 2101,
+    "UNSUPPORTED": 1898,
+    "ANALYSIS_ONLY": 1147,
+    "EXECUTED": 808,
+    "FAILED": 249,
+    "UNVERIFIED": 118,
+    "BLOCKED": 1
+   },
+   "really_ran": 1955,
+   "ran_by_tier": {
+    "input_strong": 1156,
+    "input_transitive": 661,
+    "input_native": 25,
+    "input_weak": 113,
+    "input_independent": 0
+   },
+   "ran_input_derived": 1955,
+   "ran_on_input_samples": 1842,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1109.5,
+   "record_files": 1
+  },
+  {
+   "input": "stems",
+   "audio_type": "multistem",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 2204,
+    "UNSUPPORTED": 1909,
+    "ANALYSIS_ONLY": 1058,
+    "EXECUTED": 749,
+    "FAILED": 288,
+    "BLOCKED": 2,
+    "UNVERIFIED": 112
+   },
+   "really_ran": 1807,
+   "ran_by_tier": {
+    "input_strong": 1028,
+    "input_transitive": 622,
+    "input_native": 38,
+    "input_weak": 119,
+    "input_independent": 0
+   },
+   "ran_input_derived": 1807,
+   "ran_on_input_samples": 1688,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1227.9,
+   "record_files": 1
+  },
+  {
+   "input": "stereo_music",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 1612,
+    "UNSUPPORTED": 1903,
+    "ANALYSIS_ONLY": 1436,
+    "EXECUTED": 940,
+    "FAILED": 308,
+    "BLOCKED": 2,
+    "UNVERIFIED": 121
+   },
+   "really_ran": 2376,
+   "ran_by_tier": {
+    "input_strong": 1497,
+    "input_transitive": 698,
+    "input_native": 72,
+    "input_weak": 109,
+    "input_independent": 0
+   },
+   "ran_input_derived": 2376,
+   "ran_on_input_samples": 2267,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1070.5,
+   "record_files": 1
+  },
+  {
+   "input": "surround51",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 2063,
+    "UNSUPPORTED": 1874,
+    "ANALYSIS_ONLY": 1181,
+    "EXECUTED": 847,
+    "FAILED": 243,
+    "BLOCKED": 2,
+    "UNVERIFIED": 112
+   },
+   "really_ran": 2028,
+   "ran_by_tier": {
+    "input_strong": 1190,
+    "input_transitive": 684,
+    "input_native": 38,
+    "input_weak": 116,
+    "input_independent": 0
+   },
+   "ran_input_derived": 2028,
+   "ran_on_input_samples": 1912,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1277.2,
+   "record_files": 1
+  },
+  {
+   "input": "surround714",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 2064,
+    "UNSUPPORTED": 1874,
+    "ANALYSIS_ONLY": 1180,
+    "EXECUTED": 848,
+    "FAILED": 242,
+    "BLOCKED": 2,
+    "UNVERIFIED": 112
+   },
+   "really_ran": 2028,
+   "ran_by_tier": {
+    "input_strong": 1189,
+    "input_transitive": 688,
+    "input_native": 38,
+    "input_weak": 113,
+    "input_independent": 0
+   },
+   "ran_input_derived": 2028,
+   "ran_on_input_samples": 1915,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1108.0,
+   "record_files": 1
+  },
+  {
+   "input": "vocal",
+   "audio_type": "vocal",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "NOT_APPLICABLE": 2090,
+    "UNSUPPORTED": 1879,
+    "ANALYSIS_ONLY": 1147,
+    "EXECUTED": 837,
+    "FAILED": 255,
+    "BLOCKED": 2,
+    "UNVERIFIED": 112
+   },
+   "really_ran": 1984,
+   "ran_by_tier": {
+    "input_strong": 1163,
+    "input_transitive": 679,
+    "input_native": 38,
+    "input_weak": 104,
+    "input_independent": 0
+   },
+   "ran_input_derived": 1984,
+   "ran_on_input_samples": 1880,
+   "ran_with_declared_adaptation": 0,
+   "input_integrity": null,
+   "seconds": 1092.2,
+   "record_files": 1
+  }
+ ],
+ "top_unsupported_reasons": [
+  [
+   "js source: no Python caller built or ran it for this input, and no invocation contract binds it to audio direc",
+   160
+  ],
+  [
+   "cpp source: no Python caller built or ran it for this input, and no invocation contract binds it to audio dire",
+   159
+  ],
+  [
+   "nested function: no test call observed, and its enclosing function did not run it on this input",
+   147
+  ],
+  [
+   "instance of Result could not be constructed: required parameter(s) stream, descriptions, verbosity: no test ca",
+   97
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (bytes) was recorded as a hash only (storage budget); replay of mN.N.N: argumen",
+   93
+  ],
+  [
+   "the traced call carries test-specific consistency values that the test computed itself (not by a package call)",
+   62
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (bytes) was recorded as a hash only (recomputed through its producer); replay o",
+   52
+  ],
+  [
+   "binding by parameter names was rejected by the function (ValueError); no test-observed contract exists",
+   30
+  ],
+  [
+   "replay of mN.N.N: producer measure failed on this input (ValueError: N kHz required); replay of mN.N.N: produc",
+   29
+  ],
+  [
+   "required parameter(s) spec: no test call observed and no input-derived meaning by name",
+   26
+  ],
+  [
+   "instance of Studio could not be constructed: required parameter(s) pin, engine: no test call observed and no i",
+   21
+  ],
+  [
+   "argument 'X' needs an existing .json file not derived from the audio input",
+   15
+  ],
+  [
+   "replay of mN.N.N: producer _verify failed on this input (ValueError: input changed); replay of mN.N.N: produce",
+   14
+  ],
+  [
+   "cjs source: no Python caller built or ran it for this input, and no invocation contract binds it to audio dire",
+   14
+  ],
+  [
+   "required parameter(s) shaN: no test call observed and no input-derived meaning by name",
+   13
+  ]
+ ],
+ "top_failed_reasons": [
+  [
+   "machine-level result of this REAPER script function (not input-dependent): entered inside REAPER, but the pack",
+   40
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: input missing",
+   23
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: operands could not be broadcast ",
+   18
+  ],
+  [
+   "called with the test-observed contract bound to this input and raised ValueError",
+   8
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised KeyError: 'X'",
+   7
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: regular file and budget",
+   7
+  ],
+  [
+   "replay of mN.N.N: producer example failed on this input (FileExistsError: /home/user/work/rN/batchN/stereo_mus",
+   7
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: input changed",
+   5
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised FileNotFoundError: [Errno N] No such file or",
+   5
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (array [N, N]) was recorded as a hash only: the per-function storage budget was",
+   5
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (bytes) was recorded as a hash only (storage budget); replay of mN.N.N: argumen",
+   4
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised FileExistsError: /home/user/work/rN/batchN/d",
+   4
+  ],
+  [
+   "replay of mN.N.N: producer _decode failed on this input (ValueError: unsupported format); replay of mN.N.N: pr",
+   4
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: missing/mismatched/outside proje",
+   4
+  ],
+  [
+   "replay of mN.N.N: producer read_wav failed on this input (ValueError: input changed); replay of mN.N.N: produc",
+   3
+  ]
+ ],
+ "top_blocked_reasons": [
+  [
+   "out of memory: needed more than this worker's memory cap of N GB (RLIMIT_DATA, PMN_WORKER_MEM_GB; set by the l",
+   1
+  ],
+  [
+   "machine-level result of this REAPER script function (not input-dependent): not reached: this script did run in",
+   1
+  ]
+ ],
+ "top_unverified_reasons": [
+  [
+   "this source was built or run on this input (instrumented build) but this function's own code was not counted (",
+   121
+  ]
+ ],
+ "top_not_applicable_reasons": [
+  [
+   "takes no audio-derived input: none of its N traced call(s) receives audio, an audio file, audio bytes, a sampl",
+   956
+  ],
+  [
+   "takes no audio-derived input (the by-name binding uses no input-derived data (constants only), so it says noth",
+   139
+  ],
+  [
+   "takes no audio-derived input (the observed test binding uses no input-derived data (constants only), so it say",
+   116
+  ],
+  [
+   "argument 'X' needs N-channel frames; the input has N channel(s) (no channels are invented)",
+   90
+  ],
+  [
+   "REAPER session script function, verified on this machine (entered inside REAPER N.N/linux-xN_N (binary SHA-N e",
+   66
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (bytes) was recorded as a hash only (storage budget); replay of mN.N.N: argumen",
+   45
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (bytes) was recorded as a hash only (recomputed through its producer); replay o",
+   21
+  ],
+  [
+   "replay of mN.N.N: producer _windows failed on this input (IndexError: boolean index did not match indexed arra",
+   12
+  ],
+  [
+   "replay of mN.N.N: producer read_wav failed on this input (ValueError: input changed); replay of mN.N.N: produc",
+   11
+  ],
+  [
+   "replay of mN.N.N: producer measure failed on this input (ValueError: N kHz required); replay of mN.N.N: produc",
+   8
+  ],
+  [
+   "replay of mN.N.N: producer write failed on this input (FileExistsError: /home/user/work/rN/batchN/drums_bpm_to",
+   8
+  ],
+  [
+   "replay of mN.N.N: argument 'X' contains a _IOBase that owns a native resource (defines __del__); it is recreat",
+   6
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (bytes) was recorded as a hash only (storage budget) | N binding: takes no audi",
+   5
+  ],
+  [
+   "replay of mN.N.N: producer _load failed on this input (ValueError: input changed); replay of mN.N.N: producer ",
+   5
+  ],
+  [
+   "replay of mN.N.N: producer example failed on this input (ValueError: 합성 예시에는 빈 폴더가 필요합니다.); replay of mN.N.N: ",
+   5
+  ]
+ ]
+}

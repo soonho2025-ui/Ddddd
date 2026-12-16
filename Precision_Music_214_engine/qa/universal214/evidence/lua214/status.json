@@ -1,12 +1,11 @@
 {
  "summary": {
-  "FAILED": 34,
-  "UNVERIFIED": 2,
+  "FAILED": 40,
   "EXECUTED": 66,
-  "BLOCKED": 5
+  "BLOCKED": 1
  },
  "functions": 107,
- "unmapped_entries": 2021,
+ "unmapped_entries": 2024,
  "test_outcomes": {
   "PASS": 1484,
   "FAIL": 1,
@@ -20,9 +19,10 @@
    "line": 7,
    "function": "norm",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": false,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
    ]
@@ -33,9 +33,10 @@
    "line": 8,
    "function": "dec",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": false,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
    ]
@@ -46,9 +47,11 @@
    "line": 9,
    "function": "near",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (driver error): the driver had deleted the kit's reservation files, so the script's own assertion 'private kit file required' (reference.lua:15) stopped it (screenshot run of 2026-12-15); superseded by R28998_1); REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": false,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (driver error): the driver had deleted the kit's reservation files, so the script's own assertion 'private kit file required' (reference.lua:15) stopped it (screenshot run of 2026-12-15); superseded by R28998_1)",
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
@@ -60,9 +63,10 @@
    "line": 13,
    "function": "put",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": false,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
    ]
@@ -73,9 +77,11 @@
    "line": 14,
    "function": "opened",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (driver error): the driver had deleted the kit's reservation files, so the script's own assertion 'private kit file required' (reference.lua:15) stopped it (screenshot run of 2026-12-15); superseded by R28998_1); REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": false,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (driver error): the driver had deleted the kit's reservation files, so the script's own assertion 'private kit file required' (reference.lua:15) stopped it (screenshot run of 2026-12-15); superseded by R28998_1)",
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
@@ -87,9 +93,11 @@
    "line": 23,
    "function": "slot",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (driver error): the driver had deleted the kit's reservation files, so the script's own assertion 'private kit file required' (reference.lua:15) stopped it (screenshot run of 2026-12-15); superseded by R28998_1); REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": false,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (driver error): the driver had deleted the kit's reservation files, so the script's own assertion 'private kit file required' (reference.lua:15) stopped it (screenshot run of 2026-12-15); superseded by R28998_1)",
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
@@ -101,9 +109,10 @@
    "line": 41,
    "function": "update",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": false,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
    ]
@@ -114,9 +123,10 @@
    "line": 45,
    "function": "original",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": false,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
    ]
@@ -127,9 +137,11 @@
    "line": 64,
    "function": "active",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (driver error): the driver had deleted the kit's reservation files, so the script's own assertion 'private kit file required' (reference.lua:15) stopped it (screenshot run of 2026-12-15); superseded by R28998_1); REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (driver error): the driver had deleted the kit's reservation files, so the script's own assertion 'private kit file required' (reference.lua:15) stopped it (screenshot run of 2026-12-15); superseded by R28998_1)",
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
@@ -141,9 +153,11 @@
    "line": 70,
    "function": "empty",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (driver error): the driver had deleted the kit's reservation files, so the script's own assertion 'private kit file required' (reference.lua:15) stopped it (screenshot run of 2026-12-15); superseded by R28998_1); REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (driver error): the driver had deleted the kit's reservation files, so the script's own assertion 'private kit file required' (reference.lua:15) stopped it (screenshot run of 2026-12-15); superseded by R28998_1)",
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
@@ -155,9 +169,10 @@
    "line": 78,
    "function": "routes",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
    ]
@@ -168,9 +183,10 @@
    "line": 81,
    "function": "owned",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
    ]
@@ -181,9 +197,10 @@
    "line": 88,
    "function": "validate",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
    ]
@@ -194,9 +211,10 @@
    "line": 118,
    "function": "add",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
    ]
@@ -207,9 +225,10 @@
    "line": 160,
    "function": "clock",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
    ]
@@ -219,10 +238,11 @@
    "file": "qa/finish212/daw212.lua",
    "line": 168,
    "function": "marks",
-   "status": "UNVERIFIED",
-   "reason": "ran only against a simulated `reaper` table written by the package's own tests; no REAPER session run here entered it",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "table"
    ]
   },
@@ -232,9 +252,10 @@
    "line": 191,
    "function": "header",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": false,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
    ]
@@ -245,9 +266,10 @@
    "line": 198,
    "function": "capture",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
    ]
@@ -258,9 +280,10 @@
    "line": 247,
    "function": "transaction",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
    ]
@@ -270,10 +293,11 @@
    "file": "qa/finish212/daw212.lua",
    "line": 268,
    "function": "cleanup",
-   "status": "UNVERIFIED",
-   "reason": "ran only against a simulated `reaper` table written by the package's own tests; no REAPER session run here entered it",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "table"
    ]
   },
@@ -283,9 +307,11 @@
    "line": 293,
    "function": "main",
    "status": "FAILED",
-   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (daw212 (driver error): the driver had deleted the kit's reservation files, so the script's own assertion 'private kit file required' (reference.lua:15) stopped it (screenshot run of 2026-12-15); superseded by R28998_1); REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000); REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s); REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (driver error): the driver had deleted the kit's reservation files, so the script's own assertion 'private kit file required' (reference.lua:15) stopped it (screenshot run of 2026-12-15); superseded by R28998_1)",
+    "REJECTED REAPER 7.86/linux-x86_64 (daw212 (reservations kept): daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212 (run C): input missing: REAPER did not write trace.tsv within 240 s)",
     "REJECTED REAPER 7.86/linux-x86_64 (daw212: expected PM212 record (driver stopped REAPER early on the demo kit's placeholder outputs))",
     "table"
@@ -464,10 +490,13 @@
    "file": "skills/precision-production/scripts/host190.lua",
    "line": 5,
    "function": "read",
-   "status": "BLOCKED",
-   "reason": "entered inside REAPER, but every session that ran it stopped on something this machine does not have: REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script stopped before render (no receipt in 240 s)); REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script's own assertion 'tempo readback' (run.lua:68, second tempo marker read back by GetTempoTimeSigMarker) failed under REAPER 7.86 before the effect was loaded; no receipt (screenshot evidence/reaper214/host190_tempo_readback.png)); REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); the driver did not answer the next operator question 'Local diagnostic only' (no receipt)); REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))",
    "needs_reaper": false,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script stopped before render (no receipt in 240 s))",
+    "REJECTED REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script's own assertion 'tempo readback' (run.lua:68, second tempo marker read back by GetTempoTimeSigMarker) failed under REAPER 7.86 before the effect was loaded; no receipt (screenshot evidence/reaper214/host190_tempo_readback.png))",
+    "REJECTED REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); the driver did not answer the next operator question 'Local diagnostic only' (no receipt))",
     "REJECTED REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))"
    ]
   },
@@ -476,10 +505,13 @@
    "file": "skills/precision-production/scripts/host190.lua",
    "line": 12,
    "function": "fresh",
-   "status": "BLOCKED",
-   "reason": "entered inside REAPER, but every session that ran it stopped on something this machine does not have: REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script stopped before render (no receipt in 240 s)); REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script's own assertion 'tempo readback' (run.lua:68, second tempo marker read back by GetTempoTimeSigMarker) failed under REAPER 7.86 before the effect was loaded; no receipt (screenshot evidence/reaper214/host190_tempo_readback.png)); REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); the driver did not answer the next operator question 'Local diagnostic only' (no receipt)); REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script stopped before render (no receipt in 240 s))",
+    "REJECTED REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script's own assertion 'tempo readback' (run.lua:68, second tempo marker read back by GetTempoTimeSigMarker) failed under REAPER 7.86 before the effect was loaded; no receipt (screenshot evidence/reaper214/host190_tempo_readback.png))",
+    "REJECTED REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); the driver did not answer the next operator question 'Local diagnostic only' (no receipt))",
     "REJECTED REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))"
    ]
   },
@@ -488,10 +520,13 @@
    "file": "skills/precision-production/scripts/host190.lua",
    "line": 15,
    "function": "canonical",
-   "status": "BLOCKED",
-   "reason": "pure Lua, but only called from REAPER-dependent code (render, run); no package path runs it outside REAPER",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script stopped before render (no receipt in 240 s)); REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script's own assertion 'tempo readback' (run.lua:68, second tempo marker read back by GetTempoTimeSigMarker) failed under REAPER 7.86 before the effect was loaded; no receipt (screenshot evidence/reaper214/host190_tempo_readback.png))",
    "needs_reaper": false,
-   "hosts_at_entry": []
+   "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script stopped before render (no receipt in 240 s))",
+    "REJECTED REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script's own assertion 'tempo readback' (run.lua:68, second tempo marker read back by GetTempoTimeSigMarker) failed under REAPER 7.86 before the effect was loaded; no receipt (screenshot evidence/reaper214/host190_tempo_readback.png))"
+   ]
   },
   {
    "technology_id": "LT06065",
@@ -499,7 +534,7 @@
    "line": 16,
    "function": "render",
    "status": "BLOCKED",
-   "reason": "needs REAPER's ReaScript host (calls the REAPER API); not entered in any REAPER session run here",
+   "reason": "not reached: this script did run inside REAPER, but every session stopped before entering this function: REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script stopped before render (no receipt in 240 s)); REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script's own assertion 'tempo readback' (run.lua:68, second tempo marker read back by GetTempoTimeSigMarker) failed under REAPER 7.86 before the effect was loaded; no receipt (screenshot evidence/reaper214/host190_tempo_readback.png)); REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); the driver did not answer the next operator question 'Local diagnostic only' (no receipt)); REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))",
    "needs_reaper": true,
    "hosts_at_entry": []
   },
@@ -508,10 +543,13 @@
    "file": "skills/precision-production/scripts/host190.lua",
    "line": 33,
    "function": "run",
-   "status": "BLOCKED",
-   "reason": "entered inside REAPER, but every session that ran it stopped on something this machine does not have: REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))",
+   "status": "FAILED",
+   "reason": "entered inside REAPER, but the package's own check rejected every session that ran it: REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script stopped before render (no receipt in 240 s)); REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script's own assertion 'tempo readback' (run.lua:68, second tempo marker read back by GetTempoTimeSigMarker) failed under REAPER 7.86 before the effect was loaded; no receipt (screenshot evidence/reaper214/host190_tempo_readback.png)); REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); the driver did not answer the next operator question 'Local diagnostic only' (no receipt)); REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))",
    "needs_reaper": true,
    "hosts_at_entry": [
+    "REJECTED REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script stopped before render (no receipt in 240 s))",
+    "REJECTED REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script's own assertion 'tempo readback' (run.lua:68, second tempo marker read back by GetTempoTimeSigMarker) failed under REAPER 7.86 before the effect was loaded; no receipt (screenshot evidence/reaper214/host190_tempo_readback.png))",
+    "REJECTED REAPER 7.86/linux-x86_64 (host190 (package VST3 offered): REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); the driver did not answer the next operator question 'Local diagnostic only' (no receipt))",
     "REJECTED REAPER 7.86/linux-x86_64 (host190: blocked: the script asks the operator for an installed VST3 effect name and no third-party VST3 effect is installed here (no receipt))"
    ]
   },

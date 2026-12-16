@@ -196,13 +196,18 @@ def test_decorated_function_matches_its_contract(evaluated):
 
 
 def test_no_channels_are_invented(evaluated):
+    # 214 phase 3: a mono input reaches a 2-channel function only as declared dual mono (L = R); the record says so
     by, *_ = evaluated
-    assert by["stereo_width"]["status"] == "NOT_APPLICABLE" and "2-channel" in by["stereo_width"]["reason"]
+    r = by["stereo_width"]
+    assert r["status"] in ("EXECUTED", "ANALYSIS_ONLY")
+    assert any("dual mono" in a and "no independent L/R information" in a for a in r.get("adaptation", []))
 
 
 def test_constants_only_is_not_counted_as_input_processing(evaluated):
+    # it runs inside the input's run with the test's constants, and is counted separately (input level "none")
     by, *_ = evaluated
-    assert by["constants_only"]["status"] == "NOT_APPLICABLE"
+    r = by["constants_only"]
+    assert r["status"] == "EXECUTED" and r.get("input_level") == "none" and r.get("how") == "constant_call"
 
 
 def test_exception_with_observed_contract_is_failed(evaluated):

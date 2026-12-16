@@ -1,0 +1,47 @@
+.................sss.........F.......................................... [ 28%]
+........................................................................ [ 56%]
+........................................................................ [ 84%]
+.......................................                                  [100%]
+=================================== FAILURES ===================================
+______________________ test_cli_demo_and_registry_export _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-42/test_cli_demo_and_registry_exp0')
+
+    def test_cli_demo_and_registry_export(tmp_path):
+        env = dict(os.environ)
+>       r = subprocess.run([sys.executable, "-I", "-B", os.path.join(ROOT, "precision214.py"), "--demo", "--out", str(tmp_path / "demo")],
+                           capture_output=True, text=True, timeout=900, cwd=ROOT, env=env)
+
+qa/universal214/test_bridge213.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/subprocess.py:557: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/subprocess.py:1223: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/subprocess.py:2156: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['/usr/local/bin/python3', '-I', '-B', '/home/u...>
+endtime = 43336.031764739, orig_timeout = 900, stdout_seq = [], stderr_seq = []
+skip_check_and_raise = False
+
+    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=False):
+        """Convenience for checking if a timeout has expired."""
+        if endtime is None:
+            return
+        if skip_check_and_raise or _time() > endtime:
+>           raise TimeoutExpired(
+                    self.args, orig_timeout,
+                    output=b''.join(stdout_seq) if stdout_seq else None,
+                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+E           subprocess.TimeoutExpired: Command '['/usr/local/bin/python3', '-I', '-B', '/home/user/work/r5/Precision_Music_214_engine/precision214.py', '--demo', '--out', '/tmp/pytest-of-root/pytest-42/test_cli_demo_and_registry_exp0/demo']' timed out after 900 seconds
+
+/usr/local/lib/python3.13/subprocess.py:1270: TimeoutExpired
+=========================== short test summary info ============================
+FAILED qa/universal214/test_bridge213.py::test_cli_demo_and_registry_export
+1 failed, 251 passed, 3 skipped in 1452.46s (0:24:12)
+PYTEST_EXIT=1

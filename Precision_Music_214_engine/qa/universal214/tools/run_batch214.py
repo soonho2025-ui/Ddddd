@@ -38,7 +38,7 @@ for name, paths, goal, prot in JOBS:
     rec = {"name": name, "inputs": paths, "goal": goal, "protect": prot}
     try:
         L = engine.run([os.path.join(corpus, p) for p in paths], os.path.join(out, name), goal=goal, protect=prot,
-                       audit_dir=audit)
+                       audit_dir=audit, resume=os.environ.get("PM214_BATCH_RESUME") == "1")
         lg = L.get("legacy") or {}
         rec.update(seconds=round(time.time() - t, 1), audio_type=L["context"].get("audio_type"),
                    status_counts=L["audit"]["status_counts"], legacy_status=lg.get("status_counts"),

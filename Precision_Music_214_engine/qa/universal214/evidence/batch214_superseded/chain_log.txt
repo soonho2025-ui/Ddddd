@@ -1,0 +1,7 @@
+START mono_pitch 05:03:10
+EXIT=0 mono_pitch 05:30:40
+START speech_denoise 05:30:40
+EXIT=0 speech_denoise 05:57:51
+START drums_bpm_tone 05:57:51
+EXIT=0 drums_bpm_tone 06:41:54
+START percussion 06:41:54

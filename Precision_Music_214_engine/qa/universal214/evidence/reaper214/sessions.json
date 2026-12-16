@@ -66,5 +66,25 @@
  "R22172_2": {
   "step": "daw212 (run C)",
   "check": "input missing: REAPER did not write trace.tsv within 240 s"
+ },
+ "R11265_1": {
+  "step": "host190 (package VST3 offered)",
+  "check": "REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); the driver did not answer the next operator question 'Local diagnostic only' (no receipt)"
+ },
+ "R15258_1": {
+  "step": "host190 (package VST3 offered)",
+  "check": "REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script stopped before render (no receipt in 240 s)"
+ },
+ "R21372_1": {
+  "step": "host190 (package VST3 offered)",
+  "check": "REAPER listed the package's own VST3 as 'VST3: PM Focus 212 (Precision Music)' (EnumInstalledFX, built here by qa/finish212 focus212.compile_native); operator approved; the script's own assertion 'tempo readback' (run.lua:68, second tempo marker read back by GetTempoTimeSigMarker) failed under REAPER 7.86 before the effect was loaded; no receipt (screenshot evidence/reaper214/host190_tempo_readback.png)"
+ },
+ "R28998_1": {
+  "step": "daw212 (reservations kept)",
+  "check": "daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); captures written by REAPER: dry/repeat differences 0 (bit-exact), correspondence 27/27 cells, markers peak error 1/52000000000"
+ },
+ "R25953_1": {
+  "step": "daw212 (driver error)",
+  "check": "the driver had deleted the kit's reservation files, so the script's own assertion 'private kit file required' (reference.lua:15) stopped it (screenshot run of 2026-12-15); superseded by R28998_1"
  }
 }

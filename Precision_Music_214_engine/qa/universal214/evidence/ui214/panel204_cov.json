@@ -1,0 +1,73 @@
+{
+ "functions": [
+  "stage",
+  "enablePair",
+  "taps",
+  "valuesOf",
+  "phaseRecord",
+  "audioUrl",
+  "phaseStatus"
+ ],
+ "steps": [
+  [
+   "stage 1",
+   "ok"
+  ],
+  [
+   "stage 2",
+   "ok"
+  ],
+  [
+   "stage 3",
+   "ok"
+  ],
+  [
+   "device switch",
+   "ok"
+  ],
+  [
+   "clear taps",
+   "ok"
+  ],
+  [
+   "blind notes",
+   "ok"
+  ],
+  [
+   "reveal",
+   "ok"
+  ],
+  [
+   "clear taps after reveal",
+   "ok"
+  ],
+  [
+   "condition notes",
+   "TimeoutError: Locator.fill: Timeout 4000ms exceeded.\nCall log:\n  - waiting for locator(\"#conditions textarea, #conditions input[type=text], #conditions input:not([type])\").fi"
+  ],
+  [
+   "save",
+   "TimeoutError: Timeout 5000ms exceeded while waiting for event \"download\"\n=========================== logs ===========================\nwaiting for event \"download\"\n==========="
+  ]
+ ],
+ "counts": {
+  "stage": 3,
+  "enablePair": 2,
+  "taps": 2,
+  "valuesOf": 3,
+  "phaseRecord": 1,
+  "audioUrl": 6,
+  "phaseStatus": 3
+ },
+ "page_errors": [],
+ "ran": [
+  "stage",
+  "enablePair",
+  "taps",
+  "valuesOf",
+  "phaseRecord",
+  "audioUrl",
+  "phaseStatus"
+ ],
+ "not_run": []
+}

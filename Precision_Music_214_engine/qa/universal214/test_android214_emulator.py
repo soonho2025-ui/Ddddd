@@ -13,6 +13,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -63,6 +64,46 @@ def _abis():
     return _adb("shell", "getprop", "ro.product.cpu.abilist", timeout=20).stdout.strip().split(",")
 
 
+# Under software emulation (TCG) sys.boot_completed can be 1 while system_server is still publishing services (or
+# restarting): "adb install" then fails inside the package service with a NullPointerException on
+# StorageManager.getVolumes() (seen once, ~2 minutes after boot). Installing waits until the storage ("mount") and
+# package services answer, three checks in a row; an install that still fails on one of these not-ready signatures
+# waits again and is retried (same APK, same assertions; at most 3 attempts).
+_NOT_READY = ("StorageManager", "null object reference", "Can't find service", "Failure calling service", "device offline",
+              "Broken pipe", "cmd: Failure")
+
+
+def _services_ready(timeout=900):
+    t0, ok = time.monotonic(), 0
+    while time.monotonic() - t0 < timeout:
+        try:
+            mount = _adb("shell", "service", "check", "mount", timeout=60).stdout
+            pkg = _adb("shell", "service", "check", "package", timeout=60).stdout
+            pm = _adb("shell", "pm", "path", "android", timeout=120).stdout
+        except subprocess.TimeoutExpired:
+            mount = pkg = pm = ""
+        if "mount: found" in mount and "package: found" in pkg and pm.strip().startswith("package:"):
+            ok += 1
+            if ok >= 3:
+                return True
+        else:
+            ok = 0
+        time.sleep(5)
+    return False
+
+
+def _install(apk, attempts=3):
+    r = None
+    for k in range(attempts):
+        assert _services_ready(), "the device's storage/package services did not come up"
+        r = _adb("install", apk, timeout=1800)
+        print("adb install attempt %d: rc=%d %s" % (k + 1, r.returncode, (r.stdout + r.stderr).strip()[-300:]))
+        if r.returncode == 0 or not any(sig in r.stdout + r.stderr for sig in _NOT_READY):
+            break
+        time.sleep(10)
+    return r
+
+
 @pytest.mark.parametrize("abi,vm", [("x86_64", "dalvikvm64"), ("x86", "dalvikvm32")])
 def test_art_runs_ndk_library_and_matches_python(abi, vm, libs, cases, tmp_path):
     if abi not in _abis():
@@ -99,8 +140,9 @@ def test_installed_apk_loads_library_with_loadlibrary_and_matches_python(libs, c
     listing = subprocess.run(["unzip", "-l", apk], capture_output=True, text=True).stdout
     for abi in ABIS:
         assert "lib/%s/libpm213jni.so" % abi in listing
+    assert _services_ready(), "the device's storage/package services did not come up"
     _adb("uninstall", "com.precisionmusic.pm213.check", timeout=300)   # a copy signed with another test key
-    r = _adb("install", apk, timeout=1800)
+    r = _install(apk)
     assert r.returncode == 0, r.stdout + r.stderr
     try:
         r = _adb("shell", "am", "instrument", "-w", "-r",

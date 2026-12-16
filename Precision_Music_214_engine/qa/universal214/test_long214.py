@@ -137,3 +137,41 @@ def test_segment_bounds_cover_the_file_exactly():
         assert b[0][0] == 0 and b[-1][0] + b[-1][1] == n
         assert all(x[0] + x[1] == y[0] for x, y in zip(b, b[1:]))
         assert all(f >= 44100 * 30 for _, f in b[:-1]) and (len(b) == 1 or b[-1][1] >= 44100 * 15)
+
+
+def test_long_mode_keeps_each_segments_input_integrity(tmp_path, monkeypatch):
+    # long mode runs the legacy layer once per chosen segment: each segment's own summary (input-copy integrity,
+    # command-line runs) is written next to its run, and the integrity of every segment reaches the input's summary
+    from universal214 import legacy_bridge as LB
+    sr = 8000
+    x = ((np.arange(sr * 3) % 100) / 100.0 - 0.5)[:, None] * 0.1
+    src = tmp_path / "src.f64"
+    x.astype("<f8").tofile(str(src))
+    bounds = [(0, sr), (sr, sr), (2 * sr, sr)]
+    seen = []
+
+    def fake_run(xs, rate, wav, work, rows, contracts, **kw):
+        seen.append((len(xs), rate, os.path.exists(wav), float(xs[0, 0])))
+        return ([{"technology_id": "LT00001", "status": "EXECUTED", "reason": "ran", "how": "direct"}],
+                {"input_integrity": {"input.wav": {"sha256": "ab" * 32, "unchanged": True}},
+                 "cli_contracts": [{"file": "qa/finish212/dry213.cjs", "rc": 0}]})
+    monkeypatch.setattr(LB, "run", fake_run)
+    monkeypatch.setattr(LB, "read_contracts", lambda p: {})
+    monkeypatch.setattr(LB, "load_v5", lambda p: None)
+
+    class Job:
+        def step(self, name, fn):
+            return fn()
+    job = Job()
+    job.sr = sr
+    recs, summ = long214.legacy_segments(job, str(src), 1, bounds, str(tmp_path / "lw"), [], None, None, {"keep": True},
+                                         which="all")
+    assert [s[:3] for s in seen] == [(sr, sr, True)] * 3
+    assert [round(s[3], 6) for s in seen] == [round(x[0, 0], 6), round(x[sr, 0], 6), round(x[2 * sr, 0], 6)]
+    assert summ["input_integrity"] == {"seg_%05d:input.wav" % k: {"sha256": "ab" * 32, "unchanged": True}
+                                       for k in range(3)}
+    for k in range(3):
+        j = json.load(open(tmp_path / "lw" / ("seg_%05d" % k) / "legacy_summary.json"))
+        assert j["segment"] == k and j["input_integrity"]["input.wav"]["unchanged"] is True
+        assert j["cli_contracts"][0]["rc"] == 0 and j["seconds_of_audio"] == 1.0
+    assert recs[0]["status"] == "EXECUTED" and recs[0]["segments"] == [0, 1, 2]

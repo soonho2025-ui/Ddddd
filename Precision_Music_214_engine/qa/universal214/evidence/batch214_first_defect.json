@@ -1,0 +1,335 @@
+[
+ {
+  "input": "drums_bpm_tone",
+  "ledger": true,
+  "input.wav": {
+   "sr": 48000,
+   "channels": 2,
+   "frames": 48000,
+   "subtype": "DOUBLE",
+   "sha256": "1cfcb2b14d25cb46ae10b2d61b9d82fa6a76e6426e787ae392fd96ea9060c775",
+   "mtime": 1797377535
+  },
+  "input_original.wav": {
+   "sr": 44100,
+   "channels": 1,
+   "frames": 705600,
+   "subtype": "PCM_24",
+   "sha256": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+   "mtime": 1797376441
+  },
+  "run_dir_ctime": 1797376423,
+  "source_sha256_at_start": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+  "source_path": "/home/user/work/corpus214/music_drums.wav",
+  "source_sha256_now": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e"
+ },
+ {
+  "input": "drums_protect",
+  "ledger": true,
+  "input.wav": {
+   "sr": 48000,
+   "channels": 2,
+   "frames": 48000,
+   "subtype": "DOUBLE",
+   "sha256": "1cfcb2b14d25cb46ae10b2d61b9d82fa6a76e6426e787ae392fd96ea9060c775",
+   "mtime": 1797383081
+  },
+  "input_original.wav": {
+   "sr": 44100,
+   "channels": 1,
+   "frames": 705600,
+   "subtype": "PCM_24",
+   "sha256": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+   "mtime": 1797382092
+  },
+  "run_dir_ctime": 1797382079,
+  "source_sha256_at_start": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+  "source_path": "/home/user/work/corpus214/music_drums.wav",
+  "source_sha256_now": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e"
+ },
+ {
+  "input": "environmental",
+  "ledger": true,
+  "input.wav": {
+   "sr": 48000,
+   "channels": 2,
+   "frames": 48000,
+   "subtype": "DOUBLE",
+   "sha256": "1cfcb2b14d25cb46ae10b2d61b9d82fa6a76e6426e787ae392fd96ea9060c775",
+   "mtime": 1797380677
+  },
+  "input_original.wav": {
+   "sr": 44100,
+   "channels": 1,
+   "frames": 264600,
+   "subtype": "PCM_24",
+   "sha256": "4c5338d221ea469064b02c88223b5d4a577d2c30bcf49b120a63ef10aa52f51d",
+   "mtime": 1797379330
+  },
+  "run_dir_ctime": 1797379319,
+  "source_sha256_at_start": "4c5338d221ea469064b02c88223b5d4a577d2c30bcf49b120a63ef10aa52f51d",
+  "source_path": "/home/user/work/corpus214/environmental.wav",
+  "source_sha256_now": "4c5338d221ea469064b02c88223b5d4a577d2c30bcf49b120a63ef10aa52f51d"
+ },
+ {
+  "input": "hires96",
+  "ledger": true,
+  "input.wav": {
+   "sr": 48000,
+   "channels": 2,
+   "frames": 48000,
+   "subtype": "DOUBLE",
+   "sha256": "1cfcb2b14d25cb46ae10b2d61b9d82fa6a76e6426e787ae392fd96ea9060c775",
+   "mtime": 1797386919
+  },
+  "input_original.wav": {
+   "sr": 96000,
+   "channels": 1,
+   "frames": 384000,
+   "subtype": "PCM_24",
+   "sha256": "6fd56893992c4edb3e65490bcafab40bfa6dc97f8ffcc246a265d21452e8d3e6",
+   "mtime": 1797385910
+  },
+  "run_dir_ctime": 1797385901,
+  "source_sha256_at_start": "6fd56893992c4edb3e65490bcafab40bfa6dc97f8ffcc246a265d21452e8d3e6",
+  "source_path": "/home/user/work/corpus214/hires_96k24.wav",
+  "source_sha256_now": "6fd56893992c4edb3e65490bcafab40bfa6dc97f8ffcc246a265d21452e8d3e6"
+ },
+ {
+  "input": "long_20min",
+  "ledger": false,
+  "run_dir_ctime": 1797391929
+ },
+ {
+  "input": "mono_pitch",
+  "ledger": true,
+  "input.wav": {
+   "sr": 48000,
+   "channels": 2,
+   "frames": 48000,
+   "subtype": "DOUBLE",
+   "sha256": "1cfcb2b14d25cb46ae10b2d61b9d82fa6a76e6426e787ae392fd96ea9060c775",
+   "mtime": 1797361667
+  },
+  "input_original.wav": {
+   "sr": 44100,
+   "channels": 1,
+   "frames": 176400,
+   "subtype": "PCM_24",
+   "sha256": "e20add9f803c83c025c1f8ecb4895ffd085a2a4c509688b2213b3399ab9a98ad",
+   "mtime": 1797360694
+  },
+  "run_dir_ctime": 1797360690,
+  "source_sha256_at_start": "e20add9f803c83c025c1f8ecb4895ffd085a2a4c509688b2213b3399ab9a98ad",
+  "source_path": "/home/user/work/corpus214/mono_melody.wav",
+  "source_sha256_now": "e20add9f803c83c025c1f8ecb4895ffd085a2a4c509688b2213b3399ab9a98ad"
+ },
+ {
+  "input": "nodrums_bpm",
+  "ledger": true,
+  "input.wav": {
+   "sr": 48000,
+   "channels": 2,
+   "frames": 48000,
+   "subtype": "DOUBLE",
+   "sha256": "1cfcb2b14d25cb46ae10b2d61b9d82fa6a76e6426e787ae392fd96ea9060c775",
+   "mtime": 1797389447
+  },
+  "input_original.wav": {
+   "sr": 44100,
+   "channels": 1,
+   "frames": 705600,
+   "subtype": "PCM_24",
+   "sha256": "e5b7a337193d8b26c9e9ec036253980af47629cc1847c698ed70d016e9682889",
+   "mtime": 1797388450
+  },
+  "run_dir_ctime": 1797388440,
+  "source_sha256_at_start": "e5b7a337193d8b26c9e9ec036253980af47629cc1847c698ed70d016e9682889",
+  "source_path": "/home/user/work/corpus214/music_nodrums.wav",
+  "source_sha256_now": "e5b7a337193d8b26c9e9ec036253980af47629cc1847c698ed70d016e9682889"
+ },
+ {
+  "input": "noisy_mp3",
+  "ledger": true,
+  "input.wav": {
+   "sr": 48000,
+   "channels": 2,
+   "frames": 48000,
+   "subtype": "DOUBLE",
+   "sha256": "1cfcb2b14d25cb46ae10b2d61b9d82fa6a76e6426e787ae392fd96ea9060c775",
+   "mtime": 1797381785
+  },
+  "input_original.mp3": {
+   "sr": 44100,
+   "channels": 1,
+   "frames": 352800,
+   "subtype": "MPEG_LAYER_III",
+   "sha256": "9dc9eecee3dda40f53888be3c579dc124f0c0cd48d3050eb00b11ae6e5ea49e9",
+   "mtime": 1797380814
+  },
+  "run_dir_ctime": 1797380805,
+  "source_sha256_at_start": "9dc9eecee3dda40f53888be3c579dc124f0c0cd48d3050eb00b11ae6e5ea49e9",
+  "source_path": "/home/user/work/corpus214/noisy_music.mp3",
+  "source_sha256_now": "9dc9eecee3dda40f53888be3c579dc124f0c0cd48d3050eb00b11ae6e5ea49e9"
+ },
+ {
+  "input": "percussion",
+  "ledger": true,
+  "input.wav": {
+   "sr": 48000,
+   "channels": 2,
+   "frames": 48000,
+   "subtype": "DOUBLE",
+   "sha256": "1cfcb2b14d25cb46ae10b2d61b9d82fa6a76e6426e787ae392fd96ea9060c775",
+   "mtime": 1797378801
+  },
+  "input_original.wav": {
+   "sr": 44100,
+   "channels": 1,
+   "frames": 635040,
+   "subtype": "PCM_24",
+   "sha256": "0ba8a565a7d417f151628b378d76a4290fc94de990cec305e383c8462210dd5b",
+   "mtime": 1797377734
+  },
+  "run_dir_ctime": 1797377719,
+  "source_sha256_at_start": "0ba8a565a7d417f151628b378d76a4290fc94de990cec305e383c8462210dd5b",
+  "source_path": "/home/user/work/corpus214/percussion.wav",
+  "source_sha256_now": "0ba8a565a7d417f151628b378d76a4290fc94de990cec305e383c8462210dd5b"
+ },
+ {
+  "input": "speech_denoise",
+  "ledger": true,
+  "input.wav": {
+   "sr": 48000,
+   "channels": 2,
+   "frames": 48000,
+   "subtype": "DOUBLE",
+   "sha256": "1cfcb2b14d25cb46ae10b2d61b9d82fa6a76e6426e787ae392fd96ea9060c775",
+   "mtime": 1797362767
+  },
+  "input_original.wav": {
+   "sr": 16000,
+   "channels": 1,
+   "frames": 59360,
+   "subtype": "PCM_16",
+   "sha256": "76c3bcfe685b2c52dc234d44e82cb8b4bce2ed7e753d0caba9d5ec4139a5b0aa",
+   "mtime": 1797361848
+  },
+  "run_dir_ctime": 1797361847,
+  "source_sha256_at_start": "76c3bcfe685b2c52dc234d44e82cb8b4bce2ed7e753d0caba9d5ec4139a5b0aa",
+  "source_path": "/home/user/work/corpus214/speech.wav",
+  "source_sha256_now": "76c3bcfe685b2c52dc234d44e82cb8b4bce2ed7e753d0caba9d5ec4139a5b0aa"
+ },
+ {
+  "input": "stems",
+  "ledger": true,
+  "input.wav": {
+   "sr": 48000,
+   "channels": 2,
+   "frames": 48000,
+   "subtype": "DOUBLE",
+   "sha256": "1cfcb2b14d25cb46ae10b2d61b9d82fa6a76e6426e787ae392fd96ea9060c775",
+   "mtime": 1797388145
+  },
+  "run_dir_ctime": 1797387166,
+  "source_sha256_at_start": "3d608be4dae1cc12f195e11ddefbabe9da6ceeb9016b135ab5526be3c460b6c2",
+  "source_path": "/home/user/work/corpus214/stem0.wav",
+  "source_sha256_now": "3d608be4dae1cc12f195e11ddefbabe9da6ceeb9016b135ab5526be3c460b6c2"
+ },
+ {
+  "input": "stereo_music",
+  "ledger": true,
+  "input.wav": {
+   "sr": 264600,
+   "channels": 2,
+   "frames": 264600,
+   "subtype": "DOUBLE",
+   "sha256": "2af6a438da470bd8d8ce7d9682909fc38a133eecb05a3c83fd6bfdaf0bb4ea53",
+   "mtime": 1797391804
+  },
+  "input_original.wav": {
+   "sr": 44100,
+   "channels": 2,
+   "frames": 264600,
+   "subtype": "PCM_24",
+   "sha256": "36a926fb2593456199ac81e4db8f442ffb182b11dc91bb627882ea10a8d55ae1",
+   "mtime": 1797390830
+  },
+  "run_dir_ctime": 1797390820,
+  "source_sha256_at_start": "36a926fb2593456199ac81e4db8f442ffb182b11dc91bb627882ea10a8d55ae1",
+  "source_path": "/home/user/work/corpus214/codec_wav_pcm24.wav",
+  "source_sha256_now": "36a926fb2593456199ac81e4db8f442ffb182b11dc91bb627882ea10a8d55ae1"
+ },
+ {
+  "input": "surround51",
+  "ledger": true,
+  "input.wav": {
+   "sr": 48000,
+   "channels": 2,
+   "frames": 48000,
+   "subtype": "DOUBLE",
+   "sha256": "1cfcb2b14d25cb46ae10b2d61b9d82fa6a76e6426e787ae392fd96ea9060c775",
+   "mtime": 1797384302
+  },
+  "input_original.wav": {
+   "sr": 48000,
+   "channels": 6,
+   "frames": 144000,
+   "subtype": "PCM_24",
+   "sha256": "d5f3519e6bcac7cfbf6b1c511c54444859789cba265e97d91c571c3d5579a243",
+   "mtime": 1797383445
+  },
+  "run_dir_ctime": 1797383432,
+  "source_sha256_at_start": "d5f3519e6bcac7cfbf6b1c511c54444859789cba265e97d91c571c3d5579a243",
+  "source_path": "/home/user/work/corpus214/surround51.wav",
+  "source_sha256_now": "d5f3519e6bcac7cfbf6b1c511c54444859789cba265e97d91c571c3d5579a243"
+ },
+ {
+  "input": "surround714",
+  "ledger": true,
+  "input.wav": {
+   "sr": 48000,
+   "channels": 2,
+   "frames": 48000,
+   "subtype": "DOUBLE",
+   "sha256": "1cfcb2b14d25cb46ae10b2d61b9d82fa6a76e6426e787ae392fd96ea9060c775",
+   "mtime": 1797385767
+  },
+  "input_original.wav": {
+   "sr": 48000,
+   "channels": 12,
+   "frames": 144000,
+   "subtype": "PCM_24",
+   "sha256": "e59b0954dd15a80584ffe2fc1839ecf21c1ae6f3dd6d3ca800a4513957510bca",
+   "mtime": 1797384778
+  },
+  "run_dir_ctime": 1797384755,
+  "source_sha256_at_start": "e59b0954dd15a80584ffe2fc1839ecf21c1ae6f3dd6d3ca800a4513957510bca",
+  "source_path": "/home/user/work/corpus214/surround714.wav",
+  "source_sha256_now": "e59b0954dd15a80584ffe2fc1839ecf21c1ae6f3dd6d3ca800a4513957510bca"
+ },
+ {
+  "input": "vocal",
+  "ledger": true,
+  "input.wav": {
+   "sr": 48000,
+   "channels": 2,
+   "frames": 48000,
+   "subtype": "DOUBLE",
+   "sha256": "1cfcb2b14d25cb46ae10b2d61b9d82fa6a76e6426e787ae392fd96ea9060c775",
+   "mtime": 1797390602
+  },
+  "input_original.wav": {
+   "sr": 44100,
+   "channels": 1,
+   "frames": 132300,
+   "subtype": "PCM_24",
+   "sha256": "7b2e42b0dce46903849960662ae0e87e000ded0db472c591478bd03f3629a0e5",
+   "mtime": 1797389719
+  },
+  "run_dir_ctime": 1797389717,
+  "source_sha256_at_start": "7b2e42b0dce46903849960662ae0e87e000ded0db472c591478bd03f3629a0e5",
+  "source_path": "/home/user/work/corpus214/vocal.wav",
+  "source_sha256_now": "7b2e42b0dce46903849960662ae0e87e000ded0db472c591478bd03f3629a0e5"
+ }
+]

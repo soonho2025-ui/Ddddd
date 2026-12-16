@@ -102,7 +102,10 @@ def collect(rows, cov, smap, orig_root):
 
     def credit(rel, name, line, count, how, ran):
         cands = [r for r in by_file.get(rel, []) if abs(r["line"] - line) <= 2]
-        short = re.split(r"::|\.", name.split("(")[0])[-1].strip() if name else ""
+        # gcov names functions in an unnamed namespace "(anonymous namespace)::f(args)": drop that prefix first, or the
+        # split at the first "(" leaves an empty name and the function is never matched to its registry row
+        nm = re.sub(r"\(anonymous namespace\)::", "", name or "")
+        short = re.split(r"::|\.", nm.split("(")[0])[-1].strip() if nm else ""
         named = [r for r in cands if r["original_function"].split("::")[-1].split(".")[-1] == short]
         pick = named or ([cands[0]] if len(cands) == 1 and not short else [])
         for r in pick[:1]:

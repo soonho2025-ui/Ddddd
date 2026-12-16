@@ -1,4 +1,4 @@
-"""Precision Music 213 - universal analysis/processing engine (command line).
+"""Precision Music 214 - universal analysis/processing engine (command line).
 
 Examples (run from the package root):
   python3 -I -B precision214.py --demo --out ../run213
@@ -125,7 +125,7 @@ def _r(v):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="precision213", description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(prog="precision214", description=__doc__.split("\n")[0])
     ap.add_argument("--input", nargs="+", help="audio files; two or more are treated as stems of one song")
     ap.add_argument("--goal", nargs="*", help="key=value or JSON: target_lufs, ceiling_dbtp, denoise, pitch_semitones, "
                     "time_rate, target_bpm, eq_bands, width, output_bits, compress_ratio, tone")
