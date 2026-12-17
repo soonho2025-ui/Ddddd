@@ -192,7 +192,8 @@ def main():
             "cwd_note", "adaptation", "env_documented", "docs", "same_as", "same_cmd", "skip", "rc", "success",
             "status_doc", "evidence", "units", "seconds", "timeout_s", "entered", "entered_all", "processes",
             "fences_ok", "fences_failed", "fences_not_run", "routes_passed", "routes_not_passed", "route_calls",
-            "script_error", "report_not_pass", "stderr_tail", "run", "earlier_runs")
+            "script_error", "report_not_pass", "stderr_tail", "run", "earlier_runs", "derived_values", "derive_error",
+            "prerequisites", "alias_files", "argv", "argv_run", "late_key")
     cmds = [final[n] for n in sorted(final)]
     with open(os.path.join(evd, "runs.json"), "w") as fh:
         json.dump({"runs": [os.path.relpath(r, os.path.dirname(os.path.dirname(r))) for r in run_outs],

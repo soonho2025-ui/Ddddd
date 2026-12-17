@@ -1136,3 +1136,165 @@ def test_pages_without_a_content_hash_are_each_driven_once(tmp_path):
     assert p.returncode == 0, p.stderr[-800:]
     summary = json.loads(p.stdout.strip().splitlines()[-1])
     assert summary["pages"] == 3 and summary["ok"] == 3
+
+
+# ------------------------------------------------------------------------------------------------ late commands
+import hashlib  # noqa: E402
+import late214  # noqa: E402
+import derive214  # noqa: E402
+
+
+def _sha_text(t):
+    return hashlib.sha256(t.encode()).hexdigest()
+
+
+def test_installed_copies_count_only_when_byte_identical(tmp_path):
+    pkg = str(tmp_path / "pkg")
+    _write(pkg, "s/a.py", "def f():\n    return 1\n")
+    _write(pkg, "s/b.py", "def g():\n    return 2\n")
+    with zipfile.ZipFile(os.path.join(pkg, "s", "tool.pyz"), "w") as z:
+        z.writestr("m.py", "def h():\n    return 3\n")
+    RD._PKG_INDEX.clear()
+    run = str(tmp_path / "run")
+    same = _write(run, "home/inst/s/a.py", "def f():\n    return 1\n")
+    changed = _write(run, "home/inst/s/b.py", "def g():\n    return 22\n")
+    renamed = _write(run, "home/inst/other.py", "def g():\n    return 2\n")
+    gone = os.path.join(run, "tmp", "x", "a.py")
+    os.makedirs(os.path.join(run, "inst2"))
+    with zipfile.ZipFile(os.path.join(run, "inst2", "copy.pyz"), "w") as z:
+        z.writestr("m.py", "def h():\n    return 3\n")
+    member = os.path.join(run, "inst2", "copy.pyz", "m.py")
+    ent = {("s/a.py", 1, "f"), ("@" + same, 1, "f"), ("@" + changed, 1, "g"), ("@" + renamed, 1, "g"),
+           ("@" + gone, 1, "f"), ("@" + member, 1, "h")}
+    out, files = RD.map_alias(ent, pkg, {gone: _sha_text("def f():\n    return 1\n")})
+    assert out == {("s/a.py", 1, "f"), ("s/b.py", 1, "g"), ("s/tool.pyz/m.py", 1, "h")}
+    assert files[same] == "s/a.py" and files[changed] is None and files[renamed] == "s/b.py"
+    # a copy that is gone counts only by the SHA-256 the hook recorded while it existed
+    assert files[gone] == "s/a.py"
+    assert RD.map_alias({("@" + gone, 1, "f")}, pkg)[1][gone] is None
+    assert files[member] == "s/tool.pyz/m.py"
+
+
+def test_the_hook_records_the_sha_of_an_installed_copy_before_it_is_deleted(tmp_path):
+    pkg = str(tmp_path / "pkg")
+    _write(pkg, "a.py", "def f():\n    return 1\n")
+    run = str(tmp_path / "run")
+    copy = _write(run, "tmp/a.py", "def f():\n    return 1\n")
+    pdir = str(tmp_path / "prof")
+    os.makedirs(pdir)
+    code = ("import sys; sys.path.insert(0, %r); import pm214_cliprof_hook; sys.path.insert(0, %r); import a; "
+            "import os; a.f(); os.remove(a.__file__)") % (CLI, os.path.dirname(copy))
+    env = dict(os.environ, PM214_CLIPROF_DIR=pdir, PM214_CLIPROF_PKG=pkg, PM214_CLIPROF_ALIAS=run)
+    p = subprocess.run([sys.executable, "-B", "-c", code], env=env, capture_output=True, text=True, timeout=120)
+    assert p.returncode == 0, p.stderr[-1500:]
+    assert not os.path.exists(copy)
+    shas = RD.alias_shas(pdir)
+    assert shas == {os.path.realpath(copy): _sha_text("def f():\n    return 1\n")}
+    RD._PKG_INDEX.clear()
+    ent_all = RD.unit_evidence(pdir)[0]
+    assert ("@" + os.path.realpath(copy), 1, "f") in ent_all
+    assert ("a.py", 1, "f") in RD.map_alias(ent_all, pkg, shas)[0]
+
+
+def test_late_commands_are_numbered_last_and_the_ones_not_run_keep_their_reason(tmp_path):
+    pkg = str(tmp_path / "pkg")
+    _write(pkg, late214.S + "install201.md", "x\n")
+    _write(pkg, late214.S + "platform194.md", "x\n")
+    cs = late214.commands(pkg, 655)
+    assert [c["n"] for c in cs] == list(range(655, 665))
+    assert {c["block"] for c in cs} == {"late:" + late214.S + "install201.md", "late:" + late214.S + "platform194.md"}
+    skipped = {c["late_key"] for c in cs if "skip" in c}
+    assert skipped == {"install201.au", "install201.audit-au", "platform194.open", "platform194.review"}
+    assert all(c.get("derived") and c["kind"] == "late" for c in cs if "skip" not in c)
+    assert late214.commands(str(tmp_path / "empty"), 0) == []
+
+
+def _late_ctx(tmp_path, pre, printed=None):
+    pkg = str(tmp_path / "pkg")
+    _write(pkg, "package-integrity.json", "{}\n")
+    bdir = str(tmp_path / "block")
+    copy = os.path.join(bdir, "pkg")
+    os.makedirs(os.path.join(copy, late214.S))
+    home = os.path.join(bdir, "home")
+    os.makedirs(home)
+    calls = []
+
+    def run_pre(script, args, owner):
+        calls.append((script, args))
+        return pre(bdir)
+    ctx = derive214.Ctx(pkg=pkg, copy=copy, bdir=bdir, home=home, tmp=os.path.join(bdir, "tmp"), vpy="VPY",
+                        run_pre=run_pre, printed=printed or (lambda k: ""), system_hook=True)
+    return ctx, calls, derive214._sha(os.path.join(pkg, "package-integrity.json"))
+
+
+def test_install201_values_come_from_the_documented_pack_and_install_outputs(tmp_path):
+    def pre(bdir):
+        with open(os.path.join(bdir, late214.PYZ), "wb") as fh:
+            fh.write(b"PK-archive")
+        return "log line\n" + json.dumps({"status": "BUILT", "archive_sha256": hashlib.sha256(b"PK-archive")
+                                          .hexdigest()}) + "\n"
+    ctx, calls, pin = _late_ctx(tmp_path, pre, printed=lambda k: json.dumps({"receipt_sha256": "r" * 64}))
+    arch = hashlib.sha256(b"PK-archive").hexdigest()
+    pyz = os.path.join(ctx.bdir, late214.PYZ)
+    argv, cwd, declared, disp = late214.materialize({"late_key": "install201.verify"}, ctx)
+    assert argv == ["PY", "-I", "-B", pyz, "verify", "--system", "Linux", "--sha256", pin, "--archive-sha256", arch]
+    assert cwd == ctx.bdir and not disp and calls == [late214.PACK]
+    assert declared["ARCHIVE"]["value"] == arch and declared["PIN"]["value"] == pin
+    argv, _, declared, disp = late214.materialize({"late_key": "install201.install"}, ctx)
+    assert argv[4:6] == ["install", os.path.join(ctx.home, "PrecisionMusic201")] and argv[-1] == "--display" and disp
+    argv, _, declared, _ = late214.materialize({"late_key": "install201.audit"}, ctx)
+    assert argv[-2:] == ["--receipt", "r" * 64] and declared["RECEIPT"]["value"] == "r" * 64
+
+
+def test_install201_refuses_an_archive_whose_bytes_differ_from_the_printed_digest(tmp_path):
+    def pre(bdir):
+        with open(os.path.join(bdir, late214.PYZ), "wb") as fh:
+            fh.write(b"other bytes")
+        return json.dumps({"archive_sha256": "0" * 64})
+    ctx, _, _ = _late_ctx(tmp_path, pre)
+    with pytest.raises(derive214.Underivable, match="ARCHIVE"):
+        late214.materialize({"late_key": "install201.verify"}, ctx)
+
+
+def test_platform194_commands_use_the_install_answers_command_arrays(tmp_path):
+    desk = ["/usr/bin/python3.13", "-I", "-B", "-X", "utf8", "/h/Precision194/desktop194.py"]
+
+    def pre(bdir):
+        return json.dumps({"status": "OFFLINE_INSTALL_READY", "desktop_command": desk,
+                           "review_command": desk + ["--review"]}, indent=2)
+    ctx, calls, _ = _late_ctx(tmp_path, pre)
+    argv, cwd, declared, disp = late214.materialize({"late_key": "platform194.selftest"}, ctx)
+    assert argv == desk + ["--selftest", os.path.join(ctx.home, "PM194-qt-check")] and not disp
+    assert declared["recorded"]["value"] is True and calls == [late214.INSTALL194]
+    argv = late214.materialize({"late_key": "platform194.portable"}, ctx)[0]
+    assert argv == desk + ["--portable", "--selftest", os.path.join(ctx.home, "PM194-portable-check")]
+    argv = late214.materialize({"late_key": "platform194.review-test"}, ctx)[0]
+    assert argv == desk + ["--review-test", os.path.join(ctx.home, "PM194-review-check")]
+
+    ctx2, _, _ = _late_ctx(tmp_path / "x", lambda b: json.dumps({"desktop_command": desk, "review_command": desk}))
+    with pytest.raises(derive214.Underivable, match="--review"):
+        late214.materialize({"late_key": "platform194.review-test"}, ctx2)
+
+
+def test_system_hook_is_written_only_where_absent_and_removed_after(tmp_path):
+    venv = str(tmp_path / "v")
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", venv], check=True)
+    py = os.path.join(venv, "bin", "python3")
+    sp, written = RD.system_hook(py)
+    assert sorted(os.path.basename(w) for w in written) == sorted(RD.SYSTEM_HOOK_FILES)
+    assert all(w.startswith(sp) and os.path.isfile(w) for w in written)
+    with pytest.raises(SystemExit, match="not replaced"):
+        RD.system_hook(py)
+    RD.remove_system_hook(written)
+    assert not any(os.path.exists(w) for w in written)
+
+
+def test_late_commands_are_kept_by_collect_and_described_in_reasons():
+    import inspect
+    src = inspect.getsource(CD)
+    for k in ("derived_values", "derive_error", "prerequisites", "alias_files", "late_key"):
+        assert '"%s"' % k in src
+    d = LB._doc_cmd_desc(661, {"kind": "late", "args": "python -I -B PrecisionMusic201.pyz verify --system OS",
+                               "docs": ["s/install201.md:18"], "rc": 0, "evidence": "all"})
+    assert d.startswith("#661 `python -I -B PrecisionMusic201.pyz verify --system OS` (its program written by an "
+                        "earlier documented command")

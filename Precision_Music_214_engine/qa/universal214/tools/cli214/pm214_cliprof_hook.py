@@ -60,6 +60,19 @@ def install():
     st = {"t0": time.time(), "unit": None, "cur": None, "parent_test": os.environ.get(TEST_ENV) or None,
           "written": False, "ended": "exit"}
 
+    # SHA-256 of each installed copy at the time its first function was entered: an installer may delete its copy
+    # (a temporary folder) before run_documented.py reads the record
+    alias_sha = {}
+
+    def alias_seen(fn):
+        if fn not in alias_sha:
+            try:
+                import hashlib
+                with open(fn, "rb") as fh:
+                    alias_sha[fn] = hashlib.sha256(fh.read()).hexdigest()
+            except Exception:       # noqa: BLE001  (a member of an archive: the archive stays in the run's folder)
+                alias_sha[fn] = None
+
     def prof(frame, event, arg):
         if event == "call":
             fn = frame.f_code.co_filename
@@ -69,6 +82,7 @@ def install():
             elif _A and fn.startswith(_A):
                 co = frame.f_code
                 k = ("@" + fn, co.co_firstlineno, co.co_qualname)
+                alias_seen(fn)
             else:
                 return
             entered.add(k)
@@ -89,6 +103,8 @@ def install():
             k = ((fn[len(prefix):], co.co_firstlineno, co.co_qualname) if fn.startswith(prefix) else
                  ("@" + fn, co.co_firstlineno, co.co_qualname) if _A and fn.startswith(_A) else None)
             code_keys[co] = k
+            if k is not None and k[0].startswith("@"):
+                alias_seen(fn)
         return k
 
     def note(k):
@@ -202,7 +218,8 @@ def install():
                 json.dump({"pid": os.getpid(), "ppid": os.getppid(), "argv": list(sys.argv)[:12],
                            "entered": sorted(entered), "seconds": round(time.time() - st["t0"], 3),
                            "parent_test": st["parent_test"], "tests": outcomes,
-                           "passed_entered": sorted(passed_entered), "ended": st["ended"]}, fh)
+                           "passed_entered": sorted(passed_entered), "ended": st["ended"],
+                           "alias_sha256": {k: v for k, v in alias_sha.items() if v}}, fh)
             os.replace(p + ".tmp", p)
         except Exception:       # noqa: BLE001
             pass

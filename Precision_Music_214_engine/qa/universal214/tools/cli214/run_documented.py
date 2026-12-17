@@ -2,7 +2,7 @@
 function it entered (Python profile hook) and the native/JS code it built or ran (gcov / V8, natcov214).
 
 usage: run_documented.py PKG OUT_DIR [--timeout S] [--jobs N] [--only N,N,...] [--list]
-                         [--kinds script,module,inline,example,smoke] [--also N,N,...] [--rerun-timeout S]
+                         [--kinds script,module,inline,example,smoke,late] [--also N,N,...] [--rerun-timeout S]
                          [--discover-timeout S]
 
 PKG is the original package folder (read only). The documentation's commands are run block by block: a block is one
@@ -39,6 +39,9 @@ Command kinds (numbered in this order: the script commands keep their numbers 0.
            is a file of the command's profile folder) by tools/cli214/run_routes.py, which keeps every route call
            (review_cli.run / desktop_session.run) as a unit judged by the script's own verdicts; a script that a
            documented command line already runs is listed with that command's number and not run again
+  late     the command lines whose program an earlier documented command writes (the installer archive of
+           install201.md, the installed launcher of platform194.md): tools/cli214/late214.py, numbered after every
+           other kind, one block per document, values derived and declared, never-run lines kept with the reason
 A block selected by --kinds (it has a command of a selected kind) or by --also (one of its command numbers) runs
 whole, every runnable command of it in document order. Unit evidence: when a command does not complete, the
 functions entered inside the unit tests (or example fences, or route calls) that passed still count (evidence "passed_tests"; see
@@ -59,6 +62,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 import derive214
+import late214
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NATCOV_LIB = os.path.join(os.path.dirname(HERE), "natcov214")
@@ -695,6 +699,41 @@ def make_venv(out):
     return os.path.join(venv, "bin", "python3")
 
 
+SYSTEM_HOOK_FILES = ("pm214_cliprof_hook.py", "zz_pm214_cliprof.pth")
+
+
+def system_hook(python):
+    """--system-hook (opt-in, declared in selection.json): put the profile hook and its .pth into the site-packages of
+    the system interpreter PYTHON, for installed copies that an installer of the package starts with that interpreter
+    (not with the run's virtual environment). The hook is inert in every process whose environment lacks
+    PM214_CLIPROF_DIR / PM214_CLIPROF_PKG. Files of the same name that are already there are never replaced.
+    Returns (folder, [paths written]); remove_system_hook() takes exactly those paths away at the end of the run."""
+    r = subprocess.run([python, "-I", "-c", "import site, sys; print(site.getsitepackages()[0])"],
+                       capture_output=True, text=True, check=True)
+    sp = r.stdout.strip()
+    for f in SYSTEM_HOOK_FILES:
+        if os.path.lexists(os.path.join(sp, f)):
+            raise SystemExit("--system-hook: %s already exists; not replaced" % os.path.join(sp, f))
+    os.makedirs(sp, exist_ok=True)
+    written = []
+    shutil.copyfile(os.path.join(HERE, "pm214_cliprof_hook.py"), os.path.join(sp, SYSTEM_HOOK_FILES[0]))
+    written.append(os.path.join(sp, SYSTEM_HOOK_FILES[0]))
+    with open(os.path.join(sp, SYSTEM_HOOK_FILES[1]), "w") as fh:
+        fh.write("import pm214_cliprof_hook\n")
+    written.append(os.path.join(sp, SYSTEM_HOOK_FILES[1]))
+    for w in written:
+        os.chmod(w, 0o644)
+    return sp, written
+
+
+def remove_system_hook(written):
+    for w in reversed(written):
+        try:
+            os.remove(w)
+        except FileNotFoundError:
+            pass
+
+
 def source_map(pkg):
     sys.path.insert(0, NATCOV_LIB)
     try:
@@ -743,6 +782,100 @@ def unit_evidence(pdir):
     return ent_all, ent_passed, len(procs), units
 
 
+def alias_shas(pdir):
+    """{installed copy's absolute path: its SHA-256 when the profile hook first entered it} from a command's records"""
+    out = {}
+    for pf in glob.glob(os.path.join(pdir, "*.json")):
+        if re.fullmatch(r"\d+\.json", os.path.basename(pf)):
+            try:
+                out.update(json.load(open(pf)).get("alias_sha256") or {})
+            except (ValueError, OSError, AttributeError):
+                continue
+    return out
+
+
+_PKG_INDEX = {}
+
+
+def package_index(pkg):
+    """Content index of the package's Python sources: SHA-256 -> [package-relative paths] for every .py file, and for
+    every member .py of a .pyz/.zip archive of the package ("archive.pyz/member.py", the file name Python gives code
+    imported from an archive). Built once per package."""
+    import zipfile
+    if pkg in _PKG_INDEX:
+        return _PKG_INDEX[pkg]
+    idx, arch = collections.defaultdict(list), {}
+    for d, ds, fs in os.walk(pkg):
+        ds[:] = sorted(x for x in ds if x not in ("__pycache__", ".git"))
+        for f in sorted(fs):
+            p = os.path.join(d, f)
+            rel = os.path.relpath(p, pkg)
+            if f.endswith(".py"):
+                idx[_sha(p)].append(rel)
+            elif f.endswith((".pyz", ".zip")):
+                arch.setdefault(_sha(p), []).append(rel)
+                try:
+                    with zipfile.ZipFile(p) as z:
+                        for m in z.namelist():
+                            if m.endswith(".py"):
+                                idx[hashlib.sha256(z.read(m)).hexdigest()].append(rel + "/" + m)
+                except (zipfile.BadZipFile, OSError, RuntimeError):
+                    pass
+    _PKG_INDEX[pkg] = (idx, arch)
+    return idx, arch
+
+
+def _alias_bytes(path):
+    """Bytes of the file a recorded "@" path names: a file, or a member of an archive ("x.pyz/m.py")."""
+    import zipfile
+    if os.path.isfile(path):
+        with open(path, "rb") as fh:
+            return fh.read(), None
+    parts = path.split(os.sep)
+    for i in range(len(parts) - 1, 0, -1):
+        a = os.sep.join(parts[:i])
+        if os.path.isfile(a):
+            try:
+                with zipfile.ZipFile(a) as z:
+                    return z.read("/".join(parts[i:])), a
+            except (zipfile.BadZipFile, KeyError, OSError, RuntimeError):
+                return None, a
+    return None, None
+
+
+def map_alias(ent, pkg, shas=None):
+    """Entries recorded under installed copies ("@" + absolute path, line, qualname; PM214_CLIPROF_ALIAS) are kept
+    only for a file whose bytes equal a package file's, and then counted for that package file (same bytes: same
+    first lines and qualified names). An archive member is matched by its own bytes, or, when the whole installed
+    archive equals an archive of the package, as that archive's member. Several package files with the same bytes:
+    the one with the same file name, otherwise the first in path order. Returns (entries, {absolute path: package
+    path or None}). shas: SHA-256 the hook recorded for copies (alias_shas), used when a copy is gone."""
+    idx, arch = package_index(pkg)
+    files, outp = {}, set()
+    for e in ent:
+        if not (isinstance(e[0], str) and e[0].startswith("@")):
+            outp.add(e)
+            continue
+        ap = e[0][1:]
+        if ap not in files:
+            b, archive = _alias_bytes(ap)
+            rel = None
+            if archive is not None:
+                cand = arch.get(_sha(archive)) if os.path.isfile(archive) else None
+                if cand:
+                    rel = sorted(cand)[0] + "/" + os.path.relpath(ap, archive).replace(os.sep, "/")
+            digest = hashlib.sha256(b).hexdigest() if b is not None else (shas or {}).get(ap)
+            if rel is None and digest:
+                # a copy that no longer exists is matched by the SHA-256 the hook took when it was first entered
+                cand = idx.get(digest) or []
+                same = [r for r in cand if os.path.basename(r) == os.path.basename(ap)]
+                rel = (same or sorted(cand) or [None])[0]
+            files[ap] = rel
+        if files[ap] is not None:
+            outp.add((files[ap], e[1], e[2]))
+    return outp, files
+
+
 def run_one(c, n, vpy, pkg_copy, out, timeout, env0):
     kind = c.get("kind", "script")
     cwd = os.path.join(pkg_copy, c["cwd"])
@@ -753,9 +886,16 @@ def run_one(c, n, vpy, pkg_copy, out, timeout, env0):
             shutil.rmtree(d)
         os.makedirs(d)
     env = dict(env0, PM214_CLIPROF_DIR=pdir, PM214_CLIPROF_PKG=pkg_copy, PM214_NATCOV_DIR=ndir,
-               PM214_CLIPROF_NATCOV_LIB=NATCOV_LIB)
+               PM214_CLIPROF_NATCOV_LIB=NATCOV_LIB,
+               # the block's folder (HOME, TMPDIR and what the commands write): copies an installer of the package
+               # writes there are recorded too, and kept only when byte-identical to a package file (map_alias)
+               PM214_CLIPROF_ALIAS=os.path.dirname(pkg_copy))
     env.pop("PM214_CLIPROF_TEST", None)
-    if kind == "script":
+    if kind == "late":
+        # late214.py: the whole argument vector is derived; "PY" is the run's virtual environment Python
+        cwd = c["cwd_abs"]
+        argv = [vpy if t == "PY" else t for t in c["argv_full"]]
+    elif kind == "script":
         env.update(expand_env(c.get("env_documented") or {}, cwd))
         if c.get("args_tokens") is not None:
             toks = list(c["args_tokens"])
@@ -812,6 +952,11 @@ def run_one(c, n, vpy, pkg_copy, out, timeout, env0):
     so = open(os.path.join(pdir, "stdout.txt"), errors="replace").read()
     se = open(os.path.join(pdir, "stderr.txt"), errors="replace").read()
     ent_all, ent_passed, procs, units = unit_evidence(pdir)
+    pkg_orig = c.get("pkg_orig") or pkg_copy
+    shas = alias_shas(pdir)
+    ent_all, alias_all = map_alias(ent_all, pkg_orig, shas)
+    ent_passed, alias_passed = map_alias(ent_passed, pkg_orig, shas)
+    alias_files = dict(alias_all, **alias_passed)
     ok_codes, why = (DOCUMENTED_STATUS.get(os.path.basename(c["script"]), (set(), None)) if kind == "script"
                      else (set(), None))
     if c.get("ok_codes"):
@@ -832,6 +977,9 @@ def run_one(c, n, vpy, pkg_copy, out, timeout, env0):
            "seconds": round(time.time() - t0, 1), "entered": len(ent), "entered_all": len(ent_all), "evidence": mode,
            "units": units, "processes": procs, "timeout_s": timeout, "stdout_tail": so[-400:], "stderr_tail": se[-600:],
            "argv_run": [os.path.relpath(a, pkg_copy) if a.startswith(pkg_copy) else a for a in argv[1:]]}
+    if alias_files:
+        res["alias_files"] = {os.path.relpath(k, os.path.dirname(pkg_copy)) if k.startswith(os.path.dirname(pkg_copy))
+                              else k: v for k, v in sorted(alias_files.items())}
     if c.get("derived"):
         res["derived_values"] = c.get("derived_values") or {}
     if kind == "smoke":
@@ -964,6 +1112,8 @@ def build_commands(pkg):
         c["same_as"] = []
         _resolve_script(pkg, c)
         cmds.append(c)
+    # documented command lines whose program an earlier documented command writes (late214.py), numbered last
+    cmds += late214.commands(pkg, len(cmds))
     blocks, order = {}, []
     for c in cmds:
         if c["block"] not in blocks:
@@ -988,11 +1138,6 @@ def main():
     also = {int(x) for x in a[a.index("--also") + 1].split(",") if x} if "--also" in a else set()
     rerun_timeout = int(a[a.index("--rerun-timeout") + 1]) if "--rerun-timeout" in a else 2700
     discover_timeout = int(a[a.index("--discover-timeout") + 1]) if "--discover-timeout" in a else 18000
-    # inputs of the derived placeholder values (derive214.py): the synthetic corpus, the restored ZIP whose SHA-256 the
-    # person stated, a folder of PyQt5 wheels for the documented --wheelhouse commands
-    corpus = a[a.index("--corpus") + 1] if "--corpus" in a else "/home/user/work/corpus214"
-    original_zip = a[a.index("--original-zip") + 1] if "--original-zip" in a else "/home/user/work/PM212_restored.zip"
-    wheels_src = a[a.index("--wheels") + 1] if "--wheels" in a else None
     cmds, blocks, order = build_commands(pkg)
 
     def selected(b):
@@ -1010,6 +1155,27 @@ def main():
         return 0
     os.makedirs(os.path.join(out, "entered"), exist_ok=True)
     vpy = make_venv(out)
+    sys_hook = None
+    if "--system-hook" in a:
+        i = a.index("--system-hook")
+        target = a[i + 1] if i + 1 < len(a) and not a[i + 1].startswith("--") else \
+            os.path.realpath(getattr(sys, "_base_executable", None) or sys.executable)
+        sys_hook = (target,) + system_hook(target)
+    try:
+        return _main_run(a, pkg, out, timeout, jobs, only, kinds, also, rerun_timeout, discover_timeout, cmds, blocks,
+                         order, selected, time_limit, vpy, sys_hook)
+    finally:
+        if sys_hook:
+            remove_system_hook(sys_hook[2])
+
+
+def _main_run(a, pkg, out, timeout, jobs, only, kinds, also, rerun_timeout, discover_timeout, cmds, blocks, order,
+              selected, time_limit, vpy, sys_hook):
+    # inputs of the derived placeholder values (derive214.py): the synthetic corpus, the restored ZIP whose SHA-256 the
+    # person stated, a folder of PyQt5 wheels for the documented --wheelhouse commands
+    corpus = a[a.index("--corpus") + 1] if "--corpus" in a else "/home/user/work/corpus214"
+    original_zip = a[a.index("--original-zip") + 1] if "--original-zip" in a else "/home/user/work/PM212_restored.zip"
+    wheels_src = a[a.index("--wheels") + 1] if "--wheels" in a else None
     synth_cache = os.path.join(out, "synthetic48k")
     wheel = derive214.wheelhouse(os.path.join(out, "wheelhouse"), vpy, wheels_src)
     with open(os.path.join(out, "natcov_sources.json"), "w") as fh:
@@ -1026,7 +1192,12 @@ def main():
         json.dump({"kinds": sorted(kinds), "also": sorted(also), "timeout": timeout, "rerun_timeout": rerun_timeout,
                    "discover_timeout": discover_timeout, "only": sorted(only) if only else None, "corpus": corpus,
                    "original_zip": original_zip, "wheels": wheels_src,
-                   "wheelhouse_pin": wheel[1] if wheel else None}, fh)
+                   "wheelhouse_pin": wheel[1] if wheel else None,
+                   "system_hook": ({"interpreter": sys_hook[0], "site_packages": sys_hook[1], "files": sys_hook[2],
+                                    "declared": "opt-in --system-hook: the profile hook (inert without PM214_CLIPROF_DIR"
+                                                " and PM214_CLIPROF_PKG) was placed in the system interpreter's "
+                                                "site-packages for the run and removed at its end"}
+                                   if sys_hook else None)}, fh)
 
     def save():
         with lock:
@@ -1119,10 +1290,37 @@ def main():
                                 original_zip=original_zip, wheelhouse=wheel, printed=stdout_of, prepared=prepared)
             return derive214.materialize(c, r, ctx)
 
+        def late_pre(script, args, owner):
+            # the documented command that writes a late command's program: run once in this block, its output kept
+            if (script, args) not in pre_out:
+                run_pre(script, args, owner)
+            return pre_out[(script, args)]
+
+        def late_printed(key):
+            for d, so in reversed(done):
+                if d.get("late_key") == key:
+                    return so
+            raise late214.Underivable("the late command %s did not run before in this block" % key)
+
         for c in todo:
             path = os.path.join(copy, c["script_rel"]) if c["kind"] == "script" else None
             extra = {}
-            if c.get("derived"):
+            if c["kind"] == "late":
+                try:
+                    lctx = derive214.Ctx(pkg=pkg, copy=copy, bdir=bdir, home=home, tmp=tmp, vpy=vpy,
+                                         run_pre=late_pre, printed=late_printed, system_hook=bool(sys_hook))
+                    argv_full, cwd_abs, declared, disp = late214.materialize(c, lctx)
+                except (derive214.Underivable, OSError, ValueError, KeyError) as e:
+                    with lock:
+                        c.update({"rc": None, "success": False, "derive_error": str(e)[:600], "evidence": None,
+                                  "entered": 0, "entered_all": 0, "seconds": 0.0, "prerequisites": list(pre_log)})
+                    save()
+                    print("%3d %s derive: %s" % (c["n"], c["block_dir"], str(e)[:200]), flush=True)
+                    continue
+                extra = {"argv_full": argv_full, "cwd_abs": cwd_abs, "derived_values": declared, "display": disp}
+                c["argv"] = [os.path.relpath(t, bdir) if os.path.isabs(t) and t.startswith(bdir + os.sep) else t
+                             for t in argv_full]
+            elif c.get("derived"):
                 try:
                     toks, declared, redirect = derive(c)
                 except (derive214.Underivable, OSError, ValueError, KeyError) as e:
@@ -1136,9 +1334,11 @@ def main():
                 extra = {"args_tokens": toks, "derived_values": declared, "redirect": redirect,
                          "display": bool(r0.get("display")), "ok_codes": r0.get("ok_codes"),
                          "as_user": bool(r0.get("as_user"))}
-            r = run_one(dict(c, path=path, **extra), c["n"], vpy, copy, out, time_limit(c), env0)
-            if c.get("derived"):
+            r = run_one(dict(c, path=path, pkg_orig=pkg, **extra), c["n"], vpy, copy, out, time_limit(c), env0)
+            if c.get("derived") or c["kind"] == "late":
                 r["prerequisites"] = list(pre_log)
+                if c["kind"] == "late":
+                    r["derived_values"] = extra["derived_values"]
             with lock:
                 c.update(r)
             save()

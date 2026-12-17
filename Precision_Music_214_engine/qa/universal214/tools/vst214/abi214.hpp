@@ -3,6 +3,7 @@
 // Written for this engine from the published VST3 interface definitions (vtable order, structure layout and
 // interface identifiers in the non-COM byte order used on Linux). It includes nothing from the legacy package.
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 

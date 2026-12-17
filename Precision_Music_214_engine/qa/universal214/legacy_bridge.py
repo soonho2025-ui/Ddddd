@@ -635,6 +635,9 @@ def _doc_cmd_desc(n, c):
         what = "`%s %s-m %s %s`" % (c.get("interp", "python"), flags, c.get("module"), (c.get("args") or "")[:70].strip())
     elif kind == "inline":
         what = "`%s %s-c \"%s...\"`" % (c.get("interp", "python"), flags, (c.get("code") or "")[:60])
+    elif kind == "late":
+        what = "`%s` (its program written by an earlier documented command; values derived and declared)" % (
+            (c.get("args") or "")[:90].strip())
     elif kind == "smoke":
         what = "the request-example script `%s` (the documents name it as the routes' examples), run as `python -B " \
                "SCRIPT OUT` with each route call kept as a unit" % (c.get("script_rel") or c.get("script"))
