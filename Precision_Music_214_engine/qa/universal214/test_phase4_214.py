@@ -1298,3 +1298,19 @@ def test_late_commands_are_kept_by_collect_and_described_in_reasons():
                                "docs": ["s/install201.md:18"], "rc": 0, "evidence": "all"})
     assert d.startswith("#661 `python -I -B PrecisionMusic201.pyz verify --system OS` (its program written by an "
                         "earlier documented command")
+
+
+def test_daw212_demo_hold_code_is_documented_and_only_for_the_script_kind():
+    codes, why = RD.DOCUMENTED_STATUS["daw212.py"]
+    assert codes == {3} and "daw212_KO.md" in why
+    # usage errors (rc 2) and other codes stay failures; only the documented PREPARED/HOLD code counts
+    assert 2 not in codes and 1 not in codes
+    pkg = os.environ.get("PM214_PKG", "/home/user/work/extracted/Precision_Music_212.0.12")
+    try:
+        pkg = LB.find_package() or pkg
+    except Exception:
+        pass
+    doc = os.path.join(pkg, "qa", "finish212", "daw212_KO.md")
+    if os.path.exists(doc):
+        text = open(doc, encoding="utf-8").read()
+        assert "| `PREPARED` | 3 |" in text and "| `HOLD` | 3 |" in text and "daw212.py --demo kit" in text

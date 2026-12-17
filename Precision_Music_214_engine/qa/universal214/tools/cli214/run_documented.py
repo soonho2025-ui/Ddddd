@@ -76,6 +76,8 @@ DOCUMENTED_STATUS = {
                                     "기록을 만들고 근거가 남음)"),
     "precision205.py": ({2, 3}, "START_HERE_KO.md:65; qa/contract205/README_KO.md:13 (3 보류된 정상 보고서, 2 위반을 "
                                 "찾아 보고서를 저장)"),
+    "daw212.py": ({3}, "qa/finish212/daw212_KO.md:9-12, 80-84 (--demo kit은 합성 진단 준비; PREPARED·HOLD는 종료 "
+                       "코드 3, REJECT는 2)"),
 }
 # documented commands that open an interactive window and wait for the person (no completion without them)
 INTERACTIVE = {("qa/studio204.py", ""): "opens the desktop window of the synthetic lab and waits for the person "
