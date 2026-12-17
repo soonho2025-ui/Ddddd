@@ -17,8 +17,9 @@ RAN = {"EXECUTED", "ANALYSIS_ONLY"}
 rank = {"EXECUTED": 0, "ANALYSIS_ONLY": 1, "IDENTITY_APPLIED": 2, "CONFLICT_RESOLVED": 3, "FAILED": 4, "UNVERIFIED": 5,
         "BLOCKED": 6, "NOT_APPLICABLE": 7, "UNSUPPORTED": 8}
 # REAPER Lua rows do not depend on the input: the final machine-level result (evidence/lua214/status.json) is applied
-# to every input the same way legacy_bridge does (EXECUTED -> NOT_APPLICABLE with the evidence; otherwise that status),
-# so inputs run before the last REAPER session was recorded use the same final evidence.
+# to every input the same way legacy_bridge does (EXECUTED -> an input-independent EXECUTED, how "reaper_lua_constant",
+# input_level "none", with the input's own answer NOT_APPLICABLE kept as direct_attempt; otherwise that status), so
+# inputs run before the last REAPER session was recorded use the same final evidence.
 EV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "evidence")
 LUA = {x["technology_id"]: x for x in json.load(open(os.path.join(EV, "lua214", "status.json")))["records"]}
 
@@ -28,9 +29,14 @@ def lua_final(r):
     if not x or not r.get("file", "").endswith(".lua"):
         return r
     if x["status"] == "EXECUTED":
-        st, why = "NOT_APPLICABLE", ("REAPER session script function, verified on this machine (%s); it works on the "
-                                     "package's fixed synthetic REAPER session (project/configuration files), never on "
-                                     "the input audio" % x["reason"])
+        return dict(r, status="EXECUTED", how="reaper_lua_constant", input_level="none", via="REAPER (evidence/lua214)",
+                    direct_attempt={"status": "NOT_APPLICABLE", "how": "machine_evidence",
+                                    "reason": "REAPER session script function: it works on the package's fixed synthetic "
+                                              "REAPER session (project/configuration files), never on the input audio"},
+                    reason="input-independent execution: entered inside REAPER on this machine and the session passed "
+                           "the package's own check (%s; evidence/lua214); it works on the package's fixed synthetic "
+                           "REAPER session, no input-derived value reached it" % x["reason"],
+                    lua_final_applied=True)
     else:
         st, why = x["status"], "machine-level result of this REAPER script function (not input-dependent): " + x["reason"]
     return dict(r, status=st, reason=why, how="machine_evidence", lua_final_applied=True)
@@ -42,10 +48,16 @@ TIER_ORDER = ["input_strong", "input_transitive", "input_native", "input_weak", 
 def tier(r):
     """For a record that ran (EXECUTED / ANALYSIS_ONLY): what kind of input its run depended on. Counted separately:
     input_strong      the input's samples / audio file / audio bytes reached the call (replay or binding)
-    input_transitive  entered inside a package call that processed the input
+    input_transitive  entered inside a package call that processed the input, or inside one of the package's own
+                      documented command lines that processed the input's copy (how "documented_cli")
     input_native      gcov / V8 counted this native or JS function while legacy functions processed the input
     input_weak        only the input's properties (sample rate, channel count, length) reached the call
-    input_independent ran inside this input's run with the test's recorded constants (no input-derived value)
+    input_independent ran with constants only (no input-derived value): inside this input's run with the test's recorded
+                      constants, or once on this machine in the package's own documented command lines (evidence/cli214,
+                      how "documented_cli_constant"), with the package's native plug-ins, hosts and LV2 pair under
+                      host214 / probe214 / shim214 (evidence/vst214, how "native_*214_constant", "native_lv2_pair_constant")
+                      or in the package's own unit tests (evidence/tests214, how "package_test_constant"), or inside
+                      REAPER in the package's synthetic session (evidence/lua214, how "reaper_lua_constant")
     A declared adaptation (channel mapping, resampling, sample format, fixture names/pins) is counted on its own as
     well ("adapted"): it overlaps the tiers above."""
     lvl = r.get("input_level")
@@ -56,7 +68,7 @@ def tier(r):
         return "input_weak"
     if how.startswith("native"):
         return "input_native"
-    if how == "transitive":
+    if how in ("transitive", "documented_cli"):
         return "input_transitive"
     return "input_strong"
 

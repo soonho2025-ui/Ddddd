@@ -3,7 +3,11 @@
 Usage: collect.py LEDGER NATCOV_COV_DIR SOURCES_JSON OUT_JSON
 
 C/C++: for each instrumented compile, gcov (JSON) on its notes (.gcno) and the counts (.gcda) the programs wrote
-when they exited; functions are matched to ledger rows by original file and start line (+-2) and name.
+when they exited; functions are matched to ledger rows by original file and start line (+-2) and name. A function
+that has no out-of-line copy (inlined into all its callers at -O2, e.g. one-line members, constructors, small
+helpers) has no gcov function record: it is credited from gcov's line counts instead ("gcov_lines") when a line of
+its own body (from its start line to its matching closing brace) executed. A constexpr function evaluated only at
+compile time has no executed line and is not credited.
 JS: V8 precise call counts with the script source; a script is attributed to the original .js/.cjs file whose text
 it contains (scripts are often wrapped: html pages, node -e drivers, vm contexts), and a function by name and the
 line of its first character mapped back to the original file."""
@@ -30,7 +34,7 @@ def source_map(root):
     return m
 
 
-def gcov_functions(cov):
+def gcov_functions(cov, lines_out=None):
     out = []          # (original, func dict)
     comp = os.path.join(cov, "compiles.jsonl")
     if not os.path.exists(comp):
@@ -58,11 +62,57 @@ def gcov_functions(cov):
                         continue
                     for f in j.get("files", []):
                         base = os.path.basename(f["file"])
+                        if lines_out is not None and gd:
+                            acc = lines_out.setdefault((base, tuple(sorted(s["original"] for s in r["sources"]))), {})
+                            for ln in f.get("lines", []):
+                                acc[ln["line_number"]] = acc.get(ln["line_number"], 0) + ln["count"]
                         for fn in f.get("functions", []):
                             out.append({"compile": r["id"], "file_base": base, "sources": r["sources"], "ran": bool(gd),
                                         "name": fn.get("demangled_name") or fn["name"], "line": fn["start_line"],
                                         "count": fn["execution_count"] if gd else 0})
     return out, len(recs), n_run
+
+
+def body_span(lines, start, limit=4000):
+    """(first, last) line numbers of the C/C++ function that starts at line `start` (1-based): from its start line to
+    the line of the brace that closes its body (comments, strings and character literals skipped). A declaration (a
+    ';' before any '{') or no body within 6 lines gives (start, start)."""
+    depth, opened, i = 0, False, start - 1
+    in_block = False
+    while i < len(lines) and i < start - 1 + limit:
+        text, k = lines[i], 0
+        while k < len(text):
+            c = text[k]
+            if in_block:
+                if text.startswith("*/", k):
+                    in_block, k = False, k + 2
+                    continue
+                k += 1
+                continue
+            if text.startswith("//", k):
+                break
+            if text.startswith("/*", k):
+                in_block, k = True, k + 2
+                continue
+            if c in "\"'":
+                q, k = c, k + 1
+                while k < len(text) and text[k] != q:
+                    k += 2 if text[k] == "\\" else 1
+                k += 1
+                continue
+            if c == "{":
+                depth, opened = depth + 1, True
+            elif c == "}" and opened:
+                depth -= 1
+                if depth == 0:
+                    return start, i + 1
+            elif c == ";" and not opened:
+                return start, start          # a declaration: no body follows
+            k += 1
+        if not opened and i >= start - 1 + 6:
+            return start, start
+        i += 1
+    return start, start
 
 
 def js_functions(cov):
@@ -114,12 +164,40 @@ def collect(rows, cov, smap, orig_root):
             e["compiled"] = True
             e["ran"] = e["ran"] or (ran and count > 0)
             e["count"] += count
-    g, ncomp, nrun = gcov_functions(cov)
+    line_counts = {}
+    g, ncomp, nrun = gcov_functions(cov, line_counts)
     for f in g:
         origs = {s["original"] for s in f["sources"] if os.path.basename(s["original"]) == f["file_base"]} or \
             base_to_orig.get(f["file_base"], set())
         for rel in origs:
             credit(rel, f["name"], f["line"], f["count"], "gcov", f["ran"])
+    # functions without an out-of-line copy: their own lines' counts (see the module docstring)
+    per_file = {}
+    for (base, srcs), counts in line_counts.items():
+        origs = {o for o in srcs if os.path.basename(o) == base} or base_to_orig.get(base, set())
+        for rel in origs:
+            acc = per_file.setdefault(rel, {})
+            for ln, c in counts.items():
+                acc[ln] = acc.get(ln, 0) + c
+    for rel, counts in per_file.items():
+        if not orig_root or not os.path.exists(os.path.join(orig_root, rel)):
+            continue
+        text = None
+        for r in by_file.get(rel, []):
+            e = ev.get(r["technology_id"])
+            if e and e["ran"]:
+                continue
+            if text is None:
+                text = open(os.path.join(orig_root, rel), encoding="utf-8", errors="replace").read().splitlines()
+            a, b = body_span(text, r["line"])
+            hit = max((counts.get(ln, 0) for ln in range(a, b + 1)), default=0)
+            if hit > 0:
+                e = ev.setdefault(r["technology_id"], {"file": rel, "function": r["original_function"], "count": 0,
+                                                       "how": "gcov_lines", "compiled": True, "ran": False})
+                e.update(compiled=True, ran=True, how="gcov_lines", count=hit, lines=[a, b])
+            elif r["technology_id"] not in ev and any(ln in counts for ln in range(a, b + 1)):
+                ev[r["technology_id"]] = {"file": rel, "function": r["original_function"], "count": 0,
+                                          "how": "gcov_lines", "compiled": True, "ran": False, "lines": [a, b]}
     js = js_functions(cov)
     texts = {}
     for rel in set(smap.values()):

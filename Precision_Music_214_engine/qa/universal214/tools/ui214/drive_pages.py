@@ -69,9 +69,10 @@ for line in open(pages_jsonl):
         e = json.loads(line)
     except ValueError:
         continue
-    if e.get("sha256") in seen or not os.path.exists(e.get("page", "")):
+    key = e.get("sha256") or e.get("page")     # an entry without a content hash is one page of its own
+    if key in seen or not os.path.exists(e.get("page", "")):
         continue
-    seen.add(e.get("sha256"))
+    seen.add(key)
     entries.append(e)
 if JS_ROOT and os.path.isdir(JS_ROOT):
     marks = _package_js_marks(JS_ROOT)

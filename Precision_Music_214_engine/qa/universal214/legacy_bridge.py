@@ -22,6 +22,7 @@ The sandbox: a copy of the package under the run directory; external programs ot
 writes and deletes outside the sandbox are refused, and network connections other than to localhost are
 refused.  Refusals are recorded as BLOCKED with the program, path or host.
 """
+import glob
 import hashlib
 import json
 import os
@@ -337,6 +338,24 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
         prev = {kk: cur.get(kk) for kk in ("status", "reason")} if cur else None
         done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": "transitive", "via": via,
                      "reason": "ran inside %s while it processed this input" % via, "direct_attempt": prev}
+    # the package's documented command lines that take an audio file, run on this input's copy (214 phase 4): every
+    # package function their processes entered ran while the command processed this input
+    doc_in = {}
+    doc_run = []
+    if os.environ.get("PM214_DOC_INPUT", "1") == "1":
+        doc_in, doc_run = _doc_input_commands(work, inp, x, sr, sand)
+    for k, (name, desc, parts) in doc_in.items():
+        tid = by_key.get(tuple(k))
+        if tid is None:
+            continue
+        cur = done.get(tid)
+        if cur and cur["status"] in ("EXECUTED", "ANALYSIS_ONLY") and cur.get("input_level") != "none":
+            continue
+        prev = {kk: cur.get(kk) for kk in ("status", "reason", "how")} if cur else None
+        done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": "documented_cli", "via": desc,
+                     "command": name, "reason": "ran while %s processed this input" % desc, "direct_attempt": prev}
+        if parts:
+            done[tid]["adaptation"] = "; ".join(parts)
     # input-independent executions (214 phase 3): functions entered while a constant-argument call ran in this input's
     # run. They only replace NOT_APPLICABLE (and the "enclosing function did not run it" UNSUPPORTED of nested
     # functions); a FAILED/BLOCKED/UNVERIFIED/other UNSUPPORTED result on the input is never hidden by them.
@@ -408,7 +427,11 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
         if ev and ev.get("ran"):
             done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": "native_" + ev["how"], "via": ran_files.get(f),
                          "calls": ev["count"],
-                         "reason": "%s counted %d call(s) of this function while legacy functions processed this input"
+                         "reason": ("gcov line counts show this function's own lines executed (lines %s; it has no "
+                                    "out-of-line copy: inlined into its callers), the busiest %d time(s), while legacy "
+                                    "functions processed this input" % ("-".join(map(str, ev.get("lines") or [])), ev["count"]))
+                                   if ev["how"] == "gcov_lines" else
+                                   "%s counted %d call(s) of this function while legacy functions processed this input"
                                    % ({"gcov": "gcov", "v8": "V8 precise coverage"}.get(ev["how"], ev["how"]), ev["count"])}
             if f in cli_notes:
                 cn = cli_notes[f]
@@ -420,9 +443,12 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
             lu = (me or {}).get("lua") or {}
             ms = lu.get("status")
             if ms == "EXECUTED":
-                st, why = "NOT_APPLICABLE", "REAPER session script function, verified on this machine (%s); it works on the " \
-                          "package's fixed synthetic REAPER session (project/configuration files), never on the input audio" \
-                          % lu.get("reason", "EXECUTED")
+                # input-independent execution inside REAPER on this machine (phase 4: counted like the documented
+                # commands, in the input_independent tier; the input's own answer is kept as direct_attempt)
+                done[tid] = lua_executed_record(tid, lu)
+                if me and me.get("tests"):
+                    done[tid]["machine_evidence"] = me["tests"]
+                continue
             elif ms in ("FAILED", "BLOCKED", "UNVERIFIED"):
                 st, why = ms, "machine-level result of this REAPER script function (not input-dependent): " + lu.get("reason", "")
             elif lu.get("needs_reaper", True):
@@ -463,6 +489,9 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
                                    "binds it to audio directly" % ext}
         if me and me.get("tests"):
             done[tid]["machine_evidence"] = me["tests"]
+    doc_stats = _apply_documented(done, rows)
+    vst_stats = _apply_vst(done, rows)
+    test_stats = _apply_tests(done, rows)
     recs = []
     for r in rows:
         d = done.get(r["technology_id"]) or _rec(r, "UNVERIFIED", "no result recorded")
@@ -473,9 +502,29 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
     summ["input_integrity"] = {k: {"sha256": v, "unchanged": integrity1.get(k) == v} for k, v in integrity0.items()}
     summ["pages_run"] = pages_run
     summ["cli_contracts"] = cli_run
+    summ["documented_commands"] = doc_stats
+    summ["native_vst214"] = vst_stats
+    summ["package_tests"] = test_stats
+    summ["documented_input_commands"] = doc_run
     if not all(e["unchanged"] for e in summ["input_integrity"].values()):
         sys.stderr.write("WARNING: an input copy changed during the legacy run: %r\n" % summ["input_integrity"])
     return recs, summ
+
+
+def lua_executed_record(tid, x):
+    """A REAPER Lua function that was entered inside REAPER on this machine in a session that passed the package's
+    own check (evidence/lua214/status.json status EXECUTED). It works on the package's fixed synthetic REAPER session
+    (project/configuration files), never on the input audio, so for every input it is an input-independent execution
+    (tier input_independent, like the documented commands): the input's own answer (NOT_APPLICABLE) is kept as
+    direct_attempt. tools/summarize_batch214.py lua_final builds the same record."""
+    return {"technology_id": tid, "status": "EXECUTED", "how": "reaper_lua_constant", "input_level": "none",
+            "via": "REAPER (evidence/lua214)",
+            "direct_attempt": {"status": "NOT_APPLICABLE", "how": "machine_evidence",
+                               "reason": "REAPER session script function: it works on the package's fixed synthetic "
+                                         "REAPER session (project/configuration files), never on the input audio"},
+            "reason": "input-independent execution: entered inside REAPER on this machine and the session passed the "
+                      "package's own check (%s; evidence/lua214); it works on the package's fixed synthetic REAPER "
+                      "session, no input-derived value reached it" % x.get("reason", "EXECUTED")}
 
 
 def _input_digests(inp):
@@ -524,6 +573,265 @@ def _machine_evidence():
                 if "technology_id" in x:
                     _MACH.setdefault(x["technology_id"], {}).setdefault("lua", x)
     return _MACH
+
+
+_DOCEV = None
+# Parts of a result that say something about this input: such a result is kept, whatever ran elsewhere
+_INPUT_SIGNS = ("failed on this input", "rejected by the function", "the function rejected", "producer result has no",
+                "worker process died", "no result recorded")
+_COUNTED_BY = {"python": "Python profile hook (the function's code object was entered)", "gcov": "gcov call count",
+               "gcov_lines": "gcov line counts of the function's own lines (no out-of-line copy: inlined)",
+               "v8": "V8 precise coverage", "v8_page": "V8 precise coverage in Chromium, on a page the commands wrote"}
+
+
+def _documented_evidence():
+    """evidence/cli214 (tools/cli214/run_documented.py + collect_documented.py): the package's own documented command
+    lines, run once on this machine on the package's own examples. ({technology_id: {how, commands, calls}},
+    {command number: command}); empty when the evidence is not there."""
+    global _DOCEV
+    if _DOCEV is None:
+        _DOCEV = ({}, {})
+        d = os.path.join(HERE, "evidence", "cli214")
+        try:
+            funcs = json.load(open(os.path.join(d, "functions.json")))["functions"]
+            runs = {c["n"]: c for c in json.load(open(os.path.join(d, "runs.json")))["commands"]}
+            _DOCEV = (funcs, runs)
+        except (OSError, ValueError, KeyError):
+            pass
+    return _DOCEV
+
+
+def _doc_replaceable(cur):
+    """Whether this input's result may be replaced by the input-independent documented-command execution: a
+    NOT_APPLICABLE result, an UNSUPPORTED result that only says no call contract binds the function to the input
+    (no test call observed, argument recorded as a hash only, instance not constructible, nested function, no Python
+    caller of a native source, ...), and an UNVERIFIED native result whose code was built but not counted. FAILED,
+    BLOCKED and any result that says something about this input (a producer failed on it, the function rejected the
+    input-derived binding) are kept."""
+    if cur is None:
+        return True
+    st, why = cur.get("status"), cur.get("reason") or ""
+    if st == "NOT_APPLICABLE":
+        return True
+    if st == "UNSUPPORTED":
+        return not any(s in why for s in _INPUT_SIGNS)
+    if st == "UNVERIFIED":
+        return cur.get("how") == "native" and "was not counted" in why
+    return False
+
+
+def _doc_cmd_desc(n, c):
+    """One documented command for a reason text: what ran, where the documentation gives it and how it counted."""
+    kind = c.get("kind") or "script"
+    rc = c.get("rc")
+    docs = c.get("docs") or ["?"]
+    flags = " ".join(f for f in c.get("flags") or [] if f in ("-I", "-B", "-E", "-s", "-u", "-O"))
+    flags = (flags + " ") if flags else ""
+    where = docs[0]
+    if kind == "example":
+        what = "the fenced Python example(s) of %s, run in order in one interpreter" % docs[0].rsplit(":", 1)[0]
+        where = "lines " + ", ".join(d.rsplit(":", 1)[-1] for d in docs)
+    elif kind == "module":
+        what = "`%s %s-m %s %s`" % (c.get("interp", "python"), flags, c.get("module"), (c.get("args") or "")[:70].strip())
+    elif kind == "inline":
+        what = "`%s %s-c \"%s...\"`" % (c.get("interp", "python"), flags, (c.get("code") or "")[:60])
+    elif kind == "smoke":
+        what = "the request-example script `%s` (the documents name it as the routes' examples), run as `python -B " \
+               "SCRIPT OUT` with each route call kept as a unit" % (c.get("script_rel") or c.get("script"))
+        if len(docs) > 1:
+            where = "%s and %d more mention(s)" % (docs[0], len(docs) - 1)
+    else:
+        what = "`%s %s %s`" % (c.get("interp", "python"), c.get("script_rel") or c.get("script"),
+                               (c.get("args") or "")[:70].strip())
+    if c.get("evidence") == "passed_tests":
+        u = c.get("units") or {}
+        rest = ", ".join("%d %s" % (v, k) for k, v in sorted(u.items()) if k != "passed")
+        status = "exit %s; counted only inside its %d %s that passed%s" % (
+            rc, u.get("passed", 0), "route call(s)" if kind == "smoke" else "unit(s)",
+            " (others: %s)" % rest if rest else "")
+    else:
+        status = "exit %s%s" % (rc, "" if rc == 0 else ", documented as a completed result")
+    if c.get("adaptation"):
+        status += "; declared adaptation: " + c["adaptation"]
+    elif c.get("cwd_note"):
+        status += "; " + c["cwd_note"]
+    return "#%s %s (%s; %s)" % (n, what, where, status)
+
+
+def _doc_desc(e, runs):
+    out = []
+    for n in e["commands"][:3]:
+        if n == "pages":
+            out.append("the pages those commands wrote, driven in Chromium like a reviewer (tools/ui214/drive_pages.py)")
+            continue
+        c = runs.get(n)
+        if c:
+            out.append(_doc_cmd_desc(n, c))
+    more = len(e["commands"]) - 3
+    return "; ".join(out) + (" and %d more" % more if more > 0 else "")
+
+
+def _apply_documented(done, rows):
+    """Input-independent executions in the package's own documented command lines (evidence/cli214), applied to this
+    input's results by _doc_replaceable; every replaced result keeps the input's own attempt (direct_attempt), every
+    kept one is annotated (also_ran_in_documented_commands)."""
+    funcs, runs = _documented_evidence()
+    stats = {"evidence": bool(funcs), "replaced": {}, "annotated": {}}
+    if not funcs:
+        return stats
+    for r in rows:
+        tid = r["technology_id"]
+        e = funcs.get(tid)
+        if not e:
+            continue
+        cur = done.get(tid)
+        if cur and cur["status"] in ("EXECUTED", "ANALYSIS_ONLY"):
+            continue
+        if not _doc_replaceable(cur):
+            cur["also_ran_in_documented_commands"] = e["commands"][:8]
+            stats["annotated"][cur["status"]] = stats["annotated"].get(cur["status"], 0) + 1
+            continue
+        prev = {kk: cur.get(kk) for kk in ("status", "reason", "how")} if cur else None
+        ps = prev["status"] if prev else "none"
+        stats["replaced"][ps] = stats["replaced"].get(ps, 0) + 1
+        done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": "documented_cli_constant", "input_level": "none",
+                     "counted_by": _COUNTED_BY.get(e["how"], e["how"]), "commands": e["commands"][:8],
+                     "calls": e.get("calls") or None, "via": "documented command line", "direct_attempt": prev,
+                     "reason": "input-independent execution: ran once on this machine in the package's own documented "
+                               "command(s) %s on the package's own example data (evidence/cli214, counted by %s); no "
+                               "input-derived value reached it" % (_doc_desc(e, runs), _COUNTED_BY.get(e["how"], e["how"]))}
+        cmd_recs = [runs.get(n) for n in e["commands"] if n != "pages"]
+        if cmd_recs and all(c and c.get("adaptation") for c in cmd_recs):
+            done[tid]["adaptation"] = cmd_recs[0]["adaptation"]
+    return stats
+
+
+_VSTEV = None
+_VST_HOW = {
+    "host214": ("native_host214_constant",
+                "%s when host214 (a conformance-style VST3 host written for this "
+                "engine, tools/vst214/host214.cpp) loaded the package plug-in built from this source with the package's "
+                "own compiler command (%s) and called its whole VST3 interface in specification order on host214's own "
+                "test signal"),
+    "probe214": ("native_probe214_constant",
+                 "%s when the package's own host (%s), built with the "
+                 "package's own compiler command, ran with probe214 or shim214 (a conformance probe plug-in and a "
+                 "forwarding module written for this engine, tools/vst214) that call the host-side methods none of the "
+                 "package's plug-ins calls (the package's own probe checks all passed)"),
+    "lv2_pair": ("native_lv2_pair_constant",
+                 "%s when the package's LV2 pair (%s) was built with external192's "
+                 "own compiler commands and run the way external192.lv2 runs it, on a synthetic input"),
+}
+
+
+def _vst_evidence():
+    """evidence/vst214 (tools/vst214/run_vst214.py): the package's VST3 plug-ins under host214, the package's own hosts
+    with probe214/shim214, and the LV2 pair, run once on this machine with gcov. {technology_id: {how, calls, driver,
+    builds}}; empty when the evidence is not there."""
+    global _VSTEV
+    if _VSTEV is None:
+        _VSTEV = {}
+        try:
+            _VSTEV = json.load(open(os.path.join(HERE, "evidence", "vst214", "functions.json")))["functions"]
+        except (OSError, ValueError, KeyError):
+            pass
+    return _VSTEV
+
+
+def _apply_vst(done, rows):
+    """Input-independent native executions of evidence/vst214, applied to this input's results by the rule of
+    _doc_replaceable (after the documented commands); replaced results keep the input's own attempt (direct_attempt),
+    kept ones are annotated (also_ran_natively_in)."""
+    funcs = _vst_evidence()
+    stats = {"evidence": bool(funcs), "replaced": {}, "annotated": {}, "by_driver": {}}
+    if not funcs:
+        return stats
+    for r in rows:
+        tid = r["technology_id"]
+        e = funcs.get(tid)
+        if not e or e.get("driver") not in _VST_HOW:
+            continue
+        cur = done.get(tid)
+        if cur and cur["status"] in ("EXECUTED", "ANALYSIS_ONLY"):
+            continue
+        builds = ", ".join(e.get("builds") or []) or "?"
+        if not _doc_replaceable(cur):
+            cur["also_ran_natively_in"] = "evidence/vst214 (%s: %s)" % (e["driver"], builds)
+            stats["annotated"][cur["status"]] = stats["annotated"].get(cur["status"], 0) + 1
+            continue
+        prev = {kk: cur.get(kk) for kk in ("status", "reason", "how")} if cur else None
+        ps = prev["status"] if prev else "none"
+        stats["replaced"][ps] = stats["replaced"].get(ps, 0) + 1
+        stats["by_driver"][e["driver"]] = stats["by_driver"].get(e["driver"], 0) + 1
+        how, text = _VST_HOW[e["driver"]]
+        done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": how, "input_level": "none",
+                     "counted_by": _COUNTED_BY.get(e.get("how"), "gcov call count"), "calls": e.get("calls") or None,
+                     "builds": e.get("builds"),
+                     "via": "evidence/vst214", "direct_attempt": prev,
+                     "reason": "input-independent execution: " + text % (
+                         ("gcov line counts show this function's own lines %s executed, the busiest %s time(s) (it has "
+                          "no out-of-line copy: inlined into its callers)" % ("-".join(map(str, e.get("lines") or [])),
+                                                                              e.get("calls")))
+                         if e.get("how") == "gcov_lines" else "gcov counted %s call(s) of this function" % e.get("calls"),
+                         builds) + " (evidence/vst214); no input-derived value reached it"}
+    return stats
+
+
+_TESTEV = None
+
+
+def _tests_evidence():
+    """evidence/tests214 (tools/trace5/tests_evidence.py): the package's own unit tests, run on this machine under the
+    tracer; functions with a kept call that returned normally. ({technology_id: {returned, calls_kept, via_tests}},
+    run summary); empty when the evidence is not there."""
+    global _TESTEV
+    if _TESTEV is None:
+        _TESTEV = ({}, {})
+        d = os.path.join(HERE, "evidence", "tests214")
+        try:
+            _TESTEV = (json.load(open(os.path.join(d, "functions.json")))["functions"],
+                       json.load(open(os.path.join(d, "runs.json"))))
+        except (OSError, ValueError, KeyError):
+            pass
+    return _TESTEV
+
+
+def _apply_tests(done, rows):
+    """Input-independent executions in the package's own unit tests (evidence/tests214), applied last, by the rule of
+    _doc_replaceable; replaced results keep the input's own attempt (direct_attempt), kept ones are annotated
+    (also_ran_in_package_tests)."""
+    funcs, runs = _tests_evidence()
+    stats = {"evidence": bool(funcs), "replaced": {}, "annotated": {}}
+    if not funcs:
+        return stats
+    oc = runs.get("test_outcomes") or {}
+    summary = "%s passed, %s failed, %s skipped" % (oc.get("PASS", 0), oc.get("FAIL", 0) + oc.get("ERROR", 0),
+                                                     oc.get("SKIP", 0))
+    for r in rows:
+        tid = r["technology_id"]
+        e = funcs.get(tid)
+        if not e:
+            continue
+        cur = done.get(tid)
+        if cur and cur["status"] in ("EXECUTED", "ANALYSIS_ONLY"):
+            continue
+        if not _doc_replaceable(cur):
+            cur["also_ran_in_package_tests"] = e.get("via_tests", [])[:4]
+            stats["annotated"][cur["status"]] = stats["annotated"].get(cur["status"], 0) + 1
+            continue
+        prev = {kk: cur.get(kk) for kk in ("status", "reason", "how")} if cur else None
+        ps = prev["status"] if prev else "none"
+        stats["replaced"][ps] = stats["replaced"].get(ps, 0) + 1
+        tests = e.get("via_tests") or []
+        done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": "package_test_constant", "input_level": "none",
+                     "counted_by": "tracer v5 call record with a return value", "calls": e.get("returned"),
+                     "via": "package unit tests", "tests": tests[:4], "direct_attempt": prev,
+                     "reason": "input-independent execution: called and returned normally in %s kept call(s) during the "
+                               "package's own unit test(s) %s%s, run on this machine (traced run of the package's test "
+                               "modules: %s; evidence/tests214); no input-derived value reached it"
+                               % (e.get("returned"), ", ".join(tests[:2]),
+                                  " and %d more" % (len(tests) - 2) if len(tests) > 2 else "", summary)}
+    return stats
 
 
 PAGE_DRIVER = os.path.join(HERE, "tools", "ui214", "drive_pages.py")
@@ -676,6 +984,214 @@ def _cli_contracts(work, x, sr, ncov, env, sand):
     except OSError:
         pass
     return notes, (tdir if os.path.isdir(os.path.join(tdir, "js")) else None), summary
+
+
+# The package's documented command lines that take an audio file (214 phase 4): each runs on this input's copy, under
+# the Python profile hook of tools/cli214 (every package function the command's processes enter is recorded), in the
+# documented working folder of a sandbox copy of the package. "{...}" are the documented paths, adapted to this run:
+# wav = the input's 24-bit WAV copy; wav48 / f64 = a 48 kHz mono/stereo copy (24-bit PCM / IEEE float64), the staging the
+# v6 tools and store194 require ("48kHz mono or stereo staging required"); out = a new folder of this run. Every change
+# made to fit a command is declared in the records. Commands marked "rights" store a copy of the input
+# (store194 records rights_confirmed itself; platform194.md: "처리 권한이 있는 입력만 선택한다") and run only when the
+# person running the engine states that they hold the rights to the input (PM214_INPUT_RIGHTS_CONFIRMED=1); commands
+# marked "operator" verify that the operating system refuses writes to their read-only copies, which never holds for
+# root, so they run as an unprivileged operator (the documented operator owning the replica folders).
+DOC_INPUT_COMMANDS = [
+    {"name": "measure", "cwd": "skills/precision-production", "script": "scripts/precision.py", "flags": [],
+     "doc": "skills/precision-production/references/engine-v2.md:12, references/workflow.md:18",
+     "usage": "python scripts/precision.py measure --wav /project/render-v2/mix.wav --out /project/measure.json",
+     "argv": ["measure", "--wav", "{wav}", "--out", "{out}/measure.json"]},
+    {"name": "v6_analyze", "cwd": "skills/precision-production", "script": "scripts/v6.py", "flags": [],
+     "doc": "skills/precision-production/references/engine-v6.md:11",
+     "usage": "python scripts/v6.py analyze --wav /project/working/lead.wav --out /project/analysis",
+     "argv": ["analyze", "--wav", "{wav48}", "--out", "{out}/analysis"]},
+    {"name": "v6_master", "cwd": "skills/precision-production", "script": "scripts/v6.py", "flags": [],
+     "doc": "skills/precision-production/references/engine-v6.md:13",
+     "usage": "python scripts/v6.py master --wav /project/dsp-output/mix-f64.wav --out /project/gain-master",
+     "argv": ["master", "--wav", "{f64}", "--out", "{out}/gain-master"]},
+    {"name": "v6_limit_master", "cwd": "skills/precision-production", "script": "scripts/v6.py", "flags": [],
+     "doc": "skills/precision-production/references/engine-v6.md:14",
+     "usage": "python scripts/v6.py limit_master --wav /project/dsp-output/mix-f64.wav --out /project/dynamic-master",
+     "argv": ["limit_master", "--wav", "{f64}", "--out", "{out}/dynamic-master"]},
+    {"name": "verify_inspect", "cwd": "skills/precision-production", "script": "scripts/verify_v6.py", "flags": [],
+     "doc": "skills/precision-production/references/engine-v6.md:15",
+     "usage": "python scripts/verify_v6.py inspect --wav /project/dsp-output/mix-f64.wav --out /project/metrics.json",
+     "argv": ["inspect", "--wav", "{f64}", "--out", "{out}/metrics.json"]},
+    {"name": "verify_translate", "cwd": "skills/precision-production", "script": "scripts/verify_v6.py", "flags": [],
+     "doc": "skills/precision-production/references/engine-v6.md:16", "after": "v6_master",
+     "usage": "python scripts/verify_v6.py translate --wav /project/gain-master/master-24.wav --out /project/translation",
+     "argv": ["translate", "--wav", "{out}/gain-master/master-24.wav", "--out", "{out}/translation"]},
+    {"name": "store_archive", "cwd": "skills/precision-production/scripts", "script": "store194.py", "flags": ["-B"],
+     "doc": "skills/precision-production/scripts/platform194.md:128", "rights": True, "operator": True,
+     "usage": 'python -B store194.py archive input.wav --pin "$WAV_SHA256" --replica "$FIRST" --replica "$SECOND"',
+     "argv": ["archive", "{store_src}", "--pin", "{store_sha}", "--replica", "{out}/first", "--replica", "{out}/second"]},
+    {"name": "store_restore", "cwd": "skills/precision-production/scripts", "script": "store194.py", "flags": ["-B"],
+     "doc": "skills/precision-production/scripts/platform194.md:129", "rights": True, "operator": True,
+     "after": "store_archive",
+     "usage": 'python -B store194.py restore restored.wav --pin "$INDEX_SHA256" --replica "$FIRST" --replica "$SECOND"',
+     "argv": ["restore", "{out}/restored.wav", "--pin", "{index_sha256}", "--replica", "{out}/first", "--replica",
+              "{out}/second"]},
+]
+DOC_INPUT_TIMEOUT = 600
+_STORE_LIMIT = 64 << 20          # platform194.LIMIT: the largest source the archive reads
+
+
+def _reachable_by_others(path):
+    """Whether an unprivileged user can reach path (every folder above it searchable by others)."""
+    p = os.path.abspath(path)
+    while True:
+        try:
+            if not os.stat(p).st_mode & 0o001:
+                return False
+        except OSError:
+            return False
+        if p == os.path.dirname(p):
+            return True
+        p = os.path.dirname(p)
+
+
+def _doc_input_commands(work, inp, x, sr, sand):
+    """Run DOC_INPUT_COMMANDS on this input. Returns ({entered key: command description}, summary list). Only commands
+    that exit with status 0 contribute; never raises."""
+    from . import io213
+    summary, entered = [], {}
+    d = os.path.join(work, "doc_input")
+    try:
+        if os.path.isdir(d):
+            shutil.rmtree(d)
+        out = os.path.join(d, "project")
+        os.makedirs(out)
+        sys.path.insert(0, os.path.join(HERE, "tools", "cli214"))
+        try:
+            import run_documented as RD
+        finally:
+            sys.path.pop(0)
+        vpy = RD.make_venv(d)
+        y = np.asarray(x, dtype=np.float64)
+        adapt = []
+        if y.shape[1] > 2:
+            from . import replay5 as R5
+            y, how = R5.adapt_channels(y, 2)
+            adapt.append("channels %d -> 2 (%s)" % (x.shape[1], how))
+        if int(sr) != 48000:
+            from math import gcd
+            from scipy.signal import resample_poly
+            g = gcd(48000, int(sr))
+            y = resample_poly(y, 48000 // g, int(sr) // g, axis=0)
+            adapt.append("resampled %d -> 48000 Hz (polyphase)" % int(sr))
+        peak = float(np.max(np.abs(y))) if y.size else 0.0
+        if peak > 1.0:
+            y = y / peak
+            adapt.append("scaled by %.6g so the resampled peak %.6g fits full scale" % (1.0 / peak, peak))
+        wav48 = os.path.join(out, "working", "lead.wav")
+        f64 = os.path.join(out, "dsp-output", "mix-f64.wav")
+        os.makedirs(os.path.dirname(wav48))
+        os.makedirs(os.path.dirname(f64))
+        io213.write_wav(wav48, y, 48000, 24, False)
+        io213.write_wav(f64, y, 48000, 64, True)
+        store_dir = os.path.join(out, "source")
+        os.makedirs(store_dir)
+        store_src = os.path.join(store_dir, "input.wav")
+        ys, store_note = y, None
+        per_s = 48000 * 3 * y.shape[1]
+        if len(y) * 3 * y.shape[1] + 4096 > _STORE_LIMIT:
+            ys = y[:int((_STORE_LIMIT - 4096) // per_s) * 48000]
+            store_note = "cut to the first %.1f s (store194 reads at most 64 MiB)" % (len(ys) / 48000.0)
+        io213.write_wav(store_src, ys, 48000, 24, False)
+        vals = {"wav": inp["wav"], "wav48": wav48, "f64": f64, "out": out, "store_src": store_src,
+                "store_sha": hashlib.sha256(open(store_src, "rb").read()).hexdigest()}
+        rights = os.environ.get("PM214_INPUT_RIGHTS_CONFIRMED") == "1"
+        root = os.geteuid() == 0
+        nobody = None
+        if root:
+            try:
+                import pwd
+                pw = pwd.getpwnam("nobody")
+                nobody = (pw.pw_uid, pw.pw_gid)
+            except (KeyError, ImportError):
+                nobody = None
+        ok = set()
+        home = os.path.join(d, "home")
+        tmp = os.path.join(d, "tmp")
+        os.makedirs(home)
+        os.makedirs(tmp)
+        for c in DOC_INPUT_COMMANDS:
+            rec = {"name": c["name"], "doc": c["doc"], "usage": c["usage"]}
+            summary.append(rec)
+            if c.get("after") and c["after"] not in ok:
+                rec["not_run"] = "needs the output of %s, which did not complete" % c["after"]
+                continue
+            if c.get("rights") and not rights:
+                rec["not_run"] = ("stores a copy of the input and records rights_confirmed: runs only when the person "
+                                  "running the engine states they hold the rights to this input "
+                                  "(PM214_INPUT_RIGHTS_CONFIRMED=1)")
+                continue
+            for i, a0 in enumerate(c["argv"][:-1]):
+                if a0 == "--replica":           # the documented replica folders are prepared beforehand, owner only
+                    os.makedirs(c["argv"][i + 1].format(**vals), mode=0o700, exist_ok=True)
+            prefix = []
+            if c.get("operator") and root:
+                if nobody is None or not _reachable_by_others(out) or not shutil.which("setpriv"):
+                    rec["not_run"] = ("its write-protection checks need a non-root operator, and this run is root with no "
+                                      "unprivileged user that can reach the run folder")
+                    continue
+                for p0 in (out, home, tmp):
+                    for dd, ds, fs in os.walk(p0):
+                        os.chown(dd, *nobody)
+                        for f in fs:
+                            os.chown(os.path.join(dd, f), *nobody)
+                prefix = [shutil.which("setpriv"), "--reuid=%d" % nobody[0], "--regid=%d" % nobody[1], "--clear-groups"]
+                rec["operator"] = "unprivileged uid %d (nobody)" % nobody[0]
+            pdir = os.path.join(d, "prof", c["name"])
+            os.makedirs(pdir)
+            if prefix:
+                os.chown(pdir, *nobody)
+            argv = [a.format(**vals) for a in c["argv"]]
+            env = dict(os.environ, PYTHONHASHSEED="0", MPLBACKEND="Agg", PYTHONDONTWRITEBYTECODE="1", HOME=home,
+                       TMPDIR=tmp, PATH=os.path.join(d, "venv", "bin") + ":" + os.environ.get("PATH", ""),
+                       PM214_CLIPROF_DIR=pdir, PM214_CLIPROF_PKG=sand)
+            for k in [k for k in env if k.startswith(("PM5_", "PM214_LEGACY", "PM214_NATCOV", "PYTHONPATH"))]:
+                env.pop(k)
+            t1 = time.time()
+            try:
+                p = subprocess.run(prefix + [vpy] + c["flags"] + [os.path.join(sand, c["cwd"], c["script"])] + argv,
+                                   cwd=os.path.join(sand, c["cwd"]), env=env, capture_output=True, text=True,
+                                   timeout=DOC_INPUT_TIMEOUT, stdin=subprocess.DEVNULL)
+                rc, so, se = p.returncode, p.stdout, p.stderr
+            except subprocess.TimeoutExpired:
+                rc, so, se = "timeout", "", ""
+            ent = set()
+            for pf in glob.glob(os.path.join(pdir, "*.json")):
+                try:
+                    ent.update(tuple(e) for e in json.load(open(pf)).get("entered", []))
+                except ValueError:
+                    pass
+            parts = list(adapt) if any(v in c["argv"][i] for i in range(len(c["argv"]))
+                                       for v in ("{wav48}", "{f64}", "{store_src}")) else []
+            if "{f64}" in "".join(c["argv"]):
+                parts.append("IEEE float64 WAV copy (the documented mix-f64.wav)")
+            if "{store_src}" in "".join(c["argv"]) and store_note:
+                parts.append(store_note)
+            if "{wav}" in "".join(c["argv"]):
+                parts.append("the input's 24-bit WAV copy at its own rate and channel count")
+            if c.get("after"):
+                parts.append("reads what %s wrote from this input's copy" % c["after"])
+            rec.update(rc=rc, seconds=round(time.time() - t1, 1), entered=len(ent), stdout=so[-300:], stderr=se[-300:],
+                       argv=[os.path.relpath(a, d) if a.startswith(d) else a for a in argv], adaptation=parts)
+            if rc == 0:
+                ok.add(c["name"])
+                if c["name"] == "store_archive":
+                    try:
+                        vals["index_sha256"] = json.loads(so)["index_sha256"]
+                    except (ValueError, KeyError, TypeError):
+                        ok.discard(c["name"])
+                desc = "the package's documented command line `%s` (%s) on this input's copy%s" % (
+                    c["usage"], c["doc"], (" (" + "; ".join(parts) + ")") if parts else "")
+                for k in ent:
+                    entered.setdefault(k, (c["name"], desc, parts))
+    except Exception as e:      # noqa: BLE001
+        summary.append({"error": "%s: %s" % (type(e).__name__, str(e)[:300])})
+    return entered, summary
 
 
 def _rec(r, status, reason):

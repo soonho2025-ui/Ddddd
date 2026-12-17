@@ -1063,12 +1063,13 @@ def normalized_ctx(rate, max_s=None, nch=None):
     if key in _NORM:
         return _NORM[key]
     st = v5_state()
+    r5 = st.get("mod") or _load_replay5()      # no replay store (a run without one): replay5 from this folder
     from math import gcd
     from scipy.signal import resample_poly
     x = np.asarray(FR, dtype=np.float64)
     parts = []
     if nch and nch != x.shape[1]:
-        x, how = st["mod"].adapt_channels(x, int(nch))
+        x, how = r5.adapt_channels(x, int(nch))
         parts.append("channels %d -> %d (%s)" % (NCH, nch, how))
     if rate != SR:
         g = gcd(int(rate), int(SR))
@@ -1083,8 +1084,8 @@ def normalized_ctx(rate, max_s=None, nch=None):
     sf.write(p, np.clip(x, -1, 1), int(rate), subtype="FLOAT")
     protect(p)
     m = x.mean(axis=1) if x.shape[1] > 1 else x[:, 0].copy()
-    ctx = st["mod"].Ctx(PKG, V5["blobs"], int(rate), lambda: x.copy(), lambda: m.copy(), lambda ext: p, tmp_dir,
-                        _import_rel, len(x), x.shape[1], p, None)
+    ctx = r5.Ctx(PKG, V5.get("blobs"), int(rate), lambda: x.copy(), lambda: m.copy(), lambda ext: p, tmp_dir,
+                 _import_rel, len(x), x.shape[1], p, None)
     ctx.protect = protect
     note = "input %s because the function's own guard requires it" % ", ".join(parts or ["unchanged"])
     _NORM[key] = (ctx, note, x)
@@ -1095,7 +1096,7 @@ _RATE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*khz", re.I)
 # "48k mono/stereo", "44.1k PCM": a rate written with a bare k, only where an audio word follows (a count such as
 # "8k frames" is not a rate)
 _KRATE_RE = re.compile(r"\b(8|11\.025|16|22\.05|24|32|44\.1|48|88\.2|96)\s*k\b(?=\s*(?:mono|stereo|audio|sample.?rate|"
-                       r"rate|wav|pcm|signal)\b|\s*[/,;)]|\s*$)", re.I)
+                       r"rate|wav|pcm|signal|source)\b|\s*[/,;)]|\s*$)", re.I)
 _HZ_RE = re.compile(r"\b(8000|11025|16000|22050|24000|32000|44100|48000|88200|96000)\s*hz\b", re.I)
 _SPAN_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:\.\.|\u2013|\u2014|-|to)\s*(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds)\b", re.I)
 _LEN_RE = re.compile(r"\blength\b|duration|\bseconds?\b|too long|\bframes\b", re.I)
@@ -1131,7 +1132,7 @@ def _norm_hint(texts):
 
 _RATE_WORD = re.compile(r"sample.?rate|samplerate|\brate\b|khz|\bhz\b", re.I)
 # a package WAV reader that rejects the input copy without naming what it needs (lab190.read_wav: 48 kHz, 1-2
-# channels; backlog109: '48k mono/stereo and frame budget')
+# channels; backlog109: '48k mono/stereo and frame budget'; "48k source": backlog120's 'PCM16 48k source')
 _FMT_REJECT = re.compile(r"unsupported format|frame budget", re.I)
 _RATES = (8000, 11025, 16000, 22050, 24000, 32000, 44100, 48000, 88200, 96000)
 _SR_NAMES = ("SR", "RATE", "SAMPLE_RATE", "SAMPLERATE", "FS", "SR_HZ", "TARGET_SR")
@@ -1489,13 +1490,17 @@ def _evaluate_v5(item, ctx, norm_note):
 def evaluate(item, mod, plan_by_q):
     _guard_soundfile()
     ADAPT.clear()
+    RETRY_HINT[0] = None
     rec = _evaluate(item, mod, plan_by_q)
     if rec.get("status") not in ("EXECUTED", "ANALYSIS_ONLY", "BLOCKED") and rec.get("contract_source") != "v5-replay":
         texts = [rec.get("error", ""), rec.get("reason", "")]
-        hint = _norm_hint(texts) or _module_rate_hint(mod, texts)
-        if hint:
+        hint = _norm_hint(texts) or _module_rate_hint(mod, texts) or RETRY_HINT[0]
+        tried = []
+        while hint and len(tried) < 2 and tuple(hint) not in tried:
             # declared adaptation for the test-contract / by-name bindings too: the input in the rate / channel layout the
-            # function's own guard asks for
+            # function's own guard asks for (a second pass when the retried forms meet a further requirement there)
+            tried.append(tuple(hint))
+            RETRY_HINT[0] = None
             with _normalized_globals(*hint) as note:
                 ADAPT.clear()
                 rec2 = evaluate_v4(item, mod, plan_by_q)
@@ -1505,6 +1510,8 @@ def evaluate(item, mod, plan_by_q):
                 return rec2
             rec["normalization_attempt"] = {"note": note, "status": rec2.get("status"),
                                             "reason": (rec2.get("reason") or "")[:240]}
+            nh = RETRY_HINT[0]
+            hint = (nh[0] or hint[0], nh[1] or hint[1], nh[2] or hint[2]) if nh else None
     if ADAPT and rec.get("status") in ("EXECUTED", "ANALYSIS_ONLY") and not rec.get("adaptation") and \
             rec.get("contract_source") != "v5-replay":
         rec["adaptation"] = list(dict.fromkeys(ADAPT))
@@ -1538,6 +1545,245 @@ def _evaluate(item, mod, plan_by_q):
         rec["reason"] = ("; ".join(dict.fromkeys(v5_attempts))[:400] + " | 213 binding: " + rec.get("reason", ""))[:900]
         rec["v5_attempts"] = v5_attempts[:6]
     return rec
+
+
+# ------------------------------------------------------------------------------------------------ 214 phase 4: M9
+# A by-name binding that the function itself rejected is retried with other standard forms of the same input values,
+# one form at a time. The first form the function accepts is kept and declared as an adaptation (counted on its own,
+# like resampling). Forms: the input samples as a JSON number list (mono mixdown), as a (frames, channels) or
+# (frames, 1) array, or as (real, 0) complex pairs for a transform that takes complex samples, each cut to the longest
+# power-of-two prefix that the function's own guard accepts (never below RETRY_MIN samples); an input path as a
+# pathlib.Path; an input path as the {path, sha256} source reference that the package's pinned readers take
+# (backlog108.receipt: the input copied into the sandbox root, outputs placed inside that root), written as 16-bit
+# PCM when the guard asks for PCM16; a path the function must create as a new sandbox file. A module that declares
+# its own sample rate gets the array and source forms only at that rate: evaluate() repeats the evaluation with the
+# input resampled to it (declared as before).
+RETRY_MAX = 60              # calls per rejected binding
+RETRY_SECONDS = 150.0       # wall time per rejected binding; each call keeps the per-call time limit
+RETRY_MIN = 128             # shortest prefix tried (samples / frames)
+RETRY_LIST = 1 << 16        # a list form starts at this many samples: JSON vectors carry small budgets
+RETRY_HINT = [None]         # (rate, max_s, nch) that evaluate() repeats the evaluation under
+_STR_ATTR = re.compile(r"'str' object has no attribute '(\w+)'")
+_MAPPING = re.compile(r"([\w.]+)\(\) argument after \*\* must be a mapping")
+# the guard asks for 16-bit PCM, or the stdlib wave reader refuses the float copy ("unknown format: 3")
+_PCM16 = re.compile(r"pcm ?_?16|16-bit|16 bit|unknown format: 3", re.I)
+_COMPLEX = re.compile(r"complex|\bpairs?\b|\bdft\b|\bfft\b|_fft\b|_dft\b|\bfft_|\bdft_", re.I)
+_DERIVED_NOTES = ("input signal", "input sample rate", "input audio file", "bytes of the input WAV file")
+
+
+class _RetryBudget(Exception):
+    pass
+
+
+class _RetryGate(Exception):
+    """A rejection names a rate / channel layout / span other than the input's: the forms are tried on the input
+    normalized to it (evaluate() repeats the evaluation under that hint)."""
+
+
+def _frames_prefix(n):
+    return np.array(FR[:n], dtype=np.float64)
+
+
+def _mono_prefix(n):
+    a = np.asarray(FR[:n], dtype=np.float64)
+    return a.mean(axis=1) if NCH > 1 else a[:, 0].copy()
+
+
+def _pow2_below(n):
+    """The largest power of two strictly below n (0 for n <= 1)."""
+    return 1 << ((int(n) - 1).bit_length() - 1) if n > 1 else 0
+
+
+def _is_guard(e):
+    return _guard_kind(e, last_frame(e)) is not None
+
+
+def _pairs_form(start):
+    mix = " (mono mixdown)" if NCH > 1 else ""
+    return ("input samples%s given as (real, 0) complex pairs" % mix,
+            lambda n: [[v, 0.0] for v in _mono_prefix(n).tolist()], start)
+
+
+def _array_forms(complex_mode):
+    """[(label, make(n) -> value, first n)] tried for the audio-bound arguments, in order."""
+    if complex_mode:
+        return [_pairs_form(min(NFR, RETRY_LIST))]
+    mix = " (mono mixdown)" if NCH > 1 else ""
+    forms = [("input samples%s given as a JSON number list" % mix, lambda n: _mono_prefix(n).tolist(),
+              min(NFR, RETRY_LIST)),
+             ("input given as a (frames, %d) array" % NCH, _frames_prefix, NFR)]
+    if NCH > 1:
+        forms.append(("mono mixdown given as a (frames, 1) array", lambda n: _mono_prefix(n)[:, None], NFR))
+    return forms
+
+
+def _lookup_callee(name, mod):
+    parts = name.split(".")
+    o = sys.modules.get(parts[0]) or getattr(mod, parts[0], None)
+    for a in parts[1:]:
+        o = getattr(o, a, None)
+    return o if callable(o) else None
+
+
+def _retry_done(out, kw, notes2, labels, info):
+    st, v = out
+    info["accepted"] = "; ".join(labels)
+    if st == "stop":
+        return ("err", v, info)
+    res, code, dt = v
+    ADAPT.extend(labels)
+    return ("ok", res, code, dt, kw, notes2, info)
+
+
+def _source_forms(attempt, kwargs, notes, fk, dk, out_k, info):
+    """The {path, sha256} source reference of an input copy inside the sandbox root (see the M9 note above)."""
+    import hashlib
+    import soundfile as sf
+    root = kwargs[dk]
+    pcm16 = False
+    n = NFR
+    while True:
+        name = "input.wav" if (n == NFR and not pcm16) else "input_%d%s.wav" % (n, "_pcm16" if pcm16 else "")
+        p = os.path.join(root, name)
+        if not os.path.exists(p):
+            if n == NFR and not pcm16:
+                _real_copyfile(INP["wav"], p)
+            else:
+                sf.write(p, np.clip(np.asarray(FR[:n], dtype=np.float64), -1, 1), int(SR),
+                         subtype="PCM_16" if pcm16 else "FLOAT")
+            protect(p)
+        with _real_open(p, "rb") as fh:
+            sha = hashlib.sha256(fh.read()).hexdigest()
+        kw = dict(kwargs)
+        kw[fk] = {"path": name, "sha256": sha}
+        for k in out_k:
+            kw[k] = os.path.join(root, os.path.basename(kwargs[k]) or "out")
+        lab = ["source %s given as the {path, sha256} reference that the package's pinned readers take (the input "
+               "copied into the sandbox root%s)" % (fk, ", outputs inside that root" if out_k else "")]
+        if pcm16:
+            lab.append("input written as 16-bit PCM (the function's guard requires PCM16)")
+        if n < NFR:
+            lab.append("cut to the first %d of %d frames (%.3f s)" % (n, NFR, n / float(SR)))
+        st, e = attempt(kw, "; ".join(lab))
+        if st != "rejected":
+            return _retry_done((st, e), kw, dict(notes, **{fk: "input audio file as a {path, sha256} source reference"}),
+                               lab, info)
+        if not pcm16 and _PCM16.search(str(e)):
+            pcm16 = True
+            continue
+        nxt = _pow2_below(n)
+        if not _is_guard(e) or nxt < RETRY_MIN:
+            return None
+        n = nxt
+
+
+def _rejection_retry(fn, qn, args, kwargs, notes, err, mod):
+    """Retry a by-name binding that the function rejected (see the M9 note above). Returns
+    ("ok", result, exit_code, seconds, kwargs, notes, info); ("err", exception, info) when a form passed the guards
+    and the call then hit a resource limit or a sandbox refusal; or ("none", info)."""
+    t0 = time.time()
+    info = {"first_error": "%s: %s" % (type(err).__name__, str(err)[:200]), "calls": 0, "tried": []}
+    msgs = [str(err)]
+    audio_k = [k for k in kwargs if notes.get(k) == "input signal"]
+    file_k = [k for k in kwargs if notes.get(k) == "input audio file" and isinstance(kwargs[k], str)]
+    out_k = [k for k in kwargs if notes.get(k) == "sandbox output path" and isinstance(kwargs[k], str)]
+    dir_k = [k for k in kwargs if notes.get(k) == "sandbox directory" and isinstance(kwargs[k], str)]
+    rate = _sr_const(mod) if mod is not None else None
+    gated = None
+    if rate and rate != SR and not any(notes.get(k) == "input sample rate" for k in kwargs):
+        gated = (rate, None, 2 if NCH > 2 and _CH_RE.search(str(err)) else None)
+    gated = _norm_hint([str(err)]) or gated
+    mm = _MAPPING.search(str(err))
+    source_ok = bool(file_k and dir_k and (mm or (_is_guard(err) and "source" in str(err).lower())))
+
+    def attempt(kw, label):
+        if info["calls"] >= RETRY_MAX or time.time() - t0 > RETRY_SECONDS:
+            raise _RetryBudget()
+        info["calls"] += 1
+        try:
+            res, code, dt = call(fn, args, kw)
+        except BaseException as e:     # noqa: BLE001
+            if classify_error(e)[0]:
+                return "stop", e
+            msgs.append(str(e))
+            info["last_error"] = "%s: %s" % (type(e).__name__, str(e)[:200])
+            if len(info["tried"]) < 16:
+                info["tried"].append("%s -> %s: %s" % (label[:160], type(e).__name__, str(e)[:100]))
+            h = _norm_hint([str(e)])
+            if h:
+                raise _RetryGate(h)
+            return "rejected", e
+        return "ok", (res, code, dt)
+
+    try:
+        m = _STR_ATTR.search(str(err))
+        if isinstance(err, AttributeError) and m:
+            ks = [k for k in kwargs if notes.get(k) in ("input audio file", "sandbox output path", "sandbox directory")
+                  and isinstance(kwargs[k], str)]
+            if ks:
+                import pathlib
+                kw = dict(kwargs, **{k: pathlib.Path(kwargs[k]) for k in ks})
+                lab = ["path argument%s %s given as pathlib.Path (the function calls Path methods such as .%s on %s)"
+                       % ("s" if len(ks) > 1 else "", ", ".join(ks), m.group(1), "them" if len(ks) > 1 else "it")]
+                out = attempt(kw, lab[0])
+                if out[0] != "rejected":
+                    return _retry_done(out, kw, notes, lab, info)
+        if isinstance(err, FileExistsError) and file_k and \
+                any(notes.get(k) in _DERIVED_NOTES for k in kwargs if k not in file_k):
+            kw = dict(kwargs, **{k: tmp_path(os.path.splitext(kwargs[k])[1]) for k in file_k})
+            lab = ["path %s bound to a new sandbox file (the function creates it and refuses an existing file)"
+                   % ", ".join(file_k)]
+            out = attempt(kw, lab[0])
+            if out[0] != "rejected":
+                return _retry_done(out, kw, dict(notes, **{k: "new sandbox file" for k in file_k}), lab, info)
+        if source_ok and not gated:
+            keys_ok = True
+            callee = _lookup_callee(mm.group(1), mod) if mm else None
+            if callee is not None:
+                try:
+                    ps = [p for i, p in enumerate(inspect.signature(callee).parameters.values())
+                          if i > 0 and p.default is p.empty and p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)]
+                    keys_ok = {p.name for p in ps} == {"path", "sha256"}
+                except (TypeError, ValueError):
+                    pass
+            if keys_ok:
+                out = _source_forms(attempt, kwargs, notes, file_k[0], dir_k[0], out_k, info)
+                if out is not None:
+                    return out
+        if audio_k and not gated:
+            cm = bool(_COMPLEX.search(qn.split(".")[-1]) or any(_COMPLEX.search(t) for t in msgs))
+            queue = list(_array_forms(cm))
+            pairs_seen = cm
+            while queue:
+                label, make, n = queue.pop(0)
+                while True:
+                    val = make(n)
+                    kw = dict(kwargs)
+                    for i, k in enumerate(audio_k):
+                        kw[k] = val if i == 0 else copy.copy(val)
+                    lab = [label] + (["cut to the first %d of %d samples (%.3f s)" % (n, NFR, n / float(SR))]
+                                     if n < NFR else [])
+                    st, e = attempt(kw, "; ".join(lab))
+                    if st != "rejected":
+                        return _retry_done((st, e), kw, dict(notes, **{k: "input signal (%s)" % label for k in audio_k}),
+                                           lab, info)
+                    if not pairs_seen and _COMPLEX.search(str(e)):
+                        # the guard names complex pairs: the same length in the pairs form
+                        pairs_seen = True
+                        queue.insert(0, _pairs_form(n))
+                        break
+                    nxt = _pow2_below(n)
+                    if not _is_guard(e) or nxt < RETRY_MIN:
+                        break
+                    n = nxt
+    except _RetryBudget:
+        info["stopped"] = "retry budget reached (%d calls or %.0f s)" % (RETRY_MAX, RETRY_SECONDS)
+    except _RetryGate as g:
+        gated = g.args[0]
+    if gated and (audio_k or source_ok):
+        RETRY_HINT[0] = tuple(gated)
+        info["needs_normalization"] = list(gated)
+    return ("none", info)
 
 
 def evaluate_v4(item, mod, plan_by_q):
@@ -1617,6 +1863,7 @@ def evaluate_v4(item, mod, plan_by_q):
             if const_cand is None:
                 const_cand = (fn, args, kwargs, notes, source)
             continue
+        retry_info = None
         try:
             res, exit_code, dt = call(fn, args, kwargs)
         except BaseException as e:
@@ -1637,15 +1884,42 @@ def evaluate_v4(item, mod, plan_by_q):
             if GUESS:
                 return dict(rec, status="UNSUPPORTED", reason="argument(s) %s were bound by a guess (input bytes/frames) and the "
                                                               "function rejected them (%s)" % (", ".join(GUESS), type(e).__name__))
-            return dict(rec, status="UNSUPPORTED", reason="binding by parameter names was rejected by the function (%s); "
-                                                          "no test-observed contract exists" % type(e).__name__)
+            # 214 phase 4 (M9): the other standard forms of the same input values, each a declared adaptation
+            rr = _rejection_retry(fn, qn, args, kwargs, notes, e, mod)
+            info = rr[-1]
+            if rr[0] == "err":
+                st2, why2 = classify_error(rr[1])
+                return dict(rec, status=st2, reason="%s (in the form the function accepted after rejecting the by-name "
+                                                    "binding: %s)" % (why2, info.get("accepted")), rejection_retry=info)
+            if rr[0] != "ok":
+                more = ""
+                if info.get("calls"):
+                    more = "; retried with %d other form(s) of the same input values, none accepted (last: %s)" % (
+                        info["calls"], info.get("last_error", "")[:160])
+                if info.get("needs_normalization"):
+                    r_, s_, c_ = info["needs_normalization"]
+                    more += ("; the guard or the module asks for %s, so the other forms are tried on the input "
+                             "normalized to it" % ", ".join(x for x in ("%d Hz" % r_ if r_ != SR else "",
+                                                                         "at most %g s" % s_ if s_ else "",
+                                                                         "%d channels" % c_ if c_ else "") if x))
+                if info.get("stopped"):
+                    more += "; " + info["stopped"]
+                return dict(rec, status="UNSUPPORTED", reason="binding by parameter names was rejected by the function (%s); "
+                                                              "no test-observed contract exists%s" % (type(e).__name__, more),
+                            rejection_retry=info)
+            _, res, exit_code, dt, kwargs, notes, retry_info = rr
         entered = sorted(ENTERED)
         if exit_code not in (None, 0):
             return dict(base, status="FAILED" if source == "test" else "UNSUPPORTED", how="direct", contract_source=source,
-                        binding=notes, seconds=round(dt, 4), reason="exited with code %s on this input" % exit_code)
+                        binding=notes, seconds=round(dt, 4), reason="exited with code %s on this input" % exit_code,
+                        **({"rejection_retry": retry_info} if retry_info else {}))
         sig = signal_array(res)
         rec = dict(base, how="direct", contract_source=source, binding=notes, seconds=round(dt, 4), result=describe(res),
                    nonfinite_values=nonfinite_scalars(res))
+        if retry_info is not None:
+            rec["rejection_retry"] = retry_info
+            rec["first_attempt"] = {"status": "UNSUPPORTED", "reason": "binding by parameter names was rejected by the "
+                                                                       "function (%s)" % retry_info["first_error"][:200]}
         if sig is not None and not np.isfinite(sig).all():
             return dict(rec, status="FAILED", reason="signal-shaped output contains %d non-finite samples" % int(np.size(sig) - np.isfinite(sig).sum()))
         if sig is not None:

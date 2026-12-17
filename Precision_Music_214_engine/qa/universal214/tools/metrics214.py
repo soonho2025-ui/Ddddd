@@ -106,6 +106,18 @@ NIN = len(inputs)
 nat = json.load(open(os.path.join(ev, "natcov214", "functions.json")))["functions"]
 lua = {x["technology_id"]: x for x in json.load(open(os.path.join(ev, "lua214", "status.json")))["records"]}
 machine_ran = {t for t, x in nat.items() if x.get("ran")} | {t for t, x in lua.items() if x["status"] == "EXECUTED"}
+# the package's own documented command lines, run once on this machine (evidence/cli214; completed commands only)
+_doc_p = os.path.join(ev, "cli214", "functions.json")
+doc_ran = set(json.load(open(_doc_p))["functions"]) if os.path.exists(_doc_p) else set()
+machine_ran |= doc_ran
+# the package's native plug-ins, hosts and LV2 pair under host214 / probe214 / shim214 with gcov (evidence/vst214)
+_vst_p = os.path.join(ev, "vst214", "functions.json")
+vst_ran = set(json.load(open(_vst_p))["functions"]) if os.path.exists(_vst_p) else set()
+machine_ran |= vst_ran
+# the package's own unit tests, run on this machine under the tracer: functions with a call that returned
+_tst_p = os.path.join(ev, "tests214", "functions.json")
+tests_ran = set(json.load(open(_tst_p))["functions"]) if os.path.exists(_tst_p) else set()
+machine_ran |= tests_ran
 ran_any_input = {t for t, m in by_tech.items() if any(s in RAN for s in m.values())}
 called = ran_any_input | machine_ran
 
@@ -131,8 +143,13 @@ metric(2, "기술 등록률", TOTAL, audit["python_functions_non_test"] + sum(au
         "formulas_from_source_registered": len(fs), "formulas_from_spec_partc": audit["formulas_from_spec_partc"]})
 metric(3, "실행 경로 연결률", len(called), TOTAL,
        "15개 입력 중 하나 이상에서 실제로 호출돼 끝난 기술(EXECUTED/ANALYSIS_ONLY) + 기계 수준에서 실행이 계수된 기술"
-       "(gcov/V8 호출 수 > 0, REAPER 안에서 진입하고 세션이 검사를 통과한 Lua)",
-       {"ran_on_some_input": len(ran_any_input), "machine_level_only": len(called - ran_any_input)})
+       "(gcov/V8 호출 수 > 0, REAPER 안에서 진입하고 세션이 검사를 통과한 Lua, 패키지 문서에 적힌 명령을 이 기계에서 한 번 "
+       "실행해 끝까지 완료된 명령 안에서 진입·계수된 함수, 패키지 플러그인·호스트·LV2 쌍을 이 엔진의 VST3 호스트·프로브로 "
+       "gcov 계수하며 실행한 함수, 패키지 자체 단위시험을 이 기계에서 추적 실행했을 때 호출돼 정상 반환된 함수)",
+       {"ran_on_some_input": len(ran_any_input), "machine_level_only": len(called - ran_any_input),
+        "documented_commands_machine_level": len(doc_ran), "documented_commands_only": len(doc_ran - ran_any_input - (machine_ran - doc_ran)),
+        "native_vst214_machine_level": len(vst_ran), "native_vst214_only": len(vst_ran - ran_any_input - (machine_ran - vst_ran)),
+        "package_tests_machine_level": len(tests_ran), "package_tests_only": len(tests_ran - ran_any_input - (machine_ran - tests_ran))})
 expl = sum(p["explained"] for p in per_input)
 metric(4, "전수 적용성 평가율", expl, TOTAL * NIN,
        "입력 %d개 × 기술 %d개 각각에 9개 상태 중 하나와 이유가 붙은 판정 수" % (NIN, TOTAL),

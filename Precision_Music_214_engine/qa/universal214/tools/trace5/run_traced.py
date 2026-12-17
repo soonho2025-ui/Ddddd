@@ -1,6 +1,6 @@
 """Run every legacy unittest module of the 212.0.12 package under tracer v5 (and record test outcomes).
 
-Usage: run_traced.py PKG_COPY OUT_DIR [--shard i/n] [--timeout s] [--only substr]
+Usage: run_traced.py PKG_COPY OUT_DIR [--shard i/n] [--timeout s] [--only substr] [--modules k,k,...]
 
 PKG_COPY must be a writable copy of the package (tests write fixtures next to themselves); the original folder is
 never touched.  Each test module runs in its own process; the tracer (installed as sitecustomize, inert unless the
@@ -20,6 +20,7 @@ pkg, out = os.path.realpath(args[0]), os.path.realpath(args[1])
 shard = None
 tmo = 1800
 only = None
+mods = None
 i = 2
 while i < len(args):
     if args[i] == "--shard":
@@ -28,6 +29,9 @@ while i < len(args):
         tmo = int(args[i + 1]); i += 2
     elif args[i] == "--only":
         only = args[i + 1]; i += 2
+    elif args[i] == "--modules":
+        # module numbers of an earlier full trace (OUT_DIR/mods/<k>): a targeted re-trace keeps the same numbers
+        mods = {int(k) for k in args[i + 1].split(",") if k.strip()}; i += 2
     else:
         raise SystemExit("unknown option " + args[i])
 LIB = os.path.dirname(os.path.abspath(__file__))
@@ -68,6 +72,8 @@ for root, dirs, fs in os.walk(qa):
 files = [(k, d, m) for k, (d, m) in enumerate(files)]
 if only:
     files = [f for f in files if only in os.path.join(f[1], f[2])]
+if mods is not None:
+    files = [f for f in files if f[0] in mods]
 if shard:
     files = [f for f in files if f[0] % shard[1] == shard[0]]
 

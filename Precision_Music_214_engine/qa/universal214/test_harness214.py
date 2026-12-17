@@ -105,7 +105,8 @@ def test_batch_summary_applies_final_lua_evidence():
     exec(compile(src.replace("root, out = sys.argv[1], sys.argv[2]", ""), spec.origin, "exec"), ns)
     a = ns["lua_final"]({"technology_id": ex["technology_id"], "file": ex["file"], "status": "BLOCKED", "reason": "old"})
     b = ns["lua_final"]({"technology_id": fl["technology_id"], "file": fl["file"], "status": "UNVERIFIED", "reason": "old"})
-    assert a["status"] == "NOT_APPLICABLE" and "verified on this machine" in a["reason"]
+    assert a["status"] == "EXECUTED" and a["how"] == "reaper_lua_constant" and a["input_level"] == "none"
+    assert a["direct_attempt"]["status"] == "NOT_APPLICABLE" and "entered inside REAPER on this machine" in a["reason"]
     assert b["status"] == "FAILED" and b["reason"].startswith("machine-level result")
     py = {"technology_id": "LT00001", "file": "qa/x.py", "status": "UNSUPPORTED", "reason": "r"}
     assert ns["lua_final"](py) == py

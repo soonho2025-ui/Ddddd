@@ -940,7 +940,8 @@ class Replay:
                 self.rebuilt.append(qn)
                 self.note(name, "native code rebuilt on this machine by %s (instrumented build, not the recorded binary)" % qn)
             except Exception as e:      # noqa: BLE001 - fall back to the recorded binary
-                self.note(name + "#rebuild", "rebuild by %s raised %s; the recorded binary was restored" % (qn, type(e).__name__))
+                self.note(name + "#rebuild", "rebuild by %s raised %s (%s); the recorded binary was restored"
+                          % (qn, type(e).__name__, str(e)[:160]))
 
     def _remap_json(self, j):
         used = [False]

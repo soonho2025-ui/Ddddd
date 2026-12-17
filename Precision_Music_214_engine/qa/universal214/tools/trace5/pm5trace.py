@@ -34,8 +34,12 @@ TEST = os.environ.get("PM5_TRACE_TEST", "")
 FULL_PER_FUNC = int(os.environ.get("PM5_TRACE_FULL", "3"))
 MAX_FULL_PER_FUNC = int(os.environ.get("PM5_TRACE_MAXFULL", "8"))
 LRU_N = int(os.environ.get("PM5_TRACE_LRU", "15000"))
-MAX_BLOB = 8 << 20
-MAX_SNAP = 4 << 20
+MAX_BLOB = int(os.environ.get("PM5_TRACE_MAX_BLOB", str(8 << 20)))
+MAX_SNAP = int(os.environ.get("PM5_TRACE_MAX_SNAP", str(4 << 20)))
+# a targeted re-trace may also keep values produced by package calls (normally recomputed through their producer):
+# when the producer fell out of the provenance window before its consumer was written, the stored value is the only
+# way a replay can rebuild the argument
+STORE_PRODUCED = os.environ.get("PM5_TRACE_STORE_PRODUCED") == "1"
 BLOBS = os.environ.get("PM5_TRACE_BLOBS") or os.path.join(OUTD, "blobs")
 AUDIO_EXT = {".wav", ".wave", ".flac", ".mp3", ".aif", ".aiff", ".ogg", ".opus", ".m4a", ".aac", ".w64", ".caf"}
 SKIP_FILES = ("/pm5trace.py", "/sitecustomize.py")
@@ -322,7 +326,7 @@ def val(v, depth=0, want_prov=True, name=""):
             return d
         if al and audio_name(name) and v.nbytes > 65536:
             d["audio_named"] = True  # the replay substitutes the input: content kept as a hash only
-        elif rec is not None and v.nbytes > 65536:
+        elif rec is not None and v.nbytes > 65536 and not (STORE_PRODUCED and v.nbytes <= MAX_BLOB):
             d["recompute_only"] = True  # produced by a package call: the replay recomputes it
         elif v.nbytes <= MAX_BLOB:
             buf = io.BytesIO()
@@ -345,7 +349,7 @@ def val(v, depth=0, want_prov=True, name=""):
             d["wav"] = True
         if wav and len(v) > 65536:
             d["head_sha"] = _blob(bytes(v[:4096]))  # format only: the replay encodes the input in this format
-        elif rec is not None and len(v) > 65536:
+        elif rec is not None and len(v) > 65536 and not (STORE_PRODUCED and len(v) <= MAX_BLOB):
             d["recompute_only"] = True
         elif len(v) <= MAX_BLOB:
             try:
