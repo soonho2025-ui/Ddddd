@@ -1,0 +1,2660 @@
+[
+ {
+  "interp": "python3",
+  "script": "precision212.py",
+  "args": "--demo --out ../review212.zip",
+  "docs": [
+   "START_HERE_KO.md",
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision211.py",
+  "args": "--demo --out ../demo211.zip",
+  "docs": [
+   "START_HERE_KO.md",
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision_studio.py",
+  "args": "--demo --compare --listen --out ../Demo210.zip",
+  "docs": [
+   "START_HERE_KO.md",
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision_studio.py",
+  "args": "--demo --compare --listen --out check209.zip",
+  "docs": [
+   "START_HERE_KO.md",
+   "qa/expansion/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision205.py",
+  "args": "--demo --out ../review205.zip",
+  "docs": [
+   "START_HERE_KO.md",
+   "qa/contract205/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request examples204/session204.json --out ../PM204-check.zip",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/studio204.py",
+  "args": "",
+  "docs": [
+   "START_HERE_KO.md",
+   "qa/studio204.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request examples203/session203.json --out ../review203.zip",
+  "docs": [
+   "START_HERE_KO.md",
+   "skills/precision-production/scripts/session203.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request examples202/session202.json --out ../review202.zip",
+  "docs": [
+   "START_HERE_KO.md",
+   "skills/precision-production/scripts/session202.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/setup191.py",
+  "args": "inspect",
+  "docs": [
+   "START_HERE_KO.md",
+   "START_HERE_KO.md",
+   "skills/precision-production/scripts/draft195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/examples196.py",
+  "args": "cases finish196",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request cases/finish196/request.json --out review.zip",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/examples195.py",
+  "args": "cases draft195",
+  "docs": [
+   "START_HERE_KO.md",
+   "skills/precision-production/scripts/draft195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request cases/draft195/request.json --out preview.zip",
+  "docs": [
+   "START_HERE_KO.md",
+   "skills/precision-production/scripts/draft195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "check",
+  "docs": [
+   "START_HERE_KO.md",
+   "START_HERE_KO.md",
+   "START_HERE_KO.md",
+   "START_HERE_KO.md",
+   "START_HERE_KO.md",
+   "skills/precision-production/scripts/draft195.md",
+   "skills/precision-production/scripts/studio194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/examples194.py",
+  "args": "demo studio194",
+  "docs": [
+   "START_HERE_KO.md",
+   "skills/precision-production/scripts/studio194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request demo/studio194/request.json --out preview.zip",
+  "docs": [
+   "START_HERE_KO.md",
+   "skills/precision-production/scripts/studio194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/examples193.py",
+  "args": "demo concert",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request demo/concert/request.json --out preview.zip",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request examples192/qualify.json --out criteria.json",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/examples192.py",
+  "args": "demo",
+  "docs": [
+   "START_HERE_KO.md",
+   "skills/precision-production/scripts/production192.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request demo/produce/request.json --out review.zip",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request examples191/trace.json --out routes.json",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request examples191/clauses.json --out clauses.json",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request examples191/percussion.json --out rhythm.zip",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/examples191.py",
+  "args": "local-demo --audio",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request local-demo/studio.json --out studio.zip",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request examples190/trace.json --out trace.json",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request examples190/pipeline.json --out preview.zip",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/preedit183.py",
+  "args": "--root /absolute/project --manifest /absolute/project/preedit-manifest.json --out /absolute/new-readiness.json",
+  "docs": [
+   "START_HERE_KO.md",
+   "skills/precision-production/references/issue-register-v183.0.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/desktop_session.py",
+  "args": "doctor --out host-check-new.json",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/desktop_session.py",
+  "args": "qualify --out qualify-new.json",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "Precision_Music_Desktop_100.31.0/skills/precision-production/scripts/desktop_session.py",
+  "args": "run --request Precision_Music_Desktop_100.31.0/requests/01-spectral-request.json --root . --out-dir diagnostic-01-new",
+  "docs": [
+   "START_HERE_KO.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/test_midi_compat.py",
+  "args": "-v",
+  "docs": [
+   "qa/MIDI.md",
+   "qa/README.md",
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/run204.py",
+  "args": "../tests204.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/qualify204.py",
+  "args": "../check204",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/qualify204.py",
+  "args": "../check204_16 16",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/qualify204.py",
+  "args": "../check204_24 24",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/run_decisions204.py",
+  "args": "../decisions204.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/run203.py",
+  "args": "../tests203.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/qualify203.py",
+  "args": "../check203",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/qualify203.py",
+  "args": "../check203_16 16",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/qualify203.py",
+  "args": "../check203_24 24",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/run202.py",
+  "args": "../new.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/qualify202.py",
+  "args": "../check",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/qualify202.py",
+  "args": "../check90_16 16",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/qualify202.py",
+  "args": "../check90_24 24",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/run201.py",
+  "args": "../prior.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/regress201.py",
+  "args": "../legacy.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/run196.py",
+  "args": "results196.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/regress195.py",
+  "args": "previous.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/run195.py",
+  "args": "cases195.json",
+  "docs": [
+   "qa/README.md",
+   "skills/precision-production/scripts/draft195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/draft90_195.py",
+  "args": "result90.json",
+  "docs": [
+   "qa/README.md",
+   "skills/precision-production/scripts/draft195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/examples195.py",
+  "args": "examples-local",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/run194.py",
+  "args": "calls.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/regress192.py",
+  "args": "compat_calls.json",
+  "docs": [
+   "qa/README.md",
+   "qa/README.md",
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/studio90_194.py",
+  "args": "studio90.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/sweep194.py",
+  "args": "12 sweep012.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/examples194.py",
+  "args": "cases",
+  "docs": [
+   "qa/README.md",
+   "skills/precision-production/scripts/studio194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/run193.py",
+  "args": "calls.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/full90_192.py",
+  "args": "full90.json",
+  "docs": [
+   "qa/README.md",
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/examples193.py",
+  "args": "demos",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/run192.py",
+  "args": "calls.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/form192.py",
+  "args": "",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/witness192.py",
+  "args": "",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/run191.py",
+  "args": "calls.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/full90_191.py",
+  "args": "full90.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "../../../qa/regress191.py",
+  "args": "compat_calls.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/run190.py",
+  "args": "calls.json",
+  "docs": [
+   "qa/README.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/qualify205.py",
+  "args": "--bars 90 --bits 24 --out ../mono24.zip",
+  "docs": [
+   "qa/contract205/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/qualify205.py",
+  "args": "--bars 90 --bits 16 --out ../mono16.zip",
+  "docs": [
+   "qa/contract205/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/qualify205.py",
+  "args": "--bars 13 --bits 24 --stereo --source-proof --out ../stereo13.zip",
+  "docs": [
+   "qa/contract205/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/stereo205.py",
+  "args": "",
+  "docs": [
+   "qa/contract205/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/run_contract205.py",
+  "args": "../suite205.json",
+  "docs": [
+   "qa/contract205/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision205.py",
+  "args": "--request 입력.json 입력의SHA256 --out ../review.zip",
+  "docs": [
+   "qa/contract205/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision205.py",
+  "args": "--archive 작업.zip --sha256 ZIP해시 --receipt 세션영수증 --out ../check.zip",
+  "docs": [
+   "qa/contract205/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/review_legacy205.py",
+  "args": "--package ../PM204_Plugin.zip --archive 작업.zip --sha256 ZIP해시 --receipt 세션영수증 --out ../legacy-review.zip",
+  "docs": [
+   "qa/contract205/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision_studio.py",
+  "args": "--verify check209.zip SHA256",
+  "docs": [
+   "qa/expansion/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision_studio.py",
+  "args": "--voice-benchmark --out voice209.zip",
+  "docs": [
+   "qa/expansion/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/run_expansion.py",
+  "args": "tests209.json",
+  "docs": [
+   "qa/expansion/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision_studio.py",
+  "args": "--demo --listen --out ../studio-demo.zip",
+  "docs": [
+   "qa/expansion/studio209.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision212.py",
+  "args": "--demo --out ../check212.zip",
+  "docs": [
+   "qa/finish212/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/desktop212.py",
+  "args": "",
+  "docs": [
+   "qa/finish212/README_KO.md",
+   "qa/finish212/desktop212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision212.py",
+  "args": "--demo --verify ../check212.zip PIN",
+  "docs": [
+   "qa/finish212/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision_studio.py",
+  "args": "--folder SESSION --receipt RECEIPT --original ORIGINAL_WAV SOURCE_PIN --monitor --out ../base.zip",
+  "docs": [
+   "qa/finish212/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision212.py",
+  "args": "--review ../base.zip BASE_PIN --folder SESSION --receipt RECEIPT --original ORIGINAL_WAV SOURCE_PIN --embed --out ../check212.zip",
+  "docs": [
+   "qa/finish212/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/alignment212.py",
+  "args": "demo ../delay_plain",
+  "docs": [
+   "qa/finish212/alignment212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/alignment212.py",
+  "args": "demo ../delay_filtered --calibrated",
+  "docs": [
+   "qa/finish212/alignment212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/test_alignment212.py",
+  "args": "-v",
+  "docs": [
+   "qa/finish212/alignment212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/alignment212.py",
+  "args": "run ../captures/request.json REQUEST ../delay_check.zip",
+  "docs": [
+   "qa/finish212/alignment212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/alignment212.py",
+  "args": "verify ../captures/request.json REQUEST ../delay_check.zip REVIEW",
+  "docs": [
+   "qa/finish212/alignment212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/alignment212.py",
+  "args": "audit ../evidence/r1/audit/audit_links.json",
+  "docs": [
+   "qa/finish212/alignment212_KO.md"
+  ]
+ },
+ {
+  "interp": "node",
+  "script": "qa/finish212/test_dry213.cjs",
+  "args": "",
+  "docs": [
+   "qa/finish212/arrange212_KO.md"
+  ]
+ },
+ {
+  "interp": "node",
+  "script": "qa/finish212/dry213.cjs",
+  "args": "X.wav response1.wav '[0,73846,147692]'",
+  "docs": [
+   "qa/finish212/arrange212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/arrange212.py",
+  "args": "demo ../pair20",
+  "docs": [
+   "qa/finish212/arrange212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/arrange212.py",
+  "args": "demo ../pair90 --bars 90",
+  "docs": [
+   "qa/finish212/arrange212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/test_arrange212.py",
+  "args": "-v",
+  "docs": [
+   "qa/finish212/arrange212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/arrange212.py",
+  "args": "verify ../pair90/request.json REQUEST ../pair90/review.zip REVIEW",
+  "docs": [
+   "qa/finish212/arrange212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/arrange212.py",
+  "args": "run ../local/request.json REQUEST ../compare.zip",
+  "docs": [
+   "qa/finish212/arrange212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/arrange212.py",
+  "args": "run ../pair90/request.json REQUEST ../next.zip --notes ../user.json USER_HASH --notes ../independent.json REVIEWER_HASH",
+  "docs": [
+   "qa/finish212/arrange212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/cover212.py",
+  "args": "--demo cover-demo.json --playback pairs.zip --listen B.html",
+  "docs": [
+   "qa/finish212/cover212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/cover212.py",
+  "args": "--demo cover-demo.json --playback pairs.zip --listen B.html --verify",
+  "docs": [
+   "qa/finish212/cover212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/cover212.py",
+  "args": "--example example",
+  "docs": [
+   "qa/finish212/cover212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/cover212.py",
+  "args": "example/start.json first.json --listen first.html",
+  "docs": [
+   "qa/finish212/cover212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/cover212.py",
+  "args": "--attach PM212-Cover-A-note.json example/start.json example/reviewed.json",
+  "docs": [
+   "qa/finish212/cover212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/cover212.py",
+  "args": "example/reviewed.json after.json",
+  "docs": [
+   "qa/finish212/cover212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/daw212.py",
+  "args": "--demo kit",
+  "docs": [
+   "qa/finish212/daw212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/daw212.py",
+  "args": "--prepare request.json REQUEST_SHA256 kit",
+  "docs": [
+   "qa/finish212/daw212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/daw212.py",
+  "args": "--preflight kit PLAN_PIN",
+  "docs": [
+   "qa/finish212/daw212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/daw212.py",
+  "args": "--inspect kit PLAN_PIN inspected.json",
+  "docs": [
+   "qa/finish212/daw212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/daw212.py",
+  "args": "--link kit PLAN_PIN work RECEIPT linked.json",
+  "docs": [
+   "qa/finish212/daw212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/desktop212.py",
+  "args": "--demo-dir .",
+  "docs": [
+   "qa/finish212/desktop212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/desktop212.py",
+  "args": "--archive \"$PM_ZIP\" --sha256 \"$PM_SHA256\"",
+  "docs": [
+   "qa/finish212/desktop212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/desktop212.py",
+  "args": "--self-test",
+  "docs": [
+   "qa/finish212/desktop212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/desktop212.py",
+  "args": "--self-test --demo-dir .",
+  "docs": [
+   "qa/finish212/desktop212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/desktop212.py",
+  "args": "--self-test --archive \"$PM_ZIP\" --sha256 \"$PM_SHA256\"",
+  "docs": [
+   "qa/finish212/desktop212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "install212.py",
+  "args": "check",
+  "docs": [
+   "qa/finish212/focus212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "install212.py",
+  "args": "install",
+  "docs": [
+   "qa/finish212/focus212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "install212.py",
+  "args": "installed",
+  "docs": [
+   "qa/finish212/focus212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/focus212.py",
+  "args": "--build ../fresh-focus",
+  "docs": [
+   "qa/finish212/focus212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/formant212.py",
+  "args": "demo demo.json",
+  "docs": [
+   "qa/finish212/formant212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/formant212.py",
+  "args": "verify demo.json HASH",
+  "docs": [
+   "qa/finish212/formant212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/formant212.py",
+  "args": "study study.json",
+  "docs": [
+   "qa/finish212/formant212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/formant212.py",
+  "args": "verify-study study.json HASH",
+  "docs": [
+   "qa/finish212/formant212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/formant212.py",
+  "args": "measure request.json REQUEST_HASH result.json",
+  "docs": [
+   "qa/finish212/formant212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/formant212.py",
+  "args": "verify-measure request.json REQUEST_HASH result.json RESULT_HASH",
+  "docs": [
+   "qa/finish212/formant212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "install_jsfx212.py",
+  "args": "--test",
+  "docs": [
+   "qa/finish212/jsfx212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "install_jsfx212.py",
+  "args": "--install \"$effects\"",
+  "docs": [
+   "qa/finish212/jsfx212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "install_jsfx212.py",
+  "args": "--check \"$effects\"",
+  "docs": [
+   "qa/finish212/jsfx212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/jsfx212.py",
+  "args": "--test",
+  "docs": [
+   "qa/finish212/jsfx212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/jsfx212.py",
+  "args": "--write PrecisionFocus212.jsfx",
+  "docs": [
+   "qa/finish212/jsfx212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/install_jsfx212.py",
+  "args": "--test",
+  "docs": [
+   "qa/finish212/jsfx212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/pulse212.py",
+  "args": "session work original.wav pulse.json --receipt \"$(cat receipt.txt)\"",
+  "docs": [
+   "qa/finish212/pulse212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/pulse212.py",
+  "args": "worksheet pulse.json markers.html",
+  "docs": [
+   "qa/finish212/pulse212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/pulse212.py",
+  "args": "capture-script pulse.json read_markers.lua",
+  "docs": [
+   "qa/finish212/pulse212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/pulse212.py",
+  "args": "check-sheet pulse.json marks.json tap-review.json",
+  "docs": [
+   "qa/finish212/pulse212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/pulse212.py",
+  "args": "marker-clip pulse.json work/review203/reference.wav marks.json cue.wav --beat 120 --lane reference",
+  "docs": [
+   "qa/finish212/pulse212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/pulse212.py",
+  "args": "check-capture pulse.json markers.tsv marker-review.json",
+  "docs": [
+   "qa/finish212/pulse212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/pulse212.py",
+  "args": "fixture pulse-fixture",
+  "docs": [
+   "qa/finish212/pulse212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/pulse212.py",
+  "args": "midi pulse-fixture/clock.mid pulse-fixture/clock.wav timing.json --bars 90 --t0 9601",
+  "docs": [
+   "qa/finish212/pulse212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/pulse212.py",
+  "args": "benchmark pulse-tests.json",
+  "docs": [
+   "qa/finish212/pulse212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/separation212.py",
+  "args": "demo ../room_stereo",
+  "docs": [
+   "qa/finish212/separation212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/separation212.py",
+  "args": "demo ../room_mono --mono",
+  "docs": [
+   "qa/finish212/separation212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/separation212.py",
+  "args": "demo ../room_drift --modulated",
+  "docs": [
+   "qa/finish212/separation212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/test_separation212.py",
+  "args": "-v",
+  "docs": [
+   "qa/finish212/separation212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/separation212.py",
+  "args": "run ../room_stereo/request.json REQUEST ../another.zip",
+  "docs": [
+   "qa/finish212/separation212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/separation212.py",
+  "args": "verify ../room_stereo/request.json REQUEST ../room_stereo/review.zip REVIEW",
+  "docs": [
+   "qa/finish212/separation212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/stems212.py",
+  "args": "--demo stems-demo.zip",
+  "docs": [
+   "qa/finish212/stems212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/stems212.py",
+  "args": "--verify --demo stems-demo.zip",
+  "docs": [
+   "qa/finish212/stems212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/stems212.py",
+  "args": "--demo-tail stems-tail.zip",
+  "docs": [
+   "qa/finish212/stems212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/stems212.py",
+  "args": "--verify --demo-tail stems-tail.zip",
+  "docs": [
+   "qa/finish212/stems212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/stems212.py",
+  "args": "request.json SHA256 review.zip",
+  "docs": [
+   "qa/finish212/stems212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/stems212.py",
+  "args": "--verify request.json SHA256 review.zip",
+  "docs": [
+   "qa/finish212/stems212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/styles212.py",
+  "args": "--demo --out result.json",
+  "docs": [
+   "qa/finish212/styles212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/styles212.py",
+  "args": "--example examples",
+  "docs": [
+   "qa/finish212/styles212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/styles212.py",
+  "args": "--request examples/request.json SHA256 --out review.json",
+  "docs": [
+   "qa/finish212/styles212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/web212.py",
+  "args": "--out PM212_Focus.html",
+  "docs": [
+   "qa/finish212/web212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/finish212/web212.py",
+  "args": "--verify PM212_Focus.html",
+  "docs": [
+   "qa/finish212/web212_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision211.py",
+  "args": "--demo --out ../trial211.zip",
+  "docs": [
+   "qa/research/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision211.py",
+  "args": "--demo --units --out ../native211.zip",
+  "docs": [
+   "qa/research/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision211.py",
+  "args": "--demo --units --verify ../native211.zip HASH",
+  "docs": [
+   "qa/research/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/lab210.py",
+  "args": "../fixture --bars 90 --bits 24",
+  "docs": [
+   "qa/research/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision_studio.py",
+  "args": "--folder \"$t/work\" --receipt \"$receipt\" --original \"$t/original.wav\" \"$source\" --monitor --previous-options \"$t/previous.json\" \"$options\" --out ../base.zip",
+  "docs": [
+   "qa/research/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision211.py",
+  "args": "--review ../base.zip BASE_HASH --folder \"$t/work\" --receipt \"$receipt\" --original \"$t/original.wav\" \"$source\" --units --out ../result211.zip",
+  "docs": [
+   "qa/research/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/run_research.py",
+  "args": "../research-tests.json",
+  "docs": [
+   "qa/research/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/run_revision.py",
+  "args": "../revision-tests.json",
+  "docs": [
+   "qa/research/README_KO.md",
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/run_expansion.py",
+  "args": "../expansion-tests.json",
+  "docs": [
+   "qa/research/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/replay210.py",
+  "args": "../PM210_Plugin.zip ../historical.zip HISTORICAL_HASH",
+  "docs": [
+   "qa/research/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/research/velocity211.py",
+  "args": "demo ../velocity",
+  "docs": [
+   "qa/research/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/research/vowel211.py",
+  "args": "demo ../vowel.json",
+  "docs": [
+   "qa/research/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/research/velocity211.py",
+  "args": "demo ../velocity_demo",
+  "docs": [
+   "qa/research/velocity211.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/research/test_velocity211.py",
+  "args": "-v",
+  "docs": [
+   "qa/research/velocity211.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/research/velocity211.py",
+  "args": "verify ../velocity_demo/request.json REQUEST ../velocity_demo/review.zip REVIEW",
+  "docs": [
+   "qa/research/velocity211.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/research/velocity211.py",
+  "args": "run ../captures/request.json REQUEST ../comparison211.zip",
+  "docs": [
+   "qa/research/velocity211.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/research/vowel211.py",
+  "args": "demo ../vowel211.json",
+  "docs": [
+   "qa/research/vowel211.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/research/vowel211.py",
+  "args": "verify ../vowel211.json HASH",
+  "docs": [
+   "qa/research/vowel211.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/check210.py",
+  "args": "../Demo210.zip HASH",
+  "docs": [
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/lab210.py",
+  "args": "../lab210",
+  "docs": [
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision_studio.py",
+  "args": "--folder \"$t/work\" --receipt \"$receipt\" --original \"$t/original.wav\" \"$source\" --intent \"$t/intent.json\" \"$intent\" --monitor --listen --compare --out ../Stereo210.zip",
+  "docs": [
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/check210.py",
+  "args": "../Stereo210.zip \"$review\"",
+  "docs": [
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/audition210.py",
+  "args": "--review ../Stereo210.zip \"$review\" --folder \"$t/work\" --receipt \"$receipt\" --original \"$t/original.wav\" \"$source\" --width 70 --preview --out ../Listen210.zip",
+  "docs": [
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision_studio.py",
+  "args": "--diagnostic pulse --out ../pulse.zip",
+  "docs": [
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision_studio.py",
+  "args": "--diagnostic stems --out ../stems.zip",
+  "docs": [
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision_studio.py",
+  "args": "--diagnostic resonance --out ../resonance.zip",
+  "docs": [
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "precision_studio.py",
+  "args": "--diagnostic monitor --out ../monitor.zip",
+  "docs": [
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/vst210.py",
+  "args": "--test",
+  "docs": [
+   "qa/revision/README_KO.md",
+   "qa/revision/vst210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/run_expansion.py",
+  "args": "../previous-tests.json",
+  "docs": [
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/test_audition210.py",
+  "args": "",
+  "docs": [
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/replay209.py",
+  "args": "../PM209_Plugin.zip ../result209.zip HASH",
+  "docs": [
+   "qa/revision/README_KO.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/monitor210.py",
+  "args": "--test",
+  "docs": [
+   "qa/revision/monitor210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/monitor210.py",
+  "args": "--build PrecisionCompare210.lv2",
+  "docs": [
+   "qa/revision/monitor210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/endurance210.py",
+  "args": "../stream.json --seconds 2700",
+  "docs": [
+   "qa/revision/monitor210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/vault210.py",
+  "args": "init ../PMVault",
+  "docs": [
+   "qa/revision/vault210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/vault210.py",
+  "args": "inspect ../PM209_Plugin.zip",
+  "docs": [
+   "qa/revision/vault210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/vault210.py",
+  "args": "append ../PMVault ../PM209_Plugin.zip --head H0 --expect 74a69c09691f8ca4d753527d09e5b6957d9a237911545668400b3fb4083a1385",
+  "docs": [
+   "qa/revision/vault210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/vault210.py",
+  "args": "verify ../PMVault --head H1",
+  "docs": [
+   "qa/revision/vault210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/vault210.py",
+  "args": "manifest ../PMVault ../commit1.json --head H1",
+  "docs": [
+   "qa/revision/vault210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/vault210.py",
+  "args": "replica ../PMVault ../PMReplica --head H1",
+  "docs": [
+   "qa/revision/vault210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/vault210.py",
+  "args": "restore ../PMReplica ../restored209 --head H1 --generation 1",
+  "docs": [
+   "qa/revision/vault210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/vault210.py",
+  "args": "changes ../PMVault --head H2",
+  "docs": [
+   "qa/revision/vault210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/vault210.py",
+  "args": "impact ../PMVault ../ledger118019.csv.gz --head H2 --ledger-sha256 6ce78c1e972a78e359ce370395a4023367b58c050d9463259446a200086f9492 --out ../impact.csv",
+  "docs": [
+   "qa/revision/vault210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/revision/vst210.py",
+  "args": "--build PrecisionWidth210.vst3",
+  "docs": [
+   "qa/revision/vst210.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/studio204.py",
+  "args": "--engine /opt/pm/bin/python3 --base \"$HOME\"",
+  "docs": [
+   "qa/studio204.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/studio204.py",
+  "args": "--self-test --engine /opt/pm/bin/python3 --compat",
+  "docs": [
+   "qa/studio204.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/review_cli.py",
+  "args": "--spec request.json --out new-result.json --root PROJECT_ROOT",
+  "docs": [
+   "skills/precision-production/references/540-task-report-v106.0.md",
+   "skills/precision-production/references/540-task-report-v107.0.md",
+   "skills/precision-production/references/engine-v101.0.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "desktop_session.py",
+  "args": "catalog --out /absolute/new/catalog.json",
+  "docs": [
+   "skills/precision-production/references/desktop-guide-v100.28.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "desktop_session.py",
+  "args": "doctor --out /absolute/new/doctor.json",
+  "docs": [
+   "skills/precision-production/references/desktop-guide-v100.28.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "desktop_session.py",
+  "args": "run --request /absolute/request.json --root /absolute/project --out-dir /absolute/project/new-job",
+  "docs": [
+   "skills/precision-production/references/desktop-guide-v100.28.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "Precision_Music_Desktop_100.28.0/skills/precision-production/scripts/desktop_session.py",
+  "args": "run --request Precision_Music_Desktop_100.28.0/requests/01-spectral-request.json --root . --out-dir diagnostic-01",
+  "docs": [
+   "skills/precision-production/references/desktop-guide-v100.28.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/v25.py",
+  "args": "recover_lock --path /authorized/project/bundle.lock",
+  "docs": [
+   "skills/precision-production/references/engine-v100.2.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "regression_runner.py",
+  "args": "--out <new.json>",
+  "docs": [
+   "skills/precision-production/references/engine-v100.20.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/tools_v15.py",
+  "args": "schedule_exact --spec spec.json --out schedule.json",
+  "docs": [
+   "skills/precision-production/references/engine-v100.3.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/tools_v15.py",
+  "args": "fir_diagnostic --spec spec.json --out fir.json",
+  "docs": [
+   "skills/precision-production/references/engine-v100.3.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/tools_v15.py",
+  "args": "arrangement --spec spec.json --out draft.json",
+  "docs": [
+   "skills/precision-production/references/engine-v100.3.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/review_cli.py",
+  "args": "--root /project --spec spec.json --out result.json",
+  "docs": [
+   "skills/precision-production/references/engine-v100.4.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "tools_v15.py",
+  "args": "schedule_branch --spec spec.json --out result.json",
+  "docs": [
+   "skills/precision-production/references/engine-v100.6.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/review_cli.py",
+  "args": "--spec REQUEST.json --out NEW_RESULT.json --root PROJECT_ROOT",
+  "docs": [
+   "skills/precision-production/references/engine-v102.0.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/precision.py",
+  "args": "check --audio /project/source.zip",
+  "docs": [
+   "skills/precision-production/references/engine-v15.md",
+   "skills/precision-production/references/engine-v2.md",
+   "skills/precision-production/references/engine-v6.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/v15.py",
+  "args": "registry --scope NEON_ORBIT_PARTIAL --out /project/registry.json",
+  "docs": [
+   "skills/precision-production/references/engine-v15.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/v15.py",
+  "args": "render --plan /project/plan.json --registry /project/registry.json --approval /project/approval.json --trust /project/trust.json --root /project --out /project/bundle",
+  "docs": [
+   "skills/precision-production/references/engine-v15.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/v15.py",
+  "args": "verify --plan ... --registry ... --approval ... --trust ... --root ... --bundle /project/bundle",
+  "docs": [
+   "skills/precision-production/references/engine-v15.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/v15.py",
+  "args": "daw --plan ... --registry ... --approval ... --trust ... --root ... --bundle /project/bundle --out /project/import.lua",
+  "docs": [
+   "skills/precision-production/references/engine-v15.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/audit.py",
+  "args": "bootstrap --out /project/registry.json",
+  "docs": [
+   "skills/precision-production/references/engine-v2.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/engine.py",
+  "args": "analyze --wav /project/working/lead.wav --out /project/analysis-lead --short-hop 240",
+  "docs": [
+   "skills/precision-production/references/engine-v2.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/engine.py",
+  "args": "mix --plan /project/approved-plan.json --out /project/render-v2",
+  "docs": [
+   "skills/precision-production/references/engine-v2.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/precision.py",
+  "args": "measure --wav /project/render-v2/mix.wav --out /project/measure.json",
+  "docs": [
+   "skills/precision-production/references/engine-v2.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/audit.py",
+  "args": "verify --registry /project/registry-reviewed.json --approval /project/approval.json --project /project --out /project/audit.json",
+  "docs": [
+   "skills/precision-production/references/engine-v2.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/v25.py",
+  "args": "inspect_plan --plan /project/plan.json --root /project",
+  "docs": [
+   "skills/precision-production/references/engine-v25.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/v25.py",
+  "args": "build --plan /project/plan.json --registry /project/registry.json --approval /project/approval.json --trust /project/trust.json --baseline /project/baseline.json --root /project --pin <externally-verified-trust-digest> --bundle /project/bundle",
+  "docs": [
+   "skills/precision-production/references/engine-v25.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/verify_v6.py",
+  "args": "registry --out /project/source-inventory.json",
+  "docs": [
+   "skills/precision-production/references/engine-v6.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/v6.py",
+  "args": "timeline --out /project/timeline.json",
+  "docs": [
+   "skills/precision-production/references/engine-v6.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/v6.py",
+  "args": "analyze --wav /project/working/lead.wav --out /project/analysis",
+  "docs": [
+   "skills/precision-production/references/engine-v6.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/v6.py",
+  "args": "process --plan /project/reviewed-plan.json --root /project --out /project/dsp-output",
+  "docs": [
+   "skills/precision-production/references/engine-v6.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/v6.py",
+  "args": "master --wav /project/dsp-output/mix-f64.wav --out /project/gain-master",
+  "docs": [
+   "skills/precision-production/references/engine-v6.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/v6.py",
+  "args": "limit_master --wav /project/dsp-output/mix-f64.wav --out /project/dynamic-master",
+  "docs": [
+   "skills/precision-production/references/engine-v6.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/verify_v6.py",
+  "args": "inspect --wav /project/dsp-output/mix-f64.wav --out /project/metrics.json",
+  "docs": [
+   "skills/precision-production/references/engine-v6.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/verify_v6.py",
+  "args": "translate --wav /project/gain-master/master-24.wav --out /project/translation",
+  "docs": [
+   "skills/precision-production/references/engine-v6.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/v6.py",
+  "args": "daw --render /project/dsp-output --out /project/import-v6.lua",
+  "docs": [
+   "skills/precision-production/references/engine-v6.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/test_v6.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/references/engine-v6.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/review_cli.py",
+  "args": "--spec request.json --out PROJECT_ROOT/new-result.json --root PROJECT_ROOT",
+  "docs": [
+   "skills/precision-production/references/remaining-task-report-v108.0.md",
+   "skills/precision-production/references/remaining-task-report-v109.0.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/test_batch55_smoke.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/references/remaining-task-report-v111.0.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/review_cli.py",
+  "args": "--spec request.json --out result.json --root PROJECT_ROOT",
+  "docs": [
+   "skills/precision-production/references/remaining-task-report-v111.0.md",
+   "skills/precision-production/references/remaining-task-report-v114.0.md",
+   "skills/precision-production/references/remaining-task-report-v115.0.md",
+   "skills/precision-production/references/remaining-task-report-v116.0.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/review_cli.py",
+  "args": "--spec REQUEST.json --out NEW_RESULT.json --root PRIVATE_PROJECT",
+  "docs": [
+   "skills/precision-production/references/remaining-task-report-v113.0.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/test_batch61_smoke.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/references/remaining-task-report-v117.0.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/test_batch62_smoke.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/references/remaining-task-report-v118.0.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/test_batch63_smoke.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/references/remaining-task-report-v119.0.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/test_batch64_smoke.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/references/remaining-task-report-v120.0.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/test_batch65_smoke.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/references/remaining-task-report-v121.0.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/precision.py",
+  "args": "check --audio /absolute/path/to/source.zip",
+  "docs": [
+   "skills/precision-production/references/workflow.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/precision.py",
+  "args": "ledger --out /absolute/project/source-lines.jsonl",
+  "docs": [
+   "skills/precision-production/references/workflow.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/precision.py",
+  "args": "grid --out /absolute/project/grid.csv --beats 512 --bpm 156 --sr 48000 --subdiv 8",
+  "docs": [
+   "skills/precision-production/references/workflow.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/precision.py",
+  "args": "stage --audio /absolute/path/to/source.zip --out /absolute/new-working-directory --sr 48000",
+  "docs": [
+   "skills/precision-production/references/workflow.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scripts/precision.py",
+  "args": "measure --wav /absolute/project/render.wav --out /absolute/project/measurement.json",
+  "docs": [
+   "skills/precision-production/references/workflow.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request sample193/request.json --out review193.zip",
+  "docs": [
+   "skills/precision-production/scripts/arrange193.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request examples204/arrange204.json --out ../arrangement204.zip",
+  "docs": [
+   "skills/precision-production/scripts/arrange204.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request rooms-demo/request.json --out rooms-review.zip",
+  "docs": [
+   "skills/precision-production/scripts/audition195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request ../fx_demo/job.json --out ../saved.zip",
+  "docs": [
+   "skills/precision-production/scripts/bench195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request ../saved/continue.json --out ../resumed.zip",
+  "docs": [
+   "skills/precision-production/scripts/bench195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request ../saved/restore.json --out ../recovered.zip",
+  "docs": [
+   "skills/precision-production/scripts/bench195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request ct-example/request.json --out ct-review.zip",
+  "docs": [
+   "skills/precision-production/scripts/contour193.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/copy195.py",
+  "args": "copy preview.zip RECEIPT edit.wav",
+  "docs": [
+   "skills/precision-production/scripts/draft195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/copy195.py",
+  "args": "restore preview.zip RECEIPT restored.wav",
+  "docs": [
+   "skills/precision-production/scripts/draft195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request request.json --out preview.zip",
+  "docs": [
+   "skills/precision-production/scripts/external192.md",
+   "skills/precision-production/scripts/vocal195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "run201/hearing_data.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/hearing201.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "run201/hearing_panels.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/hearing201.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "run201/hearing_transfer.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/hearing201.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "run201/hearing_rooms.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/hearing201.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "run201/hearing_rooms.py",
+  "args": "--held",
+  "docs": [
+   "skills/precision-production/scripts/hearing201.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "run201/hearing_rooms.py",
+  "args": "--angles",
+  "docs": [
+   "skills/precision-production/scripts/hearing201.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "run201/hearing_extra.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/hearing201.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "run201/hearing_map.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/hearing201.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "hearing203.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/hearing203.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/host190.py",
+  "args": "install ../PM190-runtime --pin MANIFEST_SHA256",
+  "docs": [
+   "skills/precision-production/scripts/host190.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "../PM190-runtime/start.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/host190.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "host190.py",
+  "args": "probe",
+  "docs": [
+   "skills/precision-production/scripts/host190.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "host190.py",
+  "args": "wiring",
+  "docs": [
+   "skills/precision-production/scripts/host190.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "host190.py",
+  "args": "prepare project-check-01",
+  "docs": [
+   "skills/precision-production/scripts/host190.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "host190.py",
+  "args": "inspect project-check-01 --pin CONTRACT_SHA256",
+  "docs": [
+   "skills/precision-production/scripts/host190.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "host202.py",
+  "args": "desktop --system Windows --sha256 $env:PM_PIN --synthetic-only --new-output \"$env:TEMP\\PM202-Windows\"",
+  "docs": [
+   "skills/precision-production/scripts/host202.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "host202.py",
+  "args": "desktop --system Darwin --sha256 \"$PM_PIN\" --synthetic-only --new-output \"$HOME/PM202-Mac\"",
+  "docs": [
+   "skills/precision-production/scripts/host202.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "host202.py",
+  "args": "au --system Darwin --sha256 \"$PM_PIN\" --synthetic-only --new-output \"$HOME/PM202-AU\"",
+  "docs": [
+   "skills/precision-production/scripts/host202.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "test_host204.py",
+  "args": "--metrics",
+  "docs": [
+   "skills/precision-production/scripts/host204.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request host-demo/request.json --out another-preview.zip",
+  "docs": [
+   "skills/precision-production/scripts/hosts193.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "install197.py",
+  "args": "install \"../../../../Studio197\" --sha256 PIN",
+  "docs": [
+   "skills/precision-production/scripts/install197.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "install197.py",
+  "args": "store input.wav d0 d1 d2 d3 d4 d5 d6 --sha256 ORIGINAL_SHA256 --rights-confirmed",
+  "docs": [
+   "skills/precision-production/scripts/install197.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "install197.py",
+  "args": "recover copy.wav d0 - d2 - d4 - d6 --sha256 INDEX_SHA256 --rights-confirmed",
+  "docs": [
+   "skills/precision-production/scripts/install197.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request intent-request.json --out intent-review.zip",
+  "docs": [
+   "skills/precision-production/scripts/intent202.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request ../../../examples190/automation.json --out levels.json",
+  "docs": [
+   "skills/precision-production/scripts/lab190.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/examples195.py",
+  "args": "demo measure195",
+  "docs": [
+   "skills/precision-production/scripts/measure195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request demo/measure195/request.json --out measure-report.json",
+  "docs": [
+   "skills/precision-production/scripts/measure195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request request.json --out report.json",
+  "docs": [
+   "skills/precision-production/scripts/native192.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request host-request.json --out host.zip",
+  "docs": [
+   "skills/precision-production/scripts/offline196.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request orchestra-example/request.json --out review.zip",
+  "docs": [
+   "skills/precision-production/scripts/orchestration192.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "test_part203.py",
+  "args": "--metrics",
+  "docs": [
+   "skills/precision-production/scripts/part203.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "test_part204.py",
+  "args": "--metrics",
+  "docs": [
+   "skills/precision-production/scripts/part204.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request examples204/peak204.json --out ../meter204.zip",
+  "docs": [
+   "skills/precision-production/scripts/peak204.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "test_peak204.py",
+  "args": "--benchmark > /tmp/peak204-check.json",
+  "docs": [
+   "skills/precision-production/scripts/peak204.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/examples195.py",
+  "args": "cases phrase195",
+  "docs": [
+   "skills/precision-production/scripts/phrase195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "platform194.py",
+  "args": "survey",
+  "docs": [
+   "skills/precision-production/scripts/platform194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "platform194.py",
+  "args": "install \"$HOME/Precision194\" --pin \"$PM194_PACKAGE_SHA256\"",
+  "docs": [
+   "skills/precision-production/scripts/platform194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request request194.json --out result194.zip",
+  "docs": [
+   "skills/precision-production/scripts/platform194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request plan.json --out plan.zip",
+  "docs": [
+   "skills/precision-production/scripts/platform194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "store194.py",
+  "args": "archive input.wav --pin \"$WAV_SHA256\" --replica \"$FIRST\" --replica \"$SECOND\"",
+  "docs": [
+   "skills/precision-production/scripts/platform194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "store194.py",
+  "args": "restore restored.wav --pin \"$INDEX_SHA256\" --replica \"$FIRST\" --replica \"$SECOND\"",
+  "docs": [
+   "skills/precision-production/scripts/platform194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "platform194.py",
+  "args": "freeze 입력ZIP 새경로 --pin SHA256",
+  "docs": [
+   "skills/precision-production/scripts/platform194.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "\"$PM_ROOT/skills/precision-production/scripts/platform203.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/platform203.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "\"$env:PM_ROOT\\skills\\precision-production\\scripts\\platform203.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/platform203.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "test_review204.py",
+  "args": "-v",
+  "docs": [
+   "skills/precision-production/scripts/review204.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request phase-request.json --out phase-report.json",
+  "docs": [
+   "skills/precision-production/scripts/rules190.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "scene202_benchmark.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/scene202.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request sampler-demo/request.json --out sampler-result.zip",
+  "docs": [
+   "skills/precision-production/scripts/scoring195.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "qa/examples193.py",
+  "args": "example-set concert seal gridcheck pcm",
+  "docs": [
+   "skills/precision-production/scripts/session193.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request example-set/concert/request.json --out preview.zip",
+  "docs": [
+   "skills/precision-production/scripts/session193.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request example-set/seal/request.json --out review.zip",
+  "docs": [
+   "skills/precision-production/scripts/session193.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "skills/precision-production/scripts/precision.py",
+  "args": "lab --request examples204/session204.json --out ../pm204.zip",
+  "docs": [
+   "skills/precision-production/scripts/session204.md"
+  ]
+ },
+ {
+  "interp": "python3",
+  "script": "qa/adjudicate204.py",
+  "args": "../pm204.zip --sha256 \"$ZIP_SHA256\" --receipt \"$RECEIPT\" --out ../pm204-clauses.json",
+  "docs": [
+   "skills/precision-production/scripts/session204.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "setup191.py",
+  "args": "inspect --out preflight.json",
+  "docs": [
+   "skills/precision-production/scripts/setup191.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "setup191.py",
+  "args": "install INSTALL_DIR --pin PIN --out installed.json",
+  "docs": [
+   "skills/precision-production/scripts/setup191.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request /path/to/input/request.json --out /path/to/review.zip",
+  "docs": [
+   "skills/precision-production/scripts/stems191.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "precision.py",
+  "args": "lab --request panel-demo/request.json --out panel-preview.zip",
+  "docs": [
+   "skills/precision-production/scripts/studio194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "run194/notes_benchmark.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/transcribe194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "run194/notes_groups.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/transcribe194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "run194/notes_quality.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/transcribe194.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "voice202_bench.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/voice202.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "voice203_bench.py",
+  "args": "",
+  "docs": [
+   "skills/precision-production/scripts/voice203.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "test_voice204.py",
+  "args": "-v",
+  "docs": [
+   "skills/precision-production/scripts/voice204.md"
+  ]
+ },
+ {
+  "interp": "python",
+  "script": "test_voice204.py",
+  "args": "--metrics",
+  "docs": [
+   "skills/precision-production/scripts/voice204.md"
+  ]
+ }
+]

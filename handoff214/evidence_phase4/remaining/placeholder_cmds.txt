@@ -1,0 +1,236 @@
+#44 [START_HERE_KO.md:457] skills/precision-production/scripts/preedit183.py --root /absolute/project --manifest /absolute/project/preedit-manifest.json --out /absolute/new-readiness.json
+       documented placeholder argument(s): /absolute/project /absolute/project/preedit-manifest.json /absolute/new-readiness.json
+#98 [qa/contract205/README_KO.md:17] precision205.py --request 입력.json 입력의SHA256 --out ../review.zip
+       documented placeholder argument(s): 입력.json 입력의SHA256
+#99 [qa/contract205/README_KO.md:17] precision205.py --archive 작업.zip --sha256 ZIP해시 --receipt 세션영수증 --out ../check.zip
+       documented placeholder argument(s): 작업.zip ZIP해시 세션영수증
+#100 [qa/contract205/README_KO.md:17] qa/review_legacy205.py --package ../PM204_Plugin.zip --archive 작업.zip --sha256 ZIP해시 --receipt 세션영수증 --out ../legacy-review.zip
+       documented placeholder argument(s): 작업.zip ZIP해시 세션영수증
+#107 [qa/expansion/README_KO.md:15] precision_studio.py --verify check209.zip SHA256
+       documented placeholder argument(s): SHA256
+#113 [qa/finish212/README_KO.md:16] precision212.py --demo --verify ../check212.zip PIN
+       documented placeholder argument(s): PIN
+#114 [qa/finish212/README_KO.md:33] precision_studio.py --folder SESSION --receipt RECEIPT --original ORIGINAL_WAV SOURCE_PIN --monitor --out ../base.zip
+       documented placeholder argument(s): SESSION RECEIPT ORIGINAL_WAV SOURCE_PIN
+#115 [qa/finish212/README_KO.md:33] precision212.py --review ../base.zip BASE_PIN --folder SESSION --receipt RECEIPT --original ORIGINAL_WAV SOURCE_PIN --embed --out ../check212.zip
+       documented placeholder argument(s): BASE_PIN SESSION RECEIPT ORIGINAL_WAV SOURCE_PIN
+#119 [qa/finish212/alignment212_KO.md:17] qa/finish212/alignment212.py run ../captures/request.json REQUEST ../delay_check.zip
+       documented placeholder argument(s): REQUEST
+#120 [qa/finish212/alignment212_KO.md:17] qa/finish212/alignment212.py verify ../captures/request.json REQUEST ../delay_check.zip REVIEW
+       documented placeholder argument(s): REQUEST REVIEW
+#127 [qa/finish212/arrange212_KO.md:41] qa/finish212/arrange212.py verify ../pair90/request.json REQUEST ../pair90/review.zip REVIEW
+       documented placeholder argument(s): REQUEST REVIEW
+#128 [qa/finish212/arrange212_KO.md:41] qa/finish212/arrange212.py run ../local/request.json REQUEST ../compare.zip
+       documented placeholder argument(s): REQUEST
+#129 [qa/finish212/arrange212_KO.md:55] qa/finish212/arrange212.py run ../pair90/request.json REQUEST ../next.zip --notes ../user.json USER_HASH --notes ../independent.json REVIEWER_HASH
+       documented placeholder argument(s): REQUEST USER_HASH REVIEWER_HASH
+#137 [qa/finish212/daw212_KO.md:27] qa/finish212/daw212.py --prepare request.json REQUEST_SHA256 kit
+       documented placeholder argument(s): REQUEST_SHA256
+#138 [qa/finish212/daw212_KO.md:33] qa/finish212/daw212.py --preflight kit PLAN_PIN
+       documented placeholder argument(s): PLAN_PIN
+#139 [qa/finish212/daw212_KO.md:58] qa/finish212/daw212.py --inspect kit PLAN_PIN inspected.json
+       documented placeholder argument(s): PLAN_PIN
+#140 [qa/finish212/daw212_KO.md:71] qa/finish212/daw212.py --link kit PLAN_PIN work RECEIPT linked.json
+       documented placeholder argument(s): PLAN_PIN RECEIPT
+#143 [qa/finish212/desktop212_KO.md:30] qa/finish212/desktop212.py --archive "$PM_ZIP" --sha256 "$PM_SHA256"
+       documented placeholder argument(s): $PM_ZIP $PM_SHA256
+#146 [qa/finish212/desktop212_KO.md:61] qa/finish212/desktop212.py --self-test --archive "$PM_ZIP" --sha256 "$PM_SHA256"
+       documented placeholder argument(s): $PM_ZIP $PM_SHA256
+#152 [qa/finish212/formant212_KO.md:9] qa/finish212/formant212.py verify demo.json HASH
+       documented placeholder argument(s): HASH
+#154 [qa/finish212/formant212_KO.md:9] qa/finish212/formant212.py verify-study study.json HASH
+       documented placeholder argument(s): HASH
+#155 [qa/finish212/formant212_KO.md:20] qa/finish212/formant212.py measure request.json REQUEST_HASH result.json
+       documented placeholder argument(s): REQUEST_HASH
+#156 [qa/finish212/formant212_KO.md:20] qa/finish212/formant212.py verify-measure request.json REQUEST_HASH result.json RESULT_HASH
+       documented placeholder argument(s): REQUEST_HASH RESULT_HASH
+#163 [qa/finish212/jsfx212_KO.md:37] install_jsfx212.py --install "$effects"
+       documented placeholder argument(s): $effects
+#164 [qa/finish212/jsfx212_KO.md:37] install_jsfx212.py --check "$effects"
+       documented placeholder argument(s): $effects
+#168 [qa/finish212/pulse212_KO.md:9] qa/finish212/pulse212.py session work original.wav pulse.json --receipt "$(cat receipt.txt)"
+       documented placeholder argument(s): $(cat receipt.txt)
+#181 [qa/finish212/separation212_KO.md:18] qa/finish212/separation212.py run ../room_stereo/request.json REQUEST ../another.zip
+       documented placeholder argument(s): REQUEST
+#182 [qa/finish212/separation212_KO.md:18] qa/finish212/separation212.py verify ../room_stereo/request.json REQUEST ../room_stereo/review.zip REVIEW
+       documented placeholder argument(s): REQUEST REVIEW
+#187 [qa/finish212/stems212_KO.md:27] qa/finish212/stems212.py request.json SHA256 review.zip
+       documented placeholder argument(s): SHA256
+#188 [qa/finish212/stems212_KO.md:27] qa/finish212/stems212.py --verify request.json SHA256 review.zip
+       documented placeholder argument(s): SHA256
+#191 [qa/finish212/styles212_KO.md:5] qa/finish212/styles212.py --request examples/request.json SHA256 --out review.json
+       documented placeholder argument(s): SHA256
+#196 [qa/research/README_KO.md:15] precision211.py --demo --units --verify ../native211.zip HASH
+       documented placeholder argument(s): HASH
+#198 [qa/research/README_KO.md:33] precision_studio.py --folder "$t/work" --receipt "$receipt" --original "$t/original.wav" "$source" --monitor --previous-options "$t/previous.json" "$options" --out ../base.zip
+       documented placeholder argument(s): $t/work $receipt $t/original.wav $source $t/previous.json $options
+#199 [qa/research/README_KO.md:44] precision211.py --review ../base.zip BASE_HASH --folder "$t/work" --receipt "$receipt" --original "$t/original.wav" "$source" --units --out ../result211.zip
+       documented placeholder argument(s): BASE_HASH $t/work $receipt $t/original.wav $source
+#205 [qa/research/README_KO.md:63] qa/replay210.py ../PM210_Plugin.zip ../historical.zip HISTORICAL_HASH
+       documented placeholder argument(s): HISTORICAL_HASH
+#208 [qa/research/velocity211.md:16] qa/research/velocity211.py verify ../velocity_demo/request.json REQUEST ../velocity_demo/review.zip REVIEW
+       documented placeholder argument(s): REQUEST REVIEW
+#209 [qa/research/velocity211.md:35] qa/research/velocity211.py run ../captures/request.json REQUEST ../comparison211.zip
+       documented placeholder argument(s): REQUEST
+#211 [qa/research/vowel211.md:9] qa/research/vowel211.py verify ../vowel211.json HASH
+       documented placeholder argument(s): HASH
+#213 [qa/revision/README_KO.md:15] qa/check210.py ../Demo210.zip HASH
+       documented placeholder argument(s): HASH
+#215 [qa/revision/README_KO.md:32] precision_studio.py --folder "$t/work" --receipt "$receipt" --original "$t/original.wav" "$source" --intent "$t/intent.json" "$intent" --monitor --listen --compare --out ../Stereo210.zip
+       documented placeholder argument(s): $t/work $receipt $t/original.wav $source $t/intent.json $intent
+#216 [qa/revision/README_KO.md:48] qa/check210.py ../Stereo210.zip "$review"
+       documented placeholder argument(s): $review
+#217 [qa/revision/README_KO.md:48] qa/audition210.py --review ../Stereo210.zip "$review" --folder "$t/work" --receipt "$receipt" --original "$t/original.wav" "$source" --width 70 --preview --out ../Listen210.zip
+       documented placeholder argument(s): $review $t/work $receipt $t/original.wav $source
+#226 [qa/revision/README_KO.md:101] qa/replay209.py ../PM209_Plugin.zip ../result209.zip HASH
+       documented placeholder argument(s): HASH
+#232 [qa/revision/vault210.md:11] qa/revision/vault210.py append ../PMVault ../PM209_Plugin.zip --head H0 --expect 74a69c09691f8ca4d753527d09e5b6957d9a237911545668400b3fb4083a1385
+       documented placeholder argument(s): H0
+#233 [qa/revision/vault210.md:11] qa/revision/vault210.py verify ../PMVault --head H1
+       documented placeholder argument(s): H1
+#234 [qa/revision/vault210.md:11] qa/revision/vault210.py manifest ../PMVault ../commit1.json --head H1
+       documented placeholder argument(s): H1
+#235 [qa/revision/vault210.md:11] qa/revision/vault210.py replica ../PMVault ../PMReplica --head H1
+       documented placeholder argument(s): H1
+#236 [qa/revision/vault210.md:11] qa/revision/vault210.py restore ../PMReplica ../restored209 --head H1 --generation 1
+       documented placeholder argument(s): H1
+#237 [qa/revision/vault210.md:39] qa/revision/vault210.py changes ../PMVault --head H2
+       documented placeholder argument(s): H2
+#238 [qa/revision/vault210.md:39] qa/revision/vault210.py impact ../PMVault ../ledger118019.csv.gz --head H2 --ledger-sha256 6ce78c1e972a78e359ce370395a4023367b58c050d9463259446a200086f9492 --out ../impact.csv
+       documented placeholder argument(s): H2
+#242 [skills/precision-production/references/540-task-report-v106.0.md:720] skills/precision-production/scripts/review_cli.py --spec request.json --out new-result.json --root PROJECT_ROOT
+       documented placeholder argument(s): PROJECT_ROOT
+#243 [skills/precision-production/references/540-task-report-v107.0.md:740] skills/precision-production/scripts/review_cli.py --spec request.json --out new-result.json --root PROJECT_ROOT
+       documented placeholder argument(s): PROJECT_ROOT
+#248 [skills/precision-production/references/engine-v100.2.md:11] scripts/v25.py recover_lock --path /authorized/project/bundle.lock
+       documented placeholder argument(s): /authorized/project/bundle.lock
+#253 [skills/precision-production/references/engine-v100.4.md:12] scripts/review_cli.py --root /project --spec spec.json --out result.json
+       documented placeholder argument(s): /project
+#255 [skills/precision-production/references/engine-v101.0.md:5] skills/precision-production/scripts/review_cli.py --spec request.json --out new-result.json --root PROJECT_ROOT
+       documented placeholder argument(s): PROJECT_ROOT
+#256 [skills/precision-production/references/engine-v102.0.md:3] scripts/review_cli.py --spec REQUEST.json --out NEW_RESULT.json --root PROJECT_ROOT
+       documented placeholder argument(s): REQUEST.json NEW_RESULT.json PROJECT_ROOT
+#257 [skills/precision-production/references/engine-v15.md:5] scripts/precision.py check --audio /project/source.zip
+       documented placeholder argument(s): /project/source.zip
+#258 [skills/precision-production/references/engine-v15.md:5] scripts/v15.py registry --scope NEON_ORBIT_PARTIAL --out /project/registry.json
+       documented placeholder argument(s): /project/registry.json
+#259 [skills/precision-production/references/engine-v15.md:5] scripts/v15.py render --plan /project/plan.json --registry /project/registry.json --approval /project/approval.json --trust /project/trust.json --root /project --out /project/bundle
+       documented placeholder argument(s): /project/plan.json /project/registry.json /project/approval.json /project/trust.json /project /project/bundle
+#260 [skills/precision-production/references/engine-v15.md:5] scripts/v15.py verify --plan ... --registry ... --approval ... --trust ... --root ... --bundle /project/bundle
+       documented placeholder argument(s): ... ... ... ... ... /project/bundle
+#261 [skills/precision-production/references/engine-v15.md:5] scripts/v15.py daw --plan ... --registry ... --approval ... --trust ... --root ... --bundle /project/bundle --out /project/import.lua
+       documented placeholder argument(s): ... ... ... ... ... /project/bundle /project/import.lua
+#262 [skills/precision-production/references/engine-v2.md:7] scripts/precision.py check --audio /project/source.zip
+       documented placeholder argument(s): /project/source.zip
+#263 [skills/precision-production/references/engine-v2.md:7] scripts/audit.py bootstrap --out /project/registry.json
+       documented placeholder argument(s): /project/registry.json
+#264 [skills/precision-production/references/engine-v2.md:7] scripts/engine.py analyze --wav /project/working/lead.wav --out /project/analysis-lead --short-hop 240
+       documented placeholder argument(s): /project/working/lead.wav /project/analysis-lead
+#265 [skills/precision-production/references/engine-v2.md:7] scripts/engine.py mix --plan /project/approved-plan.json --out /project/render-v2
+       documented placeholder argument(s): /project/approved-plan.json /project/render-v2
+#266 [skills/precision-production/references/engine-v2.md:7] scripts/precision.py measure --wav /project/render-v2/mix.wav --out /project/measure.json
+       documented placeholder argument(s): /project/render-v2/mix.wav /project/measure.json
+#267 [skills/precision-production/references/engine-v2.md:7] scripts/audit.py verify --registry /project/registry-reviewed.json --approval /project/approval.json --project /project --out /project/audit.json
+       documented placeholder argument(s): /project/registry-reviewed.json /project/approval.json /project /project/audit.json
+#268 [skills/precision-production/references/engine-v25.md:7] scripts/v25.py inspect_plan --plan /project/plan.json --root /project
+       documented placeholder argument(s): /project/plan.json /project
+#269 [skills/precision-production/references/engine-v25.md:7] scripts/v25.py build --plan /project/plan.json --registry /project/registry.json --approval /project/approval.json --trust /project/trust.json --baseline /project/baseline.json --root /project --pin <externally-veri
+       documented placeholder argument(s): /project/plan.json /project/registry.json /project/approval.json /project/trust.json /project/baseline.json /project <externally-verified-trust-digest> /project/bun
+#270 [skills/precision-production/references/engine-v6.md:7] scripts/precision.py check --audio /project/source.zip
+       documented placeholder argument(s): /project/source.zip
+#271 [skills/precision-production/references/engine-v6.md:7] scripts/verify_v6.py registry --out /project/source-inventory.json
+       documented placeholder argument(s): /project/source-inventory.json
+#272 [skills/precision-production/references/engine-v6.md:7] scripts/v6.py timeline --out /project/timeline.json
+       documented placeholder argument(s): /project/timeline.json
+#273 [skills/precision-production/references/engine-v6.md:7] scripts/v6.py analyze --wav /project/working/lead.wav --out /project/analysis
+       documented placeholder argument(s): /project/working/lead.wav /project/analysis
+#274 [skills/precision-production/references/engine-v6.md:7] scripts/v6.py process --plan /project/reviewed-plan.json --root /project --out /project/dsp-output
+       documented placeholder argument(s): /project/reviewed-plan.json /project /project/dsp-output
+#275 [skills/precision-production/references/engine-v6.md:7] scripts/v6.py master --wav /project/dsp-output/mix-f64.wav --out /project/gain-master
+       documented placeholder argument(s): /project/dsp-output/mix-f64.wav /project/gain-master
+#276 [skills/precision-production/references/engine-v6.md:7] scripts/v6.py limit_master --wav /project/dsp-output/mix-f64.wav --out /project/dynamic-master
+       documented placeholder argument(s): /project/dsp-output/mix-f64.wav /project/dynamic-master
+#277 [skills/precision-production/references/engine-v6.md:7] scripts/verify_v6.py inspect --wav /project/dsp-output/mix-f64.wav --out /project/metrics.json
+       documented placeholder argument(s): /project/dsp-output/mix-f64.wav /project/metrics.json
+#278 [skills/precision-production/references/engine-v6.md:7] scripts/verify_v6.py translate --wav /project/gain-master/master-24.wav --out /project/translation
+       documented placeholder argument(s): /project/gain-master/master-24.wav /project/translation
+#279 [skills/precision-production/references/engine-v6.md:7] scripts/v6.py daw --render /project/dsp-output --out /project/import-v6.lua
+       documented placeholder argument(s): /project/dsp-output /project/import-v6.lua
+#281 [skills/precision-production/references/issue-register-v183.0.md:15] skills/precision-production/scripts/preedit183.py --root /absolute/project --manifest /absolute/project/preedit-manifest.json --out /absolute/new-readiness.json
+       documented placeholder argument(s): /absolute/project /absolute/project/preedit-manifest.json /absolute/new-readiness.json
+#282 [skills/precision-production/references/remaining-task-report-v108.0.md:579] skills/precision-production/scripts/review_cli.py --spec request.json --out PROJECT_ROOT/new-result.json --root PROJECT_ROOT
+       documented placeholder argument(s): PROJECT_ROOT/new-result.json PROJECT_ROOT
+#283 [skills/precision-production/references/remaining-task-report-v109.0.md:489] skills/precision-production/scripts/review_cli.py --spec request.json --out PROJECT_ROOT/new-result.json --root PROJECT_ROOT
+       documented placeholder argument(s): PROJECT_ROOT/new-result.json PROJECT_ROOT
+#285 [skills/precision-production/references/remaining-task-report-v111.0.md:152] skills/precision-production/scripts/review_cli.py --spec request.json --out result.json --root PROJECT_ROOT
+       documented placeholder argument(s): PROJECT_ROOT
+#286 [skills/precision-production/references/remaining-task-report-v113.0.md:99] skills/precision-production/scripts/review_cli.py --spec REQUEST.json --out NEW_RESULT.json --root PRIVATE_PROJECT
+       documented placeholder argument(s): REQUEST.json NEW_RESULT.json PRIVATE_PROJECT
+#287 [skills/precision-production/references/remaining-task-report-v114.0.md:96] skills/precision-production/scripts/review_cli.py --spec request.json --out result.json --root PROJECT_ROOT
+       documented placeholder argument(s): PROJECT_ROOT
+#288 [skills/precision-production/references/remaining-task-report-v115.0.md:86] skills/precision-production/scripts/review_cli.py --spec request.json --out result.json --root PROJECT_ROOT
+       documented placeholder argument(s): PROJECT_ROOT
+#289 [skills/precision-production/references/remaining-task-report-v116.0.md:79] skills/precision-production/scripts/review_cli.py --spec request.json --out result.json --root PROJECT_ROOT
+       documented placeholder argument(s): PROJECT_ROOT
+#295 [skills/precision-production/references/workflow.md:13] scripts/precision.py check --audio /absolute/path/to/source.zip
+       documented placeholder argument(s): /absolute/path/to/source.zip
+#296 [skills/precision-production/references/workflow.md:13] scripts/precision.py ledger --out /absolute/project/source-lines.jsonl
+       documented placeholder argument(s): /absolute/project/source-lines.jsonl
+#297 [skills/precision-production/references/workflow.md:13] scripts/precision.py grid --out /absolute/project/grid.csv --beats 512 --bpm 156 --sr 48000 --subdiv 8
+       documented placeholder argument(s): /absolute/project/grid.csv
+#298 [skills/precision-production/references/workflow.md:13] scripts/precision.py stage --audio /absolute/path/to/source.zip --out /absolute/new-working-directory --sr 48000
+       documented placeholder argument(s): /absolute/path/to/source.zip /absolute/new-working-directory
+#299 [skills/precision-production/references/workflow.md:13] scripts/precision.py measure --wav /absolute/project/render.wav --out /absolute/project/measurement.json
+       documented placeholder argument(s): /absolute/project/render.wav /absolute/project/measurement.json
+#315 [skills/precision-production/scripts/draft195.md:17] skills/precision-production/scripts/copy195.py copy preview.zip RECEIPT edit.wav
+       documented placeholder argument(s): RECEIPT
+#316 [skills/precision-production/scripts/draft195.md:17] skills/precision-production/scripts/copy195.py restore preview.zip RECEIPT restored.wav
+       documented placeholder argument(s): RECEIPT
+#331 [skills/precision-production/scripts/host190.md:9] skills/precision-production/scripts/host190.py install ../PM190-runtime --pin MANIFEST_SHA256
+       documented placeholder argument(s): MANIFEST_SHA256
+#335 [skills/precision-production/scripts/host190.md:53] host190.py inspect project-check-01 --pin CONTRACT_SHA256
+       documented placeholder argument(s): CONTRACT_SHA256
+#336 [skills/precision-production/scripts/host202.md:11] host202.py desktop --system Windows --sha256 $env:PM_PIN --synthetic-only --new-output "$env:TEMP\PM202-Windows"
+       documented placeholder argument(s): $env:PM_PIN $env:TEMP\PM202-Windows
+#337 [skills/precision-production/scripts/host202.md:17] host202.py desktop --system Darwin --sha256 "$PM_PIN" --synthetic-only --new-output "$HOME/PM202-Mac"
+       documented placeholder argument(s): $PM_PIN $HOME/PM202-Mac
+#338 [skills/precision-production/scripts/host202.md:29] host202.py au --system Darwin --sha256 "$PM_PIN" --synthetic-only --new-output "$HOME/PM202-AU"
+       documented placeholder argument(s): $PM_PIN $HOME/PM202-AU
+#341 [skills/precision-production/scripts/install197.md:9] install197.py install "../../../../Studio197" --sha256 PIN
+       documented placeholder argument(s): PIN
+#342 [skills/precision-production/scripts/install197.md:33] install197.py store input.wav d0 d1 d2 d3 d4 d5 d6 --sha256 ORIGINAL_SHA256 --rights-confirmed
+       documented placeholder argument(s): ORIGINAL_SHA256
+#343 [skills/precision-production/scripts/install197.md:33] install197.py recover copy.wav d0 - d2 - d4 - d6 --sha256 INDEX_SHA256 --rights-confirmed
+       documented placeholder argument(s): INDEX_SHA256
+#344 [skills/precision-production/scripts/install199.md:9] install199.py install "../../../../Studio199" --sha256 PIN --display
+       documented placeholder argument(s): PIN
+#345 [skills/precision-production/scripts/install199.md:31] install199.py install "../../../../Studio199" --sha256 PIN --wheelhouse WHEEL_FOLDER --wheel-pin WHEEL_PIN
+       documented placeholder argument(s): PIN WHEEL_PIN
+#346 [skills/precision-production/scripts/install199.md:50] install199.py readback catalog.json restored.wav d0 d1 d2 d3 d4 d5 d6 --sha256 CATALOG_PIN --rights-confirmed --require-readonly
+       documented placeholder argument(s): CATALOG_PIN
+#348 [skills/precision-production/scripts/install201.md:35] install201.py pack OUTPUT.pyz --sha256 PIN
+       documented placeholder argument(s): PIN
+#349 [skills/precision-production/scripts/install201.md:39] install201.py pack OUTPUT.pyz --sha256 PIN --wheelhouse WHEELS --wheel-pin LOCK
+       documented placeholder argument(s): PIN
+#350 [skills/precision-production/scripts/install201.md:54] install201.py snapshot SOURCE.wav --sha256 SOURCE_HASH --history VAULT --count 0 --rights-confirmed
+       documented placeholder argument(s): SOURCE_HASH
+#351 [skills/precision-production/scripts/install201.md:54] install201.py snapshot NEXT.wav --sha256 NEXT_HASH --history VAULT --count COUNT --head HEAD --rights-confirmed
+       documented placeholder argument(s): NEXT_HASH
+#370 [skills/precision-production/scripts/peak204.md:56] test_peak204.py --benchmark > /tmp/peak204-check.json
+       documented placeholder argument(s): /tmp/peak204-check.json
+#373 [skills/precision-production/scripts/platform194.md:11] platform194.py install "$HOME/Precision194" --pin "$PM194_PACKAGE_SHA256"
+       documented placeholder argument(s): $HOME/Precision194 $PM194_PACKAGE_SHA256
+#376 [skills/precision-production/scripts/platform194.md:79] platform194.py freeze 입력ZIP 새경로 --pin SHA256
+       documented placeholder argument(s): 입력ZIP 새경로 SHA256
+#379 [skills/precision-production/scripts/platform194.md:127] store194.py archive input.wav --pin "$WAV_SHA256" --replica "$FIRST" --replica "$SECOND"
+       documented placeholder argument(s): $WAV_SHA256 $FIRST $SECOND
+#380 [skills/precision-production/scripts/platform194.md:127] store194.py restore restored.wav --pin "$INDEX_SHA256" --replica "$FIRST" --replica "$SECOND"
+       documented placeholder argument(s): $INDEX_SHA256 $FIRST $SECOND
+#405 [skills/precision-production/scripts/session204.md:21] qa/adjudicate204.py ../pm204.zip --sha256 "$ZIP_SHA256" --receipt "$RECEIPT" --out ../pm204-clauses.json
+       documented placeholder argument(s): $ZIP_SHA256 $RECEIPT
+#407 [skills/precision-production/scripts/setup191.md:27] setup191.py install INSTALL_DIR --pin PIN --out installed.json
+       documented placeholder argument(s): INSTALL_DIR PIN
+#408 [skills/precision-production/scripts/stems191.md:32] precision.py lab --request /path/to/input/request.json --out /path/to/review.zip
+       documented placeholder argument(s): /path/to/input/request.json /path/to/review.zip
+#561 [skills/precision-production/scripts/offline196.md:11] inline 
+       the documented value of PM196_REAPER_ROOT is a placeholder the person fills in (/absolute/path/to/clean-headless-REAPER)
