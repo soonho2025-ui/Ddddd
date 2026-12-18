@@ -1392,3 +1392,51 @@ def test_audition210_review_codes_are_documented_but_not_for_its_verify_mode():
     assert ok == {2, 3} and "README_KO.md:19-24" in why
     ok, why = RD.documented_status("qa/audition210.py", '--review ../Stereo210.zip "$review" --verify ../L.zip H')
     assert not ok
+
+
+def test_a_command_description_names_its_derived_placeholders_and_a_block_run_without_native_coverage():
+    c = {"kind": "script", "interp": "python3", "script_rel": "precision212.py", "args": "--demo --verify z PIN",
+         "docs": ["START_HERE_KO.md:13"], "rc": 0, "evidence": "all", "natcov_off": "why",
+         "derived_values": {"PIN": {"value": "ab" * 32, "from": "printed by the documented command `x` (sha256)"},
+                            "checks": ["z: printed SHA-256 equals the file's"]}}
+    d = LB._doc_cmd_desc(113, c)
+    assert "placeholders derived: PIN from printed by the documented command" in d and "ab" * 32 not in d
+    assert "without native coverage" in d
+
+
+@pytest.mark.timeout(300)
+def test_a_command_run_as_nobody_is_refused_a_read_only_write_and_its_redirect_is_kept(tmp_path):
+    """as_user: the command runs as nobody (65534), so a write the file permissions refuse is refused as the
+    document expects (root would bypass it); redirect: the documented `> FILE` gets the command's standard output."""
+    import shutil as _sh
+    if os.geteuid() != 0 or not _sh.which("setpriv"):
+        pytest.skip("needs root and setpriv")
+    import pathlib, tempfile
+    base = pathlib.Path(tempfile.mkdtemp(prefix="pm214_asuser_", dir="/tmp"))   # pytest's own folder is 0700
+    os.chmod(str(base), 0o755)
+    request_cleanup = base
+    tmp_path = base
+    root = tmp_path / "blk" / "pkg"
+    root.mkdir(parents=True)
+    (root / "w.py").write_text(textwrap.dedent('''\
+        import os, sys
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "locked.txt")
+        try:
+            open(p, "a").write("x")
+            print("WROTE", os.getuid()); sys.exit(1)
+        except PermissionError:
+            print("REFUSED", os.getuid()); sys.exit(0)
+        '''))
+    (root / "locked.txt").write_text("keep\n")
+    out = str(tmp_path / "out")
+    os.makedirs(os.path.join(out, "entered"))
+    vpy, env0 = _venv_env(out, tmp_path)
+    red = str(tmp_path / "blk" / "said.txt")
+    c = {"kind": "script", "interp": "python3", "flags": ["-B"], "script": "w.py", "script_rel": "w.py", "cwd": "",
+         "args": "> ../said.txt", "path": str(root / "w.py"), "as_user": True, "redirect": red}
+    os.chmod(str(root / "locked.txt"), 0o444)
+    r = RD.run_one(c, 400, vpy, str(root), out, 60, env0)
+    assert r["rc"] == 0 and r["success"], r.get("stderr_tail")
+    assert open(red).read().split() == ["REFUSED", "65534"]
+    assert open(root / "locked.txt").read() == "keep\n"
+    _sh.rmtree(str(request_cleanup))

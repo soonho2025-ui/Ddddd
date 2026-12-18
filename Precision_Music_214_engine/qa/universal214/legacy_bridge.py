@@ -658,6 +658,14 @@ def _doc_cmd_desc(n, c):
         status += "; declared adaptation: " + c["adaptation"]
     elif c.get("cwd_note"):
         status += "; " + c["cwd_note"]
+    dv = {k: v for k, v in (c.get("derived_values") or {}).items() if isinstance(v, dict) and "from" in v}
+    if dv:
+        status += "; placeholders derived: " + "; ".join("%s from %s" % (k, str(v["from"])[:80])
+                                                         for k, v in list(dv.items())[:3])
+        if len(dv) > 3:
+            status += " and %d more" % (len(dv) - 3)
+    if c.get("natcov_off"):
+        status += "; its block ran without native coverage (a natcov-instrumented build changed what it compared)"
     return "#%s %s (%s; %s)" % (n, what, where, status)
 
 
