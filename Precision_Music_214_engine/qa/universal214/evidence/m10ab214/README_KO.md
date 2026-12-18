@@ -34,3 +34,12 @@ records/*.jsonl.gz 는 각 실행의 legacy_records 원본, cmp_all.txt 는 비�
 - LT05146·LT05262·LT05451: 운영본에서는 클립된 stems 입력이 앞단 가드에 걸려 NOT_APPLICABLE이었음. 피크 여유를 준 뒤 패키지 자체 오류(KeyError, ValueError)가 드러남. batch214c에서 같은 기술은 다른 입력 13~14개 모두 FAILED. 상태를 바꾸지 않고 그대로 보고함.
 - x 쌍의 상태 변화 중 LT03449(UNSUPPORTED→BLOCKED: 외부 프로그램 gio 없음)와 LT04539(BLOCKED→NOT_APPLICABLE: 상수 호출이 코드 2로 끝남, 입력 무관)는 실행 여부와 상관없는 변화임.
 - 12:46Z에 작업 환경이 재시작되어 첫 f_vocal 실행은 중간에 끊겼고, 버린 뒤 처음부터 다시 돌림(ab.log의 RESTART 줄).
+
+## batch214d mono_pitch에서 batch214c 대비 실행 안 된 30개 (15:10–15:33Z 확인)
+
+batch214d의 첫 입력 mono_pitch는 실행 4,207개로 batch214c(3,930개)보다 277개 많았음. 하지만 batch214c에서 실행됐던 30개가 이번에는 실행되지 않음(mono_pitch_lost_vs_batch214c.json).
+원인을 가르려고 같은 저장소 store5b로 옛 운영 엔진(수정 a–e 전, prod_engine_before_port_20261218.tgz)과 새 엔진을 21개 파일에서 나란히 돌림(l_old, l_new).
+
+- 28개: 옛 엔진도 store5b에서는 똑같이 실행 안 됨. 엔진 변경 탓이 아니라 저장소 차이임. batch214c는 107c45e의 추적(trace5_out)으로 만든 store5_full을 썼음. 이 환경에는 그 추적이 넘어오지 않아(7.5GB, HANDOFF 표의 '넘어오지 않은 것') 패키지 시험을 다시 추적했음. 그래서 같은 함수라도 기록된 호출과 생산자 사슬이 다름(예: m267.24949.851878 → m267.19596.851878).
+- 2개(LT05061, LT05063, session202.py): 따로 돌리면 두 엔진 모두 실행됨(EXECUTED, ANALYSIS_ONLY). batch에서는 모듈 시간 한도 270초에 걸린 뒤 이어진 실패임. 시간 경합 탓.
+- 이 21개 파일에서 새 엔진은 옛 엔진보다 4개 더 실행했고, 나빠진 것은 0개였음.
