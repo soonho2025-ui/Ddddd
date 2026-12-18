@@ -48,13 +48,23 @@ class LazyRecs:
     def __contains__(self, uid):
         return uid in self.where
 
+    # (214) a record over BIG bytes of JSON is read again on each use instead of being kept in the LRU: the 8000
+    # largest records are about 3 GB of JSON (many times that once parsed), which does not fit in 15 GB.
+    # Only what stays in memory changes; every record read is the same.
+    BIG = 100000
+
+    def _fetch(self, uid):
+        if self.where[uid][2] > self.BIG:
+            return self._load(uid)
+        return self.get_cached(uid)
+
     def __getitem__(self, uid):
         if uid not in self.where:
             raise KeyError(uid)
-        return self.get_cached(uid)
+        return self._fetch(uid)
 
     def get(self, uid, default=None):
-        return self.get_cached(uid) if uid in self.where else default
+        return self._fetch(uid) if uid in self.where else default
 
     def __len__(self):
         return len(self.where)
