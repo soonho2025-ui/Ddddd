@@ -1,0 +1,8 @@
+emulator pid 5559 09:12:35
+booted after 2069 s 09:47:04
+boot_completed=1 abilist=x86_64,x86 product=sdk_phone_x86_64
+=========================== short test summary info ============================
+FAILED qa/universal214/test_android214_emulator.py::test_installed_apk_loads_library_with_loadlibrary_and_matches_python
+1 failed, 2 passed in 1168.15s (0:19:28)
+PYTEST_EXIT=1
+DONE 10:07:25

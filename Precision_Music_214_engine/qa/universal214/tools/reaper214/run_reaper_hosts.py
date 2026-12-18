@@ -200,7 +200,8 @@ def host190_step():
         kit = Path(d) / "kit"
         r = host190.prepare(str(kit))
         try:
-            op = operator_reaper(kit / "run.lua", ["receipt.txt"], timeout=90, plugin_dir=str(plugins))
+            op = operator_reaper(kit / "run.lua", ["receipt.txt"], timeout=int(os.environ.get("PM214_H190_TIMEOUT", "90")),
+                                 plugin_dir=str(plugins))
         finally:
             os.remove(FX_FILE)
         rep = host190.inspect(str(kit), r["contract_sha256"])
@@ -217,7 +218,7 @@ def daw191_step():
     with tempfile.TemporaryDirectory(prefix="pm214-d191-", dir=str(Path.cwd())) as d:
         for k, b in files.items():
             (Path(d) / k).write_bytes(b)
-        op = operator_reaper(Path(d) / "import.lua", ["readback.txt"])
+        op = operator_reaper(Path(d) / "import.lua", ["readback.txt"], timeout=int(os.environ.get("PM214_D191_TIMEOUT", "240")))
         v, _ = daw191.run(Path.cwd(), dict(operation="verify", job=job, folder=os.path.relpath(d, Path.cwd()), pin=rep["pin"]))
     return dict(prepare=rep.get("status"), operator=op, verify=brief(v))
 

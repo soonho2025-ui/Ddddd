@@ -1,0 +1,52 @@
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+_____ test_installed_apk_loads_library_with_loadlibrary_and_matches_python _____
+
+libs = PosixPath('/tmp/pytest-of-root/pytest-33/ndk0')
+cases = ['/tmp/pytest-of-root/pytest-33/cases0/case0.bin', '/tmp/pytest-of-root/pytest-33/cases0/case1.bin', '/tmp/pytest-of-r.../cases0/case2.bin', '/tmp/pytest-of-root/pytest-33/cases0/case3.bin', '/tmp/pytest-of-root/pytest-33/cases0/case4.bin']
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-33/test_installed_apk_loads_libra0')
+
+    def test_installed_apk_loads_library_with_loadlibrary_and_matches_python(libs, cases, tmp_path):
+        out = tmp_path / "apk"
+        r = subprocess.run(["sh", os.path.join(ROOT, "android213", "apk", "build_apk.sh"), str(out), str(libs)] + list(cases),
+                           capture_output=True, text=True, timeout=900, env=dict(os.environ, ANDROID_SDK=SDK))
+        assert r.returncode == 0, r.stderr[-2000:]
+        apk = str(out / "pm213-jni-check.apk")
+        listing = subprocess.run(["unzip", "-l", apk], capture_output=True, text=True).stdout
+        for abi in ABIS:
+            assert "lib/%s/libpm213jni.so" % abi in listing
+        assert _services_ready(), "the device's storage/package services did not come up"
+        _adb("uninstall", "com.precisionmusic.pm213.check", timeout=300)   # a copy signed with another test key
+        r = _install(apk)
+>       assert r.returncode == 0, r.stdout + r.stderr
+E       AssertionError: Serving...
+E         Performing Incremental Install
+E         cmd: Failure calling service package: Broken pipe (32)
+E         Performing Streamed Install
+E         adb: failed to install /tmp/pytest-of-root/pytest-33/test_installed_apk_loads_libra0/apk/pm213-jni-check.apk: cmd: Can't find service: package
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/user/work/android_sdk/platform-tools/adb', 'install', '/tmp/pytest-of-root/pytest-33/tes...ytest-of-root/pytest-33/test_installed_apk_loads_libra0/apk/pm213-jni-check.apk: cmd: Can't find service: package\n\n").returncode
+
+qa/universal214/test_android214_emulator.py:146: AssertionError
+----------------------------- Captured stdout call -----------------------------
+adb install attempt 1: rc=1 Serving...
+Performing Incremental Install
+cmd: Failure calling service package: Broken pipe (32)
+Performing Streamed Install
+adb: failed to install /tmp/pytest-of-root/pytest-33/test_installed_apk_loads_libra0/apk/pm213-jni-check.apk: cmd: Can't find service: package
+adb install attempt 2: rc=1 ming Incremental Install
+cmd: Failure calling service package: Broken pipe (32)
+Performing Streamed Install
+All files should be loaded. Notifying the device.
+adb: failed to install /tmp/pytest-of-root/pytest-33/test_installed_apk_loads_libra0/apk/pm213-jni-check.apk: cmd: Can't find service: package
+adb install attempt 3: rc=1 Serving...
+Performing Incremental Install
+cmd: Failure calling service package: Broken pipe (32)
+Performing Streamed Install
+adb: failed to install /tmp/pytest-of-root/pytest-33/test_installed_apk_loads_libra0/apk/pm213-jni-check.apk: cmd: Can't find service: package
+=========================== short test summary info ============================
+FAILED qa/universal214/test_android214_emulator.py::test_installed_apk_loads_library_with_loadlibrary_and_matches_python
+1 failed, 2 passed in 1168.15s (0:19:28)
+PYTEST_EXIT=1
