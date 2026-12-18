@@ -17,3 +17,20 @@ cmp.py는 양쪽에 공통인 기술만 비교함. "newly ran"은 운영본에�
 
 records/*.jsonl.gz 는 각 실행의 legacy_records 원본, cmp_all.txt 는 비교 출력 전체.
 최종 DEV로 모든 쌍을 다시 돌린 결과는 이 폴더에 추가됨.
+
+## 최종 DEV(메모리 정리 수정 뒤)로 다시 돌린 결과 (12:46–13:05Z)
+
+| 쌍 | 새로 실행 | 실행되던 것이 안 됨 |
+|---|---|---|
+| x_prod / f_vocal (107개 파일) | 155 | 0 |
+| d_prod / f_vocal (desktop212) | 34 | 0 |
+| e_prod / f_vocal (콜백 6개 파일) | 11 | 0 |
+| v_prod_scene / f_vocal (scene202) | 3 | 0 |
+| k_prod / f_vocal (platform194/desktop.py) | 2 | 0 |
+| a_prod_raw / f_stems | 140 | 0 (NOT_APPLICABLE→FAILED 3개: LT05146, LT05262, LT05451) |
+| c_prod / f_drums | 3 | 0 |
+| b_prod / b_dev4 (long_20min) | 39 | 0 |
+
+- LT05146·LT05262·LT05451: 운영본에서는 클립된 stems 입력이 앞단 가드에 걸려 NOT_APPLICABLE이었음. 피크 여유를 준 뒤 패키지 자체 오류(KeyError, ValueError)가 드러남. batch214c에서 같은 기술은 다른 입력 13~14개 모두 FAILED. 상태를 바꾸지 않고 그대로 보고함.
+- x 쌍의 상태 변화 중 LT03449(UNSUPPORTED→BLOCKED: 외부 프로그램 gio 없음)와 LT04539(BLOCKED→NOT_APPLICABLE: 상수 호출이 코드 2로 끝남, 입력 무관)는 실행 여부와 상관없는 변화임.
+- 12:46Z에 작업 환경이 재시작되어 첫 f_vocal 실행은 중간에 끊겼고, 버린 뒤 처음부터 다시 돌림(ab.log의 RESTART 줄).

@@ -46,3 +46,16 @@ b_dev3 start 12:15:24
 r_dev2 start 12:21:34
 r_dev2 exit 0 12:25:04
 b_dev4 start 12:25:04
+b_dev4 exit 0 12:45:31
+ALLDONE8
+k_prod start 12:45:41
+k_prod exit 0 12:45:52
+f_vocal start 12:45:52
+RESTART environment restarted 12:46, f_vocal discarded; resume 12:46:54
+f_vocal start 12:46:54
+f_vocal exit 0 12:59:53
+f_stems start 12:59:53
+f_stems exit 0 13:04:18
+f_drums start 13:04:18
+f_drums exit 0 13:05:05
+ALLDONE10
