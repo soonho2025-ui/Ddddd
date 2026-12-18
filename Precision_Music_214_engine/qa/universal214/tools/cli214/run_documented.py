@@ -912,9 +912,9 @@ def map_alias(ent, pkg, shas=None):
 
 
 NO_NATCOV = "PM214_BLOCK_NO_NATCOV"
-NATCOV_OFF_WHY = ("the block ran again without native coverage: natcov214's --coverage flags changed the bytes of a "
-                  "package source a command of the block built, and a command failed (precision212/211 --verify and "
-                  "audition210 --review replay and compare the LV2 compare.so byte for byte); the Python profile is "
+NATCOV_OFF_WHY = ("the block ran again without native coverage: a command of the block compiled a package source under "
+                  "natcov214's --coverage flags and a command of the block did not succeed (natcov_trigger names them), "
+                  "so the instrumentation could have changed what a command built or compared; the Python profile is "
                   "kept, native evidence of the block is not taken from this run")
 
 
@@ -1444,9 +1444,12 @@ def _main_run(a, pkg, out, timeout, jobs, only, kinds, also, rerun_timeout, disc
                 c["script_rel"], c["args"][:60]), flush=True)
         prune_unchanged(copy, pkg)
         if natcov and any(c.get("natcov_built") and not c.get("success") for c in todo):
+            trig = {"built": [c["n"] for c in todo if c.get("natcov_built")],
+                    "failed": [c["n"] for c in todo if "rc" in c and not c.get("success")]}
             with lock:
                 for c in todo:
                     if "rc" in c:
+                        c["natcov_trigger"] = trig
                         c["natcov_first"] = {k: c.get(k) for k in ("rc", "success", "evidence", "entered",
                                                                     "stderr_tail") if k in c}
                         c.pop("natcov_built", None)

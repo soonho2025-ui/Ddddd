@@ -665,7 +665,10 @@ def _doc_cmd_desc(n, c):
         if len(dv) > 3:
             status += " and %d more" % (len(dv) - 3)
     if c.get("natcov_off"):
-        status += "; its block ran without native coverage (a natcov-instrumented build changed what it compared)"
+        trig = c.get("natcov_trigger") or {}
+        status += "; its block ran without native coverage (a command compiled a package source with coverage flags" + (
+            " (#%s)" % ", #".join(map(str, trig["built"])) if trig.get("built") else "") + " and a command failed" + (
+            " (#%s)" % ", #".join(map(str, trig["failed"])) if trig.get("failed") else "") + ")"
     return "#%s %s (%s; %s)" % (n, what, where, status)
 
 

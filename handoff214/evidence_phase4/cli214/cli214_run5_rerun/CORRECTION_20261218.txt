@@ -1,0 +1,5 @@
+runs.json natcov_off: the runner in use when this run started (2026-12-18 04:24 UTC) wrote one fixed reason that named
+precision212/211 --verify and audition210 (true for run6 block of #113/#196, not for these blocks). After the run the
+reason was replaced by the runner's corrected generic text and natcov_trigger.failed was filled from each record's own
+natcov_first (commands of the block whose first, coverage-instrumented attempt did not succeed). No rc, evidence or
+entered value changed. The record as written is kept unchanged in runs.orig.json.

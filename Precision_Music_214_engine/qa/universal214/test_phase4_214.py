@@ -1384,6 +1384,7 @@ def test_a_block_runs_again_without_native_coverage_when_it_changed_a_build_and_
     verify = [r for r in runs.values() if "verify" in r.get("args", "")][0]
     if "natcov_first" in verify:              # native coverage instrumented the build: the block ran again
         assert verify["natcov_first"]["success"] is False and verify["natcov_off"]
+        assert verify["natcov_trigger"]["failed"] == [verify["n"]] and verify["natcov_trigger"]["built"]
     assert verify["success"] is True
 
 
@@ -1397,11 +1398,12 @@ def test_audition210_review_codes_are_documented_but_not_for_its_verify_mode():
 def test_a_command_description_names_its_derived_placeholders_and_a_block_run_without_native_coverage():
     c = {"kind": "script", "interp": "python3", "script_rel": "precision212.py", "args": "--demo --verify z PIN",
          "docs": ["START_HERE_KO.md:13"], "rc": 0, "evidence": "all", "natcov_off": "why",
+         "natcov_trigger": {"built": [112], "failed": [113]},
          "derived_values": {"PIN": {"value": "ab" * 32, "from": "printed by the documented command `x` (sha256)"},
                             "checks": ["z: printed SHA-256 equals the file's"]}}
     d = LB._doc_cmd_desc(113, c)
     assert "placeholders derived: PIN from printed by the documented command" in d and "ab" * 32 not in d
-    assert "without native coverage" in d
+    assert "without native coverage" in d and "(#112)" in d and "failed (#113)" in d
 
 
 @pytest.mark.timeout(300)
