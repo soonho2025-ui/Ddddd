@@ -1,0 +1,23 @@
+Android, qemu-user, Python 3.11 in this environment (2026-12-18, after the user allowed the hosts)
+
+Android SDK components: downloaded from dl.google.com/android/repository; each SHA-1 matched the value in
+repository2-3.xml / sys-img/android/sys-img2-3.xml (script: scripts android_dl.sh, list below).
+  platform-tools_r37.0.3-linux.zip            e1579b288a7ae4e9bc28dedec6a154d78b3c04ed  -> platform-tools
+  build-tools_r37_linux.zip                   70954e99f4c3d9d46ee70fa32624672fe7cd6ebe  -> build-tools/37.0.0
+  platform-30_r03.zip                         e7c6280901dcfa511af098d67dd88c4dfcbc6ea2  -> platforms/android-30
+  commandlinetools-linux-17093898_latest.zip  004febf4fc1c08a429c3a8bb9811ce5b48c69652  -> cmdline-tools/latest
+  emulator-linux_x64-16970787.zip (37.3.10)   5f7314368fc6c05c937f6991bb4106214dc389e7  -> emulator
+  x86_64-30_r11.zip (android-30 default)      5e4de3946d46f88856c35efcc4d797b381456347  -> system-images/android-30/default/x86_64
+  android-ndk-r30-linux.zip (30.0.16248370)   5107f898313790e449e87eee2183d9a20602dee9  -> separate folder (ANDROID_NDK)
+AVD pm214 (x86_64, 2 cores, 2048 MB, swiftshader_indirect) written by hand (config.ini): avdmanager refused with
+"emulator package must be installed" although it was. No KVM on this machine: the emulator runs with -accel off (TCG),
+which is slow; the boot timeout of the check is 2400 s.
+apt: qemu-user 8.2.2 (+ qemu-user-binfmt) for the NDK test's arm64 binary.
+Result: test_android214_ndk.py + test_android213_desktop.py = 8 passed (production engine).
+
+Python 3.11 (M13): uv has no cpython-3.11.18 build; /usr/bin/python3.11 (distro 3.11.18) could not host the nested venv
+of run_documented. CPython 3.11.18 was built from https://www.python.org/ftp/python/3.11.18/Python-3.11.18.tar.xz,
+SHA-256 9120e0a653868f6e3698d36cdd99e5a58903ec9469e448f21d98f7b16d8fa290 (= the release page), configure without
+--enable-optimizations, installed in a private prefix (not the system python). pip freeze of its env = pip_freeze_py311.txt.
+REAPER: www.reaper.fm/files/7.x/reaper786_linux_x86_64.tar.xz answers 302 to dlcf.reaper.fm, which the proxy refuses
+(CONNECT 403). Not worked around: "이 환경에서 못 함" until that host is allowed; 107c45e's REAPER evidence is kept.
