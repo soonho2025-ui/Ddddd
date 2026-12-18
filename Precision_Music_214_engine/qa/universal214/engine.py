@@ -24,6 +24,38 @@ if not os.path.exists(LEGACY_CONTRACTS):  # the 213 contracts ship unchanged in 
     LEGACY_CONTRACTS = os.path.join(_HERE, "..", "..", "..", "Precision_Music_213_engine", "qa", "universal213", "evidence",
                                     "legacy_contracts.json")
 LEGACY_V5 = os.path.join(_HERE, "evidence", "contracts5")
+# 214 (metric 10, cause a): the plain sum of several stems can go past full scale (stems input: peak 1.0033 from 3 stems,
+# one clipped sample), and the package's own guards take only audio within [-1, 1]. The legacy layer then gets the mix
+# scaled by one static gain so its peak is LEGACY_PEAK (headroom below full scale). Declared on every legacy record
+# whose run depended on the input, and in the legacy summary; the engine's own analysis keeps the unscaled sum.
+LEGACY_PEAK = 0.999
+
+
+def legacy_headroom(x, stems):
+    """(x for the legacy layer, declared adaptation or None): a multistem mix whose peak passes full scale is scaled by
+    LEGACY_PEAK / peak; anything else is passed unchanged."""
+    if stems < 2 or not x.size:
+        return x, None
+    pk = float(np.max(np.abs(x)))
+    if not np.isfinite(pk) or pk <= 1.0:
+        return x, None
+    g = LEGACY_PEAK / pk
+    return x * g, ("legacy input: the sum of %d stems peaks at %.6f (above full scale), scaled by one static gain %.6f "
+                   "(%.4f dB) to a peak of %.3f so the package's [-1, 1] guards take it; the stems' balance is kept"
+                   % (stems, pk, g, 20.0 * np.log10(g), LEGACY_PEAK))
+
+
+def mark_input_adaptation(recs, note):
+    """Prepend the declared input adaptation to every legacy record whose evaluation depended on the input (not the
+    input-independent runs, input_level "none"); returns the number of records marked."""
+    n = 0
+    for r in recs:
+        if r.get("input_level") == "none" or r.get("how") in ("none", None) and r.get("status") not in ("EXECUTED", "ANALYSIS_ONLY"):
+            continue
+        a = r.get("adaptation")
+        r["adaptation"] = [note] + (a if isinstance(a, list) else ([a] if a else []))
+        n += 1
+    return n
 
 
 def _jdump(obj, path):
@@ -238,11 +270,14 @@ def run(paths, out_root, goal=None, protect=(), audit_dir=None, write_candidates
         lwork = os.path.join(out, "legacy")
         contracts = LB.read_contracts(legacy_contracts or os.environ.get("PM214_LEGACY_CONTRACTS") or LEGACY_CONTRACTS)
         v5 = LB.load_v5(os.environ.get("PM214_LEGACY_V5") or LEGACY_V5)
-        legacy_recs, legacy_run = LB.run(x, sr, paths[0] if (stems == 1 and not adm_recs) else None, lwork, legacy_rows, contracts,
+        x_leg, leg_note = legacy_headroom(x, stems)
+        legacy_recs, legacy_run = LB.run(x_leg, sr, paths[0] if (stems == 1 and not adm_recs) else None, lwork, legacy_rows, contracts,
                                          pkg=legacy_pkg, workers=legacy_workers, call_timeout=legacy_call_timeout, v5=v5)
         legacy_run["contracts_loaded"] = len(contracts)
         legacy_run["v5_store"] = {"files": len(v5["index"]), "built": v5.get("built")} if v5 else None
-        legacy_trials = LB.trials(legacy_recs, x, sr, lwork, goal)
+        if leg_note:
+            legacy_run["input_adaptation"] = {"note": leg_note, "records_marked": mark_input_adaptation(legacy_recs, leg_note)}
+        legacy_trials = LB.trials(legacy_recs, x_leg, sr, lwork, goal)
         with io213._open_new(os.path.join(out, "legacy_records.jsonl")) as fh:
             for r in legacy_recs:
                 fh.write((json.dumps(r, default=_default, ensure_ascii=False) + "\n").encode())

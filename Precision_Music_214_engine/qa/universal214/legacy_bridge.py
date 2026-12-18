@@ -288,6 +288,9 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
             timed_out = rc is None
             if timed_out:
                 p.kill(); p.wait()
+            # (214) the ended worker's scratch folder (its cached input conversions and normalized copies, ~0.6 GB each
+            # on the 20-minute input) is of no use to any other worker: removed so the run cannot fill the disk
+            shutil.rmtree(os.path.join(env["TMPDIR"], "w%d" % p.pid), ignore_errors=True)
             got = _read_results(rf)
             left = [it for it in plan if it["technology_id"] not in got]
             if left and not timed_out and rc == 75 and len(attempts_by_file.get(f, [])) <= 80:

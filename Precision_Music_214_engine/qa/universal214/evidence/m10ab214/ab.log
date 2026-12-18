@@ -1,0 +1,48 @@
+d_prod start 10:14:10
+d_prod exit 0 10:14:27
+d_dev start 10:14:27
+d_dev exit 0 10:15:06
+c_prod start 10:15:06
+c_prod exit 0 10:15:53
+c_dev start 10:15:53
+c_dev exit 0 10:17:12
+a_prod_raw start 10:17:12
+a_prod_raw exit 0 10:24:29
+a_dev_scaled start 10:24:29
+a_dev_scaled exit 0 10:32:10
+b_prod start 10:32:10
+b_prod exit 0 10:38:54
+b_dev start 10:38:54
+b_dev exit 143 10:39:47
+ALLDONE
+a2_dev_scene start 10:40:23
+a2_dev_scene exit 0 10:41:07
+v_prod_scene start 10:41:07
+v_prod_scene exit 0 10:41:25
+v_dev_scene start 10:41:25
+v_dev_scene exit 0 10:42:00
+b_dev start 10:42:00
+b_dev exit 0 11:06:34
+ALLDONE2
+e_prod start 11:06:41
+e_prod exit 1 11:06:42
+e_dev start 11:06:42
+e_dev exit 1 11:06:43
+ALLDONE3
+b_dev2 start 11:07:11
+b_dev2 exit 0 11:30:58
+ALLDONE4
+e_prod start 11:31:17
+e_prod exit 0 11:35:16
+e_dev start 11:35:16
+e_dev exit 0 11:39:45
+ALLDONE5
+x_prod start 11:39:49
+x_prod exit 0 11:54:41
+x_dev start 11:54:41
+x_dev exit 0 12:15:22
+ALLDONE6
+b_dev3 start 12:15:24
+r_dev2 start 12:21:34
+r_dev2 exit 0 12:25:04
+b_dev4 start 12:25:04

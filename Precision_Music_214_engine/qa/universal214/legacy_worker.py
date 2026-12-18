@@ -1066,7 +1066,13 @@ def normalized_ctx(rate, max_s=None, nch=None):
     r5 = st.get("mod") or _load_replay5()      # no replay store (a run without one): replay5 from this folder
     from math import gcd
     from scipy.signal import resample_poly
-    x = np.asarray(FR, dtype=np.float64)
+    # (214) with a cut, only the input's first max_s seconds (plus one second, so the polyphase filter sees the same
+    # samples around the cut point) are read and converted: on the 20-minute input a full-length float copy per
+    # candidate filled the worker's memory cap. The kept samples are the same as cutting after the conversion.
+    src = FR
+    if max_s and NFR > int(max_s * SR) + SR:
+        src = FR[:int(max_s * SR) + SR]
+    x = np.asarray(src, dtype=np.float64)
     parts = []
     if nch and nch != x.shape[1]:
         x, how = r5.adapt_channels(x, int(nch))
@@ -1075,9 +1081,16 @@ def normalized_ctx(rate, max_s=None, nch=None):
         g = gcd(int(rate), int(SR))
         x = resample_poly(x, int(rate) // g, int(SR) // g, axis=0)
         parts.append("resampled %d -> %d Hz (polyphase)" % (SR, rate))
-    if max_s and len(x) > int(max_s * rate):
+    if max_s and NFR > int(max_s * SR):
         x = x[:int(max_s * rate)]
         parts.append("cut to the first %g s" % max_s)
+    pk = float(np.max(np.abs(x))) if x.size else 0.0
+    if pk > 1.0:
+        # (214, metric 10 cause c) a polyphase resample (or a fold-down) can overshoot full scale; the package guards
+        # require |x| <= 1, so the whole adapted input is scaled (one gain, no clipping) to a 0.999 peak
+        g = 0.999 / pk
+        x = x * g
+        parts.append("peak %.4f scaled to 0.999 (gain %.2f dB, no clipping)" % (pk, 20 * np.log10(g)))
     x = np.ascontiguousarray(x)
     p = os.path.join(tmp_dir(), "input_%d_%s.wav" % (rate, nch or "n"))
     import soundfile as sf
@@ -1088,8 +1101,20 @@ def normalized_ctx(rate, max_s=None, nch=None):
                  _import_rel, len(x), x.shape[1], p, None)
     ctx.protect = protect
     note = "input %s because the function's own guard requires it" % ", ".join(parts or ["unchanged"])
+    # (214) cached normalized inputs are bounded (~0.4 GB of samples): the oldest are dropped first, so cached copies
+    # cannot push a later function over the worker's memory cap
+    # (a full-length copy of the 20-minute input, ~0.9 GB, is not cached at all: it is freed once the function that
+    # asked for it is done, so the next binding of the same function keeps the worker's memory)
+    if x.nbytes > _NORM_CACHE_BYTES:
+        return (ctx, note, x)
+    while _NORM and sum(v[2].nbytes for v in _NORM.values()) + x.nbytes > _NORM_CACHE_BYTES:
+        _NORM.pop(next(iter(_NORM)))
     _NORM[key] = (ctx, note, x)
     return _NORM[key]
+
+
+_GC_FROZEN = []
+_NORM_CACHE_BYTES = 4e8
 
 
 _RATE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*khz", re.I)
@@ -1098,8 +1123,10 @@ _RATE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*khz", re.I)
 _KRATE_RE = re.compile(r"\b(8|11\.025|16|22\.05|24|32|44\.1|48|88\.2|96)\s*k\b(?=\s*(?:mono|stereo|audio|sample.?rate|"
                        r"rate|wav|pcm|signal|source)\b|\s*[/,;)]|\s*$)", re.I)
 _HZ_RE = re.compile(r"\b(8000|11025|16000|22050|24000|32000|44100|48000|88200|96000)\s*hz\b", re.I)
-_SPAN_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:\.\.|\u2013|\u2014|-|to)\s*(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds)\b", re.I)
-_LEN_RE = re.compile(r"\blength\b|duration|\bseconds?\b|too long|\bframes\b", re.I)
+# "0.35 to 1 s", "10..30 s", and (214, metric 10 cause b) a lower bound with its own unit: "50 ms to 20 s"
+_SPAN_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:ms|s)?\s*(?:\.\.|\u2013|\u2014|-|to)\s*(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds)\b", re.I)
+# a length bound that is not stated: also "frame budget", "regular file and budget", "mono extent" (214, cause b)
+_LEN_RE = re.compile(r"\blength\b|duration|\bseconds?\b|too long|\bframes?\b|\bbudget\b|\bextent\b", re.I)
 _CH_RE = re.compile(r"mono/stereo|stereo|two[- ]channel|2[- ]channel|1 or 2 channels|mono", re.I)
 
 
@@ -1121,7 +1148,9 @@ def _norm_hint(texts):
         max_s = float(ms.group(2)) if ms and NFR > float(ms.group(2)) * SR else None
         cm = _CH_RE.search(t)
         nch = None
-        if cm and NCH > 2:
+        if cm and cm.group(0).lower() == "mono" and "stereo" not in t.lower() and NCH > 1:
+            nch = 1      # (214, cause c) a mono-only guard: mono mixdown (mean of the channels), declared
+        elif cm and NCH > 2:
             nch = 2
         elif cm and cm.group(0).lower() == "stereo" and NCH == 1 and "mono" not in t.lower():
             nch = 2
@@ -1226,6 +1255,16 @@ def _recorded_geometry3(r, ctx_blob):
     return rate, nch, secs
 
 
+def _recorded_audio_len(r):
+    """Frames of the first audio array argument of a recorded call (its shape), or None."""
+    for n, vr in (r.get("args") or {}).items():
+        if isinstance(vr, dict) and vr.get("k") == "arr" and (vr.get("audio_like") or vr.get("audio_named")):
+            sh = vr.get("shape") or []
+            if sh:
+                return max(sh) if len(sh) == 2 and min(sh) <= 16 else sh[0]
+    return None
+
+
 def _recorded_geometry_base(r, ctx_blob):
     rate = nch = None
     for n, vr in (r.get("args") or {}).items():
@@ -1272,14 +1311,85 @@ def _normalized_globals(rate, max_s, nch):
 PF_UIDS = []     # producers whose replay failed in the current evaluate_v5 (their recorded geometry is a hint)
 
 
-def _length_hint(hint, texts, uids):
+_PEAK = {}
+
+
+def _input_peak():
+    """Peak of the input as given (computed once, block-wise: the 20 min input is a memory map)."""
+    if "p" not in _PEAK:
+        pk = 0.0
+        for i in range(0, len(FR), 1 << 20):
+            pk = max(pk, float(np.max(np.abs(FR[i:i + (1 << 20)]))))
+        _PEAK["p"] = pk
+    return _PEAK["p"]
+
+
+def guard_locals(e):
+    """(214, cause c) The length bounds the raising guard was called with: integer 'minimum' / 'maximum' locals of the
+    frame that raised (extended_music.audio(x, 4096, SR*8), review_diagnostics.mono(x, 4096, SR*10), ...), with the
+    guard module's own sample-rate constant. None when the frame has no such locals."""
+    tb = e.__traceback__
+    last = None
+    while tb is not None:
+        last = tb
+        tb = tb.tb_next
+    if last is None:
+        return None
+    fr = last.tb_frame
+    loc = fr.f_locals
+    out = {k: loc[k] for k in ("minimum", "maximum") if type(loc.get(k)) is int}
+    if "maximum" not in out:
+        return None
+    g = fr.f_globals
+    for n in _SR_NAMES:
+        if type(g.get(n)) is int and g[n] in _RATES:
+            out["rate"] = g[n]
+            break
+    return out
+
+
+def guard_bounds(at):
+    """(214, cause c) What the raising guard line itself checks, read from the package source at `at` ("rel:line fn"):
+    'len' (a length bound), 'amp' (|x| <= 1), 'mono' (1-D only). Evidence for a declared normalization when the
+    guard message does not name the bound."""
+    out = set()
+    if not at or ":" not in at:
+        return out
+    rel, rest = at.split(":", 1)
+    try:
+        ln = int(rest.split(" ", 1)[0])
+    except ValueError:
+        return out
+    import linecache
+    src = linecache.getline(os.path.join(PKG, rel), ln) if not os.path.isabs(rel) else ""
+    if not src or "raise" not in src:
+        return out
+    if re.search(r"\blen\(", src):
+        out.add("len")
+    if re.search(r"max\(\s*(?:np\.)?abs\(|abs\([^)]*\)\s*\)?\s*>\s*1\b", src):
+        out.add("amp")
+    if re.search(r"ndim\s*!=\s*1\b", src):
+        out.add("mono")
+    return out
+
+
+def _length_hint(hint, texts, uids, force=False):
     """A guard that bounds the length without saying the bound: the recorded call's own audio duration (the test's
-    audio, which passed the guard) is the cut, declared like any other normalization."""
-    if not _LEN_RE.search(" ".join(t or "" for t in texts)) or (hint and hint[1]):
+    audio, which passed the guard) is the cut, declared like any other normalization. force: the raising guard line
+    itself checks len() (guard_bounds), even though its message names no length."""
+    if (not force and not _LEN_RE.search(" ".join(t or "" for t in texts))) or (hint and hint[1]):
         return hint
     st = v5_state()
     for u in uids:
-        rr, rc, rs = _recorded_geometry3(st["recs"].get(u, {}), st["ctx"].blob)
+        r = st["recs"].get(u, {})
+        rr, rc, rs = _recorded_geometry3(r, st["ctx"].blob)
+        if rs is None and not rr:
+            # (214, cause b) an audio array recorded without a rate argument (the guard's default rate, e.g.
+            # dsp190._audio(x, sr=SR)): its length at the rate the guard asks for (the hint's) gives the duration
+            alen = _recorded_audio_len(r)
+            rate = hint[0] if hint else None
+            if alen and rate:
+                rs = alen / float(rate)
         if rs and NFR > rs * SR * 1.0001 and rs >= 0.05:
             rs = round(rs, 3)
             if hint:
@@ -1311,15 +1421,47 @@ def evaluate_v5(item, mod):
             if (rr and rr != SR) or (rc and rc < NCH):
                 hint = (rr or SR, None, rc if rc and rc < NCH else None)
                 break
+    gb = guard_bounds(rec.get("at")) if rec is not None and rec.get("status") in ("FAILED", "NOT_APPLICABLE") else set()
+    if not hint and "mono" in gb and NCH > 1:
+        hint = (SR, None, 1)
+    elif hint and "mono" in gb and NCH > 1 and hint[2] != 1:
+        hint = (hint[0], hint[1], 1)
+    if not hint and "amp" in gb and _input_peak() > 1.0:
+        hint = (SR, None, None)     # the input itself is over full scale: normalized_ctx scales it (declared)
     if hint:
         cands.append(hint)
     # a length bound the guard does not state: cut to the recorded call's own audio duration, tried only after the
     # attempt without a cut (the whole input is used whenever the guard accepts it)
-    hl = _length_hint(hint, texts, list(dict.fromkeys(guarded + PF_UIDS + list(targets))))
+    uids_all = list(dict.fromkeys(guarded + PF_UIDS + list(targets)))
+    hl = _length_hint(hint, texts, uids_all)
     if hl and hl not in cands:
         cands.append(hl)
+    if "len" in gb:
+        hf = _length_hint(hint, texts, uids_all, force=True)
+        gbd = (rec or {}).get("guard_bound") or {}
+        if gbd.get("maximum") and not (hf and hf[1]):
+            # the bound the guard was called with (its 'maximum' local, in samples at the guard module's rate): the
+            # input is cut to it (one sample short), declared like any other normalization
+            gr = gbd.get("rate") or (hint[0] if hint else SR)
+            ms = round((gbd["maximum"] - 1) / float(gr), 3)
+            if NFR > ms * SR * 1.0001 and ms >= 0.05:
+                hf = ((hint[0] if hint else SR), ms, (hint[2] if hint else None))
+        if hf and hf not in cands:
+            cands.append(hf)
+    if not any(c[2] for c in cands):
+        # (214, cause c) no candidate maps the channels: the recorded call's own channel count (1 or 2), when it differs
+        # from the input's, is one more declared target (a chain traced on stereo can fail on mono input without a
+        # guard message, e.g. a producer result that lacks the second channel)
+        for u in uids_all:
+            rr, rc, _ = _recorded_geometry3(st["recs"].get(u, {}), st["ctx"].blob)
+            if rc in (1, 2) and rc != NCH:
+                b0 = cands[-1] if cands else (SR, None, None)
+                g = ((rr if rr in _RATES else b0[0]), b0[1], rc)
+                if g not in cands:
+                    cands.append(g)
+                break
     last = None
-    for hint in cands[:2]:
+    for hint in cands[:4]:
         ctx, note, _ = normalized_ctx(*hint)
         rec2, att2 = _evaluate_v5(item, ctx, note)
         if rec2 is not None and rec2.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
@@ -1390,7 +1532,8 @@ def _evaluate_v5(item, ctx, norm_note):
                 attempts.append("replay of %s: binding raised %s: %s" % (uid, type(e).__name__, str(e)[:160]))
                 continue
             failures.append({"uid": uid, "error": "%s: %s" % (type(e).__name__, str(e)[:240]), "at": last_frame(e),
-                             "guard": _guard_kind(e, last_frame(e)), "binding": dict(rp.notes), "chain": len(rp.ran)})
+                             "guard": _guard_kind(e, last_frame(e)), "binding": dict(rp.notes), "chain": len(rp.ran),
+                             "bound": guard_locals(e)})
             continue
         entered = sorted(ENTERED)
         notes = dict(rp.notes)
@@ -1438,7 +1581,7 @@ def _evaluate_v5(item, ctx, norm_note):
         dom = [x for x in failures if x["guard"] == "domain"]
         if dom and len(dom) == len(failures):
             return dict(base, status="NOT_APPLICABLE", how="direct", contract_source="v5-replay", trace_call=dom[0]["uid"],
-                        error=dom[0]["error"], at=dom[0]["at"], binding=dom[0]["binding"],
+                        error=dom[0]["error"], at=dom[0]["at"], guard_bound=dom[0].get("bound"), binding=dom[0]["binding"],
                         reason="outside the function's domain: its own precondition guard rejected this input (%s)" % dom[0]["error"][:200]), attempts
         con = [x for x in failures if x["guard"] == "consistency"]
         if con and len(con) == len(failures):
@@ -1447,7 +1590,7 @@ def _evaluate_v5(item, ctx, norm_note):
                         reason="the traced call carries test-specific consistency values that the test computed itself (not by a "
                                "package call), so they cannot be recomputed for this input; the guard rejected the mix (%s)" % con[0]["error"][:160]), attempts
         return dict(base, status="FAILED", how="direct", contract_source="v5-replay", trace_call=f["uid"], error=f["error"],
-                    at=f["at"], binding=f["binding"],
+                    at=f["at"], guard_bound=f.get("bound"), binding=f["binding"],
                     reason="replayed on this input with the whole provenance chain and raised %s" % f["error"][:200]), attempts
     if const_only and not attempts:
         # every traced call is constants-only (no input-derived value can reach it): run it inside this input's run with
@@ -1528,6 +1671,18 @@ def _evaluate(item, mod, plan_by_q):
         if stt:
             return dict(base, status=stt, reason=why, contract_source="v5-replay")
         r5, v5_attempts = None, ["v5 replay error %s: %s" % (type(e).__name__, str(e)[:160])]
+    if r5 is None or r5.get("status") not in ("EXECUTED", "ANALYSIS_ONLY"):
+        import gc
+        # (214) normalized copies made by the replay attempts are freed before the next binding.
+        # The first collection also freezes what survives (the loaded store and module state), so
+        # later collections scan only what the next attempts allocate (a full scan of a
+        # multi-GB heap after every function would eat the module's time budget).
+        _t0 = time.time()
+        gc.collect()
+        if not _GC_FROZEN:
+            gc.freeze()
+            _GC_FROZEN.append(1)
+        sys.stderr.write("gc %.2f s\n" % (time.time() - _t0))
     if r5 is not None and v5_attempts:
         r5["other_attempts"] = v5_attempts[:6]
     if r5 is not None and r5.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
@@ -1677,6 +1832,60 @@ def _source_forms(attempt, kwargs, notes, fk, dk, out_k, info):
         n = nxt
 
 
+
+_FF_BITS = re.compile(r"\bPCM[ _-]?(16|24|32)\b|\b(16|24)[- ]?bit\b", re.I)
+_FF_STEREO = re.compile(r"stereo|\uc2a4\ud14c\ub808\uc624", re.I)     # stereo, 스테레오
+_FF_MONO = re.compile(r"\bmono\b|\ubaa8\ub178", re.I)                 # mono, 모노
+
+
+def _file_format_guard(t):
+    """(bits, nch, rate) named by a file guard such as '48 kHz PCM16 스테레오 WAV가 필요합니다', or None. Only a guard that
+    names a sample width or one channel layout (not 'mono/stereo') counts."""
+    b = _FF_BITS.search(t)
+    st, mo = bool(_FF_STEREO.search(t)), bool(_FF_MONO.search(t))
+    nch = 2 if st and not mo else (1 if mo and not st else None)
+    if not b and nch is None:
+        return None
+    m = _RATE_RE.search(t)
+    rate = int(round(float(m.group(1)) * 1000)) if m else None
+    if rate not in _RATES:
+        rate = None
+    bits = int(b.group(1) or b.group(2)) if b else None
+    if (bits is None or bits == 32) and (nch is None or nch == NCH) and (rate is None or rate == SR):
+        return None
+    return bits, nch, rate
+
+
+def _input_as_format(bits, nch, rate):
+    """Write the input copy as a WAV file in the named format (channel mapping by replay5.adapt_channels, polyphase
+    resample, PCM width); returns (path, declared label)."""
+    import soundfile as sf
+    from math import gcd
+    from scipy.signal import resample_poly
+    r5 = (v5_state().get("mod") if V5.get("bundle") else None) or _load_replay5()
+    x = np.asarray(FR, dtype=np.float64)
+    parts = []
+    if nch and nch != x.shape[1]:
+        x, how = r5.adapt_channels(x, int(nch))
+        parts.append("channels %d -> %d (%s)" % (NCH, nch, how))
+    sr = rate or SR
+    if sr != SR:
+        g = gcd(int(sr), int(SR))
+        x = resample_poly(x, int(sr) // g, int(SR) // g, axis=0)
+        parts.append("resampled %d -> %d Hz (polyphase)" % (SR, sr))
+    pk = float(np.max(np.abs(x))) if x.size else 0.0
+    if pk > 1.0:
+        x = x * (0.999 / pk)
+        parts.append("peak %.4f scaled to 0.999" % pk)
+    sub = {16: "PCM_16", 24: "PCM_24"}.get(bits, "FLOAT")
+    if bits in (16, 24):
+        parts.append("written as %d-bit PCM" % bits)
+    p = tmp_path(".wav")
+    sf.write(p, np.clip(x, -1, 1), int(sr), subtype=sub)
+    protect(p)
+    return p, "input copy %s because the function's file guard names that format" % ", ".join(parts)
+
+
 def _rejection_retry(fn, qn, args, kwargs, notes, err, mod):
     """Retry a by-name binding that the function rejected (see the M9 note above). Returns
     ("ok", result, exit_code, seconds, kwargs, notes, info); ("err", exception, info) when a form passed the guards
@@ -1736,6 +1945,15 @@ def _rejection_retry(fn, qn, args, kwargs, notes, err, mod):
             out = attempt(kw, lab[0])
             if out[0] != "rejected":
                 return _retry_done(out, kw, dict(notes, **{k: "new sandbox file" for k in file_k}), lab, info)
+        ff = _file_format_guard(str(err)) if file_k else None
+        if ff:
+            # (214, metric 10 cause e) a file guard that names the WAV format it reads (sample width, channel count,
+            # rate; also in Korean): the input copy is written in that format, declared, and the call is retried
+            pth, lab = _input_as_format(*ff)
+            kw = dict(kwargs, **{k: pth for k in file_k})
+            out = attempt(kw, lab)
+            if out[0] != "rejected":
+                return _retry_done(out, kw, dict(notes, **{k: "input audio file (%s)" % lab for k in file_k}), [lab], info)
         if source_ok and not gated:
             keys_ok = True
             callee = _lookup_callee(mm.group(1), mod) if mm else None

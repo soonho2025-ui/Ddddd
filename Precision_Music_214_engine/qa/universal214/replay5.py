@@ -973,8 +973,10 @@ class Replay:
                     raise Unbound("module %s could not be imported (%s)" % (module or file, type(e).__name__))
             else:
                 raise Unbound("module %s could not be imported (%s)" % (file, type(e).__name__))
-        if not qualname or "<locals>" in qualname:
+        if not qualname:
             raise Unbound("%s is defined inside a function" % qualname)
+        if "<locals>" in qualname:
+            return nested_class(m, qualname)
         o = m
         for part in qualname.split("."):
             try:
@@ -1001,8 +1003,10 @@ class Replay:
                 up = dill.Unpickler(io.BytesIO(self.ctx.blob(vr["sha"])))
                 base_find = up.find_class
 
-                def _fc(module, qn, _b=base_find, _n=name):
-                    c = _b(module, qn)
+                # (214, metric 10 cause d) the default named an undefined variable ('name'), so every dill-restored
+                # callback raised NameError before unpickling; the callback's own qualname names it in the refusal now
+                def _fc(module, qn_, _b=base_find, _n=qn):
+                    c = _b(module, qn_)
                     if isinstance(c, type) and _owns_native(c):
                         raise NativeRefused("argument '%s' contains a %s that owns a native resource (defines __del__); "
                                       "it is recreated only by its producer" % (_n, c.__qualname__))
@@ -1038,6 +1042,19 @@ class Replay:
         """(callable, is_init, cls) for a record; methods are bound to the replayed self."""
         rel, qn = r["file"], r["qualname"]
         mod = self.ctx.import_rel(rel)
+        pq = qn.split(".")
+        if len(pq) == 4 and pq[1] == "<locals>":
+            # a method of a class defined inside a function (F.<locals>.K.m): the class rebuilt by nested_class
+            try:
+                k = nested_class(mod, ".".join(pq[:3]))
+            except Unbound:
+                k = None
+            if k is not None and isinstance(k, type) and pq[3] in vars(k):
+                st = inspect.getattr_static(k, pq[3], None)
+                o = getattr(k, pq[3])
+                if isinstance(st, (staticmethod, classmethod)):
+                    return o, False, k
+                return o, pq[3] == "__init__", k
         if "<locals>" in qn:
             code = find_code(mod, r["line"], qn)
             if code is None:
@@ -1538,6 +1555,94 @@ def _json_has_audio(j, depth=0):
 
 
 _CODE_CACHE = {}
+
+
+_NESTED = {}
+
+
+def _definitional(st):
+    """A statement that only defines names (no call, no side effect): import, def, class, a docstring, or a name bound
+    to a constant / name / attribute chain (e.g. `Qt = C.Qt`)."""
+    import ast
+
+    def pure(v):
+        return isinstance(v, (ast.Constant, ast.Name)) or (isinstance(v, ast.Attribute) and pure(v.value)) or \
+            (isinstance(v, ast.Tuple) and all(pure(e) for e in v.elts))
+    if isinstance(st, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return True
+    if isinstance(st, ast.Expr) and isinstance(st.value, ast.Constant):
+        return True
+    if isinstance(st, ast.Assign) and all(isinstance(t, ast.Name) for t in st.targets) and pure(st.value):
+        return True
+    return False
+
+
+def nested_class(mod, qualname):
+    """(214, metric 10 cause d) A class defined inside a module-level function, F.<locals>.K: rebuilt by running only
+    the definitional statements of F (imports, defs, classes, name aliases) that come before K's own class statement,
+    then K's class statement, from the package's unchanged source (its file and line numbers are kept, so profiles and
+    coverage name the original lines). Refused (Unbound) when F takes required parameters, has decorators, or any
+    earlier statement in F is not definitional (it could have a side effect or depend on a call)."""
+    key = (getattr(mod, "__file__", None), qualname)
+    if key in _NESTED:
+        v = _NESTED[key]
+        if isinstance(v, Unbound):
+            raise v
+        return v
+    try:
+        _NESTED[key] = _nested_class(mod, qualname)
+    except Unbound as e:
+        _NESTED[key] = e
+        raise
+    return _NESTED[key]
+
+
+def _nested_class(mod, qualname):
+    import ast
+    import types
+    parts = qualname.split(".")
+    if len(parts) != 3 or parts[1] != "<locals>":
+        raise Unbound("%s is defined inside a function (only F.<locals>.K is rebuilt)" % qualname)
+    fname, cname = parts[0], parts[2]
+    path = getattr(mod, "__file__", None)
+    try:
+        with open(path, "rb") as fh:
+            tree = ast.parse(fh.read(), path)
+    except Exception:
+        raise Unbound("%s is defined inside a function (source not readable)" % qualname)
+    fdef = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fname), None)
+    if fdef is None or fdef.decorator_list:
+        raise Unbound("%s is defined inside a function (enclosing function not found or decorated)" % qualname)
+    a = fdef.args
+    if a.posonlyargs or len(a.args) > len(a.defaults) or any(d is None for d in a.kw_defaults):
+        raise Unbound("%s is defined inside a function that takes required parameters" % qualname)
+    body = []
+    for st in fdef.body:
+        if not _definitional(st):
+            raise Unbound("%s is defined inside a function whose earlier statements are not only definitions "
+                          "(line %d)" % (qualname, st.lineno))
+        body.append(st)
+        if isinstance(st, ast.ClassDef) and st.name == cname:
+            break
+    else:
+        raise Unbound("%s: class statement not found in %s" % (qualname, fname))
+    ret = ast.Return(value=ast.Name(id=cname, ctx=ast.Load()))
+    ast.copy_location(ret, body[-1])
+    kw = {"type_params": []} if "type_params" in ast.FunctionDef._fields else {}
+    f2 = ast.FunctionDef(name=fname, args=ast.arguments(posonlyargs=[], args=[], vararg=None, kwonlyargs=[],
+                                                        kw_defaults=[], kwarg=None, defaults=[]),
+                         body=body + [ret], decorator_list=[], returns=None, **kw)
+    ast.copy_location(f2, fdef)
+    m2 = ast.fix_missing_locations(ast.Module(body=[f2], type_ignores=[]))
+    code = compile(m2, path, "exec", dont_inherit=True)
+    fco = next(c for c in code.co_consts if hasattr(c, "co_code") and c.co_name == fname)
+    try:
+        k = types.FunctionType(fco, mod.__dict__, fname)()
+    except Exception as e:
+        raise Unbound("%s could not be rebuilt (%s: %s)" % (qualname, type(e).__name__, str(e)[:80]))
+    if not isinstance(k, type) or k.__qualname__ != qualname:
+        raise Unbound("%s could not be rebuilt (got %r)" % (qualname, type(k)))
+    return k
 
 
 def find_code(mod, line, qualname):

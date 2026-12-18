@@ -1,0 +1,210 @@
+=== a_prod_raw vs a_dev_scaled
+changed: {'FAILED->EXECUTED': 20, 'UNSUPPORTED->EXECUTED': 35, 'FAILED->ANALYSIS_ONLY': 52, 'EXECUTED->ANALYSIS_ONLY': 24, 'UNSUPPORTED->ANALYSIS_ONLY': 19, 'NOT_APPLICABLE->ANALYSIS_ONLY': 6, 'NOT_APPLICABLE->EXECUTED': 8, 'UNSUPPORTED->FAILED': 3, 'ANALYSIS_ONLY->EXECUTED': 1, 'ANALYSIS_ONLY->UNSUPPORTED': 1, 'NOT_APPLICABLE->FAILED': 3}
+newly ran: 140 lost: 4 ['LT04837', 'LT05146', 'LT05262', 'LT05451']
+ + LT00929 _frequency | 
+ + LT00930 _measure | 
+ + LT00931 _measure.power | 
+ + LT00932 _model | 
+ + LT00933 _center | 
+ + LT00934 _fit | 
+ + LT00935 _fit.update | 
+ + LT00936 _fit.solve | 
+ + LT00937 _rms | 
+ + LT00938 _loss | 
+ + LT00939 _winner | 
+ + LT00940 _estimate | 
+ + LT00942 _validate | 
+ + LT00943 estimate | 
+ + LT00945 assess | 
+ + LT00948 compare | 
+ + LT00961 _request_report | 
+ + LT00962 main | 
+ + LT01443 _decode | 
+ + LT01444 _image | 
+ + LT01447 _response | 
+ + LT01448 _condition | 
+ + LT01453 _classify.voiced | 
+ + LT01572 reference | x: dual mono from the mono input (L = R; S = 0; no independent L/R information is created)
+ + LT01573 independently_checked | x: dual mono from the mono input (L = R; S = 0; no independent L/R information is created)
+ + LT01575 warp_draft | 
+ + LT01576 component_draft | source: dual mono from the mono input (L = R; S = 0; no independent L/R information is created)
+ + LT01577 tone_draft | source: dual mono from the mono input (L = R; S = 0; no independent L/R information is created); reference: dual mono from the mono input (L = R; S = 0; no inde
+ + LT01578 tone_draft.powers | x: dual mono from the mono input (L = R; S = 0; no independent L/R information is created)
+ + LT01579 tone_draft.spread | x: dual mono from the mono input (L = R; S = 0; no independent L/R information is created)
+ + LT01580 tone_draft.cost | x: dual mono from the mono input (L = R; S = 0; no independent L/R information is created)
+ + LT01581 flatline_repair_draft | 
+ + LT01583 combined_restore_draft | 
+ + LT01584 tiled_restore_draft | 
+ + LT01585 tiled_restore_reader | 
+ + LT01586 tiled_restore_reader.read | 
+ + LT01760 draft | 
+ + LT02412 assess | 
+ + LT02461 polyphonic_tracks | 
+ + LT02465 aligned_fir_draft | 
+ - LT04837 ANALYSIS_ONLY -> UNSUPPORTED replay of m197.11682.3064: producer read_wav failed on this input (ValueError: 48 kHz mono/stereo length); replay of m197.11682.3107: producer result has no [['i', 1], ['i', 0]] (IndexError); after no
+ - LT05146 NOT_APPLICABLE -> FAILED replayed on this input with the whole provenance chain and raised KeyError: 76
+ - LT05262 NOT_APPLICABLE -> FAILED replayed on this input with the whole provenance chain and raised KeyError: 220.0
+ - LT05451 NOT_APPLICABLE -> FAILED replayed on this input with the whole provenance chain and raised ValueError: regular file and budget
+=== c_prod vs c_dev2
+changed: {'EXECUTED->ANALYSIS_ONLY': 1, 'FAILED->ANALYSIS_ONLY': 3}
+newly ran: 3 lost: 0 []
+ + LT02959 acoustic_model | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 0.5 s because the function's own guard requires it
+ + LT04656 pitch_candidates | input cut to the first 0.683 s because the function's own guard requires it
+ + LT04657 pitch_contour | input cut to the first 10 s because the function's own guard requires it
+=== d_prod vs d_dev
+changed: {'NOT_APPLICABLE->EXECUTED': 3, 'UNSUPPORTED->EXECUTED': 31}
+newly ran: 34 lost: 0 []
+ + LT00841 _json.finite | 
+ + LT00854 _engine | 
+ + LT00855 demo | 
+ + LT00858 _num | 
+ + LT00862 _ui.label | 
+ + LT00863 _ui.button | 
+ + LT00864 _ui.layout | 
+ + LT00865 _ui.text_box | 
+ + LT00866 _ui.Work.__init__ | 
+ + LT00868 _ui.Table.__init__ | 
+ + LT00869 _ui.Table.reset_rows | 
+ + LT00870 _ui.Table.rowCount | 
+ + LT00871 _ui.Table.columnCount | 
+ + LT00872 _ui.Table.headerData | 
+ + LT00874 _ui.Envelope.__init__ | 
+ + LT00875 _ui.Envelope.move_to | 
+ + LT00876 _ui.Envelope.mousePressEvent | 
+ + LT00877 _ui.Envelope.keyPressEvent | 
+ + LT00878 _ui.Envelope.paintEvent | 
+ + LT00879 _ui.Window.__init__ | 
+ + LT00880 _ui.Window._tab | 
+ + LT00881 _ui.Window._review | 
+ + LT00882 _ui.Window._session | 
+ + LT00883 _ui.Window._wave | 
+ + LT00884 _ui.Window.refresh_link | 
+ + LT00885 _ui.Window.reset_review | 
+ + LT00886 _ui.Window.set_group | 
+ + LT00888 _ui.Window.refresh | 
+ + LT00891 _ui.Window.load_wave | 
+ + LT00895 _ui.Window.begin | 
+ + LT00897 _ui.Window.tick | 
+ + LT00899 _ui.Window.finish | 
+ + LT00902 _application | 
+ + LT00903 main | 
+=== v_prod_scene vs v_dev_scene
+changed: {'NOT_APPLICABLE->EXECUTED': 2, 'UNSUPPORTED->EXECUTED': 1, 'EXECUTED->ANALYSIS_ONLY': 1}
+newly ran: 3 lost: 0 []
+ + LT04830 _guides | 
+ + LT04837 _forward | input channels 1 -> 2 (dual mono from the mono input (L = R; S = 0; no independent L/R information is created)), resampled 44100 -> 48000 Hz (polyphase) because
+ + LT04856 _genre | 
+=== e_prod vs e_dev
+changed: {'UNSUPPORTED->EXECUTED': 2, 'NOT_APPLICABLE->EXECUTED': 8, 'UNSUPPORTED->ANALYSIS_ONLY': 1}
+newly ran: 11 lost: 0 []
+ + LT00222 stereo_request | 
+ + LT01153 parse.invalid | 
+ + LT03625 run | 
+ + LT03628 artifacts | 
+ + LT05529 neighbors | 
+ + LT05539 _whole | 
+ + LT05541 vowel | 
+ + LT05547 _response | 
+ + LT05549 surface | 
+ + LT05554 train | 
+ + LT05555 train.collect | 
+=== x_prod vs x_dev
+changed: {'NOT_APPLICABLE->EXECUTED': 53, 'UNSUPPORTED->EXECUTED': 92, 'EXECUTED->ANALYSIS_ONLY': 1, 'UNSUPPORTED->BLOCKED': 12, 'UNSUPPORTED->ANALYSIS_ONLY': 6, 'EXECUTED->BLOCKED': 5, 'ANALYSIS_ONLY->BLOCKED': 4, 'NOT_APPLICABLE->BLOCKED': 2, 'FAILED->BLOCKED': 1, 'ANALYSIS_ONLY->EXECUTED': 2, 'FAILED->ANALYSIS_ONLY': 1}
+newly ran: 152 lost: 11 ['LT04713', 'LT04714', 'LT04715', 'LT04716', 'LT04717', 'LT04721', 'LT04725', 'LT04730', 'LT04733', 'LT04734']
+ + LT00002 load_session | 
+ + LT00004 bind | 
+ + LT00005 audit | 
+ + LT00036 apply_width | 
+ + LT00050 execute | 
+ + LT00052 write | 
+ + LT00053 write.emit | 
+ + LT00575 evaluate | 
+ + LT00614 _load | 
+ + LT00728 page | 
+ + LT00841 _json.finite | 
+ + LT00854 _engine | 
+ + LT00855 demo | 
+ + LT00858 _num | 
+ + LT00862 _ui.label | 
+ + LT00863 _ui.button | 
+ + LT00864 _ui.layout | 
+ + LT00865 _ui.text_box | 
+ + LT00866 _ui.Work.__init__ | 
+ + LT00868 _ui.Table.__init__ | 
+ + LT00869 _ui.Table.reset_rows | 
+ + LT00870 _ui.Table.rowCount | 
+ + LT00871 _ui.Table.columnCount | 
+ + LT00872 _ui.Table.headerData | 
+ + LT00874 _ui.Envelope.__init__ | 
+ + LT00875 _ui.Envelope.move_to | 
+ + LT00876 _ui.Envelope.mousePressEvent | 
+ + LT00877 _ui.Envelope.keyPressEvent | 
+ + LT00878 _ui.Envelope.paintEvent | 
+ + LT00879 _ui.Window.__init__ | 
+ + LT00880 _ui.Window._tab | 
+ + LT00881 _ui.Window._review | 
+ + LT00882 _ui.Window._session | 
+ + LT00883 _ui.Window._wave | 
+ + LT00884 _ui.Window.refresh_link | 
+ + LT00885 _ui.Window.reset_review | 
+ + LT00886 _ui.Window.set_group | 
+ + LT00888 _ui.Window.refresh | 
+ + LT00891 _ui.Window.load_wave | 
+ + LT00895 _ui.Window.begin | 
+ - LT04713 EXECUTED -> BLOCKED module time budget of 720 s exceeded before this function was evaluated
+ - LT04714 EXECUTED -> BLOCKED module time budget of 720 s exceeded before this function was evaluated
+ - LT04715 ANALYSIS_ONLY -> BLOCKED module time budget of 720 s exceeded before this function was evaluated
+ - LT04716 NOT_APPLICABLE -> BLOCKED module time budget of 720 s exceeded before this function was evaluated
+ - LT04717 NOT_APPLICABLE -> BLOCKED module time budget of 720 s exceeded before this function was evaluated
+ - LT04721 ANALYSIS_ONLY -> BLOCKED module time budget of 720 s exceeded before this function was evaluated
+ - LT04725 EXECUTED -> BLOCKED module time budget of 720 s exceeded before this function was evaluated
+ - LT04730 ANALYSIS_ONLY -> BLOCKED module time budget of 720 s exceeded before this function was evaluated
+ - LT04733 ANALYSIS_ONLY -> BLOCKED module time budget of 720 s exceeded before this function was evaluated
+ - LT04734 EXECUTED -> BLOCKED module time budget of 720 s exceeded before this function was evaluated
+ - LT04735 EXECUTED -> BLOCKED module time budget of 720 s exceeded before this function was evaluated
+=== x_prod vs r_dev2
+changed: {'UNSUPPORTED->ANALYSIS_ONLY': 1, 'UNSUPPORTED->EXECUTED': 1}
+newly ran: 2 lost: 0 []
+ + LT04672 _active | input resampled 44100 -> 48000 Hz (polyphase) because the function's own guard requires it; input given as a (frames, 1) array
+ + LT04731 audible_lane | 
+=== b_prod vs b_dev2
+changed: {'NOT_APPLICABLE->BLOCKED': 4, 'EXECUTED->BLOCKED': 2, 'FAILED->BLOCKED': 5, 'NOT_APPLICABLE->EXECUTED': 2, 'UNSUPPORTED->BLOCKED': 1, 'UNSUPPORTED->EXECUTED': 1, 'EXECUTED->ANALYSIS_ONLY': 5, 'BLOCKED->EXECUTED': 5, 'UNSUPPORTED->ANALYSIS_ONLY': 4, 'BLOCKED->ANALYSIS_ONLY': 13, 'ANALYSIS_ONLY->EXECUTED': 2, 'FAILED->ANALYSIS_ONLY': 7}
+newly ran: 32 lost: 6 ['LT01564', 'LT01566', 'LT01570', 'LT01575', 'LT01577', 'LT01581']
+ + LT01576 component_draft | 
+ + LT01583 combined_restore_draft | 
+ + LT01700 _quantile | 
+ + LT01708 convolve | 
+ + LT01711 texture.envelope | input channels 1 -> 2 (dual mono from the mono input (L = R; S = 0; no independent L/R information is created)), resampled 44100 -> 48000 Hz (polyphase), cut to
+ + LT01712 harmony | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 2.027 s because the function's own guard requires it; target: dual mono from the mono input (L =
+ + LT01714 attack_windows | input channels 1 -> 2 (dual mono from the mono input (L = R; S = 0; no independent L/R information is created)), resampled 44100 -> 48000 Hz (polyphase), cut to
+ + LT01715 _listen_pair | input channels 1 -> 2 (dual mono from the mono input (L = R; S = 0; no independent L/R information is created)), resampled 44100 -> 48000 Hz (polyphase), cut to
+ + LT02845 compare | 
+ + LT02864 expression | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT03679 _hash | 
+ + LT03686 peaks | 
+ + LT03689 broadcast | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it; x: dual mono from the mono input (L = R; S = 0
+ + LT03690 _bins | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT03691 spectrum | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT03692 spatial | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it; x: dual mono from the mono input (L = R; S = 0
+ + LT03693 comparison | 
+ + LT03696 _quality | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 4 s because the function's own guard requires it
+ + LT03698 _store | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 4 s because the function's own guard requires it
+ + LT03700 run.finish | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 4 s because the function's own guard requires it
+ + LT03702 sweep | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT03703 tail_control | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT03704 width_control | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it; x: dual mono from the mono input (L = R; S = 0
+ + LT03707 timbre | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT04825 sidebands | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it; audio: dual mono from the mono input (L = R; S
+ + LT04827 delay | input channels 1 -> 2 (dual mono from the mono input (L = R; S = 0; no independent L/R information is created)), resampled 44100 -> 48000 Hz (polyphase), cut to
+ + LT04828 observe | input channels 1 -> 2 (dual mono from the mono input (L = R; S = 0; no independent L/R information is created)), resampled 44100 -> 48000 Hz (polyphase), cut to
+ + LT05157 features | input cut to the first 20 s because the function's own guard requires it
+ + LT05159 _clip_statistics | 
+ + LT05160 infer | input cut to the first 20 s because the function's own guard requires it
+ + LT05161 classify | input cut to the first 20 s because the function's own guard requires it
+ + LT05162 refine | input cut to the first 20 s because the function's own guard requires it
+ - LT01564 NOT_APPLICABLE -> BLOCKED out of memory: needed more than this worker's memory cap of 3 GB (RLIMIT_DATA, PM214_WORKER_MEM_GB; set by the legacy bridge on this 15 GB machine) (resource limit)
+ - LT01566 EXECUTED -> BLOCKED replay of m047.26656.5191: producer audio failed on this input (ValueError: bounded finite normalized audio required); replay of m047.26656.5231: producer audio failed on this input (ValueError: bound
+ - LT01570 EXECUTED -> BLOCKED out of memory: needed more than this worker's memory cap of 3 GB (RLIMIT_DATA, PM214_WORKER_MEM_GB; set by the legacy bridge on this 15 GB machine) (resource limit)
+ - LT01575 NOT_APPLICABLE -> BLOCKED out of memory: needed more than this worker's memory cap of 3 GB (RLIMIT_DATA, PM214_WORKER_MEM_GB; set by the legacy bridge on this 15 GB machine) (resource limit)
+ - LT01577 NOT_APPLICABLE -> BLOCKED out of memory: needed more than this worker's memory cap of 3 GB (RLIMIT_DATA, PM214_WORKER_MEM_GB; set by the legacy bridge on this 15 GB machine) (resource limit)
+ - LT01581 NOT_APPLICABLE -> BLOCKED out of memory: needed more than this worker's memory cap of 3 GB (RLIMIT_DATA, PM214_WORKER_MEM_GB; set by the legacy bridge on this 15 GB machine) (resource limit)
