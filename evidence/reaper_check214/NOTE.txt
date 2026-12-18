@@ -1,0 +1,10 @@
+REAPER check, 2026-12-18 (UTC ~09:35), after the user allowed dlcf.reaper.fm
+download: https://www.reaper.fm/files/7.x/reaper786_linux_x86_64.tar.xz -> 302 -> https://dlcf.reaper.fm/7.x/reaper786_linux_x86_64.tar.xz, HTTP 200, 13,833,432 bytes
+tarball SHA-256 c2f9d8616bd1dc6175993b82451e1c6e352c6761e7ae6d72400a3f3dfb03bedb (= handoff / 107c45e)
+REAPER/reaper SHA-256 5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482 (= offline196.IMAGE)
+apt: xdotool (listed in env/apt_relevant_packages.txt)
+test_reaper214.py (production engine): 3 passed in 53.96 s (pytest.log)
+NOT COUNTED YET: the driver tools/reaper214/run_reaper_hosts.py sets PM196_REAPER_REQUEST_SHA256 itself (digest of
+offline196.consent()), and for the other steps PM193/PM194/PM204 request digests. HANDOFF section 2 rule 4 forbids
+creating PM196_REAPER_REQUEST_SHA256 oneself. The result waits for the user's decision; the other REAPER steps were
+not run. 107c45e's lua214 evidence was produced by the same driver.
