@@ -1,0 +1,45 @@
+{
+ "playwright": "1.63.0",
+ "bypass_csp": true,
+ "test": "/home/user/work/r5/chromium_check/pkg/qa/ui192.py",
+ "result": {
+  "rows": [
+   {
+    "role": "user",
+    "viewport": [
+     390,
+     824
+    ],
+    "no_script_errors": true,
+    "checks": 23,
+    "score_fields": 12,
+    "audio_ab_playback": true,
+    "form": {
+     "path": "review-user.json",
+     "sha256": "ffa52de3171898f6da25d269653228ab18c1109a106d743ddfa56bde2ade2d64"
+    }
+   },
+   {
+    "role": "independent",
+    "viewport": [
+     1200,
+     960
+    ],
+    "no_script_errors": true,
+    "checks": 23,
+    "score_fields": 12,
+    "audio_ab_playback": true,
+    "form": {
+     "path": "review-independent.json",
+     "sha256": "48d4600c3e10df3a4858ec666fb0fde9b31e3d97a7154de3f54d2e7a74913b76"
+    }
+   }
+  ],
+  "simulated": true,
+  "scope": "Headless offline Chromium, muted synthetic files only",
+  "submit_state": "RETAIN_ORIGINAL",
+  "approval": false
+ },
+ "status": "PASS",
+ "seconds": 4.16
+}
