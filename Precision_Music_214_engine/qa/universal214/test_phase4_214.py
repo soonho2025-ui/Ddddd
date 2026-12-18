@@ -1385,3 +1385,10 @@ def test_a_block_runs_again_without_native_coverage_when_it_changed_a_build_and_
     if "natcov_first" in verify:              # native coverage instrumented the build: the block ran again
         assert verify["natcov_first"]["success"] is False and verify["natcov_off"]
     assert verify["success"] is True
+
+
+def test_audition210_review_codes_are_documented_but_not_for_its_verify_mode():
+    ok, why = RD.documented_status("qa/audition210.py", '--review ../Stereo210.zip "$review" --out ../Listen210.zip')
+    assert ok == {2, 3} and "README_KO.md:19-24" in why
+    ok, why = RD.documented_status("qa/audition210.py", '--review ../Stereo210.zip "$review" --verify ../L.zip H')
+    assert not ok

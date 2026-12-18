@@ -80,10 +80,15 @@ DOCUMENTED_STATUS = {
                        "코드 3, REJECT는 2)"),
     "stems212.py": ({2, 3}, "qa/finish212/stems212_KO.md:21 (일반 실행의 정상 종료 코드는 후보 기각 시 2, 보류 또는 "
                             "검토 전용 시 3); --verify는 19줄대로 0만 성공"),
+    "audition210.py": ({2, 3}, "qa/revision/README_KO.md:19-24 (같은 문서 51줄의 --out 생성 명령: 2 기각 조건 또는 추가 "
+                               "효과 검사 문제, 3 검토 기록을 만들고 근거가 남음; qa/audition210.py:201도 원래 검토의 "
+                               "HOLD가 남으면 3); --verify는 53줄의 재현성 확인이라 0만 성공"),
 }
 # documented codes that do not apply to some argument of the same script (the document gives that mode its own code)
 DOCUMENTED_STATUS_NOT_FOR = {"stems212.py": ("--verify", "qa/finish212/stems212_KO.md:19 (--verify는 재현에 성공한 "
-                                                         "경우만 종료 코드 0)")}
+                                                         "경우만 종료 코드 0)"),
+                             "audition210.py": ("--verify", "qa/revision/README_KO.md:53 (--verify는 이전 Listen210.zip의 "
+                                                            "재현성 확인, REPLAY MATCH는 종료 코드 0)")}
 
 
 def documented_status(script, args):
