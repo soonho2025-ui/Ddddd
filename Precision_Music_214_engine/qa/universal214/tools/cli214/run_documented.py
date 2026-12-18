@@ -78,7 +78,22 @@ DOCUMENTED_STATUS = {
                                 "찾아 보고서를 저장)"),
     "daw212.py": ({3}, "qa/finish212/daw212_KO.md:9-12, 80-84 (--demo kit은 합성 진단 준비; PREPARED·HOLD는 종료 "
                        "코드 3, REJECT는 2)"),
+    "stems212.py": ({2, 3}, "qa/finish212/stems212_KO.md:21 (일반 실행의 정상 종료 코드는 후보 기각 시 2, 보류 또는 "
+                            "검토 전용 시 3); --verify는 19줄대로 0만 성공"),
 }
+# documented codes that do not apply to some argument of the same script (the document gives that mode its own code)
+DOCUMENTED_STATUS_NOT_FOR = {"stems212.py": ("--verify", "qa/finish212/stems212_KO.md:19 (--verify는 재현에 성공한 "
+                                                         "경우만 종료 코드 0)")}
+
+
+def documented_status(script, args):
+    """(codes, why) the documents give the script's command as a normal end; none for an argument they exclude."""
+    base = os.path.basename(script)
+    codes, why = DOCUMENTED_STATUS.get(base, (set(), None))
+    nf = DOCUMENTED_STATUS_NOT_FOR.get(base)
+    if nf and nf[0] in (args or "").split():
+        return set(), None
+    return codes, why
 # documented commands that open an interactive window and wait for the person (no completion without them)
 INTERACTIVE = {("qa/studio204.py", ""): "opens the desktop window of the synthetic lab and waits for the person "
                                         "(qa/studio204.md: 예제를 선택하고 예제 실행)",
@@ -701,6 +716,19 @@ def make_venv(out):
     return os.path.join(venv, "bin", "python3")
 
 
+def writable_copy(copy):
+    """The package's ZIP stores every file as 0644 (folders are made 0755 when it is unpacked). A read-only unpacked
+    original (kept so to protect it) would hand its read-only modes to the block copy, and a command that writes next
+    to its script (store194 restore, run as nobody) would fail for that alone: the copy gets the owner's write bit
+    back on every folder and file, as in the ZIP. The original is never touched."""
+    for root, dirs, files in os.walk(copy):
+        for n in dirs + files:
+            p = os.path.join(root, n)
+            if not os.path.islink(p):
+                os.chmod(p, os.stat(p).st_mode | (0o700 if os.path.isdir(p) else 0o200))
+    os.chmod(copy, os.stat(copy).st_mode | 0o700)
+
+
 SYSTEM_HOOK_FILES = ("pm214_cliprof_hook.py", "zz_pm214_cliprof.pth")
 
 
@@ -878,6 +906,14 @@ def map_alias(ent, pkg, shas=None):
     return outp, files
 
 
+def natcov_changed_build(ndir):
+    """True when natcov214 instrumented a compile of a package source during the command (compiles.jsonl)."""
+    try:
+        return os.path.getsize(os.path.join(ndir, "compiles.jsonl")) > 0
+    except OSError:
+        return False
+
+
 def run_one(c, n, vpy, pkg_copy, out, timeout, env0):
     kind = c.get("kind", "script")
     cwd = os.path.join(pkg_copy, c["cwd"])
@@ -937,20 +973,44 @@ def run_one(c, n, vpy, pkg_copy, out, timeout, env0):
         env.pop("QT_QPA_PLATFORM", None)
         argv = ["xvfb-run", "-a", "-s", "-screen 0 1600x1200x24"] + argv
     t0 = time.time()
-    rc = None
-    with open(os.path.join(pdir, "stdout.txt"), "w") as fo, open(os.path.join(pdir, "stderr.txt"), "w") as fe:
-        p = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=fo, stderr=fe,
-                             start_new_session=True)
-        try:
-            rc = p.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            rc = "timeout"
-        finally:
+
+    def launch(env_):
+        rc_ = None
+        with open(os.path.join(pdir, "stdout.txt"), "w") as fo, open(os.path.join(pdir, "stderr.txt"), "w") as fe:
+            p = subprocess.Popen(argv, cwd=cwd, env=env_, stdin=subprocess.DEVNULL, stdout=fo, stderr=fe,
+                                 start_new_session=True)
             try:
-                os.killpg(p.pid, signal.SIGKILL)
-            except (ProcessLookupError, PermissionError):
-                pass
-            p.wait()
+                rc_ = p.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                rc_ = "timeout"
+            finally:
+                try:
+                    os.killpg(p.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    pass
+                p.wait()
+        return rc_
+
+    ok_codes, why = (documented_status(c["script"], c.get("args")) if kind == "script" else (set(), None))
+    if c.get("ok_codes"):
+        ok_codes, why = c["ok_codes"]
+    rc = launch(env)
+    natcov_dropped = None
+    if (isinstance(rc, int) and rc != 0 and rc not in ok_codes and natcov_changed_build(ndir)):
+        # natcov214 added --coverage to a package source the command compiled; a command that compares what it builds
+        # byte for byte (precision212/211 --verify replays the LV2 compare.so) then sees other bytes. Once, the same
+        # command runs again with the Python profile only; its native observation of the first run is set aside.
+        first = {"rc": rc, "stderr_tail": open(os.path.join(pdir, "stderr.txt"), errors="replace").read()[-300:]}
+        os.rename(ndir, ndir + "_observer_changed_build")
+        os.makedirs(ndir)
+        for f in os.listdir(pdir):
+            fp = os.path.join(pdir, f)
+            shutil.rmtree(fp) if os.path.isdir(fp) else os.remove(fp)
+        env2 = {k: v for k, v in env.items() if k not in ("PM214_NATCOV_DIR", "PM214_CLIPROF_NATCOV_LIB")}
+        rc = launch(env2)
+        natcov_dropped = dict(first, reason="native coverage flags changed the bytes of a package source the command "
+                                            "built; run again with the Python profile only (native evidence of this "
+                                            "command not taken)")
     so = open(os.path.join(pdir, "stdout.txt"), errors="replace").read()
     se = open(os.path.join(pdir, "stderr.txt"), errors="replace").read()
     ent_all, ent_passed, procs, units = unit_evidence(pdir)
@@ -959,10 +1019,6 @@ def run_one(c, n, vpy, pkg_copy, out, timeout, env0):
     ent_all, alias_all = map_alias(ent_all, pkg_orig, shas)
     ent_passed, alias_passed = map_alias(ent_passed, pkg_orig, shas)
     alias_files = dict(alias_all, **alias_passed)
-    ok_codes, why = (DOCUMENTED_STATUS.get(os.path.basename(c["script"]), (set(), None)) if kind == "script"
-                     else (set(), None))
-    if c.get("ok_codes"):
-        ok_codes, why = c["ok_codes"]
     if c.get("redirect"):
         shutil.copyfile(os.path.join(pdir, "stdout.txt"), c["redirect"])
     usage = "usage:" in se[-3000:]
@@ -979,6 +1035,8 @@ def run_one(c, n, vpy, pkg_copy, out, timeout, env0):
            "seconds": round(time.time() - t0, 1), "entered": len(ent), "entered_all": len(ent_all), "evidence": mode,
            "units": units, "processes": procs, "timeout_s": timeout, "stdout_tail": so[-400:], "stderr_tail": se[-600:],
            "argv_run": [os.path.relpath(a, pkg_copy) if a.startswith(pkg_copy) else a for a in argv[1:]]}
+    if natcov_dropped:
+        res["natcov_dropped"] = natcov_dropped
     if alias_files:
         res["alias_files"] = {os.path.relpath(k, os.path.dirname(pkg_copy)) if k.startswith(os.path.dirname(pkg_copy))
                               else k: v for k, v in sorted(alias_files.items())}
@@ -1227,6 +1285,7 @@ def _main_run(a, pkg, out, timeout, jobs, only, kinds, also, rerun_timeout, disc
             shutil.rmtree(bdir)
         copy = os.path.join(bdir, "pkg")
         shutil.copytree(pkg, copy, symlinks=False, ignore=shutil.ignore_patterns("__pycache__", ".git"))
+        writable_copy(copy)
         home, tmp = os.path.join(bdir, "home"), os.path.join(bdir, "tmp")
         os.makedirs(home)
         os.makedirs(tmp)
@@ -1275,7 +1334,7 @@ def _main_run(a, pkg, out, timeout, jobs, only, kinds, also, rerun_timeout, disc
                         pass
                     pr.wait()
             rp = derive214.recipe(pc) or {}
-            okc = (rp.get("ok_codes") or DOCUMENTED_STATUS.get(os.path.basename(pc["script_rel"]), (set(), None)))[0]
+            okc = (rp.get("ok_codes") or documented_status(pc["script_rel"], pc.get("args")))[0]
             pre_log.append({"n": pc["n"], "rc": rc, "seconds": round(time.time() - t0, 1)})
             if not (rc == 0 or (isinstance(rc, int) and rc in okc)):
                 raise derive214.Underivable("the documented command #%d `%s %s` run first ended with %s"

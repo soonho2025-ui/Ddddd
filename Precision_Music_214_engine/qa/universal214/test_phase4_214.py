@@ -1314,3 +1314,38 @@ def test_daw212_demo_hold_code_is_documented_and_only_for_the_script_kind():
     if os.path.exists(doc):
         text = open(doc, encoding="utf-8").read()
         assert "| `PREPARED` | 3 |" in text and "| `HOLD` | 3 |" in text and "daw212.py --demo kit" in text
+
+
+def test_block_copy_of_a_read_only_original_gets_the_owner_write_bit_back(tmp_path):
+    src = tmp_path / "orig"
+    (src / "sub").mkdir(parents=True)
+    (src / "sub" / "a.py").write_text("x = 1\n")
+    for p in (src / "sub" / "a.py", src / "sub", src):
+        os.chmod(p, 0o555 if p.is_dir() else 0o444)
+    import shutil
+    copy = tmp_path / "copy"
+    shutil.copytree(src, copy)
+    RD.writable_copy(str(copy))
+    assert os.stat(copy / "sub").st_mode & 0o200 and os.stat(copy / "sub" / "a.py").st_mode & 0o200
+    assert not os.stat(src / "sub").st_mode & 0o222 and not os.stat(src / "sub" / "a.py").st_mode & 0o222
+    for p in (src, src / "sub"):
+        os.chmod(p, 0o755)
+
+
+def test_stems212_documented_codes_exclude_its_verify_mode():
+    assert RD.documented_status("qa/finish212/stems212.py", "--demo stems-demo.zip")[0] == {2, 3}
+    assert RD.documented_status("qa/finish212/stems212.py", "--verify --demo stems-demo.zip") == (set(), None)
+    assert RD.documented_status("qa/finish212/daw212.py", "--demo kit")[0] == {3}
+    assert RD.documented_status("other.py", "x") == (set(), None)
+
+
+def test_a_build_changed_by_native_coverage_is_detected_and_kept_in_the_record(tmp_path):
+    nd = tmp_path / "n"
+    nd.mkdir()
+    assert not RD.natcov_changed_build(str(nd))
+    (nd / "compiles.jsonl").write_text('{"id": "c1_1"}\n')
+    assert RD.natcov_changed_build(str(nd))
+    import inspect
+    assert '"natcov_dropped"' in inspect.getsource(CD)
+    src = inspect.getsource(RD.run_one)
+    assert "natcov_changed_build(ndir)" in src and 'res["natcov_dropped"]' in src
