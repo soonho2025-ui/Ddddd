@@ -208,3 +208,45 @@ newly ran: 32 lost: 6 ['LT01564', 'LT01566', 'LT01570', 'LT01575', 'LT01577', 'L
  - LT01575 NOT_APPLICABLE -> BLOCKED out of memory: needed more than this worker's memory cap of 3 GB (RLIMIT_DATA, PM214_WORKER_MEM_GB; set by the legacy bridge on this 15 GB machine) (resource limit)
  - LT01577 NOT_APPLICABLE -> BLOCKED out of memory: needed more than this worker's memory cap of 3 GB (RLIMIT_DATA, PM214_WORKER_MEM_GB; set by the legacy bridge on this 15 GB machine) (resource limit)
  - LT01581 NOT_APPLICABLE -> BLOCKED out of memory: needed more than this worker's memory cap of 3 GB (RLIMIT_DATA, PM214_WORKER_MEM_GB; set by the legacy bridge on this 15 GB machine) (resource limit)
+=== b_prod vs b_dev4
+changed: {'NOT_APPLICABLE->EXECUTED': 6, 'UNSUPPORTED->EXECUTED': 1, 'EXECUTED->ANALYSIS_ONLY': 6, 'BLOCKED->ANALYSIS_ONLY': 17, 'UNSUPPORTED->ANALYSIS_ONLY': 4, 'BLOCKED->EXECUTED': 4, 'ANALYSIS_ONLY->EXECUTED': 2, 'FAILED->ANALYSIS_ONLY': 7}
+newly ran: 39 lost: 0 []
+ + LT01564 audio | 
+ + LT01575 warp_draft | 
+ + LT01576 component_draft | 
+ + LT01577 tone_draft | 
+ + LT01581 flatline_repair_draft | 
+ + LT01583 combined_restore_draft | 
+ + LT01700 _quantile | 
+ + LT01708 convolve | 
+ + LT01710 texture | input channels 1 -> 2 (dual mono from the mono input (L = R; S = 0; no independent L/R information is created)), resampled 44100 -> 48000 Hz (polyphase), cut to
+ + LT01711 texture.envelope | input channels 1 -> 2 (dual mono from the mono input (L = R; S = 0; no independent L/R information is created)), resampled 44100 -> 48000 Hz (polyphase), cut to
+ + LT01712 harmony | target: dual mono from the mono input (L = R; S = 0; no independent L/R information is created); mix: dual mono from the mono input (L = R; S = 0; no independen
+ + LT01714 attack_windows | input channels 1 -> 2 (dual mono from the mono input (L = R; S = 0; no independent L/R information is created)), resampled 44100 -> 48000 Hz (polyphase), cut to
+ + LT01715 _listen_pair | 
+ + LT02845 compare | 
+ + LT02847 masking_eq | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 2 s because the function's own guard requires it
+ + LT02855 bass_alignment | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT02864 expression | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT03679 _hash | 
+ + LT03686 peaks | 
+ + LT03689 broadcast | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it; x: dual mono from the mono input (L = R; S = 0
+ + LT03690 _bins | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT03691 spectrum | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT03692 spatial | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it; x: dual mono from the mono input (L = R; S = 0
+ + LT03693 comparison | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT03696 _quality | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 4 s because the function's own guard requires it
+ + LT03698 _store | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 4 s because the function's own guard requires it
+ + LT03700 run.finish | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 4 s because the function's own guard requires it
+ + LT03702 sweep | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT03703 tail_control | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT03704 width_control | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it; x: dual mono from the mono input (L = R; S = 0
+ + LT03707 timbre | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it
+ + LT04825 sidebands | input resampled 44100 -> 48000 Hz (polyphase), cut to the first 1 s because the function's own guard requires it; audio: dual mono from the mono input (L = R; S
+ + LT04827 delay | input channels 1 -> 2 (dual mono from the mono input (L = R; S = 0; no independent L/R information is created)), resampled 44100 -> 48000 Hz (polyphase), cut to
+ + LT04828 observe | input channels 1 -> 2 (dual mono from the mono input (L = R; S = 0; no independent L/R information is created)), resampled 44100 -> 48000 Hz (polyphase), cut to
+ + LT05157 features | input cut to the first 20 s because the function's own guard requires it
+ + LT05159 _clip_statistics | 
+ + LT05160 infer | input cut to the first 20 s because the function's own guard requires it
+ + LT05161 classify | input cut to the first 20 s because the function's own guard requires it
+ + LT05162 refine | input cut to the first 20 s because the function's own guard requires it
