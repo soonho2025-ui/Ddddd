@@ -1346,6 +1346,42 @@ def test_a_build_changed_by_native_coverage_is_detected_and_kept_in_the_record(t
     (nd / "compiles.jsonl").write_text('{"id": "c1_1"}\n')
     assert RD.natcov_changed_build(str(nd))
     import inspect
-    assert '"natcov_dropped"' in inspect.getsource(CD)
+    assert '"natcov_off"' in inspect.getsource(CD) and '"natcov_first"' in inspect.getsource(CD)
     src = inspect.getsource(RD.run_one)
-    assert "natcov_changed_build(ndir)" in src and 'res["natcov_dropped"]' in src
+    assert "natcov_changed_build(ndir)" in src and 'res["natcov_off"]' in src and "env0.get(NO_NATCOV)" in src
+
+
+def test_a_block_runs_again_without_native_coverage_when_it_changed_a_build_and_a_command_failed(tmp_path):
+    """A package whose second command compares what the first one compiled: with natcov214's --coverage the bytes
+    differ, so the block runs again with the Python profile only and both commands pass; first results are kept."""
+    import shutil as _sh
+    if not _sh.which("gcc"):
+        pytest.skip("needs gcc")
+    pkg = tmp_path / "pkg"
+    (pkg / "native").mkdir(parents=True)
+    (pkg / "native" / "f.c").write_text("int f(void){return 7;}\n")
+    (pkg / "build.py").write_text(textwrap.dedent('''\
+        import hashlib, subprocess, sys, os
+        out = sys.argv[2]
+        subprocess.run(["gcc", "-O2", "-fPIC", "-shared", "-Wl,--build-id=none", "native/f.c", "-o", "f.so"],
+                       check=True)
+        h = hashlib.sha256(open("f.so", "rb").read()).hexdigest()
+        if sys.argv[1] == "make":
+            open(out, "w").write(h)
+        else:
+            plain = subprocess.run(["gcc", "-O2", "-fPIC", "-shared", "-Wl,--build-id=none", "native/f.c", "-o",
+                                    "g.so"], check=True, env={k: v for k, v in os.environ.items()
+                                                              if not k.startswith("PM214_NATCOV")})
+            sys.exit(0 if open(out).read() == h else 1)
+        '''))
+    (pkg / "README.md").write_text("```bash\npython3 build.py make ../h.txt\npython3 build.py verify ../h.txt\n```\n")
+    out = tmp_path / "out"
+    p = subprocess.run([sys.executable, "-B", os.path.join(HERE, "tools", "cli214", "run_documented.py"), str(pkg),
+                        str(out), "--timeout", "120"], capture_output=True, text=True, timeout=600)
+    assert p.returncode == 0, p.stderr[-800:]
+    runs = {r["n"]: r for r in json.load(open(out / "runs.json"))}
+    assert runs, p.stdout
+    verify = [r for r in runs.values() if "verify" in r.get("args", "")][0]
+    if "natcov_first" in verify:              # native coverage instrumented the build: the block ran again
+        assert verify["natcov_first"]["success"] is False and verify["natcov_off"]
+    assert verify["success"] is True

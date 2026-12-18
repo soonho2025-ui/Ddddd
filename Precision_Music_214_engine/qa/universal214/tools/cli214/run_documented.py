@@ -906,6 +906,13 @@ def map_alias(ent, pkg, shas=None):
     return outp, files
 
 
+NO_NATCOV = "PM214_BLOCK_NO_NATCOV"
+NATCOV_OFF_WHY = ("the block ran again without native coverage: natcov214's --coverage flags changed the bytes of a "
+                  "package source a command of the block built, and a command failed (precision212/211 --verify and "
+                  "audition210 --review replay and compare the LV2 compare.so byte for byte); the Python profile is "
+                  "kept, native evidence of the block is not taken from this run")
+
+
 def natcov_changed_build(ndir):
     """True when natcov214 instrumented a compile of a package source during the command (compiles.jsonl)."""
     try:
@@ -929,6 +936,9 @@ def run_one(c, n, vpy, pkg_copy, out, timeout, env0):
                # writes there are recorded too, and kept only when byte-identical to a package file (map_alias)
                PM214_CLIPROF_ALIAS=os.path.dirname(pkg_copy))
     env.pop("PM214_CLIPROF_TEST", None)
+    if env0.get(NO_NATCOV):
+        for k in ("PM214_NATCOV_DIR", "PM214_CLIPROF_NATCOV_LIB", NO_NATCOV):
+            env.pop(k, None)
     if kind == "late":
         # late214.py: the whole argument vector is derived; "PY" is the run's virtual environment Python
         cwd = c["cwd_abs"]
@@ -995,22 +1005,7 @@ def run_one(c, n, vpy, pkg_copy, out, timeout, env0):
     if c.get("ok_codes"):
         ok_codes, why = c["ok_codes"]
     rc = launch(env)
-    natcov_dropped = None
-    if (isinstance(rc, int) and rc != 0 and rc not in ok_codes and natcov_changed_build(ndir)):
-        # natcov214 added --coverage to a package source the command compiled; a command that compares what it builds
-        # byte for byte (precision212/211 --verify replays the LV2 compare.so) then sees other bytes. Once, the same
-        # command runs again with the Python profile only; its native observation of the first run is set aside.
-        first = {"rc": rc, "stderr_tail": open(os.path.join(pdir, "stderr.txt"), errors="replace").read()[-300:]}
-        os.rename(ndir, ndir + "_observer_changed_build")
-        os.makedirs(ndir)
-        for f in os.listdir(pdir):
-            fp = os.path.join(pdir, f)
-            shutil.rmtree(fp) if os.path.isdir(fp) else os.remove(fp)
-        env2 = {k: v for k, v in env.items() if k not in ("PM214_NATCOV_DIR", "PM214_CLIPROF_NATCOV_LIB")}
-        rc = launch(env2)
-        natcov_dropped = dict(first, reason="native coverage flags changed the bytes of a package source the command "
-                                            "built; run again with the Python profile only (native evidence of this "
-                                            "command not taken)")
+    natcov_built = "PM214_NATCOV_DIR" in env and natcov_changed_build(ndir)
     so = open(os.path.join(pdir, "stdout.txt"), errors="replace").read()
     se = open(os.path.join(pdir, "stderr.txt"), errors="replace").read()
     ent_all, ent_passed, procs, units = unit_evidence(pdir)
@@ -1035,8 +1030,10 @@ def run_one(c, n, vpy, pkg_copy, out, timeout, env0):
            "seconds": round(time.time() - t0, 1), "entered": len(ent), "entered_all": len(ent_all), "evidence": mode,
            "units": units, "processes": procs, "timeout_s": timeout, "stdout_tail": so[-400:], "stderr_tail": se[-600:],
            "argv_run": [os.path.relpath(a, pkg_copy) if a.startswith(pkg_copy) else a for a in argv[1:]]}
-    if natcov_dropped:
-        res["natcov_dropped"] = natcov_dropped
+    if natcov_built:
+        res["natcov_built"] = True
+    if env0.get(NO_NATCOV):
+        res["natcov_off"] = NATCOV_OFF_WHY
     if alias_files:
         res["alias_files"] = {os.path.relpath(k, os.path.dirname(pkg_copy)) if k.startswith(os.path.dirname(pkg_copy))
                               else k: v for k, v in sorted(alias_files.items())}
@@ -1265,9 +1262,14 @@ def _main_run(a, pkg, out, timeout, jobs, only, kinds, also, rerun_timeout, disc
                 json.dump(cmds, fh, ensure_ascii=False, indent=0)
             os.replace(runs_p + ".tmp", runs_p)
 
-    def run_block(b):
+    def run_block(b, natcov=True):
         todo = [c for c in blocks[b] if "skip" not in c]
         same = [prev.get(c["n"]) for c in todo]
+        if natcov and same and all(p and p.get("natcov_off") for p in same if p and "rc" in p) and \
+                any(p and "rc" in p for p in same):
+            natcov = False          # an earlier run of this folder already needed the block without native coverage
+        if not natcov:
+            same = [None] * len(todo)
         if not selected(b) or (only is not None and not any(c["n"] in only for c in todo)):
             # not run now: what an earlier run in this folder recorded for the block's commands stays in runs.json
             with lock:
@@ -1290,6 +1292,8 @@ def _main_run(a, pkg, out, timeout, jobs, only, kinds, also, rerun_timeout, disc
         os.makedirs(home)
         os.makedirs(tmp)
         env0 = dict(env_base, HOME=home, TMPDIR=tmp)
+        if not natcov:
+            env0[NO_NATCOV] = "1"
         done, pre_out, pre_log, prepared = [], {}, [], []
 
         def same(d, script, args):
@@ -1412,6 +1416,16 @@ def _main_run(a, pkg, out, timeout, jobs, only, kinds, also, rerun_timeout, disc
                 c["n"], c["block_dir"], c["kind"], c["rc"], c["seconds"], c["entered"], c["evidence"],
                 c["script_rel"], c["args"][:60]), flush=True)
         prune_unchanged(copy, pkg)
+        if natcov and any(c.get("natcov_built") and not c.get("success") for c in todo):
+            with lock:
+                for c in todo:
+                    if "rc" in c:
+                        c["natcov_first"] = {k: c.get(k) for k in ("rc", "success", "evidence", "entered",
+                                                                    "stderr_tail") if k in c}
+                        c.pop("natcov_built", None)
+            print("    block %s: native coverage changed a build and a command failed; block runs again without it"
+                  % todo[0]["block_dir"], flush=True)
+            run_block(b, natcov=False)
 
     t_all = time.time()
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as ex:
