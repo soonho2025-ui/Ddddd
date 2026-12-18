@@ -450,6 +450,26 @@ RECIPES = [
                                             "--head HEAD --rights-confirmed", "count"),
               "HEAD": OUT("install201.py", "snapshot NEXT.wav --sha256 NEXT_HASH --history VAULT --count COUNT --head "
                                            "HEAD --rights-confirmed", "head")}),
+    R(S + "install199.md:50", "install199.py",
+      "readback catalog.json restored.wav d0 d1 d2 d3 d4 d5 d6 --sha256 CATALOG_PIN",
+      "catalog.json and the seven images PM199_0.iso..PM199_6.iso come from the install199 archive example the "
+      "documents give (install199.md:45 '예제 생성 시 qa/examples199.py의 작업 이름으로 install199를 사용한다'; "
+      "START_HERE_KO.md:174-177 `examples199.py cases199 TASK` then `precision.py lab --request "
+      "cases199/TASK/request.json --out review199.zip`, run first without the profile hook); CATALOG_PIN is the SHA-256 "
+      "of that catalog.json, equal to the catalog_sha256 of the archive's restore.json; restored.wav is a new path. "
+      "Declared adaptation for the media: each ISO image is not written to a separate disc - its files are extracted "
+      "with pycdlib into folder dN (a library installed here from PyPI with the person's yes, outside the package and "
+      "the system Python) and the seven folders are bind-mounted read-only in a user mount namespace (unshare -Urm) "
+      "for this command only, so --require-readonly reads seven read-only file systems on one device "
+      "(distinct_device_ids 1), not seven physical media",
+      prep=[("doc_example_task", "199", "install199", "cases199", "review199.zip"),
+            ("iso_folders", "review199.zip", "media199", 7)],
+      tokens={"catalog.json": BOX("media199/catalog.json"), "restored.wav": BOX("media199/restored.wav"),
+              "CATALOG_PIN": ("sha256", BOX("media199/catalog.json")),
+              **{"d%d" % i: BOX("media199/d%d" % i) for i in range(7)}},
+      readonly=["d%d" % i for i in range(7)],
+      check_equal=[(("sha256", BOX("media199/catalog.json")),
+                    ("json_file", BOX("media199/restore.json"), "spec.catalog_sha256"))]),
 ]
 
 # commands that keep their skip reason, with the reason recorded (block, script, args prefix) -> why
@@ -504,8 +524,6 @@ NEVER += [
     (R_ + "remaining-task-report-v116.0.md", "review_cli.py", "", "the document's example needs the SHA-256 of the "
      "person's vocal.wav (<actual SHA256>)"),
     (R_ + "engine-v25.md:7", "v25.py", "inspect_plan", "plan.json is the person's production plan"),
-    (S + "install199.md:50", "install199.py", "readback", "the seven ISO images must be written to separate media and "
-     "mounted read-only (--require-readonly); not done here"),
     (S + "platform194.md:79", "platform194.py", "freeze", "applies fs-verity, which this machine's file system does "
      "not support (the document records the same block)"),
     (S + "stems191.md", "precision.py", "lab --request /path/to/input/request.json", "the request is written by the "
@@ -642,6 +660,35 @@ def f64_copy(src, dst):
 
 
 # ---------------------------------------------------------------- materialize
+PYCDLIB_DIR = os.environ.get("PM214_PYCDLIB", "/home/user/work/tools214_pycdlib/lib")
+
+
+def iso_extract(iso_path, dst):
+    """Every file of the root folder of an ISO 9660 image into the new folder dst (pycdlib 1.23.0 installed outside
+    the package and the system Python, PM214_PYCDLIB)."""
+    import sys
+    if PYCDLIB_DIR not in sys.path:
+        sys.path.insert(0, PYCDLIB_DIR)
+    try:
+        import pycdlib
+    except ImportError:
+        raise Underivable("pycdlib is not available (" + PYCDLIB_DIR + ")")
+    os.makedirs(dst)
+    iso = pycdlib.PyCdlib()
+    iso.open(iso_path)
+    try:
+        for child in iso.list_children(iso_path="/"):
+            name = child.file_identifier().decode()
+            if name in (".", "..") or child.is_dir():
+                continue
+            base = name.split(";")[0]
+            if "/" in base or base in ("", ".", ".."):
+                raise Underivable("unsafe name in " + iso_path)
+            iso.get_file_from_iso(os.path.join(dst, base), iso_path="/" + name)
+    finally:
+        iso.close()
+
+
 class Ctx:
     """What a recipe needs at run time: pkg (read-only package), copy (block package copy), bdir (block folder),
     home, tmp, cwd (absolute), corpus, cache (synthetic copies), original_zip, wheelhouse (dir, pin),
@@ -688,7 +735,13 @@ def value(ctx, v):
             return hx[-1]
         return _json_key(text, v[2])
     if kind == "sha256":
-        return _sha(os.path.join(ctx.cwd, v[1]))
+        return _sha(_path(ctx, v[1]) if isinstance(v[1], tuple) else os.path.join(ctx.cwd, v[1]))
+    if kind == "json_file":
+        with open(_path(ctx, v[1]) if isinstance(v[1], tuple) else os.path.join(ctx.cwd, v[1]), encoding="utf-8") as fh:
+            obj = json.load(fh)
+        for k in v[2].split("."):
+            obj = obj[k]
+        return str(obj)
     if kind == "cat":
         with open(os.path.join(ctx.cwd, v[1]), encoding="utf-8") as fh:
             return fh.read().rstrip("\n")
@@ -769,6 +822,27 @@ def prepare(ctx, steps):
             json.loads(js)
             with open(os.path.join(ctx.cwd, spec), "x", encoding="utf-8") as fh:
                 fh.write(js)
+        elif op == "doc_example_task":
+            # the documents' generic example pair with the task name put in, as they say to do (START_HERE_KO.md:
+            # "다른 작업은 예제 이름과 요청 경로를 함께 바꾼다"); run from the package copy without the profile hook
+            ver, task, cases, out_zip = st[1], st[2], st[3], st[4]
+            dst = os.path.join(ctx.bdir, "box", out_zip)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            ctx.run_plain([ctx.vpy, "-B", "qa/examples%s.py" % ver, os.path.join(ctx.bdir, "box", cases), task],
+                          "examples%s.py %s %s" % (ver, cases, task))
+            ctx.run_plain([ctx.vpy, "-B", "skills/precision-production/scripts/precision.py", "lab", "--request",
+                           os.path.join(ctx.bdir, "box", cases, task, "request.json"), "--out", dst],
+                          "precision.py lab --request %s/%s/request.json --out %s" % (cases, task, out_zip))
+        elif op == "iso_folders":
+            zpath = os.path.join(ctx.bdir, "box", st[1])
+            mdir = os.path.join(ctx.bdir, "box", st[2])
+            os.makedirs(mdir)
+            with zipfile.ZipFile(zpath) as z:
+                for name in ["PM199_%d.iso" % i for i in range(st[3])] + ["catalog.json", "restore.json"]:
+                    with open(os.path.join(mdir, name), "xb") as fh:
+                        fh.write(z.read(name))
+            for i in range(st[3]):
+                iso_extract(os.path.join(mdir, "PM199_%d.iso" % i), os.path.join(mdir, "d%d" % i))
         else:
             raise Underivable("unknown preparation " + op)
 
@@ -818,6 +892,13 @@ def materialize(c, r, ctx):
                     t = v + t[len(k):]
                     break
         out.append(t)
+    for a, b in r.get("check_equal") or []:
+        va, vb = value(ctx, a), value(ctx, b)
+        if va != vb:
+            raise Underivable("%s (%s) differs from %s (%s)" % (_describe(a), va, _describe(b), vb))
+        declared.setdefault("checks", []).append("%s equals %s" % (_describe(a), _describe(b)))
+    if r.get("readonly"):
+        declared["readonly_binds"] = [tok_map[t] for t in r["readonly"]]
     for p, h in r.get("verify") or []:
         pv = env.get(p) or tok_map.get(p) or p
         hv = env.get(h) or tok_map.get(h)
@@ -836,7 +917,9 @@ def _describe(v):
         return "printed by the documented command `%s %s`%s" % (v[1][0], v[1][1], (" (%s)" % v[2]) if v[2] else
                                                                   " (its last 64-digit digest)")
     if k == "sha256":
-        return "sha256 of %s" % v[1]
+        return "sha256 of %s" % ("/".join(v[1]) if isinstance(v[1], tuple) else v[1])
+    if k == "json_file":
+        return "%s of %s" % (v[2], "/".join(v[1]) if isinstance(v[1], tuple) else v[1])
     if k == "cat":
         return "content of %s" % v[1]
     if k == "zip_json":

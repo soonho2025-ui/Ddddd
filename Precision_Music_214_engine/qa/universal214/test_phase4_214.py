@@ -1440,3 +1440,43 @@ def test_a_command_run_as_nobody_is_refused_a_read_only_write_and_its_redirect_i
     assert open(red).read().split() == ["REFUSED", "65534"]
     assert open(root / "locked.txt").read() == "keep\n"
     _sh.rmtree(str(request_cleanup))
+
+
+def test_install199_readback_recipe_declares_its_media_adaptation_and_checks_the_catalog_pin():
+    c = {"block": "skills/precision-production/scripts/install199.md:50", "script_rel":
+         "skills/precision-production/scripts/install199.py", "script": "install199.py",
+         "args": "readback catalog.json restored.wav d0 d1 d2 d3 d4 d5 d6 --sha256 CATALOG_PIN --rights-confirmed "
+                 "--require-readonly"}
+    r = derive214.recipe(c)
+    assert r and derive214.never(c) is None
+    assert "pycdlib" in r["why"] and "unshare -Urm" in r["why"] and "distinct_device_ids 1" in r["why"]
+    assert r["readonly"] == ["d%d" % i for i in range(7)]
+    assert ("iso_folders", "review199.zip", "media199", 7) in r["prep"]
+    assert r["check_equal"][0][1][2] == "spec.catalog_sha256"
+
+
+def test_a_command_with_read_only_binds_cannot_write_to_them(tmp_path):
+    import shutil as _sh
+    if os.geteuid() != 0 or not _sh.which("unshare"):
+        pytest.skip("needs unshare")
+    root = tmp_path / "pkg"
+    root.mkdir()
+    media = tmp_path / "d0"
+    media.mkdir()
+    (media / "VOL0.PMV").write_text("v")
+    (root / "w.py").write_text(textwrap.dedent('''\
+        import os, sys
+        try:
+            open(os.path.join(sys.argv[1], "x"), "w").write("x")
+            sys.exit(1)
+        except OSError:
+            print(open(os.path.join(sys.argv[1], "VOL0.PMV")).read()); sys.exit(0)
+        '''))
+    out = str(tmp_path / "out")
+    os.makedirs(os.path.join(out, "entered"))
+    vpy, env0 = _venv_env(out, tmp_path)
+    c = {"kind": "script", "interp": "python3", "flags": ["-B"], "script": "w.py", "script_rel": "w.py", "cwd": "",
+         "args": "D0", "args_tokens": [str(media)], "path": str(root / "w.py"), "readonly": [str(media)]}
+    r = RD.run_one(c, 401, vpy, str(root), out, 60, env0)
+    assert r["rc"] == 0 and r["success"], r.get("stderr_tail")
+    assert not (media / "x").exists()

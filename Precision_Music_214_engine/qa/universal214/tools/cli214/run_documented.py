@@ -983,6 +983,12 @@ def run_one(c, n, vpy, pkg_copy, out, timeout, env0):
         for d in (os.path.dirname(pkg_copy), pdir, ndir):
             subprocess.run(["chown", "-R", "65534:65534", d], check=True)
         argv = ["setpriv", "--reuid=65534", "--regid=65534", "--clear-groups", "--"] + argv
+    if c.get("readonly"):
+        # declared adaptation (derive214): the folders standing in for read-only media are bind-mounted read-only in
+        # a user mount namespace of this command only (unshare -Urm); a failed mount ends the command with 97
+        argv = ["unshare", "-Urm", "sh", "-c", 'while [ "$1" != "--" ]; do mount --bind "$1" "$1" && '
+                'mount -o remount,bind,ro "$1" || exit 97; shift; done; shift; exec "$@"', "sh"] + \
+            list(c["readonly"]) + ["--"] + argv
     if c.get("display"):
         # the documented command asks for a real window: a virtual X display (Xvfb) stands in for the screen
         env.pop("QT_QPA_PLATFORM", None)
@@ -1350,6 +1356,21 @@ def _main_run(a, pkg, out, timeout, jobs, only, kinds, also, rerun_timeout, disc
                                             % (pc["n"], script, pc["args"][:60], rc))
             pre_out[(script, args)] = open(so_p, errors="replace").read()
 
+        def run_plain(argv, label):
+            # a step the documents describe in words (a documented example with another task name put in): run from
+            # the package copy root without the profile hook, kept with the prerequisites
+            envp = {k: v for k, v in env0.items() if not k.startswith("PM214_CLIPROF")}
+            os.makedirs(os.path.join(bdir, "pre"), exist_ok=True)
+            k = len([p for p in pre_log if "step" in p])
+            so_p = os.path.join(bdir, "pre", "step%02d.stdout.txt" % k)
+            t0 = time.time()
+            with open(so_p, "w") as fo, open(so_p[:-10] + "stderr.txt", "w") as fe:
+                pr = subprocess.run(argv, cwd=copy, env=envp, stdin=subprocess.DEVNULL, stdout=fo, stderr=fe,
+                                    timeout=1800)
+            pre_log.append({"step": label, "rc": pr.returncode, "seconds": round(time.time() - t0, 1)})
+            if pr.returncode != 0:
+                raise derive214.Underivable("the step `%s` run first ended with %s" % (label, pr.returncode))
+
         def derive(c):
             r = derive214.recipe(c)
             for script, args in r.get("pre") or []:
@@ -1357,7 +1378,8 @@ def _main_run(a, pkg, out, timeout, jobs, only, kinds, also, rerun_timeout, disc
                     run_pre(script, args, c)
             ctx = derive214.Ctx(pkg=pkg, copy=copy, bdir=bdir, home=home, tmp=tmp,
                                 cwd=os.path.join(copy, c["cwd"]), corpus=corpus, cache=synth_cache,
-                                original_zip=original_zip, wheelhouse=wheel, printed=stdout_of, prepared=prepared)
+                                original_zip=original_zip, wheelhouse=wheel, printed=stdout_of, prepared=prepared,
+                                vpy=vpy, run_plain=run_plain)
             return derive214.materialize(c, r, ctx)
 
         def late_pre(script, args, owner):
@@ -1403,7 +1425,7 @@ def _main_run(a, pkg, out, timeout, jobs, only, kinds, also, rerun_timeout, disc
                 r0 = derive214.recipe(c)
                 extra = {"args_tokens": toks, "derived_values": declared, "redirect": redirect,
                          "display": bool(r0.get("display")), "ok_codes": r0.get("ok_codes"),
-                         "as_user": bool(r0.get("as_user"))}
+                         "as_user": bool(r0.get("as_user")), "readonly": declared.get("readonly_binds")}
             r = run_one(dict(c, path=path, pkg_orig=pkg, **extra), c["n"], vpy, copy, out, time_limit(c), env0)
             if c.get("derived") or c["kind"] == "late":
                 r["prerequisites"] = list(pre_log)
