@@ -1,0 +1,10 @@
+# batch214d 중간 비교 (입력별, batch214c 대비)
+
+| 입력 | batch214d 실행(EXECUTED+ANALYSIS_ONLY) | batch214c 실행 | 늘어남 | 줄어듦 |
+|---|---|---|---|---|
+| mono_pitch | 4,207 | 3,930 | 307 | 30 |
+| speech_denoise | 4,216 | 3,929 | 319 | 32 |
+
+- 줄어든 30개는 두 입력에 공통이며 m10ab214/README_KO.md의 설명과 같습니다(28개 저장소·추적 차이, 2개 모듈 시간 한도).
+- speech_denoise에만 있는 2개(LT02406, LT02407): 새 저장소(store5b)가 고른 추적 호출이 패키지 batch190.py 자체의 벽시계 마감(BudgetStop)에 걸렸습니다. batch214c는 다른 추적 호출로 실행됐습니다. 상태는 고치지 않고 그대로 둡니다.
+- 비교 방법: cmp_input.py <입력> (batch214c 원장은 evidence/batch214/<입력>/legacy_records.jsonl.gz).
