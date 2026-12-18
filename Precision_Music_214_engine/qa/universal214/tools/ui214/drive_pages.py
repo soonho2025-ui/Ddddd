@@ -24,6 +24,15 @@ PER_PAGE_S = float(os.environ.get("PM214_PAGE_SECONDS", "15"))
 JS_ROOT = os.environ.get("PM214_PAGE_JS_ROOT")
 
 
+
+def _chromium():
+    """The Chromium to drive: PM214_CHROMIUM, a `chromium` on PATH, the pre-installed /opt/pw-browsers/chromium, or
+    (None) the browser Playwright installed itself under PLAYWRIGHT_BROWSERS_PATH (same build, chromium-1243)."""
+    for c in (os.environ.get("PM214_CHROMIUM"), shutil.which("chromium"), "/opt/pw-browsers/chromium"):
+        if c and os.path.exists(c):
+            return c
+    return None
+
 def _short_tmp():
     """Chromium binds a Unix socket under TMPDIR (.org.chromium.Chromium.XXXXXX/SingletonSocket), and a socket path
     may hold at most 107 bytes. The legacy run's own TMPDIR (RUN/legacy/tmp) is longer than that under the batch
@@ -139,7 +148,7 @@ def operate(page, el, url0, steps):
 
 def drive_all():
     with sync_playwright() as pw:
-        br = pw.chromium.launch(executable_path=shutil.which("chromium") or "/opt/pw-browsers/chromium", headless=True,
+        br = pw.chromium.launch(executable_path=_chromium(), headless=True,
                                 args=["--mute-audio", "--disable-background-networking",
                                       "--autoplay-policy=no-user-gesture-required"])
         for k, e in enumerate(entries):

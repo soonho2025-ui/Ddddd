@@ -8,8 +8,17 @@ opens it offline in Chromium (Playwright), turns on V8 precise coverage (CDP Pro
 controls a reviewer uses (three stage notes, device switch, clear taps, reveal, save) and records each panel204.js
 function's call count.  Nothing in the package is changed.
 """
-import json, sys, tempfile, time, re, shutil
+import json, os, sys, tempfile, time, re, shutil
 from pathlib import Path
+
+def _chromium():
+    """PM214_CHROMIUM, a `chromium` on PATH, the pre-installed /opt/pw-browsers/chromium, or (None) the browser
+    Playwright installed itself under PLAYWRIGHT_BROWSERS_PATH (same build, chromium-1243)."""
+    for c in (os.environ.get("PM214_CHROMIUM"), shutil.which("chromium"), "/opt/pw-browsers/chromium"):
+        if c and os.path.exists(c):
+            return c
+    return None
+
 
 pkg, out = Path(sys.argv[1]).resolve(), sys.argv[2]
 scripts = pkg / "skills" / "precision-production" / "scripts"
@@ -30,7 +39,7 @@ with tempfile.TemporaryDirectory() as tmp:
         t.write_bytes(b)
     page_path = d / "work" / m.PAGE
     with sync_playwright() as pw:
-        br = pw.chromium.launch(executable_path=shutil.which("chromium") or "/opt/pw-browsers/chromium", headless=True,
+        br = pw.chromium.launch(executable_path=_chromium(), headless=True,
                                 args=["--mute-audio", "--disable-background-networking", "--autoplay-policy=no-user-gesture-required"])
         page = br.new_page(viewport={"width": 1200, "height": 960}, offline=True, accept_downloads=True)
         errors = []
