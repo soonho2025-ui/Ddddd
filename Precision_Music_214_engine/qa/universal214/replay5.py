@@ -1406,7 +1406,7 @@ class Replay:
         hold exactly one other 64-hex string, or one under a key with 'sha'/'digest'/'hash' in its name: that string
         is the recorded digest of the replaced file, pinned to the copy's digest (pin_map, applied by _apply_pins)."""
         import hashlib
-        if not self.input_copies:
+        if not self.input_copies or not os.environ.get("PM215_FOLDER_PIN"):   # off: it broke 61 replays (drums 4th run)
             return
 
         def copy_of(v):
