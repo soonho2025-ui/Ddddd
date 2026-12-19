@@ -59,3 +59,35 @@ f_stems exit 0 13:04:18
 f_drums start 13:04:18
 f_drums exit 0 13:05:05
 ALLDONE10
+STORE5B_DONE rc=0
+NOTE 13:28:07: the line 'STORE5B_DONE rc=0' above is the exit code of the script, not of the build; that build ended BUILD_RC 137 (out of memory). Rebuild after the LRU fix started 13:13 (store5b_run.sh).
+STORE5B_DONE BUILD_RC 0 14:16:39
+l_old start 15:13:50
+l_old exit 1 15:13:51
+l_new start 15:13:51
+l_new exit 0 15:23:04
+ALLDONE11
+l_old start 15:23:11
+l_old exit 0 15:32:59
+ALLDONE11b
+m_old_speech start 06:03:21
+m_old_speech exit 0 06:03:36
+m_old_drums start 06:03:36
+m_old_drums exit 0 06:06:40
+m_old_env start 06:06:40
+m_old_env exit 0 06:07:26
+m_old_s51 start 06:07:26
+m_old_s51 exit 0 06:08:05
+m_old_stems start 06:08:05
+m_old_stems exit 0 06:08:34
+m_new_speech start 06:08:34
+m_new_speech exit 0 06:09:02
+m_new_drums start 06:09:02
+m_new_drums exit 0 06:12:01
+m_new_env start 06:12:01
+m_new_env exit 0 06:13:01
+m_new_s51 start 06:13:01
+m_new_s51 exit 0 06:13:48
+m_new_stems start 06:13:48
+m_new_stems exit 0 06:14:28
+ALLDONE12
