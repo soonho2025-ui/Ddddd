@@ -1,0 +1,93 @@
+[
+ [
+  "speech",
+  "LT02406",
+  "NOT_APPLICABLE",
+  "NOT_APPLICABLE",
+  "takes no audio-derived input: none of its 2 traced call(s) receives audio, an audio file, audio bytes, a sampl"
+ ],
+ [
+  "speech",
+  "LT02407",
+  "FAILED",
+  "FAILED",
+  "replayed on this input with the whole provenance chain and raised BudgetStop: cooperative processing budget re"
+ ],
+ [
+  "drums",
+  "LT01650",
+  "UNSUPPORTED",
+  "UNSUPPORTED",
+  "replay of m003.24657.30134: producer measure failed on this input (ValueError: 48 kHz required); replay of m00"
+ ],
+ [
+  "drums",
+  "LT01749",
+  "FAILED",
+  "FAILED",
+  "replay of m019.25685.216042: producer _tracks failed on this input (ValueError: unsupported format); replay of"
+ ],
+ [
+  "drums",
+  "LT02970",
+  "FAILED",
+  "FAILED",
+  "replayed on this input with the whole provenance chain and raised ValueError: external EQ format mismatch"
+ ],
+ [
+  "drums",
+  "LT04812",
+  "FAILED",
+  "FAILED",
+  "replayed on this input with the whole provenance chain and raised ValueError: 48kHz bounded sample asset requi"
+ ],
+ [
+  "env",
+  "LT04973",
+  "EXECUTED",
+  "EXECUTED",
+  "input-independent execution: ran inside LT04974's constant-argument call in this input's run (no input-derived"
+ ],
+ [
+  "env",
+  "LT04974",
+  "EXECUTED",
+  "EXECUTED",
+  "input-independent execution: called in this input's run with the by-name (defaults and sandbox paths) binding,"
+ ],
+ [
+  "s51",
+  "LT01060",
+  "UNSUPPORTED",
+  "UNSUPPORTED",
+  "replay of m288.11975.718924: producer render_fixture failed on this input (ValueError: fixture origin or chann"
+ ],
+ [
+  "stems",
+  "LT02180",
+  "FAILED",
+  "FAILED",
+  "replayed on this input with the whole provenance chain and raised ValueError: no overwrite"
+ ],
+ [
+  "stems",
+  "LT02283",
+  "FAILED",
+  "FAILED",
+  "replayed on this input with the whole provenance chain and raised ValueError: no overwrite"
+ ],
+ [
+  "stems",
+  "LT02368",
+  "FAILED",
+  "FAILED",
+  "replayed on this input with the whole provenance chain and raised ValueError: no overwrite"
+ ],
+ [
+  "stems",
+  "LT04651",
+  "UNSUPPORTED",
+  "UNSUPPORTED",
+  "replay of m088.5361.236: producer run failed on this input (ValueError: missing/mismatched/outside project art"
+ ]
+]

@@ -1,0 +1,144 @@
+{
+ "source": "real_validation.json",
+ "claims": [
+  {
+   "claim": "polyphonic notes (U213.PITCH.POLY_NOTES)",
+   "data": "MAESTRO v3 test, 9 x 30 s",
+   "score": {
+    "note_F_onset50ms_pitch_mean": 0.4071666666666667,
+    "min": 0.324,
+    "max": 0.5206
+   },
+   "status": "MEASURED"
+  },
+  {
+   "claim": "polyphonic frame pitch (U213.PITCH.POLY, k_pitch.poly_pitch)",
+   "data": "MAESTRO v3 test, frames every 0.5 s",
+   "score": {
+    "frames": 522,
+    "precision": 0.44588344125809437,
+    "recall": 0.5262008733624454,
+    "f": 0.48272408612919376,
+    "chroma_precision": 0.47641073080481033
+   },
+   "status": "MEASURED"
+  },
+  {
+   "claim": "extended chords (U213.PITCH.CHORDS_EXT)",
+   "data": "MAESTRO v3 test, 0.5 s segments vs MIDI",
+   "score": {
+    "segments_with_reference_chord": 377,
+    "label_exact_rate": 0.2546419098143236,
+    "root_rate": 0.4376657824933687,
+    "pitch_class_jaccard_mean": 0.7182644941265625,
+    "reference": "k_pitch.chord_segments (the engine's namer, same 0.5 s segments and overlap rule) applied to the aligned MIDI notes (sustain pedal applied); segments whose reference is N are skipped"
+   },
+   "status": "MEASURED"
+  },
+  {
+   "claim": "monophonic pitch (U213.PITCH.F0, k_pitch.yin)",
+   "data": "NSynth test, 300 acoustic notes",
+   "score": {
+    "raw_pitch_accuracy_50c": 0.8447839506172838,
+    "voiced_frame_accuracy_50c": 0.9040047073343918,
+    "octave_error_rate": 0.028215879758631886
+   },
+   "status": "MEASURED"
+  },
+  {
+   "claim": "formant preservation (U213.XFORM.PITCH_SHIFT preserve_formants)",
+   "data": "LibriSpeech x3 + sung vocal, +-4 st",
+   "score": {
+    "preserved": {
+     "n": 8,
+     "median_abs_formant_shift_cents": 98.10150742362175,
+     "median_formant_shift_fraction_of_pitch_shift": -0.06442767153811407
+    },
+    "not_preserved": {
+     "n": 8,
+     "median_abs_formant_shift_cents": 322.6324643124645,
+     "median_formant_shift_fraction_of_pitch_shift": 0.5479237742989662
+    }
+   },
+   "status": "MEASURED"
+  },
+  {
+   "claim": "tempo / metric level (U213.TIME.TEMPO)",
+   "data": "Groove MIDI, 52 recordings",
+   "score": {
+    "n": 52,
+    "acc1_4pct": 0.34615384615384615,
+    "acc2_octave_4pct": 0.6730769230769231,
+    "tempo_range_bpm": [
+     60.0,
+     215.0
+    ],
+    "no_tempo_returned": 7,
+    "error_classes": {
+     "x1": 18,
+     "none": 7,
+     "x0.5": 1,
+     "other": 3,
+     "x2": 15,
+     "x3": 1,
+     "x3/2": 1,
+     "x4/3": 5,
+     "x2/3": 1
+    }
+   },
+   "status": "MEASURED"
+  },
+  {
+   "claim": "meter 3 (incl. 6/8 as 2x3)",
+   "data": "Groove 3/4 x5, 6/8 x5 + waltz x1",
+   "score": {
+    "n": 11,
+    "correct": 8,
+    "n_with_labelled_beats": 10,
+    "correct_from_labelled_beats": 10
+   },
+   "status": "MEASURED"
+  },
+  {
+   "claim": "meter 4",
+   "data": "Groove 4/4 x40",
+   "score": {
+    "n": 40,
+    "correct": 30,
+    "n_with_labelled_beats": 40,
+    "correct_from_labelled_beats": 36
+   },
+   "status": "MEASURED"
+  },
+  {
+   "claim": "meter 5",
+   "data": "Groove 5/4 x1, 5/8 x1",
+   "score": {
+    "n": 2,
+    "correct": 1,
+    "n_with_labelled_beats": 2,
+    "correct_from_labelled_beats": 2
+   },
+   "status": "MEASURED"
+  },
+  {
+   "claim": "meter 7",
+   "data": null,
+   "score": null,
+   "reason": "no labelled real recording in 7 was available (Groove MIDI has none; no other labelled set reachable)",
+   "status": "UNVERIFIED"
+  },
+  {
+   "claim": "masking between stems (U213.SPEC.MASKING_STEMS)",
+   "data": "MAESTRO piano + Groove drums, 6 levels",
+   "score": {
+    "piano_fraction_non_decreasing_with_drum_level": true,
+    "drum_fraction_non_increasing_with_drum_level": true
+   },
+   "note": "direction check on real signals; no listening-test ground truth",
+   "status": "MEASURED"
+  }
+ ],
+ "measured": 10,
+ "total": 11
+}

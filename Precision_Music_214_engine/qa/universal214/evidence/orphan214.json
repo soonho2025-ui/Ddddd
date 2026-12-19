@@ -1,0 +1,19 @@
+{
+ "check": "precision214.py --demo (engine, then the legacy layer) was killed with SIGKILL while 3 legacy workers ran",
+ "when_utc": "2026-12-16 21:5x (one-off, not a pytest test; the pytest tests are test_harness214.py test_legacy_worker_ends_with_the_bridge_that_started_it and test_long_mode_segment_workers_end_with_the_run_that_started_them)",
+ "demo_pid": 8249,
+ "worker_pids": [
+  14930,
+  15564,
+  15681
+ ],
+ "result": "all 3 workers ended by themselves within 1.82 s of the kill (no process left)",
+ "before_the_fix": "final suite run 1: the demo killed by the test's 900 s limit left legacy_worker pid 5364 running; it was stopped by hand",
+ "how": "legacy_bridge writes its process id into each job; legacy_worker._exit_with_parent polls it from a daemon thread that blocks every signal (SIGALRM, the per-call time limit, still reaches the main thread) and ends the worker with os._exit(70); long214 segment workers do the same",
+ "code_sha256": {
+  "legacy_worker.py": "88b219fd9832d63150ed2be93164d2771a81a3b1d293a536812b04c9b78e937c",
+  "legacy_bridge.py": "d37469be6f2d4a466714cdd3bb4f76ce4ac20c305f59e9ed03c62c90adc1ab4a",
+  "long214.py": "1d5f24e768ec14b9fd6aec4131d11775f477e3a1d0fd3c6e63c0ce64932a9c5f"
+ },
+ "note": "run with the dev copy, byte-identical to these files"
+}

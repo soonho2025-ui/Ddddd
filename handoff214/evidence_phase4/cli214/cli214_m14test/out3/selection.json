@@ -1,0 +1,1 @@
+{"kinds": ["script"], "also": [], "timeout": 2400, "rerun_timeout": 2700, "discover_timeout": 18000, "only": [331, 341, 344, 345, 348, 349, 373, 407], "corpus": "/home/user/work/corpus214", "original_zip": "/home/user/work/PM212_restored.zip", "wheels": "/home/user/work/wheels_pyqt5", "wheelhouse_pin": "1fa510d7ada2a533ad0aa067b61de7fec813e47978b97f02102beaa79a2f369d"}

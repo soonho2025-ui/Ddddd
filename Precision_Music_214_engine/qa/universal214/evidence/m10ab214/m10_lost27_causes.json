@@ -1,0 +1,272 @@
+[
+ {
+  "tech": "LT00482",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "UNSUPPORTED",
+   "replay of m267.19596.546848: producer cover failed on this input (ValueError: unsupported "
+  ]
+ },
+ {
+  "tech": "LT00582",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "UNSUPPORTED",
+   "replay of m311.5763.632827: producer audio failed on this input (ValueError: unsupported f"
+  ]
+ },
+ {
+  "tech": "LT00583",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "UNSUPPORTED",
+   "replay of m311.5763.632831: producer audio failed on this input (ValueError: unsupported f"
+  ]
+ },
+ {
+  "tech": "LT01060",
+  "bad_inputs": 2,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "surround51",
+   "UNSUPPORTED",
+   "replay of m288.11975.718924: producer render_fixture failed on this input (ValueError: fix"
+  ]
+ },
+ {
+  "tech": "LT01341",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "UNSUPPORTED",
+   "replay of m311.5763.476921: producer audio failed on this input (ValueError: unsupported f"
+  ]
+ },
+ {
+  "tech": "LT01554",
+  "bad_inputs": 14,
+  "cause": "저장소·추적 차이로 추정(추적 호출이 batch214c와 다름, 옛 엔진으로는 확인 안 함)",
+  "example": [
+   "mono_pitch",
+   "FAILED",
+   "replay of m211.15879.213249: producer _verify failed on this input (ValueError: input chan"
+  ]
+ },
+ {
+  "tech": "LT01605",
+  "bad_inputs": 1,
+  "cause": "저장소·추적 차이로 추정(추적 호출이 batch214c와 다름, 옛 엔진으로는 확인 안 함)",
+  "example": [
+   "long_20min",
+   "UNSUPPORTED",
+   "replay of m001.24573.17997: producer read_wav failed on this input (ValueError: unsupporte"
+  ]
+ },
+ {
+  "tech": "LT01619",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "FAILED",
+   "replayed on this input with the whole provenance chain and raised ValueError: typed comman"
+  ]
+ },
+ {
+  "tech": "LT01749",
+  "bad_inputs": 5,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "drums_bpm_tone",
+   "FAILED",
+   "replay of m019.25685.216042: producer _tracks failed on this input (ValueError: unsupporte"
+  ]
+ },
+ {
+  "tech": "LT02066",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "UNSUPPORTED",
+   "replay of m008.3616.5356: producer read failed on this input (ValueError: 48k mono/stereo "
+  ]
+ },
+ {
+  "tech": "LT02290",
+  "bad_inputs": 1,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "stems",
+   "FAILED",
+   "replayed on this input with the whole provenance chain and raised ValueError: no overwrite"
+  ]
+ },
+ {
+  "tech": "LT02324",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "FAILED",
+   "replayed on this input with the whole provenance chain and raised FileNotFoundError: [Errn"
+  ]
+ },
+ {
+  "tech": "LT02407",
+  "bad_inputs": 11,
+  "cause": "시간 한도",
+  "example": [
+   "speech_denoise",
+   "FAILED",
+   "replayed on this input with the whole provenance chain and raised BudgetStop: cooperative "
+  ]
+ },
+ {
+  "tech": "LT02574",
+  "bad_inputs": 14,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "UNSUPPORTED",
+   "replay of m062.5078.432: producer _run_impl.<locals>.read failed on this input (ValueError"
+  ]
+ },
+ {
+  "tech": "LT02607",
+  "bad_inputs": 12,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "UNSUPPORTED",
+   "replay of m063.27237.1891: producer _run_impl.<locals>.read failed on this input (ValueErr"
+  ]
+ },
+ {
+  "tech": "LT02825",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "UNSUPPORTED",
+   "the traced call carries test-specific consistency values that the test computed itself (no"
+  ]
+ },
+ {
+  "tech": "LT02909",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "UNSUPPORTED",
+   "replay of m026.4584.355: producer _run_impl.<locals>.pinned_text failed on this input (Key"
+  ]
+ },
+ {
+  "tech": "LT02970",
+  "bad_inputs": 9,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "drums_bpm_tone",
+   "FAILED",
+   "replayed on this input with the whole provenance chain and raised ValueError: external EQ "
+  ]
+ },
+ {
+  "tech": "LT04590",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "FAILED",
+   "replayed on this input with the whole provenance chain and raised TypeError: _install_zip."
+  ]
+ },
+ {
+  "tech": "LT04649",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "FAILED",
+   "replayed on this input with the whole provenance chain and raised KeyError: '/home/user/wo"
+  ]
+ },
+ {
+  "tech": "LT04651",
+  "bad_inputs": 1,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "stems",
+   "UNSUPPORTED",
+   "replay of m088.5361.236: producer run failed on this input (ValueError: missing/mismatched"
+  ]
+ },
+ {
+  "tech": "LT04810",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "FAILED",
+   "replayed on this input with the whole provenance chain and raised ValueError: independent "
+  ]
+ },
+ {
+  "tech": "LT04812",
+  "bad_inputs": 5,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "drums_bpm_tone",
+   "FAILED",
+   "replayed on this input with the whole provenance chain and raised ValueError: 48kHz bounde"
+  ]
+ },
+ {
+  "tech": "LT05061",
+  "bad_inputs": 6,
+  "cause": "시간 한도",
+  "example": [
+   "mono_pitch",
+   "FAILED",
+   "replayed on this input with the whole provenance chain and raised ValueError: input missin"
+  ]
+ },
+ {
+  "tech": "LT05063",
+  "bad_inputs": 6,
+  "cause": "시간 한도",
+  "example": [
+   "mono_pitch",
+   "BLOCKED",
+   "module time budget of 270 s exceeded before this function was evaluated"
+  ]
+ },
+ {
+  "tech": "LT05070",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "FAILED",
+   "replayed on this input with the whole provenance chain and raised ValueError: input missin"
+  ]
+ },
+ {
+  "tech": "LT05122",
+  "bad_inputs": 15,
+  "cause": "저장소·추적 차이(옛 엔진도 같은 store5b에서 같은 결과로 확인)",
+  "example": [
+   "mono_pitch",
+   "UNSUPPORTED",
+   "replay of m217.12759.310: producer result has no [['k', 'results'], ['i', 0]] (KeyError) |"
+  ]
+ }
+]

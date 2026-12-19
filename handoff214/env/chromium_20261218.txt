@@ -1,0 +1,7 @@
+Chromium restored 2026-12-18 (user approved hosts cdn.playwright.dev, playwright.download.prss.microsoft.com).
+Command: PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.playwright.dev PLAYWRIGHT_BROWSERS_PATH=/home/user/work/pw-browsers python3 -m playwright install chromium
+Installed: chromium-1243 (Chrome for Testing 153.0.8010.12), chromium_headless_shell-1243, ffmpeg-1011 (same revision as 107c45e).
+The container env sets PLAYWRIGHT_DOWNLOAD_HOST=http://127.0.0.1:1 and PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers (missing);
+both were overridden per command. drive_pages.py / cover_panel204.py no longer hardcode /opt/pw-browsers/chromium:
+_chromium() takes PM214_CHROMIUM, a chromium on PATH, /opt/pw-browsers/chromium, else None (Playwright's own install).
+Check: drive_pages {"pages":1,"ok":1}; test_pages_without_a_content_hash_are_each_driven_once passed.

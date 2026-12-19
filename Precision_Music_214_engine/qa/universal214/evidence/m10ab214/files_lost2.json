@@ -1,0 +1,23 @@
+{
+ "speech_denoise": [
+  "skills/precision-production/scripts/batch190.py"
+ ],
+ "drums_bpm_tone": [
+  "skills/precision-production/scripts/arrange193.py",
+  "skills/precision-production/scripts/auditory194.py",
+  "skills/precision-production/scripts/external_master_eq.py",
+  "skills/precision-production/scripts/sampled_audio.py"
+ ],
+ "environmental": [
+  "skills/precision-production/scripts/semantic_mutation181.py"
+ ],
+ "surround51": [
+  "qa/finish212/pulse212.py"
+ ],
+ "stems": [
+  "skills/precision-production/scripts/backlog113.py",
+  "skills/precision-production/scripts/backlog117.py",
+  "skills/precision-production/scripts/backlog121.py",
+  "skills/precision-production/scripts/review_cli.py"
+ ]
+}

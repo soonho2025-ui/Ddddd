@@ -1,0 +1,59 @@
+...................F.................................................... [ 27%]
+........................................................................ [ 55%]
+........................................................................ [ 83%]
+............................................                             [100%]
+=================================== FAILURES ===================================
+_____ test_installed_apk_loads_library_with_loadlibrary_and_matches_python _____
+
+libs = PosixPath('/tmp/pytest-of-root/pytest-49/ndk0')
+cases = ['/tmp/pytest-of-root/pytest-49/cases0/case0.bin', '/tmp/pytest-of-root/pytest-49/cases0/case1.bin', '/tmp/pytest-of-r.../cases0/case2.bin', '/tmp/pytest-of-root/pytest-49/cases0/case3.bin', '/tmp/pytest-of-root/pytest-49/cases0/case4.bin']
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-49/test_installed_apk_loads_libra0')
+
+    def test_installed_apk_loads_library_with_loadlibrary_and_matches_python(libs, cases, tmp_path):
+        out = tmp_path / "apk"
+        r = subprocess.run(["sh", os.path.join(ROOT, "android213", "apk", "build_apk.sh"), str(out), str(libs)] + list(cases),
+                           capture_output=True, text=True, timeout=900, env=dict(os.environ, ANDROID_SDK=SDK))
+        assert r.returncode == 0, r.stderr[-2000:]
+        apk = str(out / "pm213-jni-check.apk")
+        listing = subprocess.run(["unzip", "-l", apk], capture_output=True, text=True).stdout
+        for abi in ABIS:
+            assert "lib/%s/libpm213jni.so" % abi in listing
+        _adb("uninstall", "com.precisionmusic.pm213.check", timeout=300)   # a copy signed with another test key
+        r = _adb("install", apk, timeout=1800)
+>       assert r.returncode == 0, r.stdout + r.stderr
+E       AssertionError: Serving...
+E         Performing Incremental Install
+E         
+E         Exception occurred while executing 'install-incremental':
+E         java.lang.NullPointerException: Attempt to invoke virtual method 'java.util.List android.os.storage.StorageManager.getVolumes()' on a null object reference
+E         	at com.android.internal.content.PackageH
+E         Performing Streamed Install
+E         adb: failed to install /tmp/pytest-of-root/pytest-49/test_installed_apk_loads_libra0/apk/pm213-jni-check.apk: 
+E         Exception occurred while executing 'install':
+E         java.lang.NullPointerException: Attempt to invoke virtual method 'java.util.List android.os.storage.StorageManager.getVolumes()' on a null object reference
+E         	at com.android.internal.content.PackageHelper.resolveInstallVolume(PackageHelper.java:200)
+E         	at com.android.internal.content.PackageHelper.resolveInstallVolume(PackageHelper.java:150)
+E         	at com.android.internal.content.PackageHelper.resolveInstallVolume(PackageHelper.java:165)
+E         	at com.android.server.pm.PackageInstallerService.createSessionInternal(PackageInstallerService.java:651)
+E         	at com.android.server.pm.PackageInstallerService.createSession(PackageInstallerService.java:489)
+E         	at com.android.server.pm.PackageManagerShellCommand.doCreateSession(PackageManagerShellCommand.java:3087)
+E         	at com.android.server.pm.PackageManagerShellCommand.doRunInstall(PackageManagerShellCommand.java:1286)
+E         	at com.android.server.pm.PackageManagerShellCommand.runInstall(PackageManagerShellCommand.java:1248)
+E         	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:184)
+E         	at android.os.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:98)
+E         	at android.os.ShellCommand.exec(ShellCommand.java:44)
+E         	at com.android.server.pm.PackageManagerService.onShellCommand(PackageManagerService.java:21646)
+E         	at android.os.Binder.shellCommand(Binder.java:929)
+E         	at android.os.Binder.onTransact(Binder.java:813)
+E         	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4603)
+E         	at com.android.server.pm.PackageManagerService.onTransact(PackageManagerService.java:4305)
+E         	at android.os.Binder.execTransactInternal(Binder.java:1159)
+E         	at android.os.Binder.execTransact(Binder.java:1123)
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/user/work/android_sdk/platform-tools/adb', 'install', '/tmp/pytest-of-root/pytest-49/tes...t android.os.Binder.execTransactInternal(Binder.java:1159)\n\tat android.os.Binder.execTransact(Binder.java:1123)\n\n").returncode
+
+qa/universal214/test_android214_emulator.py:104: AssertionError
+1 failed, 259 passed in 2340.78s (0:39:00)
+PYTEST_EXIT=1

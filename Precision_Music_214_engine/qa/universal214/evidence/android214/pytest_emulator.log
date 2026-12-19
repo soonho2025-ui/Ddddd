@@ -1,0 +1,30 @@
+case sr=44100 ch=2 lufs=-21.753160020056 ref=-21.753160020056 kErr=0.00 peakOk=true PASS
+case sr=16000 ch=1 lufs=-22.238542311329 ref=-22.238542311329 kErr=0.00 peakOk=true PASS
+case sr=48000 ch=6 lufs=-9.232939605808 ref=-9.232939605808 kErr=0.00 peakOk=true PASS
+case sr=44100 ch=1 lufs=-Infinity ref=-Infinity kErr=0.00 peakOk=true PASS
+case sr=44100 ch=1 lufs=-23.735791691450 ref=-23.735791691450 kErr=0.00 peakOk=true PASS
+ALL PASS
+EXIT=0
+ 
+.case sr=44100 ch=2 lufs=-21.753160020056 ref=-21.753160020056 kErr=0.00 peakOk=true PASS
+case sr=16000 ch=1 lufs=-22.238542311329 ref=-22.238542311329 kErr=0.00 peakOk=true PASS
+case sr=48000 ch=6 lufs=-9.232939605808 ref=-9.232939605808 kErr=0.00 peakOk=true PASS
+case sr=44100 ch=1 lufs=-Infinity ref=-Infinity kErr=0.00 peakOk=true PASS
+case sr=44100 ch=1 lufs=-23.735791691450 ref=-23.735791691450 kErr=0.00 peakOk=true PASS
+ALL PASS
+EXIT=0
+ 
+.INSTRUMENTATION_RESULT: stream=abi=x86_64 sdk=30 vm=2.1.0 lib=/data/app/~~PW81VyTuFPn9Rye4lixB_A==/com.precisionmusic.pm213.check-FlxPwtFMcJ75tK5sjIcsyQ==/lib/x86_64
+version=213000
+case0.bin sr=44100 ch=2 lufs=-21.753160020056 ref=-21.753160020056 kErr=0.00 peakOk=true PASS
+case1.bin sr=16000 ch=1 lufs=-22.238542311329 ref=-22.238542311329 kErr=0.00 peakOk=true PASS
+case2.bin sr=48000 ch=6 lufs=-9.232939605808 ref=-9.232939605808 kErr=0.00 peakOk=true PASS
+case3.bin sr=44100 ch=1 lufs=-Infinity ref=-Infinity kErr=0.00 peakOk=true PASS
+case4.bin sr=44100 ch=1 lufs=-23.735791691450 ref=-23.735791691450 kErr=0.00 peakOk=true PASS
+ALL PASS cases=5
+
+INSTRUMENTATION_CODE: 0
+
+.
+3 passed in 91.74s (0:01:31)
+EXIT=0

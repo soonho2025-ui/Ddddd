@@ -1,0 +1,13 @@
+{
+ "playwright": "1.63.0",
+ "bypass_csp": false,
+ "test": "/home/user/work/r5/ui192_run/pkg/qa/ui192.py",
+ "status": "FAIL",
+ "error": "Error: Page.wait_for_function: EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'unsafe-inline'\".\n\n    at eval (<anonymous>)\n    at predicate (eval at evaluate (:311:30), <anonymous>:4:60)\n    at next (eval at evaluate (:311:30), <anonymous>:29:33)",
+ "at": [
+  "    at eval (<anonymous>)",
+  "    at predicate (eval at evaluate (:311:30), <anonymous>:4:60)",
+  "    at next (eval at evaluate (:311:30), <anonymous>:29:33)"
+ ],
+ "seconds": 1.49
+}

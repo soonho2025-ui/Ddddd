@@ -1,0 +1,14 @@
+...                                                                      [100%]
+==================================== PASSES ====================================
+_________________ test_package_pins_match_the_installed_reaper _________________
+---------------------------- Captured stdout setup -----------------------------
+/tmp/pytest-of-root/pytest-32/reaper0/pkg/skills/precision-production/scripts/lab190.py:69: WavFileWarning: Chunk (non-data) not understood, skipping it.
+  sr,x=wavfile.read(io.BytesIO(b))
+offline196 True 
+project194 True 
+ 
+=========================== short test summary info ============================
+PASSED test_reaper214.py::test_package_pins_match_the_installed_reaper
+PASSED test_reaper214.py::test_offline196_and_project194_run_in_reaper
+PASSED test_reaper214.py::test_reascript_function_entries_recorded_inside_reaper
+3 passed in 53.96s

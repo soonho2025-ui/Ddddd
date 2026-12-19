@@ -1,0 +1,1 @@
+{"kinds": ["script"], "also": [], "timeout": 1800, "rerun_timeout": 2700, "discover_timeout": 18000, "only": [242, 243, 282, 283, 286, 379, 380], "corpus": "/home/user/work/corpus214", "original_zip": "/home/user/work/PM212_restored.zip", "wheels": null, "wheelhouse_pin": null}

@@ -1,0 +1,93 @@
+d_prod start 10:14:10
+d_prod exit 0 10:14:27
+d_dev start 10:14:27
+d_dev exit 0 10:15:06
+c_prod start 10:15:06
+c_prod exit 0 10:15:53
+c_dev start 10:15:53
+c_dev exit 0 10:17:12
+a_prod_raw start 10:17:12
+a_prod_raw exit 0 10:24:29
+a_dev_scaled start 10:24:29
+a_dev_scaled exit 0 10:32:10
+b_prod start 10:32:10
+b_prod exit 0 10:38:54
+b_dev start 10:38:54
+b_dev exit 143 10:39:47
+ALLDONE
+a2_dev_scene start 10:40:23
+a2_dev_scene exit 0 10:41:07
+v_prod_scene start 10:41:07
+v_prod_scene exit 0 10:41:25
+v_dev_scene start 10:41:25
+v_dev_scene exit 0 10:42:00
+b_dev start 10:42:00
+b_dev exit 0 11:06:34
+ALLDONE2
+e_prod start 11:06:41
+e_prod exit 1 11:06:42
+e_dev start 11:06:42
+e_dev exit 1 11:06:43
+ALLDONE3
+b_dev2 start 11:07:11
+b_dev2 exit 0 11:30:58
+ALLDONE4
+e_prod start 11:31:17
+e_prod exit 0 11:35:16
+e_dev start 11:35:16
+e_dev exit 0 11:39:45
+ALLDONE5
+x_prod start 11:39:49
+x_prod exit 0 11:54:41
+x_dev start 11:54:41
+x_dev exit 0 12:15:22
+ALLDONE6
+b_dev3 start 12:15:24
+r_dev2 start 12:21:34
+r_dev2 exit 0 12:25:04
+b_dev4 start 12:25:04
+b_dev4 exit 0 12:45:31
+ALLDONE8
+k_prod start 12:45:41
+k_prod exit 0 12:45:52
+f_vocal start 12:45:52
+RESTART environment restarted 12:46, f_vocal discarded; resume 12:46:54
+f_vocal start 12:46:54
+f_vocal exit 0 12:59:53
+f_stems start 12:59:53
+f_stems exit 0 13:04:18
+f_drums start 13:04:18
+f_drums exit 0 13:05:05
+ALLDONE10
+STORE5B_DONE rc=0
+NOTE 13:28:07: the line 'STORE5B_DONE rc=0' above is the exit code of the script, not of the build; that build ended BUILD_RC 137 (out of memory). Rebuild after the LRU fix started 13:13 (store5b_run.sh).
+STORE5B_DONE BUILD_RC 0 14:16:39
+l_old start 15:13:50
+l_old exit 1 15:13:51
+l_new start 15:13:51
+l_new exit 0 15:23:04
+ALLDONE11
+l_old start 15:23:11
+l_old exit 0 15:32:59
+ALLDONE11b
+m_old_speech start 06:03:21
+m_old_speech exit 0 06:03:36
+m_old_drums start 06:03:36
+m_old_drums exit 0 06:06:40
+m_old_env start 06:06:40
+m_old_env exit 0 06:07:26
+m_old_s51 start 06:07:26
+m_old_s51 exit 0 06:08:05
+m_old_stems start 06:08:05
+m_old_stems exit 0 06:08:34
+m_new_speech start 06:08:34
+m_new_speech exit 0 06:09:02
+m_new_drums start 06:09:02
+m_new_drums exit 0 06:12:01
+m_new_env start 06:12:01
+m_new_env exit 0 06:13:01
+m_new_s51 start 06:13:01
+m_new_s51 exit 0 06:13:48
+m_new_stems start 06:13:48
+m_new_stems exit 0 06:14:28
+ALLDONE12

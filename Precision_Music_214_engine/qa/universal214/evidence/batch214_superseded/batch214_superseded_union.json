@@ -1,0 +1,428 @@
+{
+ "inputs": 4,
+ "technologies": 6322,
+ "union_really_ran": 3913,
+ "union_best_status_counts": {
+  "EXECUTED": 2383,
+  "NOT_APPLICABLE": 401,
+  "UNSUPPORTED": 1624,
+  "ANALYSIS_ONLY": 1530,
+  "FAILED": 289,
+  "BLOCKED": 2,
+  "UNVERIFIED": 93
+ },
+ "union_ran_by_best_tier": {
+  "input_strong": 1641,
+  "input_transitive": 825,
+  "input_native": 236,
+  "input_weak": 176,
+  "input_independent": 1035
+ },
+ "union_ran_input_derived": 2878,
+ "union_ran_on_input_samples": 2702,
+ "unexplained_records": {},
+ "unexplained_total": 0,
+ "per_input": [
+  {
+   "input": "drums_bpm_tone",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 2294,
+    "NOT_APPLICABLE": 411,
+    "UNSUPPORTED": 1664,
+    "ANALYSIS_ONLY": 1538,
+    "FAILED": 319,
+    "BLOCKED": 3,
+    "UNVERIFIED": 93
+   },
+   "really_ran": 3832,
+   "ran_by_tier": {
+    "input_strong": 1558,
+    "input_transitive": 807,
+    "input_native": 236,
+    "input_weak": 156,
+    "input_independent": 1075
+   },
+   "ran_input_derived": 2757,
+   "ran_on_input_samples": 2601,
+   "ran_with_declared_adaptation": 519,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "5bf852631bce9a6760b8310571adde19e1ae1dc4c09a31a9aaffd6e9123e44c7",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+     "unchanged": true
+    }
+   },
+   "seconds": 2548.0,
+   "record_files": 1,
+   "pages": {
+    "runs": 0,
+    "driven": 0,
+    "ok": 0,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {}
+  },
+  {
+   "input": "mono_pitch",
+   "audio_type": "monophonic_pitched",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 2294,
+    "NOT_APPLICABLE": 406,
+    "UNSUPPORTED": 1659,
+    "ANALYSIS_ONLY": 1569,
+    "FAILED": 299,
+    "BLOCKED": 2,
+    "UNVERIFIED": 93
+   },
+   "really_ran": 3863,
+   "ran_by_tier": {
+    "input_strong": 1590,
+    "input_transitive": 806,
+    "input_native": 236,
+    "input_weak": 169,
+    "input_independent": 1062
+   },
+   "ran_input_derived": 2801,
+   "ran_on_input_samples": 2632,
+   "ran_with_declared_adaptation": 518,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "eb848a1eb971586594e8ced84cd53c7923e3b56632d765c59ca2630136ecadbd",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "e20add9f803c83c025c1f8ecb4895ffd085a2a4c509688b2213b3399ab9a98ad",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "e20add9f803c83c025c1f8ecb4895ffd085a2a4c509688b2213b3399ab9a98ad",
+     "unchanged": true
+    }
+   },
+   "seconds": 1628.5,
+   "record_files": 1,
+   "pages": {
+    "runs": 0,
+    "driven": 0,
+    "ok": 0,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {}
+  },
+  {
+   "input": "percussion",
+   "audio_type": "percussion",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 2317,
+    "NOT_APPLICABLE": 412,
+    "UNSUPPORTED": 1647,
+    "ANALYSIS_ONLY": 1531,
+    "FAILED": 320,
+    "BLOCKED": 2,
+    "UNVERIFIED": 93
+   },
+   "really_ran": 3848,
+   "ran_by_tier": {
+    "input_strong": 1553,
+    "input_transitive": 800,
+    "input_native": 236,
+    "input_weak": 168,
+    "input_independent": 1091
+   },
+   "ran_input_derived": 2757,
+   "ran_on_input_samples": 2589,
+   "ran_with_declared_adaptation": 513,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "2a2d3509ac13dd7d428c94df12156fa8f3b84e5098e8a86daf2e0a507c4baef3",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "0ba8a565a7d417f151628b378d76a4290fc94de990cec305e383c8462210dd5b",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "0ba8a565a7d417f151628b378d76a4290fc94de990cec305e383c8462210dd5b",
+     "unchanged": true
+    }
+   },
+   "seconds": 2509.1,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "native_v8_constant_page": 10,
+    "native_v8_page": 13
+   }
+  },
+  {
+   "input": "speech_denoise",
+   "audio_type": "speech",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 2275,
+    "NOT_APPLICABLE": 416,
+    "UNSUPPORTED": 1665,
+    "ANALYSIS_ONLY": 1582,
+    "FAILED": 289,
+    "BLOCKED": 2,
+    "UNVERIFIED": 93
+   },
+   "really_ran": 3857,
+   "ran_by_tier": {
+    "input_strong": 1596,
+    "input_transitive": 811,
+    "input_native": 236,
+    "input_weak": 161,
+    "input_independent": 1053
+   },
+   "ran_input_derived": 2804,
+   "ran_on_input_samples": 2643,
+   "ran_with_declared_adaptation": 531,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "043a4d4438e8bd06695f366abc5de3ab7176d1dcf6f901134dce6b256694a59d",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "415ee29533f20f411a7e1f2a0585d57713d207661cfdc82aca783a53233caa45",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "76c3bcfe685b2c52dc234d44e82cb8b4bce2ed7e753d0caba9d5ec4139a5b0aa",
+     "unchanged": true
+    }
+   },
+   "seconds": 1621.8,
+   "record_files": 1,
+   "pages": {
+    "runs": 0,
+    "driven": 0,
+    "ok": 0,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {}
+  }
+ ],
+ "top_unsupported_reasons": [
+  [
+   "nested function: no test call observed, and its enclosing function did not run it on this input",
+   146
+  ],
+  [
+   "js source: no Python caller built or ran it for this input, and no invocation contract binds it to audio direc",
+   137
+  ],
+  [
+   "instance of Result could not be constructed: required parameter(s) stream, descriptions, verbosity: no test ca",
+   97
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (bytes) was recorded as a hash only (storage budget); replay of mN.N.N: argumen",
+   95
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (bytes) was recorded as a hash only (recomputed through its producer); replay o",
+   52
+  ],
+  [
+   "the traced call carries test-specific consistency values that the test computed itself (not by a package call)",
+   32
+  ],
+  [
+   "binding by parameter names was rejected by the function (ValueError); no test-observed contract exists",
+   31
+  ],
+  [
+   "replay of mN.N.N: producer measure failed on this input (ValueError: N kHz required); replay of mN.N.N: produc",
+   29
+  ],
+  [
+   "required parameter(s) spec: no test call observed and no input-derived meaning by name",
+   26
+  ],
+  [
+   "cpp source: no Python caller built or ran it for this input, and no invocation contract binds it to audio dire",
+   23
+  ],
+  [
+   "instance of Studio could not be constructed: required parameter(s) pin, engine: no test call observed and no i",
+   21
+  ],
+  [
+   "replay of mN.N.N: producer read_wav failed on this input (ValueError: unsupported format); replay of mN.N.N: p",
+   16
+  ],
+  [
+   "argument 'X' needs an existing .json file not derived from the audio input",
+   15
+  ],
+  [
+   "replay of mN.N.N: producer _run_impl.<locals>.rows failed on this input (ValueError: input missing) | N bindin",
+   14
+  ],
+  [
+   "cjs source: no Python caller built or ran it for this input, and no invocation contract binds it to audio dire",
+   14
+  ]
+ ],
+ "top_failed_reasons": [
+  [
+   "machine-level result of this REAPER script function (not input-dependent): entered inside REAPER, but the pack",
+   40
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: input missing",
+   30
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised FileNotFoundError: [Errno N] No such file or",
+   24
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: operands could not be broadcast ",
+   13
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: regular file and budget",
+   9
+  ],
+  [
+   "called with the test-observed contract bound to this input and raised ValueError",
+   7
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: integer N..N required",
+   7
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised KeyError: 'X'",
+   5
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (array [N, N]) was recorded as a hash only: the per-function storage budget was",
+   5
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (bytes) was recorded as a hash only (storage budget); replay of mN.N.N: argumen",
+   4
+  ],
+  [
+   "replay of mN.N.N: producer _decode failed on this input (ValueError: unsupported format); replay of mN.N.N: pr",
+   4
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: intake binding",
+   3
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: all the input array dimensions e",
+   3
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: unsigned inspection only",
+   2
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: missing, linked or oversized inp",
+   2
+  ]
+ ],
+ "top_blocked_reasons": [
+  [
+   "module time budget of N s exceeded before this function was evaluated",
+   1
+  ],
+  [
+   "machine-level result of this REAPER script function (not input-dependent): not reached: this script did run in",
+   1
+  ]
+ ],
+ "top_unverified_reasons": [
+  [
+   "this source was built or run on this input (instrumented build) but this function's own code was not counted (",
+   93
+  ]
+ ],
+ "top_not_applicable_reasons": [
+  [
+   "takes no audio-derived input: none of its N traced call(s) receives audio, an audio file, audio bytes, a sampl",
+   100
+  ],
+  [
+   "takes no audio-derived input (the by-name binding uses no input-derived data (constants only), so it says noth",
+   70
+  ],
+  [
+   "REAPER session script function, verified on this machine (entered inside REAPER N.N/linux-xN_N (binary SHA-N e",
+   66
+  ],
+  [
+   "takes no audio-derived input (the observed test binding uses no input-derived data (constants only), so it say",
+   61
+  ],
+  [
+   "outside the function's domain: its own precondition guard rejected this input (ValueError: unsupported format)",
+   33
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (bytes) was recorded as a hash only (storage budget); replay of mN.N.N: argumen",
+   9
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (bytes) was recorded as a hash only (recomputed through its producer); replay o",
+   4
+  ],
+  [
+   "replay of mN.N.N: producer append failed on this input (ValueError: stale or untrusted head) | N binding: take",
+   3
+  ],
+  [
+   "outside the function's domain: its own precondition guard rejected this input (ValueError: Nk mono/stereo and ",
+   3
+  ],
+  [
+   "outside the function's domain: its own precondition guard rejected this input (ValueError: partition entire st",
+   3
+  ],
+  [
+   "replay of mN.N.N: producer read_wav failed on this input (ValueError: unsupported format); replay of mN.N.N: p",
+   3
+  ],
+  [
+   "outside the function's domain: its own precondition guard rejected this input (ValueError: unreliable pitch re",
+   2
+  ],
+  [
+   "replay of mN.N.N: producer _verify failed on this input (ValueError: input missing) | N binding: takes no audi",
+   2
+  ],
+  [
+   "replay of mN.N.N: argument 'X' (array [N, N]) was recorded as a hash only: the per-function storage budget was",
+   2
+  ],
+  [
+   "outside the function's domain: its own precondition guard rejected this input (ValueError: finite stereo outpu",
+   2
+  ]
+ ]
+}

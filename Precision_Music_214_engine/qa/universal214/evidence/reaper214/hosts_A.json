@@ -1,0 +1,157 @@
+{
+ "reaper_root": "/home/user/work/reaper/reaper_linux_x86_64/REAPER",
+ "tree_sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6",
+ "image_sha256": "5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482",
+ "version": "7.86/linux-x86_64",
+ "steps": {
+  "hosts193": {
+   "ok": false,
+   "seconds": 181.9,
+   "error": "ValueError('private host timeout; no receipt accepted')",
+   "trace": "^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/subprocess.py\", line 2078, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '[PosixPath('/tmp/pm193-rpp-a2vewg34/REAPER/reaper'), '-newinst', '-nosplash', '-cfgfile', PosixPath('/tmp/pm193-rpp-a2vewg34/REAPER/reaper.ini'), '-new', '/home/user/work/r5/reaper_cov/lua/wrap_R15073_1.lua']' timed out after 180 seconds\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 88, in <module>\n    import shutil\n            ^^^^^\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 55, in hosts193_step\n    r, f = hosts193.run(Path.cwd(), dict(SYN))\n           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_pkg/skills/precision-production/scripts/hosts193.py\", line 500, in run\n    return reaper(spec)\n  File \"/home/user/work/r5/reaper_pkg/skills/precision-production/scripts/hosts193.py\", line 470, in reaper\n    n.execute(argv,work,n.private_env(base,system=='Linux'),180)\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_pkg/skills/precision-production/scripts/native192.py\", line 141, in execute\n    raise ValueError('private host timeout; no receipt accepted')\nValueError: private host timeout; no receipt accepted\n"
+  },
+  "native192": {
+   "ok": false,
+   "seconds": 1.1,
+   "error": "ValueError('tree pin mismatch')",
+   "trace": "Traceback (most recent call last):\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 88, in <module>\n    import shutil\n            ^^^^^\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 62, in native192_step\n    r, f = native192.run(Path.cwd(), dict(SYN))\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_pkg/skills/precision-production/scripts/native192.py\", line 419, in run\n    return reaper(),{}\n           ~~~~~~^^\n  File \"/home/user/work/r5/reaper_pkg/skills/precision-production/scripts/native192.py\", line 390, in reaper\n    binary,tree=stage('REAPER',app)\n                ~~~~~^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_pkg/skills/precision-production/scripts/native192.py\", line 98, in stage\n    require(report['sha256']==pin and checked_tree(dest)==report,'tree pin mismatch')\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_pkg/skills/precision-production/scripts/policy190.py\", line 16, in require\n    if not condition: raise ValueError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: tree pin mismatch\n"
+  },
+  "project194": {
+   "ok": true,
+   "seconds": 93.2,
+   "plan_status": "PLAN_READY",
+   "result": {
+    "status": "SYNTHETIC_PROJECT_MEASURED",
+    "host_executed": true,
+    "approval": false,
+    "independently_attested": false,
+    "master_sha256": "5707449a5381d3422080acb4f3ede2f650946568f86397e47b96f6c80dd92a03",
+    "project_pin": "b966403edb9a0a5a1792f04b270adb7120cdfbcc01023cb16f1ac66f3c49f5d3",
+    "session_sha256": "be7310b6d7974eb89c11483ae6c51b117cc3daf1e07ef99179ef2d54f6301c0b",
+    "intent": "execute",
+    "task_scope": "synthetic_only",
+    "base_bpm": 120,
+    "tempo": [
+     [
+      0,
+      156
+     ],
+     [
+      48000,
+      120
+     ],
+     [
+      86400,
+      132.5
+     ]
+    ],
+    "tracks": 2,
+    "frames": 120000,
+    "notes": 4,
+    "map_points": 23,
+    "end_quarters": "1379/240",
+    "timeline_sha256": "be9cdadf8c9fee4aede13264cdd93b6ce29704698d2121b605deb6112d953a5f",
+    "preflight": {
+     "standalone_lua_executed": true,
+     "version": "5.4",
+     "library_sha256": "4b7546b6feee8838bda664963fb00d5c8bcdbd6d6de9fc3286b06cb33ca6d594",
+     "diagnostic_sha256": "e6612f1af509492bdd0e012b65eebcf934ff702951913262c5f2e5fe74acd521",
+     "measured_quarter_error": 8.881784197001252e-16,
+     "scope": "RPP, media, timing model and exact rational comparison in a standalone Lua interpreter"
+    },
+    "os": "Linux",
+    "request_sha256": "39f70c897173c8924c216cf8d4f65e8bbfdf8324da9c10edec391aa94333fa63",
+    "write": {
+     "phase": "write",
+     "session": "62426f0f0d95e79d4408be2442af07b7",
+     "version": "7.86/linux-x86_64",
+     "receipt_sha256": "9f16712d8a674d5224ddc2433797d164029df080066243cbd5f0f42a1ebcf6dc",
+     "quarter_model_error": 8.881784197001252e-16,
+     "quarter_map_error": 0.0,
+     "inverse_error_samples": 1.4551915228366852e-11,
+     "actual_tempo_markers": [
+      "[...]",
+      "[...]",
+      "[...]"
+     ],
+     "note_count": 4,
+     "track_guids": [
+      "{95027ed7-b003-6080-d223-b78e3eb111c1}",
+      "{e0a8a30a-7348-014c-7394-caeb5468eb78}"
+     ],
+     "saved": {
+      "sha256": "749812d654606734bfab9dfe791b3c71875a9c035d5e23eebeedfeab093b4d28",
+      "tempo": "[...]",
+      "media_count": 2,
+      "midi_sources": 1
+     },
+     "live_linux_exe_sha256_verified": true,
+     "script_sha256": "0166ff031e0e0665987458ce191ba6ef7e5d8d4ad0699d287296ba84570e28e0",
+     "binary_sha256": "5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482",
+     "deployment": {
+      "entries": 2723,
+      "bytes": 133659560,
+      "sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6"
+     }
+    },
+    "reload": {
+     "phase": "reload",
+     "session": "982e00de20150d9575d8ed3f340c22a4",
+     "version": "7.86/linux-x86_64",
+     "receipt_sha256": "85d5f3554ec0f6b9e76d61d5eaaedd1ab27a0c3afd9e20f198b5782c1a77afe9",
+     "quarter_model_error": 8.881784197001252e-16,
+     "quarter_map_error": 0.0,
+     "inverse_error_samples": 1.4551915228366852e-11,
+     "actual_tempo_markers": [
+      "[...]",
+      "[...]",
+      "[...]"
+     ],
+     "note_count": 4,
+     "track_guids": [
+      "{95027ed7-b003-6080-d223-b78e3eb111c1}",
+      "{e0a8a30a-7348-014c-7394-caeb5468eb78}"
+     ],
+     "saved": {
+      "sha256": "592c14bb50870f2d9be2b5d6d6c1c6dd38a0bd7917078a128746e3c859baedec",
+      "tempo": "[...]",
+      "media_count": 2,
+      "midi_sources": 1
+     },
+     "live_linux_exe_sha256_verified": true,
+     "script_sha256": "26ebc93f12ff714c1df4817d0d87e662cecd24292018da8e8ac829b4d2181b92",
+     "binary_sha256": "5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482",
+     "deployment": {
+      "entries": 2723,
+      "bytes": 133659560,
+      "sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6"
+     }
+    },
+    "audio": {
+     "dry": {
+      "frames": 120000,
+      "max_abs_error": "[...]",
+      "rms": "[...]"
+     },
+     "wet": {
+      "frames": 120000,
+      "max_abs_error": "[...]",
+      "rms": "[...]"
+     },
+     "recalled": {
+      "frames": 120000,
+      "max_abs_error": "[...]",
+      "rms": "[...]"
+     },
+     "gain_change_rms": 0.016814641790718395
+    },
+    "render_sha256": {
+     "dry.wav": "afaf6bb225d130152fa53dfe7dd68e8df805be8d5bd2a73cb7baf637f6fde730",
+     "wet.wav": "48c5fe38f07f2d373dc7e25d4ca2730aa70b80bd3cd4d1ae429216bace98e1eb",
+     "recalled.wav": "b538b99c0dbe462f31dfef710578206f0870a62f8328619b7d29f2c1c5cf0be8"
+    }
+   },
+   "files": 4
+  }
+ }
+}

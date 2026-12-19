@@ -1,0 +1,70 @@
+{
+ "R12785_1": {
+  "step": "offline196 (reaper_full 2026-12-18)",
+  "check": "passed"
+ },
+ "R12785_2": {
+  "step": "offline196 (reaper_full 2026-12-18)",
+  "check": "passed"
+ },
+ "R12785_3": {
+  "step": "offline196 (reaper_full 2026-12-18)",
+  "check": "passed"
+ },
+ "R12785_4": {
+  "step": "offline196 (reaper_full 2026-12-18)",
+  "check": "passed"
+ },
+ "R12785_5": {
+  "step": "hosts193 (reaper_full)",
+  "check": "baseline geometry: REAPER 7.86 rendered 147,648 frames, the package expects exactly 147,692"
+ },
+ "R12785_6": {
+  "step": "native192 (reaper_full)",
+  "check": "baseline geometry (same take check as hosts193)"
+ },
+ "R12785_7": {
+  "step": "project194 (reaper_full)",
+  "check": "passed"
+ },
+ "R12785_8": {
+  "step": "project194 (reaper_full)",
+  "check": "passed"
+ },
+ "R12785_9": {
+  "step": "host204 (reaper_full)",
+  "check": "passed"
+ },
+ "R12785_10": {
+  "step": "host204 (reaper_full)",
+  "check": "passed"
+ },
+ "R12785_11": {
+  "step": "host204 (reaper_full)",
+  "check": "passed"
+ },
+ "R12785_12": {
+  "step": "host190 (reaper_full, 90 s wait)",
+  "check": "no receipt: the script stopped before render (same run.lua:68 'tempo readback' stop as R9466_1)"
+ },
+ "R12785_13": {
+  "step": "daw191 (reaper_full, 240 s wait)",
+  "check": "no readback: the 'Local review' question was not reached within 240 s on the loaded machine; superseded by R30911_2"
+ },
+ "R12785_14": {
+  "step": "daw212 (reaper_full)",
+  "check": "daw212.inspect state REJECT with one issue DIRTY_TAB (REAPER 7.86 reports the tab dirty after the script's undo); all 4 reservation files rewritten by REAPER"
+ },
+ "R30911_1": {
+  "step": "host190 (reaper_full2, 600 s wait)",
+  "check": "the script's own assertion 'tempo readback' (run.lua:68) failed under REAPER 7.86 before the effect was loaded; no receipt"
+ },
+ "R30911_2": {
+  "step": "daw191 (reaper_full2, 900 s wait)",
+  "check": "passed"
+ },
+ "R9466_1": {
+  "step": "host190 (reaper_full3, screenshot)",
+  "check": "the script's own assertion 'tempo readback' (run.lua:68, GetTempoTimeSigMarker) failed under REAPER 7.86 before the effect was loaded; no receipt (screenshot diag/run_1797588415.png)"
+ }
+}

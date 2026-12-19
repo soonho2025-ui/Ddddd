@@ -1,0 +1,78 @@
+{
+ "dry213_cjs": {
+  "command": "NODE_V8_COVERAGE=... node qa/finish212/test_dry213.cjs (package-documented, arrange212_KO.md)",
+  "exit": 0,
+  "functions": {
+   "LT05783": {
+    "file": "dry213.cjs",
+    "function": "check",
+    "calls": 4194
+   },
+   "LT05784": {
+    "file": "dry213.cjs",
+    "function": "readPCM",
+    "calls": 37
+   },
+   "LT05785": {
+    "file": "dry213.cjs",
+    "function": "tag",
+    "calls": 145
+   },
+   "LT05786": {
+    "file": "dry213.cjs",
+    "function": "u16",
+    "calls": 144
+   },
+   "LT05787": {
+    "file": "dry213.cjs",
+    "function": "magnitudes",
+    "calls": 3701
+   },
+   "LT05788": {
+    "file": "dry213.cjs",
+    "function": "p75",
+    "calls": 26
+   },
+   "LT05789": {
+    "file": "dry213.cjs",
+    "function": "measure",
+    "calls": 31
+   },
+   "LT05790": {
+    "file": "dry213.cjs",
+    "function": "sum",
+    "calls": 50625
+   },
+   "LT05791": {
+    "file": "dry213.cjs",
+    "function": "delta",
+    "calls": 31
+   },
+   "LT05792": {
+    "file": "dry213.cjs",
+    "function": "compare",
+    "calls": 18
+   },
+   "LT05828": {
+    "file": "test_dry213.cjs",
+    "function": "test",
+    "calls": 49
+   },
+   "LT05829": {
+    "file": "test_dry213.cjs",
+    "function": "close",
+    "calls": 24
+   },
+   "LT05830": {
+    "file": "test_dry213.cjs",
+    "function": "wav",
+    "calls": 15
+   },
+   "LT05831": {
+    "file": "test_dry213.cjs",
+    "function": "hold",
+    "calls": 3
+   }
+  }
+ }
+}

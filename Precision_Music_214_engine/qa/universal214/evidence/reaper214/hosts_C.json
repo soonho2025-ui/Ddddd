@@ -1,0 +1,24 @@
+{
+ "reaper_root": "/home/user/work/reaper/reaper_linux_x86_64/REAPER",
+ "tree_sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6",
+ "image_sha256": "5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482",
+ "version": "7.86/linux-x86_64",
+ "steps": {
+  "hosts193": {
+   "ok": false,
+   "seconds": 2.8,
+   "error": "RuntimeError(\"ValueError('baseline geometry'); rendered take seen by the check: [{'shape': [147648, 2], 'expected': [147692, 2], 'finite': True, 'peak': 0.41573143005371094}]\")",
+   "trace": "bs(dry-ref).max()),baseline_metrics=assess_retime(x),\n                                                             ~~~~~~~~~~~~~^^^\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 74, in wrapped\n    return orig(x, *a, **k)\n  File \"/home/user/work/r5/reaper_pkg/skills/precision-production/scripts/native192.py\", line 295, in assess_retime\n    require(x.shape==(X_FRAMES,2) and np.isfinite(x).all() and .05<abs(x).max()<1,'baseline geometry')\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_pkg/skills/precision-production/scripts/policy190.py\", line 16, in require\n    if not condition: raise ValueError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: baseline geometry\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 215, in <module>\n    v = globals()[s + \"_step\"]()\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 59, in hosts193_step\n    raise RuntimeError(\"%r; rendered take seen by the check: %s\" % (e, seen))\nRuntimeError: ValueError('baseline geometry'); rendered take seen by the check: [{'shape': [147648, 2], 'expected': [147692, 2], 'finite': True, 'peak': 0.41573143005371094}]\n"
+  },
+  "daw212": {
+   "ok": false,
+   "seconds": 241.1,
+   "error": "ValueError('input missing')",
+   "trace": "Traceback (most recent call last):\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 215, in <module>\n    try:\n    \n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 202, in daw212_step\n    ins = daw212.inspect(str(kit), rep[\"plan_sha256\"])\n  File \"/home/user/work/r5/reaper_pkg/qa/finish212/daw212.py\", line 320, in inspect\n    trace_data=_read(path,'trace.tsv',65536)\n  File \"/home/user/work/r5/reaper_pkg/qa/finish212/daw212.py\", line 128, in _read\n    path = strict_path(folder,name)\n  File \"/home/user/work/r5/reaper_pkg/skills/precision-production/scripts/integrity_v100.py\", line 23, in strict_path\n    if not q.is_file():raise ValueError('input missing')\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: input missing\n"
+  }
+ },
+ "first_run_answers": [
+  "2026-12-15T17:10:48Z answered No to 'Portable installation' window 2097155"
+ ],
+ "first_run_answers_note": "386 repeated clicks on \"Error opening devices\" (missed its Close button; harmless) removed from this list"
+}

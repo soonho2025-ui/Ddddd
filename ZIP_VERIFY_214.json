@@ -1,0 +1,17 @@
+{
+ "zip": "Precision_Music_214_final.zip",
+ "original_entries": 1560,
+ "original_ok": 1560,
+ "original_missing": [],
+ "original_changed": [],
+ "engine_entries": 248,
+ "engine_ok": 248,
+ "engine_changed": [],
+ "other_entries": [],
+ "crc_check": "OK",
+ "entries_total": 1809,
+ "original_dates_and_attributes_kept": true,
+ "zip_sha256": "abf9a0be7709df3625fcd9d409e0879988e622b731785984eec10b7facded4dc",
+ "zip_bytes": 53427945,
+ "verdict": "PASS"
+}

@@ -1,0 +1,84 @@
+{
+ "reaper_root": "/home/user/work/reaper/reaper_linux_x86_64/REAPER",
+ "tree_sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6",
+ "image_sha256": "5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482",
+ "version": "7.86/linux-x86_64",
+ "steps": {
+  "host190": {
+   "ok": false,
+   "seconds": 619.2,
+   "error": "FileNotFoundError(2, 'No such file or directory')",
+   "trace": "Traceback (most recent call last):\n  File \"/home/user/work/r5/dev214b/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 258, in <module>\n    v = globals()[s + \"_step\"]()\n  File \"/home/user/work/r5/dev214b/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 207, in host190_step\n    rep = host190.inspect(str(kit), r[\"contract_sha256\"])\n  File \"/home/user/work/r5/reaper_full/pkg2/skills/precision-production/scripts/host190.py\", line 156, in inspect\n    lines=safe_file(folder,'receipt.txt',8192).decode().splitlines()\n          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_full/pkg2/skills/precision-production/scripts/host190.py\", line 52, in safe_file\n    check(not path.is_symlink() and path.resolve(strict=True).is_relative_to(root), 'unexpected file link')\n                                    ~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/pathlib/_local.py\", line 670, in resolve\n    return self.with_segments(os.path.realpath(self, strict=strict))\n                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen posixpath>\", line 451, in realpath\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/pm214-h190-hz09sr2y/kit/receipt.txt'\n"
+  },
+  "daw191": {
+   "ok": true,
+   "seconds": 10.5,
+   "prepare": "HOLD_EXTERNAL_REAPER",
+   "operator": {
+    "seconds": 8.5,
+    "quit_by_itself": false,
+    "returncode": -15,
+    "outputs": {
+     "readback.txt": true
+    },
+    "diagnostics": null
+   },
+   "verify": {
+    "status": "BOUNDED_AUTOMATION_MATCH",
+    "host_reported": "7.86/linux-x86_64",
+    "pdc_reported": {
+     "PM-c910b226-lead": 0,
+     "PM-c910b226-aux": 0
+    },
+    "saved_sha256": "e316c47feb657019f2c8f5e42676c1692221513ca65269ef1ccb0c7e3b274b94",
+    "dry_sha256": "1cf97268967b58da2c5fc5ac7b7a0a07e228400a92c4e3980607f0aa7be76e64",
+    "wet_sha256": "fb5947ee9694ce7faca3b24ce5927e96a8de4a454936ea854960e99bbf7a1189",
+    "dry_max_abs_error": 5.960235057583807e-08,
+    "wet_vs_automation_max_error": 5.960464477886007e-08,
+    "wet_vs_automation_rms": 3.4118277697187056e-08,
+    "peaks": {
+     "sample_peak_dbfs": -18.774714061040257,
+     "grid_8x_dbfs": -17.25273065229576,
+     "peak_8x_linear": 0.13720295573410882,
+     "interpolation": "513 tap Kaiser beta 9, zero padded",
+     "model_bound": {
+      "model": "Catmull-Rom, zero neighbours, first to last sample only",
+      "assumptions": "IEEE 754 binary64 basic ops, nearest, gradual underflow",
+      "lower": 0.12127291411161417,
+      "upper": 0.12127686571329839,
+      "absolute_error_max": 3.951601684218376e-06,
+      "max_depth": 4
+     },
+     "samples_over_unity": 0
+    },
+    "comparison": {
+     "log_band_distance_db": 1.569449584404941,
+     "excess_error_to_mask_power": 0.008057875736288392,
+     "reference_stereo": {
+      "mid_side_power_residual": 0.0,
+      "side_fraction": 0.0,
+      "mono_power_ratio": 1.0,
+      "correlation": 1.0,
+      "absolute_coherence_lag_samples": 0,
+      "channel_level_difference_db": 0.0
+     },
+     "candidate_stereo": {
+      "mid_side_power_residual": 0.0,
+      "side_fraction": 0.0,
+      "mono_power_ratio": 1.0,
+      "correlation": 1.0,
+      "absolute_coherence_lag_samples": 0,
+      "channel_level_difference_db": 0.0
+     }
+    },
+    "host_attested": false,
+    "approval": false
+   }
+  }
+ },
+ "first_run_answers": [
+  "2026-12-18T09:55:36Z typed 'VST3: PM Focus 212 (Precision Music)' + Return into 'Trusted installed effect on synthetic audio' window 2097155",
+  "2026-12-18T09:55:38Z answered Yes (default button) to 'Local diagnostic only' window 2097155",
+  "2026-12-18T10:05:48Z answered Yes (default button) to 'Local review' window 2097155"
+ ]
+}
