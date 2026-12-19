@@ -10,7 +10,7 @@
   },
   "scripts": 596,
   "errors": [],
-  "seconds": 16.2
+  "seconds": 16.3
  },
  {
   "page": "LT01166_0.html",
@@ -18,11 +18,11 @@
   "level": "none",
   "steps": {
    "ok": 2,
-   "refused": 8,
+   "refused": 7,
    "navigations": 0
   },
-  "scripts": 516,
+  "scripts": 464,
   "errors": [],
-  "seconds": 17.3
+  "seconds": 15.7
  }
 ]

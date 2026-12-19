@@ -18,11 +18,11 @@
   "level": "none",
   "steps": {
    "ok": 2,
-   "refused": 7,
+   "refused": 8,
    "navigations": 0
   },
-  "scripts": 464,
+  "scripts": 516,
   "errors": [],
-  "seconds": 15.9
+  "seconds": 17.3
  }
 ]

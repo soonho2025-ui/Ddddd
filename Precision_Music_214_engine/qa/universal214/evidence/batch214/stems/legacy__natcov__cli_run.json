@@ -4,7 +4,7 @@
   "usage": "node qa/finish212/dry213.cjs X.wav response1.wav '[0,73846,147692]'",
   "doc": "qa/finish212/arrange212_KO.md",
   "rc": 0,
-  "stdout": "{\"scope\":\"DRY_SPECTRAL_COMPARISON_ONLY\",\"approval\":false,\"rate\":48000,\"pairs\":[{\"bars\":[1,2],\"question\":{\"active_frames\":200,\"shares\":[0.6014350097737519,0.3738032443018001,0.009452944546155534],\"flux_mean\":0.06659712925861933,\"flux_p75\":0.05840765494617862,\"limit\":null},\"response\":{\"active_frames\":",
+  "stdout": "{\"scope\":\"DRY_SPECTRAL_COMPARISON_ONLY\",\"approval\":false,\"rate\":48000,\"pairs\":[{\"bars\":[1,2],\"question\":{\"active_frames\":200,\"shares\":[0.6014350106849348,0.3738032433242925,0.009452944519269238],\"flux_mean\":0.06641022654821303,\"flux_p75\":0.05822487906824214,\"limit\":null},\"response\":{\"active_frames\":",
   "stderr": "",
   "adaptation": [
    "24-bit WAVE_FORMAT_PCM copy (the layout the script's reader accepts)",

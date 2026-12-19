@@ -1,0 +1,27 @@
+[
+ {
+  "file": "qa/finish212/dry213.cjs",
+  "usage": "node qa/finish212/dry213.cjs X.wav response1.wav '[0,73846,147692]'",
+  "doc": "qa/finish212/arrange212_KO.md",
+  "rc": 0,
+  "stdout": "{\"scope\":\"DRY_SPECTRAL_COMPARISON_ONLY\",\"approval\":false,\"rate\":48000,\"pairs\":[{\"bars\":[1,2],\"question\":{\"active_frames\":200,\"shares\":[0.4880041583054711,0.4823172344707009,0.02125647695335733],\"flux_mean\":0.02240133285350289,\"flux_p75\":0.014804557687817315,\"limit\":null},\"response\":{\"active_frames\":",
+  "stderr": "",
+  "adaptation": [
+   "resampled 96000 -> 48000 Hz (polyphase)",
+   "24-bit WAVE_FORMAT_PCM copy (the layout the script's reader accepts)",
+   "2 bars of 2.000 s",
+   "the response file is the input itself (no candidate edit), so response_texture_change is zero by construction"
+  ],
+  "bars": 2,
+  "scope": "DRY_SPECTRAL_COMPARISON_ONLY",
+  "pairs": 1
+ },
+ {
+  "file": "qa/finish212/test_dry213.cjs",
+  "doc": "qa/finish212/arrange212_KO.md",
+  "test": true,
+  "rc": 0,
+  "stdout": "partial RIFF\",\"cancellation\",\"zero\",\"floor\",\"percentile\",\"independent reset\",\"DFT 0\",\"DFT 1\",\"DFT 2\",\"DFT 7\",\"DFT 99\",\"DFT 170\",\"DFT 171\",\"DFT 500\",\"DFT 854\",\"DFT 1024\",\"p75 impulse\",\"mean impulse\",\"flat impulse\",\"missing measurement\",\"later protected bar\",\"CLI\"],\"max_error\":1.2292389328649733e-12}\n",
+  "stderr": ""
+ }
+]

@@ -50,13 +50,19 @@
   {
    "no": 3,
    "name": "실행 경로 연결률",
-   "numerator": 4220,
+   "numerator": 6058,
    "denominator": 6322,
-   "percent": 66.75,
-   "definition": "15개 입력 중 하나 이상에서 실제로 호출돼 끝난 기술(EXECUTED/ANALYSIS_ONLY) + 기계 수준에서 실행이 계수된 기술(gcov/V8 호출 수 > 0, REAPER 안에서 진입하고 세션이 검사를 통과한 Lua)",
+   "percent": 95.82,
+   "definition": "15개 입력 중 하나 이상에서 실제로 호출돼 끝난 기술(EXECUTED/ANALYSIS_ONLY) + 기계 수준에서 실행이 계수된 기술(gcov/V8 호출 수 > 0, REAPER 안에서 진입하고 세션이 검사를 통과한 Lua, 패키지 문서에 적힌 명령을 이 기계에서 한 번 실행해 끝까지 완료된 명령 안에서 진입·계수된 함수, 패키지 플러그인·호스트·LV2 쌍을 이 엔진의 VST3 호스트·프로브로 gcov 계수하며 실행한 함수, 패키지 자체 단위시험을 이 기계에서 추적 실행했을 때 호출돼 정상 반환된 함수)",
    "detail": {
-    "ran_on_some_input": 4017,
-    "machine_level_only": 203
+    "ran_on_some_input": 5640,
+    "machine_level_only": 418,
+    "documented_commands_machine_level": 5713,
+    "documented_commands_only": 400,
+    "native_vst214_machine_level": 329,
+    "native_vst214_only": 0,
+    "package_tests_machine_level": 4338,
+    "package_tests_only": 390
    }
   },
   {
@@ -134,108 +140,134 @@
   {
    "no": 5,
    "name": "적용 가능 기술 실행률",
-   "numerator": 58462,
-   "denominator": 88474,
-   "percent": 66.08,
+   "numerator": 82824,
+   "denominator": 94401,
+   "percent": 87.74,
    "definition": "입력마다 (전체 − NOT_APPLICABLE) 중 실제로 실행돼 끝난(EXECUTED+ANALYSIS_ONLY) 수의 합. 입력 의존 정도별로 나눠 따로 셉니다",
    "detail": {
     "per_input": {
      "drums_bpm_tone": [
-      3892,
-      5898
+      5514,
+      6294
      ],
      "drums_protect": [
-      3889,
-      5896
+      5514,
+      6294
      ],
      "environmental": [
-      3909,
-      5894
+      5521,
+      6292
      ],
      "hires96": [
-      3928,
-      5905
+      5524,
+      6294
      ],
      "long_20min": [
-      3823,
-      5888
+      5487,
+      6294
      ],
      "mono_pitch": [
-      3930,
-      5899
+      5528,
+      6294
      ],
      "nodrums_bpm": [
-      3884,
-      5897
+      5507,
+      6294
      ],
      "noisy_mp3": [
-      3928,
-      5902
+      5527,
+      6292
      ],
      "percussion": [
-      3887,
-      5897
+      5505,
+      6294
      ],
      "speech_denoise": [
-      3929,
-      5891
+      5542,
+      6294
      ],
      "stems": [
-      3782,
-      5906
+      5527,
+      6292
      ],
      "stereo_music": [
-      3913,
-      5902
+      5512,
+      6293
      ],
      "surround51": [
-      3926,
-      5899
+      5550,
+      6294
      ],
      "surround714": [
-      3928,
-      5906
+      5543,
+      6292
      ],
      "vocal": [
-      3914,
-      5894
+      5523,
+      6294
      ]
     },
     "by_tier": {
-     "input_strong": 24009,
-     "input_transitive": 12122,
-     "input_native": 3690,
-     "input_weak": 2600,
-     "input_independent": 16041
+     "input_strong": 27739,
+     "input_transitive": 13617,
+     "input_native": 4137,
+     "input_weak": 2442,
+     "input_independent": 34889
     },
-    "input_derived": 42421,
-    "with_declared_adaptation": 7737
+    "input_derived": 47935,
+    "with_declared_adaptation": 18055
    }
   },
   {
    "no": 6,
    "name": "정상 결과 검증률",
-   "numerator": 58761,
-   "denominator": 58872,
-   "percent": 99.81,
+   "numerator": 83189,
+   "denominator": 83283,
+   "percent": 99.89,
    "definition": "실행된 레거시 결과 중 비유한 값(NaN/inf)이 없는 결과 + 엔진 처리 단계 감사 검사 통과 수 + 자동 시험 통과 수(결과가 기대값과 맞는지는 시험이 있는 기능만 판정; SKIP은 분모에서 뺌)",
    "detail": {
     "legacy_ran_finite": [
-     58351,
-     58462
+     82730,
+     82824
     ],
     "engine_checks": [
      150,
      150
     ],
     "tests": {
-     "passed": 260,
+     "passed": 309,
      "failed": 0,
      "errors": 0,
-     "skipped": 0,
-     "seconds": 2349.27,
-     "summary_line": "260 passed in 2349.27s (0:39:09)",
-     "skips": [],
+     "skipped": 5,
+     "seconds": 5046.76,
+     "summary_line": "309 passed, 5 skipped in 5046.76s (1:24:06)",
+     "skips": [
+      {
+       "n": 1,
+       "file": "qa/universal214/test_adm214.py",
+       "why": "UNVERIFIED here: EBU ADM Renderer (ear) not installed"
+      },
+      {
+       "n": 1,
+       "file": "qa/universal214/test_server214_netns.py",
+       "why": "needs root and iproute2 for network namespaces"
+      },
+      {
+       "n": 1,
+       "file": "qa/universal214/test_server214_netns.py",
+       "why": "needs root and iproute2 for network namespaces"
+      },
+      {
+       "n": 1,
+       "file": "qa/universal214/test_server214_netns.py",
+       "why": "needs root and iproute2 for network namespaces"
+      },
+      {
+       "n": 1,
+       "file": "qa/universal214/test_server214_netns.py",
+       "why": "needs root and iproute2 for network namespaces"
+      }
+     ],
      "failures": []
     }
    }
@@ -249,7 +281,7 @@
    "definition": "안드로이드 대상 JNI 커널 시험 사례: 에뮬레이터 ART x86_64/x86 10 + 설치한 APK x86_64/x86 10 + ARM qemu-user 5 + 실제 휴대폰 0(기기 없음, UNVERIFIED)",
    "detail": {
     "linux_x86_64_technologies_called": [
-     4220,
+     6058,
      6322
     ],
     "android_emulator_ART_cases": [
@@ -393,9 +425,9 @@
   {
    "no": 10,
    "name": "전체 필수조건 충족률",
-   "numerator": 3670,
+   "numerator": 5378,
    "denominator": 6322,
-   "percent": 58.05,
+   "percent": 85.07,
    "definition": "등록됨 ∧ 입력 15개 모두에서 상태·이유 있음 ∧ 하나 이상의 입력에서 실행 ∧ 어느 입력에서도 FAILED/UNSUPPORTED/BLOCKED/UNVERIFIED 아님"
   }
  ],
@@ -406,28 +438,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2331,
-    "NOT_APPLICABLE": 424,
-    "UNSUPPORTED": 1620,
-    "ANALYSIS_ONLY": 1561,
-    "FAILED": 289,
-    "BLOCKED": 4,
-    "UNVERIFIED": 93
+    "EXECUTED": 3714,
+    "UNSUPPORTED": 512,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1800,
+    "FAILED": 259,
+    "BLOCKED": 9
    },
    "explained": 6322,
-   "ran": 3892,
-   "not_applicable": 424,
-   "applicable": 5898,
+   "ran": 5514,
+   "not_applicable": 28,
+   "applicable": 6294,
    "ran_by_tier": {
-    "input_strong": 1588,
-    "input_transitive": 807,
-    "input_native": 246,
-    "input_weak": 169,
-    "input_independent": 1082
+    "input_strong": 1834,
+    "input_transitive": 904,
+    "input_native": 275,
+    "input_weak": 159,
+    "input_independent": 2342
    },
-   "ran_input_derived": 2810,
-   "ran_with_declared_adaptation": 560,
-   "ran_finite": 3886,
+   "ran_input_derived": 3172,
+   "ran_with_declared_adaptation": 1066,
+   "ran_finite": 5508,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -444,28 +475,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2328,
-    "NOT_APPLICABLE": 426,
-    "UNSUPPORTED": 1620,
-    "ANALYSIS_ONLY": 1561,
-    "FAILED": 290,
-    "BLOCKED": 4,
-    "UNVERIFIED": 93
+    "EXECUTED": 3714,
+    "UNSUPPORTED": 512,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1800,
+    "FAILED": 259,
+    "BLOCKED": 9
    },
    "explained": 6322,
-   "ran": 3889,
-   "not_applicable": 426,
-   "applicable": 5896,
+   "ran": 5514,
+   "not_applicable": 28,
+   "applicable": 6294,
    "ran_by_tier": {
-    "input_strong": 1588,
-    "input_transitive": 806,
-    "input_native": 246,
-    "input_weak": 169,
-    "input_independent": 1080
+    "input_strong": 1834,
+    "input_transitive": 904,
+    "input_native": 275,
+    "input_weak": 159,
+    "input_independent": 2342
    },
-   "ran_input_derived": 2809,
-   "ran_with_declared_adaptation": 560,
-   "ran_finite": 3883,
+   "ran_input_derived": 3172,
+   "ran_with_declared_adaptation": 1066,
+   "ran_finite": 5508,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -482,28 +512,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2335,
-    "NOT_APPLICABLE": 428,
-    "UNSUPPORTED": 1619,
-    "ANALYSIS_ONLY": 1574,
-    "FAILED": 270,
-    "BLOCKED": 3,
-    "UNVERIFIED": 93
+    "EXECUTED": 3729,
+    "UNSUPPORTED": 514,
+    "NOT_APPLICABLE": 30,
+    "ANALYSIS_ONLY": 1792,
+    "FAILED": 248,
+    "BLOCKED": 9
    },
    "explained": 6322,
-   "ran": 3909,
-   "not_applicable": 428,
-   "applicable": 5894,
+   "ran": 5521,
+   "not_applicable": 30,
+   "applicable": 6292,
    "ran_by_tier": {
-    "input_strong": 1615,
-    "input_transitive": 802,
-    "input_native": 246,
-    "input_weak": 170,
-    "input_independent": 1076
+    "input_strong": 1844,
+    "input_transitive": 905,
+    "input_native": 275,
+    "input_weak": 164,
+    "input_independent": 2333
    },
-   "ran_input_derived": 2833,
-   "ran_with_declared_adaptation": 545,
-   "ran_finite": 3903,
+   "ran_input_derived": 3188,
+   "ran_with_declared_adaptation": 1033,
+   "ran_finite": 5515,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -520,28 +549,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2337,
-    "NOT_APPLICABLE": 417,
-    "UNSUPPORTED": 1615,
-    "ANALYSIS_ONLY": 1591,
-    "FAILED": 266,
-    "BLOCKED": 3,
-    "UNVERIFIED": 93
+    "EXECUTED": 3728,
+    "UNSUPPORTED": 514,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1796,
+    "FAILED": 248,
+    "BLOCKED": 8
    },
    "explained": 6322,
-   "ran": 3928,
-   "not_applicable": 417,
-   "applicable": 5905,
+   "ran": 5524,
+   "not_applicable": 28,
+   "applicable": 6294,
    "ran_by_tier": {
-    "input_strong": 1634,
-    "input_transitive": 828,
-    "input_native": 246,
-    "input_weak": 167,
-    "input_independent": 1053
+    "input_strong": 1845,
+    "input_transitive": 924,
+    "input_native": 275,
+    "input_weak": 163,
+    "input_independent": 2317
    },
-   "ran_input_derived": 2875,
-   "ran_with_declared_adaptation": 574,
-   "ran_finite": 3922,
+   "ran_input_derived": 3207,
+   "ran_with_declared_adaptation": 1042,
+   "ran_finite": 5519,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -558,28 +586,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2324,
-    "NOT_APPLICABLE": 434,
-    "UNSUPPORTED": 1634,
-    "ANALYSIS_ONLY": 1499,
-    "FAILED": 336,
-    "BLOCKED": 2,
-    "UNVERIFIED": 93
+    "EXECUTED": 3693,
+    "UNSUPPORTED": 528,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1794,
+    "FAILED": 267,
+    "BLOCKED": 12
    },
    "explained": 6322,
-   "ran": 3823,
-   "not_applicable": 434,
-   "applicable": 5888,
+   "ran": 5487,
+   "not_applicable": 28,
+   "applicable": 6294,
    "ran_by_tier": {
-    "input_strong": 1496,
-    "input_transitive": 801,
-    "input_native": 246,
-    "input_weak": 165,
-    "input_independent": 1115
+    "input_strong": 1796,
+    "input_transitive": 902,
+    "input_native": 275,
+    "input_weak": 154,
+    "input_independent": 2360
    },
-   "ran_input_derived": 2708,
-   "ran_with_declared_adaptation": 517,
-   "ran_finite": 3817,
+   "ran_input_derived": 3127,
+   "ran_with_declared_adaptation": 1086,
+   "ran_finite": 5482,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -596,28 +623,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2330,
-    "NOT_APPLICABLE": 423,
-    "UNSUPPORTED": 1614,
-    "ANALYSIS_ONLY": 1600,
-    "FAILED": 260,
-    "BLOCKED": 2,
-    "UNVERIFIED": 93
+    "EXECUTED": 3735,
+    "UNSUPPORTED": 508,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1793,
+    "FAILED": 247,
+    "BLOCKED": 11
    },
    "explained": 6322,
-   "ran": 3930,
-   "not_applicable": 423,
-   "applicable": 5899,
+   "ran": 5528,
+   "not_applicable": 28,
+   "applicable": 6294,
    "ran_by_tier": {
-    "input_strong": 1624,
-    "input_transitive": 817,
-    "input_native": 246,
-    "input_weak": 187,
-    "input_independent": 1056
+    "input_strong": 1843,
+    "input_transitive": 910,
+    "input_native": 275,
+    "input_weak": 169,
+    "input_independent": 2331
    },
-   "ran_input_derived": 2874,
-   "ran_with_declared_adaptation": 563,
-   "ran_finite": 3919,
+   "ran_input_derived": 3197,
+   "ran_with_declared_adaptation": 1033,
+   "ran_finite": 5518,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -634,28 +660,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2327,
-    "NOT_APPLICABLE": 425,
-    "UNSUPPORTED": 1623,
-    "ANALYSIS_ONLY": 1557,
-    "FAILED": 294,
-    "BLOCKED": 3,
-    "UNVERIFIED": 93
+    "EXECUTED": 3708,
+    "UNSUPPORTED": 514,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1799,
+    "FAILED": 262,
+    "BLOCKED": 11
    },
    "explained": 6322,
-   "ran": 3884,
-   "not_applicable": 425,
-   "applicable": 5897,
+   "ran": 5507,
+   "not_applicable": 28,
+   "applicable": 6294,
    "ran_by_tier": {
-    "input_strong": 1582,
-    "input_transitive": 804,
-    "input_native": 246,
-    "input_weak": 169,
-    "input_independent": 1083
+    "input_strong": 1831,
+    "input_transitive": 897,
+    "input_native": 275,
+    "input_weak": 159,
+    "input_independent": 2345
    },
-   "ran_input_derived": 2801,
-   "ran_with_declared_adaptation": 559,
-   "ran_finite": 3878,
+   "ran_input_derived": 3162,
+   "ran_with_declared_adaptation": 1070,
+   "ran_finite": 5501,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -672,28 +697,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2324,
-    "NOT_APPLICABLE": 420,
-    "UNSUPPORTED": 1610,
-    "ANALYSIS_ONLY": 1604,
-    "FAILED": 265,
-    "BLOCKED": 6,
-    "UNVERIFIED": 93
+    "EXECUTED": 3721,
+    "UNSUPPORTED": 508,
+    "NOT_APPLICABLE": 30,
+    "ANALYSIS_ONLY": 1806,
+    "FAILED": 248,
+    "BLOCKED": 9
    },
    "explained": 6322,
-   "ran": 3928,
-   "not_applicable": 420,
-   "applicable": 5902,
+   "ran": 5527,
+   "not_applicable": 30,
+   "applicable": 6292,
    "ran_by_tier": {
-    "input_strong": 1646,
-    "input_transitive": 810,
-    "input_native": 246,
-    "input_weak": 172,
-    "input_independent": 1054
+    "input_strong": 1858,
+    "input_transitive": 902,
+    "input_native": 275,
+    "input_weak": 162,
+    "input_independent": 2330
    },
-   "ran_input_derived": 2874,
-   "ran_with_declared_adaptation": 573,
-   "ran_finite": 3922,
+   "ran_input_derived": 3197,
+   "ran_with_declared_adaptation": 1041,
+   "ran_finite": 5521,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -710,28 +734,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2332,
-    "NOT_APPLICABLE": 425,
-    "UNSUPPORTED": 1626,
-    "ANALYSIS_ONLY": 1555,
-    "FAILED": 289,
-    "BLOCKED": 2,
-    "UNVERIFIED": 93
+    "EXECUTED": 3710,
+    "UNSUPPORTED": 520,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1795,
+    "FAILED": 261,
+    "BLOCKED": 8
    },
    "explained": 6322,
-   "ran": 3887,
-   "not_applicable": 425,
-   "applicable": 5897,
+   "ran": 5505,
+   "not_applicable": 28,
+   "applicable": 6294,
    "ran_by_tier": {
-    "input_strong": 1585,
-    "input_transitive": 804,
-    "input_native": 246,
-    "input_weak": 168,
-    "input_independent": 1084
+    "input_strong": 1828,
+    "input_transitive": 897,
+    "input_native": 275,
+    "input_weak": 160,
+    "input_independent": 2345
    },
-   "ran_input_derived": 2803,
-   "ran_with_declared_adaptation": 555,
-   "ran_finite": 3876,
+   "ran_input_derived": 3160,
+   "ran_with_declared_adaptation": 1059,
+   "ran_finite": 5495,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -748,28 +771,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2304,
-    "NOT_APPLICABLE": 431,
-    "UNSUPPORTED": 1619,
-    "ANALYSIS_ONLY": 1625,
-    "FAILED": 247,
-    "BLOCKED": 3,
-    "UNVERIFIED": 93
+    "EXECUTED": 3709,
+    "UNSUPPORTED": 510,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1833,
+    "FAILED": 229,
+    "BLOCKED": 13
    },
    "explained": 6322,
-   "ran": 3929,
-   "not_applicable": 431,
-   "applicable": 5891,
+   "ran": 5542,
+   "not_applicable": 28,
+   "applicable": 6294,
    "ran_by_tier": {
-    "input_strong": 1636,
-    "input_transitive": 822,
-    "input_native": 246,
-    "input_weak": 177,
-    "input_independent": 1048
+    "input_strong": 1851,
+    "input_transitive": 930,
+    "input_native": 275,
+    "input_weak": 170,
+    "input_independent": 2316
    },
-   "ran_input_derived": 2881,
-   "ran_with_declared_adaptation": 586,
-   "ran_finite": 3917,
+   "ran_input_derived": 3226,
+   "ran_with_declared_adaptation": 1056,
+   "ran_finite": 5532,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -786,28 +808,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2322,
-    "NOT_APPLICABLE": 416,
-    "UNSUPPORTED": 1643,
-    "ANALYSIS_ONLY": 1460,
-    "FAILED": 386,
-    "BLOCKED": 2,
-    "UNVERIFIED": 93
+    "EXECUTED": 3669,
+    "UNSUPPORTED": 460,
+    "NOT_APPLICABLE": 30,
+    "ANALYSIS_ONLY": 1858,
+    "FAILED": 297,
+    "BLOCKED": 8
    },
    "explained": 6322,
-   "ran": 3782,
-   "not_applicable": 416,
-   "applicable": 5906,
+   "ran": 5527,
+   "not_applicable": 30,
+   "applicable": 6292,
    "ran_by_tier": {
-    "input_strong": 1458,
-    "input_transitive": 797,
-    "input_native": 246,
-    "input_weak": 178,
-    "input_independent": 1103
+    "input_strong": 1904,
+    "input_transitive": 908,
+    "input_native": 279,
+    "input_weak": 167,
+    "input_independent": 2269
    },
-   "ran_input_derived": 2679,
-   "ran_with_declared_adaptation": 317,
-   "ran_finite": 3776,
+   "ran_input_derived": 3258,
+   "ran_with_declared_adaptation": 3670,
+   "ran_finite": 5521,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -826,28 +847,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2324,
-    "NOT_APPLICABLE": 420,
-    "UNSUPPORTED": 1619,
-    "ANALYSIS_ONLY": 1589,
-    "FAILED": 272,
-    "BLOCKED": 5,
-    "UNVERIFIED": 93
+    "EXECUTED": 3721,
+    "UNSUPPORTED": 510,
+    "NOT_APPLICABLE": 29,
+    "ANALYSIS_ONLY": 1791,
+    "FAILED": 259,
+    "BLOCKED": 12
    },
    "explained": 6322,
-   "ran": 3913,
-   "not_applicable": 420,
-   "applicable": 5902,
+   "ran": 5512,
+   "not_applicable": 29,
+   "applicable": 6293,
    "ran_by_tier": {
-    "input_strong": 1634,
-    "input_transitive": 810,
-    "input_native": 246,
-    "input_weak": 169,
-    "input_independent": 1054
+    "input_strong": 1851,
+    "input_transitive": 902,
+    "input_native": 275,
+    "input_weak": 159,
+    "input_independent": 2325
    },
-   "ran_input_derived": 2859,
-   "ran_with_declared_adaptation": 228,
-   "ran_finite": 3907,
+   "ran_input_derived": 3187,
+   "ran_with_declared_adaptation": 748,
+   "ran_finite": 5508,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -864,28 +884,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2322,
-    "NOT_APPLICABLE": 423,
-    "UNSUPPORTED": 1604,
-    "ANALYSIS_ONLY": 1604,
-    "FAILED": 274,
-    "BLOCKED": 2,
-    "UNVERIFIED": 93
+    "EXECUTED": 3725,
+    "UNSUPPORTED": 489,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1825,
+    "FAILED": 247,
+    "BLOCKED": 8
    },
    "explained": 6322,
-   "ran": 3926,
-   "not_applicable": 423,
-   "applicable": 5899,
+   "ran": 5550,
+   "not_applicable": 28,
+   "applicable": 6294,
    "ran_by_tier": {
-    "input_strong": 1648,
-    "input_transitive": 804,
-    "input_native": 246,
-    "input_weak": 178,
-    "input_independent": 1050
+    "input_strong": 1883,
+    "input_transitive": 914,
+    "input_native": 279,
+    "input_weak": 165,
+    "input_independent": 2309
    },
-   "ran_input_derived": 2876,
-   "ran_with_declared_adaptation": 518,
-   "ran_finite": 3919,
+   "ran_input_derived": 3241,
+   "ran_with_declared_adaptation": 1019,
+   "ran_finite": 5546,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -902,28 +921,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2320,
-    "NOT_APPLICABLE": 416,
-    "UNSUPPORTED": 1604,
-    "ANALYSIS_ONLY": 1608,
-    "FAILED": 279,
-    "BLOCKED": 2,
-    "UNVERIFIED": 93
+    "EXECUTED": 3710,
+    "UNSUPPORTED": 492,
+    "NOT_APPLICABLE": 30,
+    "ANALYSIS_ONLY": 1833,
+    "FAILED": 248,
+    "BLOCKED": 9
    },
    "explained": 6322,
-   "ran": 3928,
-   "not_applicable": 416,
-   "applicable": 5906,
+   "ran": 5543,
+   "not_applicable": 30,
+   "applicable": 6292,
    "ran_by_tier": {
-    "input_strong": 1650,
-    "input_transitive": 805,
-    "input_native": 246,
-    "input_weak": 178,
-    "input_independent": 1049
+    "input_strong": 1888,
+    "input_transitive": 917,
+    "input_native": 279,
+    "input_weak": 165,
+    "input_independent": 2294
    },
-   "ran_input_derived": 2879,
-   "ran_with_declared_adaptation": 523,
-   "ran_finite": 3920,
+   "ran_input_derived": 3249,
+   "ran_with_declared_adaptation": 1029,
+   "ran_finite": 5539,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [
@@ -940,28 +958,27 @@
    "records": 6322,
    "technologies": 6322,
    "status_counts": {
-    "EXECUTED": 2321,
-    "NOT_APPLICABLE": 428,
-    "UNSUPPORTED": 1616,
-    "ANALYSIS_ONLY": 1593,
-    "FAILED": 269,
-    "BLOCKED": 2,
-    "UNVERIFIED": 93
+    "EXECUTED": 3732,
+    "UNSUPPORTED": 511,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1791,
+    "FAILED": 249,
+    "BLOCKED": 11
    },
    "explained": 6322,
-   "ran": 3914,
-   "not_applicable": 428,
-   "applicable": 5894,
+   "ran": 5523,
+   "not_applicable": 28,
+   "applicable": 6294,
    "ran_by_tier": {
-    "input_strong": 1625,
-    "input_transitive": 805,
-    "input_native": 246,
-    "input_weak": 184,
-    "input_independent": 1054
+    "input_strong": 1849,
+    "input_transitive": 901,
+    "input_native": 275,
+    "input_weak": 167,
+    "input_independent": 2331
    },
-   "ran_input_derived": 2860,
-   "ran_with_declared_adaptation": 559,
-   "ran_finite": 3906,
+   "ran_input_derived": 3192,
+   "ran_with_declared_adaptation": 1037,
+   "ran_finite": 5517,
    "engine_checks_true": 10,
    "engine_checks": 10,
    "originals_unchanged": [

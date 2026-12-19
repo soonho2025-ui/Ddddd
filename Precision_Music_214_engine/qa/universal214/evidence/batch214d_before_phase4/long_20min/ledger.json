@@ -1,0 +1,2542 @@
+{
+ "run_id": "bd5b262bff7038ae",
+ "engine_version": "214.0.0",
+ "mode": "long_streaming",
+ "inputs": [
+  {
+   "path": "/home/user/work/corpus214/long_20min.wav",
+   "bytes": 105840044,
+   "sha256": "6e90b0853d8129a1cbc4ad83de55f0cc9704d1e5d00518153292be8695971309",
+   "container": "wav",
+   "codec": "pcm_s16",
+   "sr": 44100,
+   "channels": 1,
+   "bits": 16,
+   "frames": 52920000,
+   "lossless": true,
+   "reader": "native",
+   "channel_mask": null,
+   "duration_s": 1200.0,
+   "status": "OK"
+  }
+ ],
+ "backups": [
+  {
+   "original": "/home/user/work/corpus214/long_20min.wav",
+   "vault_copy": "/home/user/work/r5/batch214d/long_20min/run_bd5b262bff7038ae/vault/6e90b0853d8129a1_long_20min.wav",
+   "sha256": "6e90b0853d8129a1cbc4ad83de55f0cc9704d1e5d00518153292be8695971309",
+   "verified": true
+  }
+ ],
+ "goal": {
+  "target_lufs": -16.0,
+  "ceiling_dbtp": -1.0
+ },
+ "protected_regions_s": [],
+ "stages": [
+  {
+   "stage": "integrity_and_codec",
+   "input_contract": "file paths",
+   "output_contract": {
+    "probe": [
+     {
+      "codec": "pcm_s16",
+      "container": "wav",
+      "sr": 44100,
+      "channels": 1,
+      "bits": 16,
+      "lossless": true,
+      "reader": "native",
+      "status": "OK"
+     }
+    ],
+    "vault_verified": [
+     true
+    ]
+   },
+   "t_s": 0.321
+  },
+  {
+   "stage": "long_mode",
+   "input_contract": "input durations",
+   "output_contract": {
+    "durations_s": [
+     1200.0
+    ],
+    "threshold_s": 600.0
+   },
+   "t_s": 0.321
+  },
+  {
+   "stage": "long_pipeline",
+   "input_contract": "input file(s)",
+   "output_contract": {
+    "seconds": 11460.882,
+    "resumes": 0,
+    "recommended": "C_long_chain_canonical"
+   },
+   "t_s": 11461.316
+  },
+  {
+   "stage": "legacy_execution_long",
+   "input_contract": "analysis segments",
+   "output_contract": {
+    "status_counts": {
+     "EXECUTED": 2374,
+     "ANALYSIS_ONLY": 1794,
+     "IDENTITY_APPLIED": 0,
+     "NOT_APPLICABLE": 326,
+     "CONFLICT_RESOLVED": 0,
+     "BLOCKED": 12,
+     "UNSUPPORTED": 1459,
+     "FAILED": 267,
+     "UNVERIFIED": 90
+    },
+    "segments": [
+     0,
+     20,
+     39
+    ]
+   },
+   "t_s": 11461.376
+  },
+  {
+   "stage": "verification",
+   "input_contract": "outputs",
+   "output_contract": {
+    "originals_unchanged": [
+     true
+    ]
+   },
+   "t_s": 11461.598
+  },
+  {
+   "stage": "ledger",
+   "t_s": 11461.606
+  }
+ ],
+ "records": [
+  {
+   "technology_id": "U213.TIME.ONSET",
+   "status": "EXECUTED",
+   "mode": "streaming_whole_file",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "frames": {
+     "min": 5168.0,
+     "median": 5168.0,
+     "max": 5168.0,
+     "segments": 40
+    },
+    "rate": {
+     "min": 172.265625,
+     "median": 172.265625,
+     "max": 172.265625,
+     "segments": 40
+    },
+    "max": {
+     "min": 870.5762421603044,
+     "median": 870.5762421603044,
+     "max": 870.5762421603044,
+     "segments": 40
+    }
+   },
+   "kind": "analysis",
+   "result": {
+    "note": "spectral-flux onset envelope of the whole file (used by TEMPO)"
+   },
+   "equivalence": "same definition as the whole-file computation (stream state carried exactly)"
+  },
+  {
+   "technology_id": "U213.TIME.ONSETS",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.TIME.TEMPO",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "no periodic onsets: beat grid would be invented",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.TIME.BEATS",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "no periodic onsets: beat grid would be invented",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.TIME.DOWNBEAT_METER",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "no periodic onsets: beat grid would be invented",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.TIME.SWING",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "no periodic onsets: beat grid would be invented",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.TIME.RUBATO",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "no periodic onsets: beat grid would be invented",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.TIME.WARP_EXACT",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "no periodic onsets: beat grid would be invented",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.TIME.GRID_SAMPLE",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "no periodic onsets: beat grid would be invented",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.TIME.MIDI_TEMPO_MAP",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "no periodic onsets: beat grid would be invented",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.TIME.FRACDELAY",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "integer_shift_err": {
+     "min": 1.1102230246251565e-16,
+     "median": 1.1102230246251565e-16,
+     "max": 1.1102230246251565e-16,
+     "segments": 40
+    },
+    "roundtrip_err_full": {
+     "min": 0.008361002324680109,
+     "median": 0.008361002324680109,
+     "max": 0.008361002324680109,
+     "segments": 40
+    },
+    "interior_roundtrip_rel": {
+     "min": 0.00011082811466485761,
+     "median": 0.00011082811466485761,
+     "max": 0.00011082811466485761,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.TIME.GCC_PHAT_STEMS",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "single signal",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPEC.STFT_MULTIRES",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPEC.STFT_PR",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "pr_error": {
+     "min": 2.220446049250313e-16,
+     "median": 2.220446049250313e-16,
+     "max": 2.220446049250313e-16,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPEC.DWT",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPEC.CQT",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "bins": {
+     "min": 84.0,
+     "median": 84.0,
+     "max": 84.0,
+     "segments": 40
+    },
+    "peak_hz": {
+     "min": 219.99999999999955,
+     "median": 219.99999999999955,
+     "max": 219.99999999999955,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPEC.BANDS",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPEC.FEATURES",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "centroid_hz": {
+     "min": 220.00022990276702,
+     "median": 220.00022990276702,
+     "max": 220.00022990276702,
+     "segments": 40
+    },
+    "bandwidth_hz": {
+     "min": 12.535821999373397,
+     "median": 12.535821999373397,
+     "max": 12.535821999373397,
+     "segments": 40
+    },
+    "flatness": {
+     "min": 1.2292499212999013e-08,
+     "median": 1.2292499212999013e-08,
+     "max": 1.2292499212999013e-08,
+     "segments": 40
+    },
+    "rolloff_hz": {
+     "min": 236.865234375,
+     "median": 236.865234375,
+     "max": 236.865234375,
+     "segments": 40
+    },
+    "flux": {
+     "min": 16.462976646833425,
+     "median": 16.462976646833425,
+     "max": 16.462976646833425,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPEC.MASKING",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "bands": {
+     "min": 26.0,
+     "median": 26.0,
+     "max": 26.0,
+     "segments": 40
+    },
+    "max_thr_db": {
+     "min": 21.085850561702586,
+     "median": 21.085850561702586,
+     "max": 21.085850561702586,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPEC.MASKING_STEMS",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "single stem: inter-stem relations undefined",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPEC.MASKING_TV",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "frames": {
+     "min": 862.0,
+     "median": 862.0,
+     "max": 862.0,
+     "segments": 40
+    },
+    "bands": {
+     "min": 26.0,
+     "median": 26.0,
+     "max": 26.0,
+     "segments": 40
+    },
+    "tonality_median": {
+     "min": 1.0,
+     "median": 1.0,
+     "max": 1.0,
+     "segments": 40
+    },
+    "median_thr_db_spl": {
+     "min": 11.787691951693738,
+     "median": 11.787691951693738,
+     "max": 11.787691951693738,
+     "segments": 40
+    },
+    "assumed_spl_of_full_scale_sine_db": {
+     "min": 96.0,
+     "median": 96.0,
+     "max": 96.0,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPEC.MASKING_STEMS_TV",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "single stem: inter-stem relations undefined",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPEC.BIQUAD",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "gain_at_fc_db": {
+     "min": 2.999999999999998,
+     "median": 2.999999999999998,
+     "max": 2.999999999999998,
+     "segments": 40
+    },
+    "group_delay_1k": {
+     "min": 4.889027825682563,
+     "median": 4.889027825682563,
+     "max": 4.889027825682563,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPEC.HPSS",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "harmonic_share": {
+     "min": 0.8562488908901338,
+     "median": 0.8562488908901338,
+     "max": 0.8562488908901338,
+     "segments": 40
+    },
+    "sum_error": {
+     "min": 5.551115123125783e-17,
+     "median": 5.551115123125783e-17,
+     "max": 5.551115123125783e-17,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.PITCH.F0",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "voiced_fraction": {
+     "min": 0.9666537417603722,
+     "median": 0.9666537417603722,
+     "max": 0.9666537417603722,
+     "segments": 40
+    },
+    "median_f0": {
+     "min": 220.0090542562453,
+     "median": 220.0090542562453,
+     "max": 220.0090542562453,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.PITCH.VIBRATO",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.PITCH.POLY",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.PITCH.POLY_NOTES",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "count": {
+     "min": 1.0,
+     "median": 1.0,
+     "max": 1.0,
+     "segments": 40
+    },
+    "hop_s": {
+     "min": 0.011609977324263039,
+     "median": 0.011609977324263039,
+     "max": 0.011609977324263039,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.PITCH.CHORDS_EXT",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "segment_s": {
+     "min": 0.5,
+     "median": 0.5,
+     "max": 0.5,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.PITCH.NOTES",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.PITCH.CHROMA",
+   "status": "EXECUTED",
+   "mode": "streaming_whole_file",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis",
+   "result": {
+    "note": "chroma summed over the whole file (used by KEY)"
+   },
+   "equivalence": "same definition as the whole-file computation (stream state carried exactly)"
+  },
+  {
+   "technology_id": "U213.PITCH.CHORDS",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.PITCH.KEY",
+   "status": "EXECUTED",
+   "mode": "streaming_whole_file",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "r": {
+     "min": 0.6862037248425843,
+     "median": 0.6862037248425843,
+     "max": 0.6862037248425843,
+     "segments": 40
+    },
+    "margin": {
+     "min": 0.02592760606887934,
+     "median": 0.02592760606887934,
+     "max": 0.02592760606887934,
+     "segments": 40
+    }
+   },
+   "kind": "analysis",
+   "result": {
+    "key": "A major",
+    "r": 0.6860586797739919,
+    "runner_up": "A minor",
+    "margin": 0.019192360081608517
+   },
+   "equivalence": "same definition as the whole-file computation (stream state carried exactly)"
+  },
+  {
+   "technology_id": "U213.PITCH.PHRASES",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.PITCH.FORMANTS",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "frames": {
+     "min": 1.0,
+     "median": 1.0,
+     "max": 1.0,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.PITCH.ROUGHNESS",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "roughness": {
+     "min": 8.474072494182387e-21,
+     "median": 8.474072494182387e-21,
+     "max": 8.474072494182387e-21,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.PITCH.HARMONIC_RATIO",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "ratio": {
+     "min": 0.8779021932890033,
+     "median": 0.8779021932890033,
+     "max": 0.8779021932890033,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.LOUD.SAMPLE_PEAK_RMS",
+   "status": "EXECUTED",
+   "mode": "streaming_whole_file",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "peak_dbfs": {
+     "min": -6.181657460294976,
+     "median": -6.181657460294976,
+     "max": -6.181657460294976,
+     "segments": 40
+    },
+    "rms_dbfs": {
+     "min": -22.326001686361717,
+     "median": -22.326001686361717,
+     "max": -22.326001686361717,
+     "segments": 40
+    },
+    "crest_db": {
+     "min": 16.144344226066742,
+     "median": 16.144344226066742,
+     "max": 16.144344226066742,
+     "segments": 40
+    }
+   },
+   "kind": "analysis",
+   "result": {
+    "sample_peak_dbfs": -6.181657460294976,
+    "rms_dbfs": -22.326001686361717
+   },
+   "equivalence": "same definition as the whole-file computation (stream state carried exactly)"
+  },
+  {
+   "technology_id": "U213.LOUD.KWEIGHT",
+   "status": "EXECUTED",
+   "mode": "streaming_whole_file",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis",
+   "result": {
+    "applied": "biquad state carried over blocks",
+    "block_grid_exact": true
+   },
+   "equivalence": "same definition as the whole-file computation (stream state carried exactly)"
+  },
+  {
+   "technology_id": "U213.LOUD.INTEGRATED",
+   "status": "EXECUTED",
+   "mode": "streaming_whole_file",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "lufs": {
+     "min": -22.82216643955398,
+     "median": -22.82216643955398,
+     "max": -22.82216643955398,
+     "segments": 40
+    }
+   },
+   "kind": "analysis",
+   "result": {
+    "lufs": -22.820510852631255,
+    "gating": {
+     "blocks": 11997,
+     "abs_gated": 11997,
+     "rel_gate_lufs": -32.82051085263126,
+     "rel_gated": 11997
+    }
+   },
+   "equivalence": "same definition as the whole-file computation (stream state carried exactly)"
+  },
+  {
+   "technology_id": "U213.LOUD.MOMENTARY_SHORT",
+   "status": "EXECUTED",
+   "mode": "streaming_whole_file",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "short_term_max": {
+     "min": -22.72922329064482,
+     "median": -22.72922329064482,
+     "max": -22.72922329064482,
+     "segments": 40
+    }
+   },
+   "kind": "analysis",
+   "result": {
+    "momentary_blocks": 11997,
+    "momentary_max_lufs": -22.643999216375217,
+    "momentary_median_lufs": -22.658197014773993
+   },
+   "equivalence": "same definition as the whole-file computation (stream state carried exactly)"
+  },
+  {
+   "technology_id": "U213.LOUD.LRA",
+   "status": "EXECUTED",
+   "mode": "streaming_whole_file",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "lra": {
+     "min": 0.15465277287514567,
+     "median": 0.15465277287514567,
+     "max": 0.15465277287514567,
+     "segments": 40
+    }
+   },
+   "kind": "analysis",
+   "result": {
+    "lra": 0.15465418024371047
+   },
+   "equivalence": "same definition as the whole-file computation (stream state carried exactly)"
+  },
+  {
+   "technology_id": "U213.LOUD.TRUE_PEAK",
+   "status": "EXECUTED",
+   "mode": "streaming_whole_file",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "dbtp": {
+     "min": -6.181657460294976,
+     "median": -6.181657460294976,
+     "max": -6.181657460294976,
+     "segments": 40
+    }
+   },
+   "kind": "analysis",
+   "result": {
+    "dbtp": -6.181657460294976,
+    "oversampling": 4
+   },
+   "equivalence": "same definition as the whole-file computation (stream state carried exactly)"
+  },
+  {
+   "technology_id": "U213.LOUD.TRUE_PEAK_PRECISE",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "dbtp": {
+     "min": -6.180093703642774,
+     "median": -6.180093703642774,
+     "max": -6.180093703642774,
+     "segments": 40
+    },
+    "bs1770_4x_dbtp": {
+     "min": -6.181657460294976,
+     "median": -6.181657460294976,
+     "max": -6.181657460294976,
+     "segments": 40
+    },
+    "difference_db": {
+     "min": 0.0015637566522022084,
+     "median": 0.0015637566522022084,
+     "max": 0.0015637566522022084,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.LOUD.ENVELOPE",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "env_max": {
+     "min": 0.1845775492017275,
+     "median": 0.1845775492017275,
+     "max": 0.1845775492017275,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.LOUD.CLIPPING",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "runs": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.LOUD.THD",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "f0_hz": {
+     "min": 220.0090542562453,
+     "median": 220.0090542562453,
+     "max": 220.0090542562453,
+     "segments": 40
+    },
+    "thd": {
+     "min": 0.03277870130636638,
+     "median": 0.03277870130636638,
+     "max": 0.03277870130636638,
+     "segments": 40
+    },
+    "thd_db": {
+     "min": -29.688165143834972,
+     "median": -29.688165143834972,
+     "max": -29.688165143834972,
+     "segments": 40
+    },
+    "thd_n_db": {
+     "min": -7.677251554800479,
+     "median": -7.677251554800479,
+     "max": -7.677251554800479,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.LOUD.NOISE_FLOOR",
+   "status": "EXECUTED",
+   "mode": "streaming_whole_file",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "floor_db": {
+     "min": -89.44562893494903,
+     "median": -89.44562893494903,
+     "max": -89.44562893494903,
+     "segments": 40
+    },
+    "snr_est_db": {
+     "min": 67.11825907423462,
+     "median": 67.11825907423462,
+     "max": 67.11825907423462,
+     "segments": 40
+    }
+   },
+   "kind": "analysis",
+   "result": {
+    "floor_db": -89.43144787058266,
+    "snr_est_db": 67.10546005125423,
+    "method": "minimum statistics over time (10th percentile, bias-corrected), then 20th percentile over 65 neighbouring bins"
+   },
+   "equivalence": "same definition as the whole-file computation (stream state carried exactly)"
+  },
+  {
+   "technology_id": "U213.SPACE.CORRELATION",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "mono input: inter-channel quantities undefined",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPACE.COHERENCE",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "mono input: inter-channel quantities undefined",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPACE.POLARITY",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "mono input: inter-channel quantities undefined",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPACE.BALANCE_WIDTH",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "mono input: inter-channel quantities undefined",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPACE.BAND_PAN",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "mono input: inter-channel quantities undefined",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPACE.DOWNMIX_51",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "not a 5.1 layout",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPACE.LAYOUT",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.SPACE.DOWNMIX_MULTI",
+   "status": "NOT_APPLICABLE",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "NOT_APPLICABLE": 40
+   },
+   "segments": 40,
+   "segments_executed": 0,
+   "called": false,
+   "result_summary": {},
+   "reason": "not a multichannel input with an identified channel layout",
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.NUM.COMPENSATED_SUM",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "energy": {
+     "min": 2593.7096937391907,
+     "median": 2593.7096937391907,
+     "max": 2593.7096937391907,
+     "segments": 40
+    },
+    "naive_minus_compensated": {
+     "min": 5150.189226215705,
+     "median": 5150.189226215705,
+     "max": 5150.189226215705,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.NUM.SELECTION",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.NUM.PARETO",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {},
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.NUM.BOOTSTRAP",
+   "status": "EXECUTED",
+   "mode": "segmented",
+   "segment_s": 30.0,
+   "segment_statuses": {
+    "EXECUTED": 40
+   },
+   "segments": 40,
+   "segments_executed": 40,
+   "called": true,
+   "result_summary": {
+    "estimate": {
+     "min": -22.82094184012601,
+     "median": -22.82094184012601,
+     "max": -22.82094184012601,
+     "segments": 40
+    },
+    "n_boot": {
+     "min": 200.0,
+     "median": 200.0,
+     "max": 200.0,
+     "segments": 40
+    },
+    "seed": {
+     "min": 213.0,
+     "median": 213.0,
+     "max": 213.0,
+     "segments": 40
+    }
+   },
+   "kind": "analysis"
+  },
+  {
+   "technology_id": "U213.XFORM.GAIN",
+   "kind": "transform",
+   "status": "EXECUTED",
+   "reason": null,
+   "called": true,
+   "mode": "streaming",
+   "decision": "target -16.0 LUFS vs measured -22.82",
+   "params": {
+    "db": 6.820510852631255
+   },
+   "candidates": [
+    "C_long_chain_canonical"
+   ],
+   "passes": [
+    "main_post00_00_gain",
+    "main_post01_00_gain",
+    "main_post02_00_gain"
+   ],
+   "validation_passed": true,
+   "validation": "streaming form of the whole-file function (equality measured by stream214.verify)"
+  },
+  {
+   "technology_id": "U213.XFORM.PEQ",
+   "kind": "transform",
+   "status": "IDENTITY_APPLIED",
+   "reason": null,
+   "called": true,
+   "identity_params": {
+    "bands": []
+   },
+   "output_identical": true,
+   "mode": "streaming",
+   "blocks_checked": 808,
+   "decision": "no EQ requested"
+  },
+  {
+   "technology_id": "U213.XFORM.RESONANCE",
+   "kind": "transform",
+   "status": "IDENTITY_APPLIED",
+   "reason": null,
+   "called": true,
+   "identity_params": {
+    "thresh_db": 1000000.0
+   },
+   "output_identical": true,
+   "mode": "streaming",
+   "blocks_checked": 808,
+   "decision": "not requested (goal tone=true enables it)"
+  },
+  {
+   "technology_id": "U213.XFORM.COMPRESSOR",
+   "kind": "transform",
+   "status": "IDENTITY_APPLIED",
+   "reason": null,
+   "called": true,
+   "identity_params": {
+    "ratio": 1.0
+   },
+   "output_identical": true,
+   "mode": "streaming",
+   "blocks_checked": 808,
+   "decision": "no dynamics change requested"
+  },
+  {
+   "technology_id": "U213.XFORM.LIMITER",
+   "kind": "transform",
+   "status": "EXECUTED",
+   "reason": null,
+   "called": true,
+   "mode": "streaming",
+   "decision": "true peak -6.18 dBTP vs ceiling -1.0 (+gain)",
+   "params": {
+    "ceiling_dbtp": -1.0
+   },
+   "candidates": [
+    "C_long_chain_canonical"
+   ],
+   "passes": [
+    "main_post00_01_limiter_it0",
+    "main_post01_01_limiter_it0",
+    "main_post02_01_limiter_it0"
+   ],
+   "validation_passed": true,
+   "validation": "streaming form of the whole-file function (equality measured by stream214.verify)"
+  },
+  {
+   "technology_id": "U213.XFORM.DENOISE",
+   "kind": "transform",
+   "status": "IDENTITY_APPLIED",
+   "reason": null,
+   "called": true,
+   "identity_params": {
+    "strength": 0.0
+   },
+   "output_identical": true,
+   "mode": "streaming",
+   "blocks_checked": 808,
+   "decision": "estimated SNR 67.1 dB >= 15 dB threshold"
+  },
+  {
+   "technology_id": "U213.XFORM.TIME_STRETCH",
+   "kind": "transform",
+   "status": "IDENTITY_APPLIED",
+   "reason": null,
+   "called": true,
+   "identity_params": {
+    "rate": 1.0
+   },
+   "output_identical": true,
+   "mode": "streaming",
+   "blocks_checked": 808,
+   "decision": "no duration change requested; no tempo defined, none invented"
+  },
+  {
+   "technology_id": "U213.XFORM.PITCH_SHIFT",
+   "kind": "transform",
+   "status": "IDENTITY_APPLIED",
+   "reason": null,
+   "called": true,
+   "identity_params": {
+    "semitones": 0
+   },
+   "output_identical": true,
+   "mode": "streaming",
+   "blocks_checked": 808,
+   "decision": "no pitch change requested; detected pitch kept"
+  },
+  {
+   "technology_id": "U213.XFORM.ALIGN",
+   "kind": "transform",
+   "status": "NOT_APPLICABLE",
+   "reason": "single stem: inter-stem relations undefined",
+   "called": false
+  },
+  {
+   "technology_id": "U213.XFORM.WIDTH",
+   "kind": "transform",
+   "status": "NOT_APPLICABLE",
+   "reason": "width needs exactly two channels",
+   "called": false
+  },
+  {
+   "technology_id": "U213.XFORM.POLARITY",
+   "kind": "transform",
+   "status": "NOT_APPLICABLE",
+   "reason": "mono input: inter-channel quantities undefined",
+   "called": false
+  },
+  {
+   "technology_id": "U213.XFORM.DITHER",
+   "kind": "transform",
+   "status": "NOT_APPLICABLE",
+   "reason": "output stays 32-bit float: word-length reduction is undefined",
+   "called": false
+  }
+ ],
+ "decisions": {
+  "U213.XFORM.DENOISE": {
+   "params": {
+    "strength": 0.0
+   },
+   "identity": true,
+   "why": "estimated SNR 67.1 dB >= 15 dB threshold"
+  },
+  "U213.XFORM.GAIN": {
+   "params": {
+    "db": 6.820510852631255
+   },
+   "identity": false,
+   "why": "target -16.0 LUFS vs measured -22.82"
+  },
+  "U213.XFORM.LIMITER": {
+   "params": {
+    "ceiling_dbtp": -1.0
+   },
+   "identity": false,
+   "why": "true peak -6.18 dBTP vs ceiling -1.0 (+gain)"
+  },
+  "U213.XFORM.RESONANCE": {
+   "params": {
+    "exclude_f0": 220.0090542562453
+   },
+   "identity": true,
+   "why": "not requested (goal tone=true enables it)"
+  },
+  "U213.XFORM.PITCH_SHIFT": {
+   "params": {
+    "semitones": 0,
+    "preserve_formants": false
+   },
+   "identity": true,
+   "why": "no pitch change requested; detected pitch kept"
+  },
+  "U213.XFORM.TIME_STRETCH": {
+   "params": {
+    "rate": 1.0
+   },
+   "identity": true,
+   "why": "no duration change requested; no tempo defined, none invented"
+  },
+  "U213.XFORM.COMPRESSOR": {
+   "params": {
+    "ratio": 1.0
+   },
+   "identity": true,
+   "why": "no dynamics change requested"
+  },
+  "U213.XFORM.PEQ": {
+   "params": {
+    "bands": []
+   },
+   "identity": true,
+   "why": "no EQ requested"
+  },
+  "U213.XFORM.POLARITY": {
+   "params": {
+    "channels": []
+   },
+   "identity": true,
+   "why": "no inverted channel"
+  },
+  "U213.XFORM.WIDTH": {
+   "params": {
+    "side_gain": 1.0
+   },
+   "identity": true,
+   "why": "no width change requested"
+  },
+  "U213.XFORM.DITHER": {
+   "params": {
+    "bits": 16,
+    "seed": 213
+   },
+   "identity": true,
+   "why": "float/24-bit output: no word-length reduction"
+  },
+  "U213.XFORM.ALIGN": {
+   "params": {
+    "delay_samples": 0.0
+   },
+   "identity": true,
+   "why": "single input"
+  }
+ },
+ "context": {
+  "sr": 44100,
+  "channels": 1,
+  "duration_s": 1200.0,
+  "stems": 1,
+  "lossy": false,
+  "native": true,
+  "channel_mask": null,
+  "audio_type": "monophonic_pitched",
+  "evidence": {
+   "voiced_fraction": 0.967,
+   "tempo_strength": 0.889,
+   "median_flatness": 0.0,
+   "harmonic_share": 0.856,
+   "silence_fraction": 0.0,
+   "f0_spread_semitones": 0.62,
+   "simultaneous_voices": 1,
+   "vibrato_like": false
+  },
+  "pitched": true,
+  "rhythmic": false,
+  "voiced_fraction": 0.9666537417603722,
+  "note": "rule-based estimate; validated only on the synthetic corpus",
+  "audio_type_per_segment": {
+   "monophonic_pitched": 40
+  },
+  "output_bits": null,
+  "context_from": "majority over 40 segments of 30 s"
+ },
+ "long": {
+  "analysis": {
+   "frames": 52920000,
+   "duration_s": 1200.0,
+   "sample_peak_dbfs": -6.181657460294976,
+   "rms_dbfs": -22.326001686361717,
+   "true_peak_dbtp": -6.181657460294976,
+   "true_peak_lin": 0.490814208984375,
+   "oversampling": 4,
+   "block_grid_exact": true,
+   "integrated_lufs": -22.820510852631255,
+   "gating": {
+    "blocks": 11997,
+    "abs_gated": 11997,
+    "rel_gate_lufs": -32.82051085263126,
+    "rel_gated": 11997
+   },
+   "lra": 0.15465418024371047,
+   "tempo": {
+    "bpm": 127.82349194577264,
+    "strength": 0.9067221043769818,
+    "uncertainty_bpm": 0.03118877712290718,
+    "candidates": [
+     42.71048553719008,
+     127.60416666666667,
+     64.19836956521739,
+     63.802083333333336,
+     85.42097107438016
+    ],
+    "octave_rule": null
+   },
+   "key": {
+    "key": "A major",
+    "r": 0.6860586797739919,
+    "runner_up": "A minor",
+    "margin": 0.019192360081608517
+   },
+   "noise_floor": {
+    "floor_db": -89.43144787058266,
+    "snr_est_db": 67.10546005125423,
+    "method": "minimum statistics over time (10th percentile, bias-corrected), then 20th percentile over 65 neighbouring bins"
+   },
+   "short_term": {
+    "momentary_blocks": 11997,
+    "momentary_max_lufs": -22.643999216375217,
+    "momentary_median_lufs": -22.658197014773993
+   }
+  },
+  "adm": null,
+  "channel_mask": null,
+  "segments": {
+   "workers": 2,
+   "pool_error": null,
+   "seconds": 136.421,
+   "file": "/home/user/work/r5/batch214d/long_20min/run_bd5b262bff7038ae/long/segments.jsonl",
+   "bounds": [
+    [
+     0,
+     1323000
+    ],
+    [
+     1323000,
+     1323000
+    ],
+    [
+     2646000,
+     1323000
+    ],
+    [
+     3969000,
+     1323000
+    ],
+    [
+     5292000,
+     1323000
+    ],
+    [
+     6615000,
+     1323000
+    ],
+    [
+     7938000,
+     1323000
+    ],
+    [
+     9261000,
+     1323000
+    ],
+    [
+     10584000,
+     1323000
+    ],
+    [
+     11907000,
+     1323000
+    ],
+    [
+     13230000,
+     1323000
+    ],
+    [
+     14553000,
+     1323000
+    ],
+    [
+     15876000,
+     1323000
+    ],
+    [
+     17199000,
+     1323000
+    ],
+    [
+     18522000,
+     1323000
+    ],
+    [
+     19845000,
+     1323000
+    ],
+    [
+     21168000,
+     1323000
+    ],
+    [
+     22491000,
+     1323000
+    ],
+    [
+     23814000,
+     1323000
+    ],
+    [
+     25137000,
+     1323000
+    ],
+    [
+     26460000,
+     1323000
+    ],
+    [
+     27783000,
+     1323000
+    ],
+    [
+     29106000,
+     1323000
+    ],
+    [
+     30429000,
+     1323000
+    ],
+    [
+     31752000,
+     1323000
+    ],
+    [
+     33075000,
+     1323000
+    ],
+    [
+     34398000,
+     1323000
+    ],
+    [
+     35721000,
+     1323000
+    ],
+    [
+     37044000,
+     1323000
+    ],
+    [
+     38367000,
+     1323000
+    ],
+    [
+     39690000,
+     1323000
+    ],
+    [
+     41013000,
+     1323000
+    ],
+    [
+     42336000,
+     1323000
+    ],
+    [
+     43659000,
+     1323000
+    ],
+    [
+     44982000,
+     1323000
+    ],
+    [
+     46305000,
+     1323000
+    ],
+    [
+     47628000,
+     1323000
+    ],
+    [
+     48951000,
+     1323000
+    ],
+    [
+     50274000,
+     1323000
+    ],
+    [
+     51597000,
+     1323000
+    ]
+   ]
+  },
+  "recommended": "C_long_chain_canonical",
+  "chain_techs": [
+   "U213.XFORM.GAIN",
+   "U213.XFORM.LIMITER"
+  ],
+  "conflict_techs": [],
+  "adm_outputs": null,
+  "manifest": {
+   "resumes": 0,
+   "steps": [
+    {
+     "step": "decode_analysis",
+     "seconds": 18.521
+    },
+    {
+     "step": "segments",
+     "seconds": 136.428
+    },
+    {
+     "step": "decide",
+     "seconds": 0.006
+    },
+    {
+     "step": "identity",
+     "seconds": 3.471
+    },
+    {
+     "step": "chain",
+     "seconds": 85.133
+    },
+    {
+     "step": "write",
+     "seconds": 0.352
+    },
+    {
+     "step": "legacy_seg_00000",
+     "seconds": 3723.404
+    },
+    {
+     "step": "legacy_seg_00020",
+     "seconds": 3824.307
+    },
+    {
+     "step": "legacy_seg_00039",
+     "seconds": 3668.508
+    }
+   ]
+  },
+  "seconds": 11460.882
+ },
+ "candidates": [
+  {
+   "id": "C_long_chain_canonical",
+   "chain": [
+    "U213.XFORM.GAIN",
+    "U213.XFORM.LIMITER"
+   ],
+   "status": "EVALUATED",
+   "metrics": {
+    "frames": 52920000,
+    "duration_s": 1200.0,
+    "sample_peak_dbfs": -1.008690235480353,
+    "rms_dbfs": -15.413775293315464,
+    "true_peak_dbtp": -1.0086841986243797,
+    "true_peak_lin": 0.8903603060124847,
+    "oversampling": 4,
+    "block_grid_exact": true,
+    "integrated_lufs": -15.998470147399907,
+    "gating": {
+     "blocks": 11997,
+     "abs_gated": 11997,
+     "rel_gate_lufs": -25.998470147399907,
+     "rel_gated": 11997
+    },
+    "lra": 0.1376484131156399,
+    "goal_error": 0.0015298526000933066,
+    "above_ceiling": false,
+    "protected_exact": null,
+    "finite": true,
+    "length_change": 0
+   },
+   "file": "/home/user/work/r5/batch214d/long_20min/run_bd5b262bff7038ae/long_output.wav",
+   "sha256": "2c4856b651b750bf5fa5a3581fe6f3940ee232227f757d66ef2e2462cee6444e",
+   "container": "RIFF",
+   "passes": [
+    {
+     "name": "main_post00_00_gain",
+     "techs": [
+      "U213.XFORM.GAIN"
+     ],
+     "frames_out": 52920000,
+     "blocks": 808,
+     "resumed": 0,
+     "meter": {
+      "frames": 52920000,
+      "duration_s": 1200.0,
+      "sample_peak_dbfs": 0.6388533923362781,
+      "rms_dbfs": -15.505490833730464,
+      "true_peak_dbtp": 0.6388533923362781,
+      "true_peak_lin": 1.0763231208965622,
+      "oversampling": 4,
+      "block_grid_exact": true,
+      "integrated_lufs": -16.000000000056847,
+      "gating": {
+       "blocks": 11997,
+       "abs_gated": 11997,
+       "rel_gate_lufs": -26.000000000056847,
+       "rel_gated": 11997
+      },
+      "lra": 0.15465418008360032
+     }
+    },
+    {
+     "name": "main_post00_01_limiter_it0",
+     "techs": [
+      "U213.XFORM.LIMITER"
+     ],
+     "frames_out": 52920000,
+     "blocks": 808,
+     "resumed": 0,
+     "meter": {
+      "frames": 52920000,
+      "duration_s": 1200.0,
+      "sample_peak_dbfs": -1.008690235480353,
+      "rms_dbfs": -15.816177366186041,
+      "true_peak_dbtp": -1.0086841986243797,
+      "true_peak_lin": 0.8903603060124847,
+      "oversampling": 4,
+      "block_grid_exact": true,
+      "integrated_lufs": -16.373457366780375,
+      "gating": {
+       "blocks": 11997,
+       "abs_gated": 11997,
+       "rel_gate_lufs": -26.373457366780375,
+       "rel_gated": 11997
+      },
+      "lra": 0.15603049283319592
+     }
+    },
+    {
+     "name": "main_post01_00_gain",
+     "techs": [
+      "U213.XFORM.GAIN"
+     ],
+     "frames_out": 52920000,
+     "blocks": 808,
+     "resumed": 0,
+     "meter": {
+      "frames": 52920000,
+      "duration_s": 1200.0,
+      "sample_peak_dbfs": 1.0123107591166551,
+      "rms_dbfs": -15.13203346695009,
+      "true_peak_dbtp": 1.0123107591166551,
+      "true_peak_lin": 1.1236098505578884,
+      "oversampling": 4,
+      "block_grid_exact": true,
+      "integrated_lufs": -15.626542633332528,
+      "gating": {
+       "blocks": 11997,
+       "abs_gated": 11997,
+       "rel_gate_lufs": -25.626542633332527,
+       "rel_gated": 11997
+      },
+      "lra": 0.15465417991410213
+     }
+    },
+    {
+     "name": "main_post01_01_limiter_it0",
+     "techs": [
+      "U213.XFORM.LIMITER"
+     ],
+     "frames_out": 52920000,
+     "blocks": 808,
+     "resumed": 0,
+     "meter": {
+      "frames": 52920000,
+      "duration_s": 1200.0,
+      "sample_peak_dbfs": -1.008690235480353,
+      "rms_dbfs": -15.535707807628201,
+      "true_peak_dbtp": -1.0086841986243797,
+      "true_peak_lin": 0.8903603060124847,
+      "oversampling": 4,
+      "block_grid_exact": true,
+      "integrated_lufs": -16.112310426910717,
+      "gating": {
+       "blocks": 11997,
+       "abs_gated": 11997,
+       "rel_gate_lufs": -26.112310426910717,
+       "rel_gated": 11997
+      },
+      "lra": 0.14212188988798857
+     }
+    },
+    {
+     "name": "main_post02_00_gain",
+     "techs": [
+      "U213.XFORM.GAIN"
+     ],
+     "frames_out": 52920000,
+     "blocks": 808,
+     "resumed": 0,
+     "meter": {
+      "frames": 52920000,
+      "duration_s": 1200.0,
+      "sample_peak_dbfs": 1.172922085127177,
+      "rms_dbfs": -14.971422140939566,
+      "true_peak_dbtp": 1.172922085127177,
+      "true_peak_lin": 1.144579871733564,
+      "oversampling": 4,
+      "block_grid_exact": true,
+      "integrated_lufs": -15.465931307222737,
+      "gating": {
+       "blocks": 11997,
+       "abs_gated": 11997,
+       "rel_gate_lufs": -25.46593130722274,
+       "rel_gated": 11997
+      },
+      "lra": 0.15465418024015776
+     }
+    },
+    {
+     "name": "main_post02_01_limiter_it0",
+     "techs": [
+      "U213.XFORM.LIMITER"
+     ],
+     "frames_out": 52920000,
+     "blocks": 808,
+     "resumed": 0,
+     "meter": {
+      "frames": 52920000,
+      "duration_s": 1200.0,
+      "sample_peak_dbfs": -1.008690235480353,
+      "rms_dbfs": -15.413775293315464,
+      "true_peak_dbtp": -1.0086841986243797,
+      "true_peak_lin": 0.8903603060124847,
+      "oversampling": 4,
+      "block_grid_exact": true,
+      "integrated_lufs": -15.998470147399907,
+      "gating": {
+       "blocks": 11997,
+       "abs_gated": 11997,
+       "rel_gate_lufs": -25.998470147399907,
+       "rel_gated": 11997
+      },
+      "lra": 0.1376484131156399
+     }
+    }
+   ],
+   "loudness_stage": {
+    "target_lufs": -16.0,
+    "lufs_at_gain_input": -22.820510852631255,
+    "passes": [
+     {
+      "gain_db": 6.8205,
+      "lufs_out": -16.3735
+     },
+     {
+      "gain_db": 7.194,
+      "lufs_out": -16.1123
+     },
+     {
+      "gain_db": 7.3546,
+      "lufs_out": -15.9985
+     }
+    ]
+   },
+   "protection_spliced": null
+  }
+ ],
+ "selection": {
+  "status": "OK",
+  "recommended": "C_long_chain_canonical",
+  "reason": "long mode renders the canonical-order chain of all justified transforms (single-transform and swapped-order candidates would each need full-file passes and are not rendered)"
+ },
+ "outputs": [
+  {
+   "candidate": "C_long_chain_canonical",
+   "path": "/home/user/work/r5/batch214d/long_20min/run_bd5b262bff7038ae/long_output.wav",
+   "sha256": "2c4856b651b750bf5fa5a3581fe6f3940ee232227f757d66ef2e2462cee6444e"
+  }
+ ],
+ "originals_unchanged": [
+  true
+ ],
+ "legacy": {
+  "technologies": 6322,
+  "status_counts": {
+   "EXECUTED": 2374,
+   "ANALYSIS_ONLY": 1794,
+   "IDENTITY_APPLIED": 0,
+   "NOT_APPLICABLE": 326,
+   "CONFLICT_RESOLVED": 0,
+   "BLOCKED": 12,
+   "UNSUPPORTED": 1459,
+   "FAILED": 267,
+   "UNVERIFIED": 90
+  },
+  "really_ran_on_this_input": 4168,
+  "really_ran_ratio": 0.6593,
+  "ran_by": {
+   "constant_replay": 648,
+   "constant_call": 267,
+   "direct": 1937,
+   "transitive": 894,
+   "transitive_none": 46,
+   "documented_cli": 8,
+   "native_v8": 10,
+   "native_v8_constant_page": 10,
+   "native_v8_constant_test": 4,
+   "native_gcov_lines": 28,
+   "native_gcov": 237,
+   "native_v8_page": 13,
+   "reaper_lua_constant": 66
+  },
+  "every_technology_has_status_and_reason": true,
+  "blocked_reasons": {
+   "module time budget of 250 s exceeded before this function was evaluated": 2,
+   "module time budget of 110 s exceeded before this function was evaluated": 2,
+   "module time budget of 270 s exceeded before this function was evaluated": 2,
+   "module import": 2,
+   "out of memory": 1,
+   "external program 'gio' is not available in the sandbox (in the form the function": 1,
+   "module time budget of 240 s exceeded before this function was evaluated": 1,
+   "machine-level result of this REAPER script function (not input-dependent)": 1
+  },
+  "input_integrity": {
+   "seg_00000:input_frames.npy": {
+    "sha256": "6929970d7f392a8e149151be2a375b777f4cd99098aa9138cac58429b16f4ac3",
+    "unchanged": true
+   },
+   "seg_00000:input.wav": {
+    "sha256": "2a8be313da61b8e46204b2fd5955aa7741dcb944a9ac21941610d00783c01505",
+    "unchanged": true
+   },
+   "seg_00000:input_original.wav": {
+    "sha256": "0569b472863b65734e7a62b4c8ddc5ae7ea1eb34cb47df64d0f183a520662659",
+    "unchanged": true
+   },
+   "seg_00020:input_frames.npy": {
+    "sha256": "6929970d7f392a8e149151be2a375b777f4cd99098aa9138cac58429b16f4ac3",
+    "unchanged": true
+   },
+   "seg_00020:input.wav": {
+    "sha256": "2a8be313da61b8e46204b2fd5955aa7741dcb944a9ac21941610d00783c01505",
+    "unchanged": true
+   },
+   "seg_00020:input_original.wav": {
+    "sha256": "0569b472863b65734e7a62b4c8ddc5ae7ea1eb34cb47df64d0f183a520662659",
+    "unchanged": true
+   },
+   "seg_00039:input_frames.npy": {
+    "sha256": "6929970d7f392a8e149151be2a375b777f4cd99098aa9138cac58429b16f4ac3",
+    "unchanged": true
+   },
+   "seg_00039:input.wav": {
+    "sha256": "2a8be313da61b8e46204b2fd5955aa7741dcb944a9ac21941610d00783c01505",
+    "unchanged": true
+   },
+   "seg_00039:input_original.wav": {
+    "sha256": "0569b472863b65734e7a62b4c8ddc5ae7ea1eb34cb47df64d0f183a520662659",
+    "unchanged": true
+   }
+  },
+  "segments_run": [
+   0,
+   20,
+   39
+  ],
+  "segments_total": 40,
+  "audio_covered_s": 90.0,
+  "audio_total_s": 1200.0,
+  "selection": "sample",
+  "note": "legacy functions take a whole signal in memory: in long mode each chosen analysis segment is one legacy run; statuses are aggregated per function (FAILED if any segment failed)",
+  "functions": 6322,
+  "records_file": "legacy_records.jsonl"
+ },
+ "adm": null,
+ "reproducibility": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "native": {
+   "loaded": true,
+   "path": "/home/user/work/r5/Precision_Music_214_engine/native213/build/libpmkernel.so",
+   "reason": "loaded",
+   "selfcheck": {
+    "pass": true,
+    "max_abs_err_vs_numpy": 0.0
+   }
+  },
+  "input_sha256": [
+   "6e90b0853d8129a1cbc4ad83de55f0cc9704d1e5d00518153292be8695971309"
+  ]
+ },
+ "audit": {
+  "status_counts": {
+   "EXECUTED": 44,
+   "NOT_APPLICABLE": 22,
+   "IDENTITY_APPLIED": 6
+  },
+  "metrics": {
+   "1_spec_preservation": {
+    "numerator": 7,
+    "denominator": 7,
+    "value": 1.0,
+    "definition": "preservation checks passed / checks",
+    "checks": [
+     [
+      "PART C exact bytes (SHA-256 declared in master.txt)",
+      true
+     ],
+     [
+      "PART A fragments R = 5065",
+      true
+     ],
+     [
+      "clauses = 2000, ids unique",
+      true
+     ],
+     [
+      "U rules = 120",
+      true
+     ],
+     [
+      "universal claims = 117",
+      true
+     ],
+     [
+      "requirements = 423 in every version",
+      true
+     ],
+     [
+      "spec213 782 lines preserved byte-exact",
+      true
+     ]
+    ]
+   },
+   "2_technology_registration": {
+    "numerator": 6394,
+    "denominator": 6394,
+    "value": 1.0,
+    "definition": "registered technologies (U213 + legacy functions from the static audit) / identified"
+   },
+   "3_execution_path_connection": {
+    "u213": {
+     "numerator": 64,
+     "denominator": 72,
+     "value": 0.8888888888888888,
+     "definition": "U213 techs whose entry point is called by passing unit tests"
+    },
+    "legacy": {
+     "numerator": 4168,
+     "denominator": 6322,
+     "value": 0.6592850363808921,
+     "definition": "legacy functions really called on THIS input with input-derived arguments (directly, or inside such a call), returning finite output"
+    }
+   },
+   "4_applicability_evaluation": {
+    "u213": {
+     "numerator": 72,
+     "denominator": 72,
+     "value": 1.0,
+     "definition": "U213 techs with one of the 9 statuses for this input"
+    },
+    "legacy": {
+     "numerator": 6322,
+     "denominator": 6322,
+     "value": 1.0,
+     "definition": "legacy functions with one of the 9 statuses and a recorded reason for this input"
+    }
+   },
+   "5_applicable_execution": {
+    "u213": {
+     "numerator": 50,
+     "denominator": 50,
+     "value": 1.0,
+     "definition": "applicable U213 techs actually called (executed, analysis-only or identity)"
+    },
+    "legacy": {
+     "numerator": 4168,
+     "denominator": 4525,
+     "value": 0.9211049723756906,
+     "definition": "legacy functions with a binding to this input that ran without failing (denominator: executed + analysis-only + failed + unverified)"
+    }
+   },
+   "6_validation_pass": {
+    "numerator": 8,
+    "denominator": 50,
+    "value": 0.16,
+    "definition": "called techs whose output met the recorded success criterion"
+   },
+   "7_platform_execution": {
+    "android": {
+     "numerator": 0,
+     "denominator": 72,
+     "value": 0.0,
+     "definition": "U213 techs executed on an Android device (no device/SDK here)"
+    },
+    "desktop": {
+     "numerator": 50,
+     "denominator": 72,
+     "value": 0.6944444444444444,
+     "definition": "U213 techs executed on this desktop for this input"
+    },
+    "desktop_legacy": {
+     "numerator": 4168,
+     "denominator": 6322,
+     "value": 0.6592850363808921,
+     "definition": "legacy functions executed on this desktop for this input"
+    }
+   },
+   "8_real_audio_generalisation": {
+    "status": "PARTIAL",
+    "numerator": 10,
+    "denominator": 11,
+    "reason": "claims evaluated on labelled real recordings; scores as measured (no pass threshold)",
+    "unverified": [
+     "meter 7"
+    ],
+    "evidence": "evidence/real_audio/summary.json",
+    "scores": {
+     "polyphonic notes (U213.PITCH.POLY_NOTES)": {
+      "note_F_onset50ms_pitch_mean": 0.4071666666666667,
+      "min": 0.324,
+      "max": 0.5206
+     },
+     "polyphonic frame pitch (U213.PITCH.POLY, k_pitch.poly_pitch)": {
+      "frames": 522,
+      "precision": 0.44588344125809437,
+      "recall": 0.5262008733624454,
+      "f": 0.48272408612919376,
+      "chroma_precision": 0.47641073080481033
+     },
+     "extended chords (U213.PITCH.CHORDS_EXT)": {
+      "segments_with_reference_chord": 377,
+      "label_exact_rate": 0.2546419098143236,
+      "root_rate": 0.4376657824933687,
+      "pitch_class_jaccard_mean": 0.7182644941265625,
+      "reference": "k_pitch.chord_segments (the engine's namer, same 0.5 s segments and overlap rule) applied to the aligned MIDI notes (sustain pedal applied); segments whose reference is N are skipped"
+     },
+     "monophonic pitch (U213.PITCH.F0, k_pitch.yin)": {
+      "raw_pitch_accuracy_50c": 0.8447839506172838,
+      "voiced_frame_accuracy_50c": 0.9040047073343918,
+      "octave_error_rate": 0.028215879758631886
+     },
+     "formant preservation (U213.XFORM.PITCH_SHIFT preserve_formants)": {
+      "preserved": {
+       "n": 8,
+       "median_abs_formant_shift_cents": 98.10150742362175,
+       "median_formant_shift_fraction_of_pitch_shift": -0.06442767153811407
+      },
+      "not_preserved": {
+       "n": 8,
+       "median_abs_formant_shift_cents": 322.6324643124645,
+       "median_formant_shift_fraction_of_pitch_shift": 0.5479237742989662
+      }
+     },
+     "tempo / metric level (U213.TIME.TEMPO)": {
+      "n": 52,
+      "acc1_4pct": 0.34615384615384615,
+      "acc2_octave_4pct": 0.6730769230769231,
+      "tempo_range_bpm": [
+       60.0,
+       215.0
+      ],
+      "no_tempo_returned": 7,
+      "error_classes": {
+       "x1": 18,
+       "none": 7,
+       "x0.5": 1,
+       "other": 3,
+       "x2": 15,
+       "x3": 1,
+       "x3/2": 1,
+       "x4/3": 5,
+       "x2/3": 1
+      }
+     },
+     "meter 3 (incl. 6/8 as 2x3)": {
+      "n": 11,
+      "correct": 8,
+      "n_with_labelled_beats": 10,
+      "correct_from_labelled_beats": 10
+     },
+     "meter 4": {
+      "n": 40,
+      "correct": 30,
+      "n_with_labelled_beats": 40,
+      "correct_from_labelled_beats": 36
+     },
+     "meter 5": {
+      "n": 2,
+      "correct": 1,
+      "n_with_labelled_beats": 2,
+      "correct_from_labelled_beats": 2
+     },
+     "masking between stems (U213.SPEC.MASKING_STEMS)": {
+      "piano_fraction_non_decreasing_with_drum_level": true,
+      "drum_fraction_non_increasing_with_drum_level": true
+     }
+    }
+   },
+   "9_preservation": {
+    "numerator": 1,
+    "denominator": 1,
+    "value": 1.0,
+    "definition": "original files unchanged (SHA-256) + recommended candidate bit-identical in protected regions"
+   },
+   "10_all_required_conditions": {
+    "with_android_requirement": {
+     "numerator": 0,
+     "denominator": 72,
+     "value": 0.0,
+     "definition": "registered + entry + unit tests pass + executed/justified + validated + ran on Android"
+    },
+    "desktop_only": {
+     "numerator": 27,
+     "denominator": 72,
+     "value": 0.375,
+     "definition": "same conditions without the Android requirement"
+    }
+   }
+  },
+  "checks": {
+   "all source formulas registered": true,
+   "every spec item has a status": true,
+   "every technology has an entry point": true,
+   "applicability evaluated for every technology": true,
+   "applicable technologies connected to execution": true,
+   "reason recorded for every non-executed technology": true,
+   "conflicting technologies evaluated as separate candidates": true,
+   "external-dependency blocks recorded": true,
+   "output files match recorded hashes": true,
+   "protection/rejection rules kept": true
+  },
+  "unverified_scopes": [
+   "real-audio generalisation",
+   "Android execution"
+  ],
+  "missing_reasons": []
+ }
+}

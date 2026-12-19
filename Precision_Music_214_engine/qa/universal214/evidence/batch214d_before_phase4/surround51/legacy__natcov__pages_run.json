@@ -1,0 +1,28 @@
+[
+ {
+  "page": "LT01211_0.html",
+  "via": "LT01211",
+  "level": "weak",
+  "steps": {
+   "ok": 26,
+   "refused": 5,
+   "navigations": 0
+  },
+  "scripts": 1269,
+  "errors": [],
+  "seconds": 15.2
+ },
+ {
+  "page": "LT01166_0.html",
+  "via": "LT01166",
+  "level": "none",
+  "steps": {
+   "ok": 2,
+   "refused": 8,
+   "navigations": 0
+  },
+  "scripts": 516,
+  "errors": [],
+  "seconds": 17.2
+ }
+]

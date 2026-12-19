@@ -1,11 +1,19 @@
-# Precision Music 212.0.12 + 213 엔진 + 214 엔진(5차)
+# Precision Music 212.0.12 + 213 엔진 + 214 엔진(6차)
 
 이 ZIP의 구성:
 
 - `Precision_Music_212.0.12/`, `Precision_Music_213_engine/`, `README_KO.md`: 받은 원본 ZIP(43,014,787바이트, SHA-256 `abbfd675…3fef1849`)의 1,560개 항목을 **이름·바이트·날짜·속성 그대로** 담았습니다. 하나도 바꾸지 않았습니다.
-- `Precision_Music_214_engine/`: 5차 작업 결과. 시작은 `START_HERE_214_KO.md`.
+- `Precision_Music_214_engine/`: 6차 작업 결과(5차 위에 이어서). 시작은 `START_HERE_214_KO.md`.
 - 작업 보고서: `Precision_Music_214_engine/qa/universal214/REPORT_214_KO.md`.
 - 파일 무결성 목록: `Precision_Music_214_engine/package_integrity_214.json`(214 엔진 파일마다 SHA-256, 원본 대조 결과 포함).
+
+6차에서 한 일(2026-12-17 ~ 12-19, 자세한 값은 보고서 맨 앞 "6차" 절):
+
+- 15개 입력 배치를 이 엔진으로 다시 돌렸습니다(`batch214d`). 문서 명령·VST3·패키지 시험 증거(Phase 4)를 같은 함수로 합친 최종 원장은 `evidence/batch214`, 합치기 전 원장은 `evidence/batch214d_before_phase4`, 5차의 `batch214c`는 `evidence/batch214c_superseded`에 있습니다.
+- 지표 10(모든 필수조건 충족)은 3,670개에서 5,378개(6,322개 중 85.07%)가 됐습니다. 빠진 944개는 (1) 원래 불가능 234개, (2) 원본 자체 실패 579개, (3) 이 환경 한계 131개로 나눠 `evidence/m10_missing_classified_214d.json`에 기술별로 적었습니다.
+- 사용자가 네트워크를 허용한 뒤 REAPER Lua, 안드로이드 에뮬레이터, 크로미움 페이지 드라이버, Python 3.11을 이 환경에서 직접 실행했습니다.
+- 전체 시험: 309 passed, 0 failed, 5 skipped.
+- 선언한 적응(스템 합 피크 여유, 가드 문구에 맞춘 정규화, long_20min 시간 한도 18,000초, SYNTHETIC_OFFLINE_ONLY REAPER 요청 동의 핀, 크로미움 폴더 링크, 배치 뒤 Phase 4 합치기)은 보고서 6.3절에 따로 적었습니다. FAILED·BLOCKED는 하나도 바꾸지 않았습니다.
 
 5차에서 한 일(자세한 측정값은 보고서):
 

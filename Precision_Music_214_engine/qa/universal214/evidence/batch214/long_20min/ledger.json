@@ -23,7 +23,7 @@
  "backups": [
   {
    "original": "/home/user/work/corpus214/long_20min.wav",
-   "vault_copy": "/home/user/work/r5/batch214c/long_20min/run_bd5b262bff7038ae/vault/6e90b0853d8129a1_long_20min.wav",
+   "vault_copy": "/home/user/work/r5/batch214d/long_20min/run_bd5b262bff7038ae/vault/6e90b0853d8129a1_long_20min.wav",
    "sha256": "6e90b0853d8129a1cbc4ad83de55f0cc9704d1e5d00518153292be8695971309",
    "verified": true
   }
@@ -54,7 +54,7 @@
      true
     ]
    },
-   "t_s": 0.36
+   "t_s": 0.321
   },
   {
    "stage": "long_mode",
@@ -65,32 +65,32 @@
     ],
     "threshold_s": 600.0
    },
-   "t_s": 0.36
+   "t_s": 0.321
   },
   {
    "stage": "long_pipeline",
    "input_contract": "input file(s)",
    "output_contract": {
-    "seconds": 7661.057,
+    "seconds": 11460.882,
     "resumes": 0,
     "recommended": "C_long_chain_canonical"
    },
-   "t_s": 7661.499
+   "t_s": 11461.316
   },
   {
    "stage": "legacy_execution_long",
    "input_contract": "analysis segments",
    "output_contract": {
     "status_counts": {
-     "EXECUTED": 2324,
-     "ANALYSIS_ONLY": 1499,
+     "EXECUTED": 2374,
+     "ANALYSIS_ONLY": 1794,
      "IDENTITY_APPLIED": 0,
-     "NOT_APPLICABLE": 434,
+     "NOT_APPLICABLE": 326,
      "CONFLICT_RESOLVED": 0,
-     "BLOCKED": 2,
-     "UNSUPPORTED": 1634,
-     "FAILED": 336,
-     "UNVERIFIED": 93
+     "BLOCKED": 12,
+     "UNSUPPORTED": 1459,
+     "FAILED": 267,
+     "UNVERIFIED": 90
     },
     "segments": [
      0,
@@ -98,7 +98,7 @@
      39
     ]
    },
-   "t_s": 7661.559
+   "t_s": 11461.376
   },
   {
    "stage": "verification",
@@ -108,11 +108,11 @@
      true
     ]
    },
-   "t_s": 7661.667
+   "t_s": 11461.598
   },
   {
    "stage": "ledger",
-   "t_s": 7661.677
+   "t_s": 11461.606
   }
  ],
  "records": [
@@ -306,15 +306,15 @@
      "segments": 40
     },
     "roundtrip_err_full": {
-     "min": 0.008361002324680095,
-     "median": 0.008361002324680095,
-     "max": 0.008361002324680095,
+     "min": 0.008361002324680109,
+     "median": 0.008361002324680109,
+     "max": 0.008361002324680109,
      "segments": 40
     },
     "interior_roundtrip_rel": {
-     "min": 0.00011082811466491416,
-     "median": 0.00011082811466491416,
-     "max": 0.00011082811466491416,
+     "min": 0.00011082811466485761,
+     "median": 0.00011082811466485761,
+     "max": 0.00011082811466485761,
      "segments": 40
     }
    },
@@ -1733,8 +1733,8 @@
   "segments": {
    "workers": 2,
    "pool_error": null,
-   "seconds": 141.687,
-   "file": "/home/user/work/r5/batch214c/long_20min/run_bd5b262bff7038ae/long/segments.jsonl",
+   "seconds": 136.421,
+   "file": "/home/user/work/r5/batch214d/long_20min/run_bd5b262bff7038ae/long/segments.jsonl",
    "bounds": [
     [
      0,
@@ -1910,11 +1910,11 @@
    "steps": [
     {
      "step": "decode_analysis",
-     "seconds": 19.986
+     "seconds": 18.521
     },
     {
      "step": "segments",
-     "seconds": 141.695
+     "seconds": 136.428
     },
     {
      "step": "decide",
@@ -1922,31 +1922,31 @@
     },
     {
      "step": "identity",
-     "seconds": 3.879
+     "seconds": 3.471
     },
     {
      "step": "chain",
-     "seconds": 75.264
+     "seconds": 85.133
     },
     {
      "step": "write",
-     "seconds": 0.355
+     "seconds": 0.352
     },
     {
      "step": "legacy_seg_00000",
-     "seconds": 2207.804
+     "seconds": 3723.404
     },
     {
      "step": "legacy_seg_00020",
-     "seconds": 2787.649
+     "seconds": 3824.307
     },
     {
      "step": "legacy_seg_00039",
-     "seconds": 2423.55
+     "seconds": 3668.508
     }
    ]
   },
-  "seconds": 7661.057
+  "seconds": 11460.882
  },
  "candidates": [
   {
@@ -1979,7 +1979,7 @@
     "finite": true,
     "length_change": 0
    },
-   "file": "/home/user/work/r5/batch214c/long_20min/run_bd5b262bff7038ae/long_output.wav",
+   "file": "/home/user/work/r5/batch214d/long_20min/run_bd5b262bff7038ae/long_output.wav",
    "sha256": "2c4856b651b750bf5fa5a3581fe6f3940ee232227f757d66ef2e2462cee6444e",
    "container": "RIFF",
    "passes": [
@@ -2175,7 +2175,7 @@
  "outputs": [
   {
    "candidate": "C_long_chain_canonical",
-   "path": "/home/user/work/r5/batch214c/long_20min/run_bd5b262bff7038ae/long_output.wav",
+   "path": "/home/user/work/r5/batch214d/long_20min/run_bd5b262bff7038ae/long_output.wav",
    "sha256": "2c4856b651b750bf5fa5a3581fe6f3940ee232227f757d66ef2e2462cee6444e"
   }
  ],
@@ -2185,34 +2185,85 @@
  "legacy": {
   "technologies": 6322,
   "status_counts": {
-   "EXECUTED": 2324,
-   "ANALYSIS_ONLY": 1499,
+   "EXECUTED": 3693,
+   "ANALYSIS_ONLY": 1794,
    "IDENTITY_APPLIED": 0,
-   "NOT_APPLICABLE": 434,
+   "NOT_APPLICABLE": 28,
    "CONFLICT_RESOLVED": 0,
-   "BLOCKED": 2,
-   "UNSUPPORTED": 1634,
-   "FAILED": 336,
-   "UNVERIFIED": 93
+   "BLOCKED": 12,
+   "UNSUPPORTED": 528,
+   "FAILED": 267,
+   "UNVERIFIED": 0
   },
-  "really_ran_on_this_input": 3823,
-  "really_ran_ratio": 0.6047,
+  "really_ran_on_this_input": 5487,
+  "really_ran_ratio": 0.8679,
   "ran_by": {
-   "constant_replay": 721,
-   "constant_call": 319,
-   "direct": 1648,
-   "transitive": 801,
-   "transitive_none": 61,
+   "constant_replay": 648,
+   "documented_cli_constant": 1246,
+   "constant_call": 267,
+   "direct": 1937,
+   "transitive": 894,
+   "transitive_none": 46,
+   "package_test_constant": 13,
+   "documented_cli": 8,
    "native_v8": 10,
    "native_v8_constant_page": 10,
    "native_v8_constant_test": 4,
-   "native_gcov": 236,
-   "native_v8_page": 13
+   "native_gcov_lines": 28,
+   "native_gcov": 237,
+   "native_host214_constant": 42,
+   "native_probe214_constant": 18,
+   "native_v8_page": 13,
+   "reaper_lua_constant": 66
   },
   "every_technology_has_status_and_reason": true,
   "blocked_reasons": {
+   "module time budget of 250 s exceeded before this function was evaluated": 2,
+   "module time budget of 110 s exceeded before this function was evaluated": 2,
+   "module time budget of 270 s exceeded before this function was evaluated": 2,
+   "module import": 2,
+   "out of memory": 1,
+   "external program 'gio' is not available in the sandbox (in the form the function": 1,
    "module time budget of 240 s exceeded before this function was evaluated": 1,
    "machine-level result of this REAPER script function (not input-dependent)": 1
+  },
+  "input_integrity": {
+   "seg_00000:input_frames.npy": {
+    "sha256": "6929970d7f392a8e149151be2a375b777f4cd99098aa9138cac58429b16f4ac3",
+    "unchanged": true
+   },
+   "seg_00000:input.wav": {
+    "sha256": "2a8be313da61b8e46204b2fd5955aa7741dcb944a9ac21941610d00783c01505",
+    "unchanged": true
+   },
+   "seg_00000:input_original.wav": {
+    "sha256": "0569b472863b65734e7a62b4c8ddc5ae7ea1eb34cb47df64d0f183a520662659",
+    "unchanged": true
+   },
+   "seg_00020:input_frames.npy": {
+    "sha256": "6929970d7f392a8e149151be2a375b777f4cd99098aa9138cac58429b16f4ac3",
+    "unchanged": true
+   },
+   "seg_00020:input.wav": {
+    "sha256": "2a8be313da61b8e46204b2fd5955aa7741dcb944a9ac21941610d00783c01505",
+    "unchanged": true
+   },
+   "seg_00020:input_original.wav": {
+    "sha256": "0569b472863b65734e7a62b4c8ddc5ae7ea1eb34cb47df64d0f183a520662659",
+    "unchanged": true
+   },
+   "seg_00039:input_frames.npy": {
+    "sha256": "6929970d7f392a8e149151be2a375b777f4cd99098aa9138cac58429b16f4ac3",
+    "unchanged": true
+   },
+   "seg_00039:input.wav": {
+    "sha256": "2a8be313da61b8e46204b2fd5955aa7741dcb944a9ac21941610d00783c01505",
+    "unchanged": true
+   },
+   "seg_00039:input_original.wav": {
+    "sha256": "0569b472863b65734e7a62b4c8ddc5ae7ea1eb34cb47df64d0f183a520662659",
+    "unchanged": true
+   }
   },
   "segments_run": [
    0,
@@ -2225,13 +2276,92 @@
   "selection": "sample",
   "note": "legacy functions take a whole signal in memory: in long mode each chosen analysis segment is one legacy run; statuses are aggregated per function (FAILED if any segment failed)",
   "functions": 6322,
-  "records_file": "legacy_records.jsonl"
+  "records_file": "legacy_records.jsonl",
+  "batch_status_counts": {
+   "EXECUTED": 2374,
+   "ANALYSIS_ONLY": 1794,
+   "IDENTITY_APPLIED": 0,
+   "NOT_APPLICABLE": 326,
+   "CONFLICT_RESOLVED": 0,
+   "BLOCKED": 12,
+   "UNSUPPORTED": 1459,
+   "FAILED": 267,
+   "UNVERIFIED": 90
+  },
+  "batch_really_ran_on_this_input": 4168,
+  "batch_really_ran_ratio": 0.6593,
+  "batch_ran_by": {
+   "constant_replay": 648,
+   "constant_call": 267,
+   "direct": 1937,
+   "transitive": 894,
+   "transitive_none": 46,
+   "documented_cli": 8,
+   "native_v8": 10,
+   "native_v8_constant_page": 10,
+   "native_v8_constant_test": 4,
+   "native_gcov_lines": 28,
+   "native_gcov": 237,
+   "native_v8_page": 13,
+   "reaper_lua_constant": 66
+  },
+  "batch_every_technology_has_status_and_reason": true,
+  "batch_blocked_reasons": {
+   "module time budget of 250 s exceeded before this function was evaluated": 2,
+   "module time budget of 110 s exceeded before this function was evaluated": 2,
+   "module time budget of 270 s exceeded before this function was evaluated": 2,
+   "module import": 2,
+   "out of memory": 1,
+   "external program 'gio' is not available in the sandbox (in the form the function": 1,
+   "module time budget of 240 s exceeded before this function was evaluated": 1,
+   "machine-level result of this REAPER script function (not input-dependent)": 1
+  },
+  "documented_commands": {
+   "evidence": true,
+   "replaced": {
+    "NOT_APPLICABLE": 287,
+    "UNSUPPORTED": 929,
+    "UNVERIFIED": 30
+   },
+   "annotated": {
+    "UNSUPPORTED": 321,
+    "FAILED": 217,
+    "BLOCKED": 9
+   }
+  },
+  "native_vst214": {
+   "evidence": true,
+   "replaced": {
+    "UNVERIFIED": 60
+   },
+   "annotated": {},
+   "by_driver": {
+    "host214": 42,
+    "probe214": 18
+   }
+  },
+  "package_tests": {
+   "evidence": true,
+   "replaced": {
+    "NOT_APPLICABLE": 11,
+    "UNSUPPORTED": 2
+   },
+   "annotated": {
+    "UNSUPPORTED": 312,
+    "FAILED": 213,
+    "BLOCKED": 7
+   }
+  },
+  "phase4_applied_after_batch": {
+   "tool": "tools/apply_phase4_214.py",
+   "records_changed": 1319
+  }
  },
  "adm": null,
  "reproducibility": {
   "python": "3.13.18",
   "numpy": "2.5.3",
-  "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
   "native": {
    "loaded": true,
    "path": "/home/user/work/r5/Precision_Music_214_engine/native213/build/libpmkernel.so",
@@ -2302,9 +2432,9 @@
      "definition": "U213 techs whose entry point is called by passing unit tests"
     },
     "legacy": {
-     "numerator": 3823,
+     "numerator": 4168,
      "denominator": 6322,
-     "value": 0.6047136981967731,
+     "value": 0.6592850363808921,
      "definition": "legacy functions really called on THIS input with input-derived arguments (directly, or inside such a call), returning finite output"
     }
    },
@@ -2330,9 +2460,9 @@
      "definition": "applicable U213 techs actually called (executed, analysis-only or identity)"
     },
     "legacy": {
-     "numerator": 3823,
-     "denominator": 4252,
-     "value": 0.8991063029162747,
+     "numerator": 4168,
+     "denominator": 4525,
+     "value": 0.9211049723756906,
      "definition": "legacy functions with a binding to this input that ran without failing (denominator: executed + analysis-only + failed + unverified)"
     }
    },
@@ -2356,9 +2486,9 @@
      "definition": "U213 techs executed on this desktop for this input"
     },
     "desktop_legacy": {
-     "numerator": 3823,
+     "numerator": 4168,
      "denominator": 6322,
-     "value": 0.6047136981967731,
+     "value": 0.6592850363808921,
      "definition": "legacy functions executed on this desktop for this input"
     }
    },
