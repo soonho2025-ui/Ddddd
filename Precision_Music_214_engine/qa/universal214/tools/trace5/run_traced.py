@@ -21,6 +21,7 @@ shard = None
 tmo = 1800
 only = None
 mods = None
+skip = set()
 i = 2
 while i < len(args):
     if args[i] == "--shard":
@@ -29,6 +30,9 @@ while i < len(args):
         tmo = int(args[i + 1]); i += 2
     elif args[i] == "--only":
         only = args[i + 1]; i += 2
+    elif args[i] == "--skip":
+        # (215) module numbers to leave out of this run (e.g. still running in another runner)
+        skip = {int(k) for k in args[i + 1].split(",") if k.strip()}; i += 2
     elif args[i] == "--modules":
         # module numbers of an earlier full trace (OUT_DIR/mods/<k>): a targeted re-trace keeps the same numbers
         mods = {int(k) for k in args[i + 1].split(",") if k.strip()}; i += 2
@@ -76,12 +80,14 @@ if mods is not None:
     files = [f for f in files if f[0] in mods]
 if shard:
     files = [f for f in files if f[0] % shard[1] == shard[0]]
+files = [f for f in files if f[0] not in skip]
 
 os.makedirs(out, exist_ok=True)
 outcomes = os.path.join(out, "outcomes.%s.jsonl" % ("%d_%d" % shard if shard else "all"))
 done = set()
-if os.path.exists(outcomes):
-    for line in open(outcomes):
+import glob as _glob
+for _oc in _glob.glob(os.path.join(out, "outcomes.*.jsonl")):   # (215) modules done by any runner of this output
+    for line in open(_oc):
         try:
             j = json.loads(line)
             if "file_done" in j:
