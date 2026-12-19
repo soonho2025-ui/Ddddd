@@ -1527,6 +1527,7 @@ def evaluate_v5(item, mod):
     R5 = st0["mod"]
     R5.DIR_MULTI[0] = False
     del PF_ALL[:]
+    t_start = time.time()
     rec, att = evaluate_v5_once(item, mod)
     if os.environ.get("PM215_DEBUG"):
         sys.__stderr__.write("DBG v5 %s %s multi=%s att=%s\n" % (item["technology_id"], (rec or {}).get("status"),
@@ -1547,14 +1548,16 @@ def evaluate_v5(item, mod):
         att = att + ["with folder excerpts: " + "; ".join(att2)[:1500]]
     if (rec is None or rec.get("status") not in ("EXECUTED", "ANALYSIS_ONLY")) and PF_ALL:
         # (215) producers in the chain rejected the input: their recorded results are used as is (audio replaced by the
-        # input), as when the chain has no known producer; up to three rounds as further producers reject it
+        # input), as when the chain has no known producer; up to eight rounds as further producers reject it
         R5.CUT.clear()
         try:
-            for _ in range(3):
+            for _ in range(8):
                 new = [u for u in dict.fromkeys(PF_ALL) if u not in R5.CUT]
-                if not new:
+                if not new or time.time() - t_start > 30:
                     break
                 R5.CUT.update(new)
+                if os.environ.get("PM215_DEBUG"):
+                    sys.__stderr__.write("DBG cut %s %s\n" % (item["technology_id"], sorted(R5.CUT)))
                 del PF_ALL[:]
                 rec4, att4 = evaluate_v5_once(item, mod)
                 if rec4 is not None and rec4.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
