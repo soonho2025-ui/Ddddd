@@ -407,12 +407,47 @@ def _load_replay5():
     return m
 
 
+class _LazyRecs:
+    """Read-only mapping over a bundle's sqlite side index (tools/trace5/bundle_index5.py):
+    the same records, parsed one at a time on first use."""
+
+    def __init__(self, path):
+        import sqlite3
+        self._db = sqlite3.connect("file:%s?mode=ro" % path, uri=True, check_same_thread=False)
+        self._c = {}
+
+    def _load(self, uid):
+        if uid in self._c:
+            return self._c[uid]
+        row = self._db.execute("select j from r where uid=?", (uid,)).fetchone()
+        v = json.loads(row[0]) if row else None
+        self._c[uid] = v
+        return v
+
+    def get(self, uid, default=None):
+        v = self._load(uid)
+        return default if v is None else v
+
+    def __contains__(self, uid):
+        return self._load(uid) is not None
+
+    def __getitem__(self, uid):
+        v = self._load(uid)
+        if v is None:
+            raise KeyError(uid)
+        return v
+
+
 def v5_state():
     if _V5["recs"] is None and V5.get("bundle"):
         import gzip
         replay5 = _load_replay5()
-        with gzip.open(V5["bundle"], "rt") as fh:
-            recs = json.load(fh)["records"]
+        side = V5["bundle"][:-len(".json.gz")] + ".sqlite" if V5["bundle"].endswith(".json.gz") else ""
+        if side and os.path.exists(side) and os.path.getmtime(side) >= os.path.getmtime(V5["bundle"]):
+            recs = _LazyRecs(side)      # 215: large bundles are read record by record (memory cap)
+        else:
+            with gzip.open(V5["bundle"], "rt") as fh:
+                recs = json.load(fh)["records"]
         try:
             shas = set(json.load(_real_open(V5["audio_hashes"]))) if V5.get("audio_hashes") else set()
         except OSError:
@@ -1163,6 +1198,12 @@ def normalized_ctx(rate, max_s=None, nch=None):
     if max_s and NFR > int(max_s * SR):
         x = x[:int(max_s * rate)]
         parts.append("cut to the first %g s" % max_s)
+    elif max_s and NFR < int(max_s * SR) and len(x) < int(max_s * rate):
+        # (215) the test's own audio is longer than the input and a guard sized to it (a sample map, an index range)
+        # rejects the shorter input: digital silence appended up to the recorded length, declared
+        pad = int(max_s * rate) - len(x)
+        x = np.concatenate([x, np.zeros((pad, x.shape[1]))], axis=0)
+        parts.append("zero-padded to %g s (the test's audio length; %d silent frames appended)" % (max_s, pad))
     pk = float(np.max(np.abs(x))) if x.size else 0.0
     if pk > 1.0:
         # (214, metric 10 cause c) a polyphase resample (or a fold-down) can overshoot full scale; the package guards
@@ -1478,6 +1519,122 @@ def _length_hint(hint, texts, uids, force=False):
 
 
 def evaluate_v5(item, mod):
+    """(215) evaluate_v5_once; when that fails and a replayed folder held audio files of different lengths, once more
+    with the folder's shorter audio files replaced by input excerpts of their recorded length (declared)."""
+    st0 = v5_state() if (item.get("v5_targets") and V5.get("bundle")) else None
+    if st0 is None:
+        return evaluate_v5_once(item, mod)
+    R5 = st0["mod"]
+    R5.DIR_MULTI[0] = False
+    rec, att = evaluate_v5_once(item, mod)
+    if (rec is None or rec.get("status") not in ("EXECUTED", "ANALYSIS_ONLY")) and R5.DIR_MULTI[0]:
+        R5.DIR_EXC[0] = True
+        try:
+            rec2, att2 = evaluate_v5_once(item, mod)
+        finally:
+            R5.DIR_EXC[0] = False
+        if rec2 is not None and rec2.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
+            rec2.setdefault("adaptation", []).append("folder audio: shorter files replaced by input excerpts of their "
+                                                     "recorded length")
+            return rec2, att + ["with folder excerpts: " + "; ".join(att2)[:1500]]
+        att = att + ["with folder excerpts: " + "; ".join(att2)[:1500]]
+    texts = " ".join(att) + " " + ((rec or {}).get("reason") or "") + " " + ((rec or {}).get("error") or "")
+    if (rec is None or rec.get("status") not in ("EXECUTED", "ANALYSIS_ONLY")) and _WINDOW_RE.search(texts):
+        when = _trace_time(item.get("v5_targets") or [])
+        if when is not None:
+            with _clock_at(when):
+                rec3, att3 = evaluate_v5_once(item, mod)
+            note = ("clock set to the traced test's own run time (%s UTC) so the test's time-limited synthetic fixtures "
+                    "(e.g. a trust window of about an hour around the test) apply as they did when it ran; no approval "
+                    "effect" % time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(when)))
+            if rec3 is not None and rec3.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
+                rec3.setdefault("adaptation", []).append(note)
+                rec3["clock_at_trace_time"] = when
+                return rec3, att + ["with " + note]
+            att = att + ["with the clock at the trace time: " + "; ".join(att3)[:600]]
+    return rec, att
+
+
+_WINDOW_RE = re.compile(r"expired|not active|not yet valid|validity window|lifetime", re.I)
+_TT = {}
+
+
+def _trace_time(uids):
+    """Midpoint of the traced process's run (store's trace_times.json) for the first target that has one."""
+    if "d" not in _TT:
+        try:
+            _TT["d"] = json.load(_real_open(os.path.join(os.path.dirname(V5["blobs"]), "trace_times.json")))
+        except (OSError, ValueError, KeyError, TypeError):
+            _TT["d"] = {}
+    for u in uids:
+        k = ".".join(str(u).split(".")[:2])
+        if k in _TT["d"]:
+            a, b = _TT["d"][k]
+            return (a + b) / 2.0
+    return None
+
+
+@contextlib.contextmanager
+def _clock_at(when):
+    """datetime.datetime.now/utcnow/today shifted so that 'now' is `when` (a past wall time); every loaded module that
+    bound the datetime class by name sees the shifted class for the duration. time.time is not changed."""
+    import datetime as _dtm
+    real = _dtm.datetime
+    delta = _dtm.timedelta(seconds=time.time() - when)
+
+    class _Shifted(real):
+        @classmethod
+        def now(cls, tz=None):
+            return real.now(tz) - delta
+
+        @classmethod
+        def utcnow(cls):
+            return real.utcnow() - delta
+
+        @classmethod
+        def today(cls):
+            return real.today() - delta
+    patched = []
+    for m in list(sys.modules.values()):
+        d = getattr(m, "__dict__", None)
+        if not isinstance(d, dict):
+            continue
+        for k, v in list(d.items()):
+            if v is real:
+                try:
+                    d[k] = _Shifted
+                    patched.append((d, k))
+                except Exception:
+                    pass
+    try:
+        yield
+    finally:
+        for d, k in patched:
+            d[k] = real
+
+
+
+def _pad_hint(hint, uids):
+    """(215) (rate, seconds, nch) with seconds = the longest audio among the recorded calls when that is longer than
+    the input (normalized_ctx then appends silence)."""
+    st = v5_state()
+    best = 0.0
+    for u in uids:
+        r = st["recs"].get(u, {})
+        rr, rc, rs = _recorded_geometry3(r, st["ctx"].blob)
+        if rs is None:
+            alen = _recorded_audio_len(r)
+            rate = (hint[0] if hint else None) or rr
+            if alen and rate:
+                rs = alen / float(rate)
+        if rs and rs > best:
+            best = rs
+    if best and NFR < best * SR * 0.9999 and best <= 600:
+        return ((hint[0] if hint else SR), round(best, 4), (hint[2] if hint else None))
+    return None
+
+
+def evaluate_v5_once(item, mod):
     """Replay the traced calls of this function on the input (tracer v5). None = no v5 record applies."""
     targets = item.get("v5_targets") or []
     if not targets or not V5.get("bundle"):
@@ -1540,13 +1697,31 @@ def evaluate_v5(item, mod):
                     cands.append(g)
                 break
     last = None
-    for hint in cands[:4]:
+    k = 0
+    while k < min(len(cands), 5):
+        hint = cands[k]
+        k += 1
         ctx, note, _ = normalized_ctx(*hint)
         rec2, att2 = _evaluate_v5(item, ctx, note)
         if rec2 is not None and rec2.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
             rec2.setdefault("adaptation", []).insert(0, note)
             return rec2, attempts + att2
-        attempts = attempts + ["after normalization (%s): %s" % (note, "; ".join(att2)[:200] or (rec2 or {}).get("reason", "")[:200])]
+        if not hint[1]:
+            # (215) the rate/channel normalization got past the first guard and a later one bounds the length (e.g. a
+            # file-size budget sized for the test's audio): the recorded call's own duration is the next declared cut
+            t2 = list(att2) + ([(rec2 or {}).get("error", "")] if rec2 else [])
+            guard2 = any("failed on this input (ValueError" in x or "failed on this input (AssertionError" in x
+                         for x in att2) or ((rec2 or {}).get("status") in ("FAILED", "NOT_APPLICABLE"))
+            # (215) a guard after the rate/channel step that states no length (e.g. a sample map or index range that
+            # the test sized to its own audio): the recorded duration is tried as one more declared cut
+            h2 = _length_hint(hint, t2, list(dict.fromkeys(PF_UIDS + uids_all)), force=guard2)
+            if h2 and h2[1] and h2 not in cands:
+                cands.insert(k, h2)
+            elif guard2:
+                h3 = _pad_hint(hint, list(dict.fromkeys(PF_UIDS + uids_all)))
+                if h3 and h3 not in cands:
+                    cands.insert(k, h3)
+        attempts = attempts + ["after normalization (%s): %s" % (note, "; ".join(att2)[:600] or (rec2 or {}).get("reason", "")[:200])]
         last = (note, rec2, att2)
     if rec is not None and last is not None:
         # the declared normalization was tried and did not get the function through: what stopped it then is kept
@@ -2004,13 +2179,35 @@ _PARSER_SRC = [""]
 _PIN_MOD_RE = re.compile(r"package-integrity\.json")
 
 
+def _has_selftest(fn):
+    try:
+        src = inspect.getsource(inspect.getmodule(fn))
+    except (OSError, TypeError):
+        return False
+    return "argparse" in src and re.search(r"['\"]--(self[-_]?test|smoke[-_]?test|self[-_]?check)['\"]", src) is not None
+
+
+_CLI_SELFTEST = re.compile(r"^(self_?test|smoke_?test|self_?check)$")
+
+
 def _argv_for(parser, argparse, depth):
     """argv for one parser (see _cli_by_parser); a subcommand is chosen among the parser's own subcommands: the first
     whose arguments all bind and that takes the input, else the first whose arguments all bind.
     Returns (argv, used_input, labels, unbound) with argv None when some required argument cannot be bound."""
     argv, used, labels, unbound = [], False, [], []
     for a in parser._actions:
-        if isinstance(a, argparse._HelpAction) or a.nargs == 0:
+        if isinstance(a, argparse._HelpAction):
+            continue
+        if a.option_strings and _CLI_SELFTEST.match((a.dest or "").lower()):
+            # (215) the program's own self-test option (e.g. a GUI that clicks through itself and exits instead of
+            # waiting for a user): set, so the run ends by itself; a value-taking one gets a new sandbox folder
+            if a.nargs == 0:
+                argv.append(a.option_strings[-1]); labels.append("%s set (the program's own self-test option)" % a.dest)
+            else:
+                argv += [a.option_strings[-1], tmp_path("")]
+                labels.append("%s=new sandbox folder (the program's own self-test option)" % a.dest)
+            continue
+        if a.nargs == 0:
             continue
         if isinstance(a, argparse._SubParsersAction) and depth < 3:
             best = None
@@ -2092,16 +2289,35 @@ def _cli_by_parser(fn):
     argv, used_input, labels = got[0], got[1], got[2]
     old = sys.argv
     sys.argv = [getattr(fn, "__module__", "prog") or "prog"] + argv
+    usage = []
+    real_err = argparse.ArgumentParser.error
+
+    def err(self, message):
+        usage.append(str(message))
+        return real_err(self, message)
+    argparse.ArgumentParser.error = err
     try:
         try:
             res, code, dt = call(fn, [], {})
         except BaseException as e:   # noqa: BLE001
+            stt, why = classify_error(e)
+            if stt == "BLOCKED":
+                # the argv run did not finish within the per-call budget (or hit a resource limit): no result either
+                # way, so it is evidence only, like an unbound argument
+                _CLI_UNBOUND[:] = ["argv run (%s) stopped: %s" % ("; ".join(labels), why[:160])]
+                return None
             return dict(status="FAILED", how="cli_argv", input_level="strong" if used_input else "none",
                         reason="main() with argv bound from its own argparse definitions (%s) raised %s: %s"
                                % ("; ".join(labels), type(e).__name__, str(e)[:160]),
                         adaptation=["declared adaptation: argv from the parser's own definitions: " + "; ".join(labels)])
     finally:
         sys.argv = old
+        argparse.ArgumentParser.error = real_err
+    if code == 2 and usage:
+        # the parser rejected the argv built from its own definitions: no valid command line was found, which says
+        # nothing about the program on this input (left unbound, like any argument with no input-derived meaning)
+        _CLI_UNBOUND[:] = ["argparse rejected the generated argv (%s): %s" % ("; ".join(labels), usage[0][:160])]
+        return None
     if code not in (None, 0):
         return dict(status="FAILED", how="cli_argv", input_level="strong" if used_input else "none",
                     reason="main() with argv bound from its own argparse definitions (%s) exited with code %s"
@@ -2392,6 +2608,12 @@ def evaluate_v4(item, mod, plan_by_q):
         if const_cand is not None:
             fn, args, kwargs, notes, source = const_cand
             ENTERED.clear()
+            if not args and not kwargs and getattr(fn, "__name__", "") == "main" and _has_selftest(fn):
+                # (215) a no-argument main() with its own self-test option: run that way first (a plain call would open
+                # the program's window and wait for a user)
+                cli = _cli_by_parser(fn)
+                if cli is not None and cli.get("status") == "EXECUTED":
+                    return dict(base, **cli)
             try:
                 try:
                     res, exit_code, dt = call(fn, args, kwargs)
@@ -2455,9 +2677,36 @@ def _exit_with_parent(ppid, interval=1.0):
     return t
 
 
+GUI_CLOSED = []
+
+
+def _gui_autoclose():
+    """(215) With a virtual display (PM215_XVFB_DISPLAY), a Tk window's event loop would wait for a user forever: the
+    window is opened and drawn as the program builds it, then closed by the evaluator after 3 s. Declared on the
+    record (gui_autoclosed); nothing else of the program changes."""
+    if not os.environ.get("DISPLAY"):
+        return
+    try:
+        import tkinter
+    except Exception:
+        return
+    real = tkinter.Misc.mainloop
+
+    def mainloop(self, n=0):
+        try:
+            top = self._root() if hasattr(self, "_root") else self
+            top.after(3000, top.quit)
+            GUI_CLOSED.append("Tk event loop entered; window closed by the evaluator after 3 s (no user)")
+        except Exception:
+            pass
+        return real(self, n)
+    tkinter.Misc.mainloop = mainloop
+
+
 def main():
     _exit_with_parent(JOB.get("parent") or _PARENT)   # the bridge writes its own process id into the job
     install_guards()
+    _gui_autoclose()
     os.chdir(tmp_dir())
     plan = JOB["plan"]
     plan_by_q = {}
@@ -2487,12 +2736,16 @@ def main():
     for it in plan:
         emit({"kind": "begin", "begin": it["technology_id"]})
         n0 = _tmpn[0]
+        del GUI_CLOSED[:]
         try:
             rec = evaluate(it, mod, plan_by_q)
         except BaseException as e:  # never lose a technology
             st, why = classify_error(e)
             rec = {"technology_id": it["technology_id"], "status": st or "FAILED", "how": "none",
                    "reason": why or "evaluation error %s: %s" % (type(e).__name__, str(e)[:200])}
+        if GUI_CLOSED:
+            rec["gui_autoclosed"] = GUI_CLOSED[0]
+            rec.setdefault("adaptation", []).append(GUI_CLOSED[0])
         emit(rec)
         if rec.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
             try:

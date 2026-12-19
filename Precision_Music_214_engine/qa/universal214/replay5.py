@@ -163,6 +163,9 @@ def _outish(name):
     return any(t in n for t in OUTISH)
 
 
+DIR_EXC = [False]       # (215) worker sets this for the folder-excerpt retry
+DIR_MULTI = [False]     # (215) set when a replayed folder held audio files of different lengths
+
 class Unbound(Exception):
     pass
 
@@ -875,6 +878,10 @@ class Replay:
                 self._rebuild_native(name, [f for f in snap.get("files", [])], cons, depth)
             # audio files first: their replacement digests are known before the folder's JSON files are restored
             files = sorted(snap.get("files", []), key=lambda f: 0 if f.get("ext") in AUDIO_EXT else 1)
+            afr = [int((f.get("audio") or {}).get("frames") or 0) for f in files if f.get("ext") in AUDIO_EXT]
+            main_fr = max(afr) if afr else 0
+            if len(set(afr)) > 1:
+                DIR_MULTI[0] = True
             for f in files:
                 fp = os.path.join(mp, f["rel"])
                 os.makedirs(os.path.dirname(fp), exist_ok=True)
@@ -883,6 +890,19 @@ class Replay:
                 if f.get("ext") in AUDIO_EXT:
                     info = f.get("audio") or {}
                     sub = info.get("subtype") if f["ext"] in (".wav", ".wave", ".flac", ".aif", ".aiff", ".w64", ".caf") else None
+                    nfr = int(info.get("frames") or 0)
+                    if DIR_EXC[0] and 0 < nfr < main_fr and f["ext"] in (".wav", ".wave", ".flac"):
+                        # (215) a folder that holds one main audio file and shorter ones (a sample bank, hits): the main
+                        # file is the input as before; each shorter file is an excerpt of the input of its recorded
+                        # length and channel count, so a per-file size guard sized for the test's files still applies
+                        try:
+                            self._excerpt_in(fp, nfr, int(info.get("channels") or 0), sub, f["ext"])
+                            self._pin(f.get("sha"), fp)
+                            self.note(name, "folder: main audio file replaced by the input, shorter audio files by input "
+                                            "excerpts of their recorded length")
+                            continue
+                        except Exception:
+                            pass
                     try:
                         self._copy_in(f["ext"], fp, {"subtype": sub} if sub else None)
                     except Unbound:
@@ -1263,6 +1283,22 @@ class Replay:
             self.bare_files.append(fp)
             made.append(nm)
         return made
+
+    def _excerpt_in(self, dst, nfr, nch, sub, ext):
+        import soundfile as sf
+        x = np.asarray(self.ctx.frames(), dtype=np.float64)
+        if x.ndim == 1:
+            x = x[:, None]
+        if nch == 1 and x.shape[1] > 1:
+            x = x.mean(axis=1, keepdims=True)
+        elif nch == 2 and x.shape[1] == 1:
+            x = np.repeat(x, 2, axis=1)
+        x = np.clip(x[:nfr], -1, 1)
+        if os.path.lexists(dst):
+            os.remove(dst)
+        sf.write(dst, x, self.ctx.sr, format="FLAC" if ext == ".flac" else "WAV", subtype=sub or "PCM_16")
+        self.input_copies[os.path.realpath(dst)] = dst
+        return dst
 
     def _copy_in(self, ext, dst, info=None):
         """Ctx.input_copy, remembered: file references that name this copy are pinned to its digest."""
