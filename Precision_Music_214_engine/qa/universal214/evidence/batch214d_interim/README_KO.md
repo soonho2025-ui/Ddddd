@@ -41,3 +41,10 @@
 - 지표 10(15개 입력 모두 상태·이유가 있고, 하나 이상에서 실행, 어느 입력에서도 FAILED/UNSUPPORTED/BLOCKED/UNVERIFIED 없음): batch214c 3,670 → batch214d 4,122
 - batch214d에서 새로 지표 10을 채운 기술 479개, batch214c에서는 채웠지만 이번에 빠진 기술 27개(m10_batch214d_vs_c.json)
 - 빠진 27개의 원인은 옛 엔진과 새 엔진을 같은 store5b로 돌려 확인합니다(evidence/m10ab214).
+
+## Phase 4 증거를 원장에 합친 결과 (phase4_applied.json)
+batch214d를 돌릴 때는 운영 엔진에 evidence/cli214(문서에 적힌 명령의 실행 증거), evidence/vst214, evidence/tests214가 아직 없어서, 레거시 실행 끝에 이 증거를 합치는 세 단계(legacy_bridge._apply_documented, _apply_vst, _apply_tests)가 모든 입력에서 "evidence: false"로 지나갔습니다. 핸드오프 7절 F의 순서(최종 수집 → batch214d)와 달랐던 것은 제 실수입니다.
+- 이 세 단계는 입력을 쓰지 않습니다. NOT_APPLICABLE, 입력에 대해 아무것도 말하지 않는 UNSUPPORTED, 빌드됐지만 계수되지 않은 네이티브 UNVERIFIED만 바꾸고, FAILED·BLOCKED와 입력에 대해 무언가를 말하는 결과는 그대로 둔 채 주석만 붙입니다.
+- 그래서 배치를 다시 돌리는 대신, 같은 함수로 배치가 끝난 원장의 사본(batch214d_p4)에 적용했습니다(tools/apply_phase4_214.py). 원래 batch214d 원장은 바꾸지 않았고, 바뀐 기록마다 원래 결과(direct_attempt)와 applied_after_batch 표시가 남습니다.
+- 입력마다 약 1,300개 기록이 바뀌어 실행된 기술이 4,168~4,247개에서 5,487~5,550개가 됐습니다. 바뀐 것은 모두 input_level none(입력과 무관한 실행)입니다.
+- 지표 10: 배치 그대로 4,122 → Phase 4 증거를 합친 뒤 5,378. 최종 보고서에는 두 값을 함께 적고, 입력과 무관한 실행은 따로 셉니다.
