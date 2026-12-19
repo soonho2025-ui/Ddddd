@@ -1945,6 +1945,134 @@ def _const_path_forms(err, kwargs, notes):
     return None, None
 
 
+class _GotParser(Exception):
+    def __init__(self, parser):
+        self.parser = parser
+
+
+_CLI_IN = re.compile(r"^(wav|wav_path|input|in|inp|infile|in_path|input_path|audio|audio_path|path|src|source|file|"
+                     r"filename|mix|track|take|recording)$")
+_CLI_OUT = re.compile(r"(^|_)(out|output|dst|dest|report|json|result|proof|outdir|out_dir)($|_)")
+
+
+_CLI_UNBOUND = []
+_PARSER_SRC = [""]
+_PIN_MOD_RE = re.compile(r"package-integrity\.json")
+
+
+def _argv_for(parser, argparse, depth):
+    """argv for one parser (see _cli_by_parser); a subcommand is chosen among the parser's own subcommands: the first
+    whose arguments all bind and that takes the input, else the first whose arguments all bind.
+    Returns (argv, used_input, labels, unbound) with argv None when some required argument cannot be bound."""
+    argv, used, labels, unbound = [], False, [], []
+    for a in parser._actions:
+        if isinstance(a, argparse._HelpAction) or a.nargs == 0:
+            continue
+        if isinstance(a, argparse._SubParsersAction) and depth < 3:
+            best = None
+            for cmd, sub in a.choices.items():
+                g = _argv_for(sub, argparse, depth + 1)
+                if g[0] is None:
+                    continue
+                if best is None or (g[1] and not best[1][1]):
+                    best = (cmd, g)
+                if g[1]:
+                    break
+            if best is None:
+                return None, False, labels, unbound + ["subcommand of %s (none binds)" % (a.dest or "command")]
+            cmd, g = best
+            argv += [cmd] + g[0]; used |= g[1]; labels += ["subcommand %s" % cmd] + g[2]
+            continue
+        positional = not a.option_strings
+        if not positional and not a.required:
+            continue
+        name = (a.dest or "").lower()
+        if a.choices:
+            v = str(list(a.choices)[0]); labels.append("%s=%s (first choice)" % (a.dest, v))
+        elif _CLI_OUT.search(name):
+            v = tmp_path(".json" if "json" in name or "report" in name else ""); labels.append("%s=new sandbox path" % a.dest)
+        elif _CLI_IN.match(name):
+            v = in_path(".wav"); used = True; labels.append("%s=input audio copy" % a.dest)
+        elif name in ("package", "package_root", "pkg") and os.path.isfile(os.path.join(PKG, "package-integrity.json")):
+            v = PKG; labels.append("%s=this run's package copy" % a.dest)
+        elif name == "pin" and _PIN_MOD_RE.search(_PARSER_SRC[0]):
+            v = _manifest_pin(); labels.append("%s=SHA-256 of the package's own package-integrity.json (user decision 2)"
+                                              % a.dest)
+        elif name in ("sha256", "sha", "digest") and used:
+            import hashlib
+            src = next(x for x in argv if isinstance(x, str) and os.path.isfile(x) and x.startswith(WORK))
+            v = hashlib.sha256(_real_open(src, "rb").read()).hexdigest()
+            labels.append("%s=SHA-256 of the input copy passed above" % a.dest)
+        else:
+            unbound.append(a.dest)
+            continue
+        argv += ([v] if positional else [a.option_strings[-1], v])
+    if unbound:
+        return None, False, labels, unbound
+    return argv, used, labels, unbound
+
+
+def _cli_by_parser(fn):
+    """(215, P0) A no-argument main() that stops in argparse (exit 2, the worker's own argv): its parser is read
+    (argparse.ArgumentParser.parse_args intercepted once, nothing of the program runs past it) and argv is bound from
+    the parser's own definitions: an input-like name gets this input's audio copy, an output-like name a new sandbox
+    path, an argument with choices its first choice. Any other required argument leaves it unbound (None). The argv is
+    declared on the record; input_level is strong when the input's copy was passed."""
+    import argparse
+    real_pa, real_pk = argparse.ArgumentParser.parse_args, argparse.ArgumentParser.parse_known_args
+
+    def grab(self, *a, **k):
+        raise _GotParser(self)
+    argparse.ArgumentParser.parse_args = grab
+    argparse.ArgumentParser.parse_known_args = grab
+    parser = None
+    try:
+        try:
+            call(fn, [], {})
+        except _GotParser as g:
+            parser = g.parser
+        except BaseException:
+            parser = None
+    finally:
+        argparse.ArgumentParser.parse_args, argparse.ArgumentParser.parse_known_args = real_pa, real_pk
+    if parser is None:
+        return None
+    try:
+        _PARSER_SRC[0] = inspect.getsource(inspect.getmodule(fn))
+    except (OSError, TypeError):
+        _PARSER_SRC[0] = ""
+    got = _argv_for(parser, argparse, 0)
+    if got[0] is None:
+        _CLI_UNBOUND[:] = got[3]
+        return None
+    argv, used_input, labels = got[0], got[1], got[2]
+    old = sys.argv
+    sys.argv = [getattr(fn, "__module__", "prog") or "prog"] + argv
+    try:
+        try:
+            res, code, dt = call(fn, [], {})
+        except BaseException as e:   # noqa: BLE001
+            return dict(status="FAILED", how="cli_argv", input_level="strong" if used_input else "none",
+                        reason="main() with argv bound from its own argparse definitions (%s) raised %s: %s"
+                               % ("; ".join(labels), type(e).__name__, str(e)[:160]),
+                        adaptation=["declared adaptation: argv from the parser's own definitions: " + "; ".join(labels)])
+    finally:
+        sys.argv = old
+    if code not in (None, 0):
+        return dict(status="FAILED", how="cli_argv", input_level="strong" if used_input else "none",
+                    reason="main() with argv bound from its own argparse definitions (%s) exited with code %s"
+                           % ("; ".join(labels), code),
+                    adaptation=["declared adaptation: argv from the parser's own definitions: " + "; ".join(labels)])
+    d = describe(res)
+    return dict(status="EXECUTED", how="cli_argv" if used_input else "constant_call",
+                input_level="strong" if used_input else "none", seconds=round(dt, 4), result=d,
+                nonfinite_values=nonfinite_scalars(res),
+                reason=("main() ran with argv bound from its own argparse definitions (%s); %s" %
+                        ("; ".join(labels), "this input's audio copy was passed" if used_input else
+                         "no input-derived value reached it (input-independent execution)")),
+                adaptation=["declared adaptation: argv from the parser's own definitions: " + "; ".join(labels)])
+
+
 def _rejection_retry(fn, qn, args, kwargs, notes, err, mod):
     """Retry a by-name binding that the function rejected (see the M9 note above). Returns
     ("ok", result, exit_code, seconds, kwargs, notes, info); ("err", exception, info) when a form passed the guards
@@ -2245,6 +2373,12 @@ def evaluate_v4(item, mod, plan_by_q):
                                        "does not depend on the input" % ("observed test" if source == "test" else
                                                                          "by-name (defaults and sandbox paths)", d.get("t")))
                 ev = "exited with code %s" % exit_code
+                if exit_code == 2 and not args and not kwargs:
+                    cli = _cli_by_parser(fn)
+                    if cli is not None:
+                        return dict(base, **cli)
+                    ev += " (argparse; parser arguments with no input-derived meaning by name: %s)" % \
+                        (", ".join(_CLI_UNBOUND[:8]) or "parser not reached")
             except BaseException as e:
                 ev = "raised %s: %s" % (type(e).__name__, str(e)[:120])
         return dict(base, status="NOT_APPLICABLE", reason="takes no audio-derived input (" + attempts[0] + ")" +
