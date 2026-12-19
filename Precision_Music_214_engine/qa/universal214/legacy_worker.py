@@ -1886,6 +1886,30 @@ def _input_as_format(bits, nch, rate):
     return p, "input copy %s because the function's file guard names that format" % ", ".join(parts)
 
 
+_SANDBOX_NOTES = ("input audio file", "sandbox output path", "sandbox directory", "new sandbox file")
+
+
+def _const_path_forms(err, kwargs, notes):
+    """(215, B) For a constants-only call that failed on a path form: a str sandbox path given as pathlib.Path when the
+    function calls a Path method on it, or a sandbox path that already exists given as a new sandbox path. Returns
+    (kwargs, label) or (None, None). Only sandbox paths the binding itself made are changed."""
+    import pathlib
+    ks = [k for k, v in kwargs.items() if isinstance(v, str) and (notes.get(k) in _SANDBOX_NOTES or
+                                                                 v.startswith(os.path.join(WORK, "tmp")))]
+    m = _STR_ATTR.search(str(err))
+    if isinstance(err, AttributeError) and m and ks:
+        return (dict(kwargs, **{k: pathlib.Path(kwargs[k]) for k in ks}),
+                "declared adaptation: sandbox path argument(s) %s given as pathlib.Path (the function calls .%s)"
+                % (", ".join(ks), m.group(1)))
+    if isinstance(err, FileExistsError):
+        hit = [k for k in ks if os.path.realpath(kwargs[k]) == os.path.realpath(getattr(err, "filename", "") or "")]
+        if hit:
+            return (dict(kwargs, **{k: tmp_path(os.path.splitext(kwargs[k])[1]) for k in hit}),
+                    "declared adaptation: sandbox path argument(s) %s bound to a path that does not exist yet (the "
+                    "function creates it and refuses an existing one)" % ", ".join(hit))
+    return None, None
+
+
 def _rejection_retry(fn, qn, args, kwargs, notes, err, mod):
     """Retry a by-name binding that the function rejected (see the M9 note above). Returns
     ("ok", result, exit_code, seconds, kwargs, notes, info); ("err", exception, info) when a form passed the guards
@@ -2162,13 +2186,25 @@ def evaluate_v4(item, mod, plan_by_q):
             fn, args, kwargs, notes, source = const_cand
             ENTERED.clear()
             try:
-                res, exit_code, dt = call(fn, args, kwargs)
+                try:
+                    res, exit_code, dt = call(fn, args, kwargs)
+                except (AttributeError, FileExistsError) as e0:
+                    # (215, B) the by-name constants gave a sandbox path as str where the function calls Path methods,
+                    # or a fresh sandbox path that already exists: the same declared forms as _rejection_retry, once
+                    kw2, lab2 = _const_path_forms(e0, kwargs, notes)
+                    if kw2 is None:
+                        raise
+                    res, exit_code, dt = call(fn, args, kw2)
+                    kwargs, notes = kw2, dict(notes, _adaptation=lab2)
                 if exit_code in (None, 0):
                     entered = sorted(ENTERED)
                     emit({"kind": "transitive_none", "via": tid, "entered": entered})
                     d = describe(res)
+                    adapt = notes.pop("_adaptation", None)
+                    extra = {"adaptation": [adapt]} if adapt else {}
                     return dict(base, status="EXECUTED", how="constant_call", input_level="none", contract_source=source,
                                 binding=notes, seconds=round(dt, 4), result=d, nonfinite_values=nonfinite_scalars(res),
+                                **extra,
                                 reason="input-independent execution: called in this input's run with the %s binding, which "
                                        "uses no input-derived data (constants/defaults only), and returned %s; the result "
                                        "does not depend on the input" % ("observed test" if source == "test" else

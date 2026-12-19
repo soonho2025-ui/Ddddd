@@ -162,6 +162,8 @@ def _audio_like(a):
 
 def _arr_hash(a):
     try:
+        if _dead_buffer(a):
+            return None
         b = a.tobytes() if a.flags.c_contiguous else a.copy(order="C").tobytes()
         return hashlib.blake2b(b + repr((a.shape, str(a.dtype))).encode(), digest_size=16).hexdigest()
     except Exception:
@@ -278,11 +280,31 @@ def _looks_path(s):
 JSON_SCALARS = (bool, int, float, str, type(None))
 
 
+def _dead_buffer(v):
+    """(215) True for an array backed by a memory map that the package already closed (numpy.memmap after
+    ``x._mmap.close()``): reading it crashes the process, so it is described, never read."""
+    import mmap as _mm
+    o = v
+    for _ in range(8):
+        if o is None:
+            return False
+        m = getattr(o, "_mmap", None)
+        if m is not None and getattr(m, "closed", False):
+            return True
+        if isinstance(o, _mm.mmap) and o.closed:
+            return True
+        o = getattr(o, "base", None)
+    return False
+
+
 def val(v, depth=0, want_prov=True, name=""):
     """Serializable description of one value (with provenance when known)."""
     np = _np()
     rec = None
     t = type(v)
+    if np is not None and isinstance(v, np.ndarray) and _dead_buffer(v):
+        return {"k": "opaque", "cls": t.__module__ + "." + t.__qualname__, "closed_memory_map": True,
+                "shape": list(v.shape), "dtype": str(v.dtype)}
     if want_prov and not _trivial(v):
         hh = None
         if np is not None and t is np.ndarray:
