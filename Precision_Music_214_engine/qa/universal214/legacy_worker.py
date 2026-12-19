@@ -773,6 +773,12 @@ def bind_by_name(fn_obj):
             kwargs[name] = tmp_path(".wav" if "wav" in n else ""); notes[name] = "sandbox output path"
         elif n in DIR_NAMES and p.default is p.empty:
             kwargs[name] = tmp_dir(); notes[name] = "sandbox directory"
+        elif n == "pin" and p.default is p.empty and _manifest_pin_fn(fn_obj):
+            # (215, A1; user decision 2 of 2026-12-19) a "pin" that the function compares with the SHA-256 of the
+            # package's own package-integrity.json: computed from that file of this package copy, synthetic runs only.
+            # Never an approval / consent / review / listening pin.
+            kwargs[name] = _manifest_pin(); notes[name] = "package integrity pin (SHA-256 of the package's own " \
+                "package-integrity.json; declared adaptation, user decision 2)"
         elif p.default is p.empty:
             missing.append(name)
     if missing:
@@ -780,6 +786,35 @@ def bind_by_name(fn_obj):
     if p_kinds_positional_only(sig):
         raise Unbound("positional-only parameters cannot be bound by name")
     return [], kwargs, notes, derived
+
+
+_PIN_SRC = re.compile(r"package-integrity\.json")
+_PIN_APPROVAL = re.compile(r"approv|consent|review|listen|reviewer|signature|trust", re.I)
+
+
+def _manifest_pin_fn(fn_obj):
+    """True when the function (or, for a method, its class) reads the package's package-integrity.json and compares
+    a parameter named pin with its digest, and nothing in that code calls the pin an approval, consent, review,
+    listening, signature or trust value."""
+    try:
+        src = inspect.getsource(fn_obj)
+    except (OSError, TypeError):
+        return False
+    if not _PIN_SRC.search(src):
+        try:
+            src = inspect.getsource(inspect.getmodule(fn_obj))
+        except (OSError, TypeError):
+            return False
+        if not (_PIN_SRC.search(src) and re.search(r"digest\([^)]*package-integrity\.json[^)]*\)\s*==\s*pin|"
+                                                   r"hexdigest\(\)\s*==\s*pin", src)):
+            return False
+    lines = [l for l in src.splitlines() if re.search(r"\bpin\b", l)]
+    return bool(lines) and not any(_PIN_APPROVAL.search(l) for l in lines)
+
+
+def _manifest_pin():
+    import hashlib
+    return hashlib.sha256(_real_open(os.path.join(PKG, "package-integrity.json"), "rb").read()).hexdigest()
 
 
 def p_kinds_positional_only(sig):
