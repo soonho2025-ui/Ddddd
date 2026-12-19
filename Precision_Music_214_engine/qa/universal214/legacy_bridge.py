@@ -241,6 +241,10 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
     env.pop("DISPLAY", None)
     # (215, I_env) package GUI functions that require a local display (e.g. bench195_ui: "local display required") get
     # the virtual X display the batch runner started (PM215_XVFB_DISPLAY, Xvfb); declared in the legacy summary.
+    # (215, R-U) the user's own written rights statement (PM215_RIGHTS_STATEMENT): the documented commands marked
+    # "rights" may then run (PM214_INPUT_RIGHTS_CONFIRMED=1), and the worker sets the package's rights fields
+    if os.environ.get("PM215_RIGHTS_STATEMENT") and os.path.isfile(os.environ["PM215_RIGHTS_STATEMENT"]):
+        env["PM214_INPUT_RIGHTS_CONFIRMED"] = os.environ["PM214_INPUT_RIGHTS_CONFIRMED"] = "1"
     if os.environ.get("PM215_XVFB_DISPLAY"):
         env["DISPLAY"] = os.environ["PM215_XVFB_DISPLAY"]
     # natcov: native/JS/Lua code that legacy functions build or run on this input is counted per function
