@@ -163,6 +163,7 @@ def _outish(name):
     return any(t in n for t in OUTISH)
 
 
+CUT = set()             # (215) producers whose recorded result is used as is (worker retry)
 DIR_EXC = [False]       # (215) worker sets this for the folder-excerpt retry
 DIR_MULTI = [False]     # (215) set when a replayed folder held audio files of different lengths
 
@@ -575,6 +576,12 @@ class Replay:
             raise Unbound("provenance chain deeper than %d" % self.max_depth)
         k = vr.get("k")
         cons = self._cons[-1] if self._cons else None
+        if "from" in vr and vr["from"][0] in CUT:
+            # (215) this producer rejected the input when it was recomputed: its recorded value is used as when no
+            # producer is known (audio arrays in it are replaced by the input; other parts are the test's values)
+            self.note(name + "#cut", "producer %s rejected the input; its recorded result used with audio replaced by "
+                                     "the input" % self.recs.get(vr["from"][0], {}).get("qualname", vr["from"][0]))
+            return self.value(name, {kk: vv for kk, vv in vr.items() if kk != "from"}, depth + 1, top)
         if "from" in vr and not self._from_ok(vr, cons) and k == "arr" and vr.get("audio_like") and not vr.get("sha"):
             # recorded as coming from a later pass-through call (a validator returning its argument): the test's audio
             return self._input_array(name, vr, None)
@@ -880,7 +887,7 @@ class Replay:
             files = sorted(snap.get("files", []), key=lambda f: 0 if f.get("ext") in AUDIO_EXT else 1)
             afr = [int((f.get("audio") or {}).get("frames") or 0) for f in files if f.get("ext") in AUDIO_EXT]
             main_fr = max(afr) if afr else 0
-            if len(set(afr)) > 1:
+            if len(set(afr)) > 1 or any(0 < a and a * 2 < int(self.ctx.nfr or 0) for a in afr):
                 DIR_MULTI[0] = True
             for f in files:
                 fp = os.path.join(mp, f["rel"])
@@ -891,15 +898,15 @@ class Replay:
                     info = f.get("audio") or {}
                     sub = info.get("subtype") if f["ext"] in (".wav", ".wave", ".flac", ".aif", ".aiff", ".w64", ".caf") else None
                     nfr = int(info.get("frames") or 0)
-                    if DIR_EXC[0] and 0 < nfr < main_fr and f["ext"] in (".wav", ".wave", ".flac"):
+                    if DIR_EXC[0] and 0 < nfr and (nfr < main_fr or nfr * 2 < int(self.ctx.nfr or 0)) and f["ext"] in (".wav", ".wave", ".flac"):
                         # (215) a folder that holds one main audio file and shorter ones (a sample bank, hits): the main
                         # file is the input as before; each shorter file is an excerpt of the input of its recorded
                         # length and channel count, so a per-file size guard sized for the test's files still applies
                         try:
                             self._excerpt_in(fp, nfr, int(info.get("channels") or 0), sub, f["ext"])
                             self._pin(f.get("sha"), fp)
-                            self.note(name, "folder: main audio file replaced by the input, shorter audio files by input "
-                                            "excerpts of their recorded length")
+                            self.note(name, "folder: short audio files (much shorter than the input, or shorter than the "
+                                            "folder's main file) replaced by input excerpts of their recorded length")
                             continue
                         except Exception:
                             pass
@@ -911,6 +918,14 @@ class Replay:
                     self.note(name, "folder with its audio files replaced by the input")
                 elif f.get("sha"):
                     data = orig = self.ctx.blob(f["sha"])
+                    if f.get("ext") == ".json":
+                        # (215) the folder's audio files were replaced without a recorded digest (the tracer keeps none
+                        # for audio): a digest next to a reference to one of them in this JSON is the folder's own pin
+                        # of that file, so it is set to the copy's digest (and followed everywhere after)
+                        try:
+                            self._pin_folder_json(json.loads(data), mp, os.path.dirname(fp))
+                        except ValueError:
+                            pass
                     if f.get("ext") == ".json" and self.pin_map:
                         try:
                             j2, ch = self._apply_pins(json.loads(data))
@@ -1385,6 +1400,46 @@ class Replay:
         a, b = hx.fullmatch(old or ""), hx.fullmatch(new or "")
         if a and b and a.group(1).lower() != b.group(1).lower():
             self._set_pin(a.group(1).lower(), b.group(1).lower())
+
+    def _pin_folder_json(self, j, *roots):
+        """Find mappings in JSON data j that name an input copy (by a path relative to one of roots, or absolute) and
+        hold exactly one other 64-hex string, or one under a key with 'sha'/'digest'/'hash' in its name: that string
+        is the recorded digest of the replaced file, pinned to the copy's digest (pin_map, applied by _apply_pins)."""
+        import hashlib
+        if not self.input_copies:
+            return
+
+        def copy_of(v):
+            if not isinstance(v, str) or os.path.splitext(v)[1].lower() not in AUDIO_EXT:
+                return None
+            for c in ([v] if os.path.isabs(v) else [os.path.join(r, v) for r in roots]):
+                rp = os.path.realpath(c)
+                if rp in self.input_copies:
+                    return rp
+            return None
+
+        def walk(o, depth):
+            if depth > 8:
+                return
+            if isinstance(o, dict):
+                files = {copy_of(v) for v in o.values()} - {None}
+                if len(files) == 1:
+                    hexes = [(k, v) for k, v in o.items() if isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v)]
+                    named = [(k, v) for k, v in hexes if re.search("sha|digest|hash", str(k), re.I)]
+                    pick = named if len(named) == 1 else hexes if len(hexes) == 1 else []
+                    if pick:
+                        fpth = files.pop()
+                        hh = hashlib.sha256()
+                        with open(fpth, "rb") as fh:
+                            for b in iter(lambda: fh.read(1 << 20), b""):
+                                hh.update(b)
+                        self._set_pin(pick[0][1], hh.hexdigest())
+                for v in o.values():
+                    walk(v, depth + 1)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v, depth + 1)
+        walk(j, 0)
 
     def _track_json(self, fp, sha, orig, written):
         import hashlib

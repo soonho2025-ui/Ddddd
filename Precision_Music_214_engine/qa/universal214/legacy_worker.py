@@ -1526,18 +1526,48 @@ def evaluate_v5(item, mod):
         return evaluate_v5_once(item, mod)
     R5 = st0["mod"]
     R5.DIR_MULTI[0] = False
+    del PF_ALL[:]
     rec, att = evaluate_v5_once(item, mod)
+    if os.environ.get("PM215_DEBUG"):
+        sys.__stderr__.write("DBG v5 %s %s multi=%s att=%s\n" % (item["technology_id"], (rec or {}).get("status"),
+                                                               R5.DIR_MULTI[0], att[-3:]))
     if (rec is None or rec.get("status") not in ("EXECUTED", "ANALYSIS_ONLY")) and R5.DIR_MULTI[0]:
         R5.DIR_EXC[0] = True
         try:
             rec2, att2 = evaluate_v5_once(item, mod)
         finally:
             R5.DIR_EXC[0] = False
+        if os.environ.get("PM215_DEBUG"):
+            sys.__stderr__.write("DBG exc %s %s %s %s\n" % (item["technology_id"], (rec2 or {}).get("status"), att2[-3:],
+                                                       ((rec2 or {}).get("reason") or "")[:300]))
         if rec2 is not None and rec2.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
             rec2.setdefault("adaptation", []).append("folder audio: shorter files replaced by input excerpts of their "
                                                      "recorded length")
             return rec2, att + ["with folder excerpts: " + "; ".join(att2)[:1500]]
         att = att + ["with folder excerpts: " + "; ".join(att2)[:1500]]
+    if (rec is None or rec.get("status") not in ("EXECUTED", "ANALYSIS_ONLY")) and PF_ALL:
+        # (215) producers in the chain rejected the input: their recorded results are used as is (audio replaced by the
+        # input), as when the chain has no known producer; up to three rounds as further producers reject it
+        R5.CUT.clear()
+        try:
+            for _ in range(3):
+                new = [u for u in dict.fromkeys(PF_ALL) if u not in R5.CUT]
+                if not new:
+                    break
+                R5.CUT.update(new)
+                del PF_ALL[:]
+                rec4, att4 = evaluate_v5_once(item, mod)
+                if rec4 is not None and rec4.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
+                    qn = sorted({st0["recs"].get(u, {}).get("qualname", u) for u in R5.CUT})
+                    rec4.setdefault("adaptation", []).append(
+                        "producer(s) %s rejected the input when recomputed; their recorded results were used with the "
+                        "audio in them replaced by the input" % ", ".join(qn[:6]))
+                    rec4["producers_cut"] = qn
+                    return rec4, att + ["with rejecting producers' recorded results: " + "; ".join(att4)[:400]]
+                att = att + ["with rejecting producers' recorded results: " + "; ".join(att4)[:400]]
+        finally:
+            R5.CUT.clear()
+            del PF_ALL[:]
     texts = " ".join(att) + " " + ((rec or {}).get("reason") or "") + " " + ((rec or {}).get("error") or "")
     if (rec is None or rec.get("status") not in ("EXECUTED", "ANALYSIS_ONLY")) and _WINDOW_RE.search(texts):
         when = _trace_time(item.get("v5_targets") or [])
@@ -1555,6 +1585,7 @@ def evaluate_v5(item, mod):
     return rec, att
 
 
+PF_ALL = []     # (215) producers that failed on the input in this evaluation (any attempt)
 _WINDOW_RE = re.compile(r"expired|not active|not yet valid|validity window|lifetime", re.I)
 _TT = {}
 
@@ -1717,7 +1748,7 @@ def evaluate_v5_once(item, mod):
             h2 = _length_hint(hint, t2, list(dict.fromkeys(PF_UIDS + uids_all)), force=guard2)
             if h2 and h2[1] and h2 not in cands:
                 cands.insert(k, h2)
-            elif guard2:
+            elif guard2 and not re.search(r"budget|too long|too large|size", " ".join(t2), re.I):
                 h3 = _pad_hint(hint, list(dict.fromkeys(PF_UIDS + uids_all)))
                 if h3 and h3 not in cands:
                     cands.insert(k, h3)
@@ -1774,6 +1805,7 @@ def _evaluate_v5(item, ctx, norm_note):
             attempts.append("replay of %s: producer %s failed on this input (%s)" % (uid, e.qualname, e.err[:160]))
             if re.match(r"(ValueError|AssertionError)\b", e.err or ""):
                 PF_UIDS.append(e.uid)     # a guard in a producer: its recorded audio geometry can be the target
+            PF_ALL.append(e.uid)
             continue
         except BaseException as e:
             stt, why = classify_error(e)
