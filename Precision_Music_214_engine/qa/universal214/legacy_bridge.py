@@ -239,6 +239,10 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
     env = dict(os.environ, PYTHONHASHSEED="0", MPLBACKEND="Agg", QT_QPA_PLATFORM="offscreen", HOME=work,
                TMPDIR=os.path.join(work, "tmp"), PYTHONDONTWRITEBYTECODE="1")
     env.pop("DISPLAY", None)
+    # (215, I_env) package GUI functions that require a local display (e.g. bench195_ui: "local display required") get
+    # the virtual X display the batch runner started (PM215_XVFB_DISPLAY, Xvfb); declared in the legacy summary.
+    if os.environ.get("PM215_XVFB_DISPLAY"):
+        env["DISPLAY"] = os.environ["PM215_XVFB_DISPLAY"]
     # natcov: native/JS/Lua code that legacy functions build or run on this input is counted per function
     ncov = os.path.join(work, "natcov")
     os.makedirs(ncov, exist_ok=True)
@@ -299,6 +303,22 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
                 pending.append((f, left, v5job))
                 done.update(got)
                 continue
+            if left and timed_out and len(attempts_by_file.get(f, [])) <= 12:
+                # (215, I_time) the module budget ran out while one function was being evaluated: that function is
+                # charged with the time limit and a fresh worker (same budget rule) evaluates the rest, so functions
+                # after a slow one are evaluated instead of being marked "budget exceeded before evaluation"
+                begun = _last_begun(rf)
+                slow = next((it for it in left if it["technology_id"] == begun), None)
+                if slow is not None:
+                    got[slow["technology_id"]] = {
+                        "technology_id": slow["technology_id"], "status": "BLOCKED", "how": "none",
+                        "reason": "did not finish within the module time budget of %.0f s (the worker evaluating it "
+                                  "was stopped; the functions after it were evaluated by a fresh worker)" % budget}
+                    rest = [it for it in left if it is not slow]
+                    if rest:
+                        pending.append((f, rest, v5job))
+                    done.update(got)
+                    continue
             if left and not timed_out and rc != 0 and len(attempts_by_file.get(f, [])) <= 6:
                 # the worker died (native crash): the function being evaluated is charged with the crash and a fresh
                 # worker continues with the rest, so one crashing function cannot cost its neighbours their evaluation
