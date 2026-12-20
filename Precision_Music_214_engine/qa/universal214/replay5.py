@@ -602,7 +602,8 @@ class Replay:
                 try:
                     v = navigate(res, path)
                 except (KeyError, IndexError, AttributeError, TypeError) as e:
-                    raise Unbound("producer result has no %s (%s)" % (path, type(e).__name__))
+                    raise Unbound("producer result has no %s (%s; %s returned %s)" % (path, type(e).__name__,
+                                  self.recs[uid].get("qualname", uid), type(res).__name__))
                 self.note(name, ("recreated by %s (object holding a native handle)" if lvl == "native" else
                                  "recomputed on the input by %s" if lvl else "recomputed by %s (no input involved)") % self.recs[uid]["qualname"])
                 if lvl and k == "lit" and isinstance(vr.get("v"), str) and isinstance(v, str) and v != vr["v"]:
