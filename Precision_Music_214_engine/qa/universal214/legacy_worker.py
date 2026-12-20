@@ -1566,6 +1566,15 @@ def evaluate_v5(item, mod):
                         "producer(s) %s rejected the input when recomputed; their recorded results were used with the "
                         "audio in them replaced by the input" % ", ".join(qn[:6]))
                     rec4["producers_cut"] = qn
+                    # the cut producers' recorded results are the test's values: the call counts as run on the input
+                    # only when some argument still came from the input (a note other than the cut notes says so)
+                    b = rec4.get("binding") or {}
+                    real = [k for k, v in b.items() if not str(k).endswith("#cut") and k != "input_normalization"
+                            and re.search(r"\binput\b", str(v)) and "no input involved" not in str(v)]
+                    if not real:
+                        rec4["input_level"] = "none"
+                        rec4["reason"] = (rec4.get("reason") or "") + "; no input-derived value reached the call after " \
+                            "the rejecting producers' recorded results were used (counted as input-independent)"
                     return rec4, att + ["with rejecting producers' recorded results: " + "; ".join(att4)[:400]]
                 att = att + ["with rejecting producers' recorded results: " + "; ".join(att4)[:400]]
         finally:
