@@ -26,6 +26,7 @@ import io
 import json
 import os
 import pickle
+import shutil
 import sys
 import re
 
@@ -166,6 +167,9 @@ def _outish(name):
 CUT = set()             # (215) producers whose recorded result is used as is (worker retry)
 DIR_EXC = [False]       # (215) worker sets this for the folder-excerpt retry
 DIR_MULTI = [False]     # (215) set when a replayed folder held audio files of different lengths
+RESIGN = [False]        # (215) worker sets this for the test-key re-signing retry (user's "시험용 키 허용")
+RESIGN_KEYS = {}        # role -> Ed25519 private key generated for this worker (synthetic, never an approval)
+RESIGN_LOG = []         # what the re-signing changed, for the record's adaptation note
 
 class Unbound(Exception):
     pass
@@ -431,6 +435,7 @@ class Replay:
         self.pin_map = {}      # sha256 of a recorded test audio file/bytes -> sha256 of the input copy that replaced it
         self._json_copies = {}
         self.input_copies = {}  # realpath -> path of every private input copy this replay wrote
+        self._copies_by_sha = {}  # (215) recorded sha256 of a test audio file -> the first input copy written for it
         self._restored_json = []  # [path, recorded sha256, recorded bytes, digest last written] of restored JSON files
         self._ignore_bare = False
         self.rebuilt = []      # package build calls re-run so native code is instrumented (PM214_NATCOV_DIR)
@@ -833,11 +838,13 @@ class Replay:
                 # written in the sample format of the test's file (same samples; e.g. float64 or PCM16 WAV)
                 info = vr.get("audio") or {}
                 sub = info.get("subtype") if ext in (".wav", ".wave", ".flac", ".aif", ".aiff", ".w64", ".caf") else None
-                try:
-                    self._copy_in(ext, mp, {"subtype": sub} if sub else None)
-                except Unbound:
-                    self._copy_in(ext, mp)
-                    sub = None
+                if not self._same_copy(vr.get("sha"), mp):
+                    try:
+                        self._copy_in(ext, mp, {"subtype": sub} if sub else None)
+                    except Unbound:
+                        self._copy_in(ext, mp)
+                        sub = None
+                    self._remember_copy(vr.get("sha"), mp)
                 self._pin(vr.get("sha"), mp)
                 if sub:
                     self.note(name + "#format", "input written as %s %s (the test file's sample format)" % (ext, sub))
@@ -911,10 +918,12 @@ class Replay:
                             continue
                         except Exception:
                             pass
-                    try:
-                        self._copy_in(f["ext"], fp, {"subtype": sub} if sub else None)
-                    except Unbound:
-                        self._copy_in(f["ext"], fp)
+                    if not self._same_copy(f.get("sha"), fp):
+                        try:
+                            self._copy_in(f["ext"], fp, {"subtype": sub} if sub else None)
+                        except Unbound:
+                            self._copy_in(f["ext"], fp)
+                        self._remember_copy(f.get("sha"), fp)
                     self._pin(f.get("sha"), fp)
                     self.note(name, "folder with its audio files replaced by the input")
                 elif f.get("sha"):
@@ -1167,7 +1176,185 @@ class Replay:
                     vals[n] = nv
                     self.note(n + "#pins", "sha256 pin(s) of the test's audio file set to the digest of the input copy "
                                            "that replaced it (the caller's own pin of the file it passes)")
+        if RESIGN[0]:
+            self._resign(names, vals)
         return vals
+
+    # ---- (215) test-key re-signing ------------------------------------------------------------------------------
+    def _resign(self, names, vals):
+        """The test signed its synthetic fixtures (trust policy, baseline, approval) with Ed25519 keys it generated and
+        did not keep. Once the input replaces the test's audio, the plan's source digest changes and the recorded
+        approval no longer covers it ('signature payload differs'). Here the same fixtures are signed again the way the
+        test signed them (the package's own v15.canonical / v15.digest and the payload fields the test filled), with
+        fresh synthetic test keys: the trust policy's keys are replaced by the test keys' public keys, its digest pin
+        follows, and every signed object is re-signed for exactly the roles it was signed for. Allowed by the user
+        for synthetic runs only ("시험용 키 허용"); it is never an approval, and the record says so."""
+        import sys as _s
+        if "v15" not in _s.modules:      # the package's own canonical form and digest (loaded with v25)
+            return
+        try:
+            from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+            from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+        except Exception:      # noqa: BLE001
+            return
+        v15m = _s.modules["v15"]
+        CAN, DIG = v15m.canonical, v15m.digest
+        objs = []      # [holder, key, obj, path or None]
+        for n in names:
+            v = vals.get(n)
+            if isinstance(v, dict):
+                objs.append([vals, n, v, None])
+            elif isinstance(v, (str, os.PathLike)) and str(v).endswith(".json") and os.path.isfile(str(v)):
+                try:
+                    with open(str(v), encoding="utf8") as fh:
+                        objs.append([None, n, json.load(fh), str(v)])
+                except (OSError, ValueError):
+                    pass
+        originals = [o[2] for o in objs]
+        trusts = [o for o in objs if isinstance(o[2], dict) and str(o[2].get("schema", "")).startswith("precision-trust-v")
+                  and isinstance(o[2].get("keys"), dict)]
+        def pub(role):
+            if role not in RESIGN_KEYS:
+                RESIGN_KEYS[role] = Ed25519PrivateKey.generate()
+            return RESIGN_KEYS[role].public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
+        tmap = {}
+        for o in trusts:
+            old = o[2]
+            new = dict(old, keys={r: pub(r) for r in old["keys"]})
+            if new != old:
+                tmap[DIG(CAN(old))] = (DIG(CAN(new)), new)
+                o[2] = new
+        newest = {d: n for d, (n, _) in tmap.items()}
+        # the caller's digest pin of the trust policy (a 64-hex argument) follows the new policy
+        for n in names:
+            if isinstance(vals.get(n), str) and vals[n] in newest:
+                vals[n] = newest[vals[n]]
+                RESIGN_LOG.append("trust pin")
+        po = next((o for o in objs if str(o[2].get("schema", "")).startswith("precision-dsp-")), None)
+        ro = next((o for o in objs if str(o[2].get("schema", "")).startswith("precision-registry")), None)
+        # the plan's source pins name the files the plan reads (in the folder argument); with the test's audio replaced
+        # by the input they are set to those copies' digests, and the registry's operation grants, which the test
+        # computed from the plan and its audio length (test_v25 put()), are computed again the same way
+        root_dirs = [str(vals[n]) for n in names if isinstance(vals.get(n), (str, os.PathLike))
+                     and os.path.isdir(str(vals[n]))]
+        root_dirs.sort(key=lambda d: 0 if any(n in ("root",) and str(vals[n]) == d for n in names) else 1)
+        frames_of = {}
+        if po is not None and root_dirs:
+            import hashlib as _h
+            import soundfile as _sf
+            plan2 = copy.deepcopy(po[2])
+            for t in plan2.get("tracks", []):
+                rel = t.get("path")
+                fp = next((os.path.join(d, rel) for d in root_dirs if isinstance(rel, str)
+                           and os.path.isfile(os.path.join(d, rel))), None)
+                if fp is None or "sha256" not in t:
+                    continue
+                with open(fp, "rb") as fh:
+                    h = _h.sha256(fh.read()).hexdigest()
+                if h != t["sha256"]:
+                    t["sha256"] = h
+                    RESIGN_LOG.append("plan source pin of %s" % rel)
+                try:
+                    frames_of[t.get("id")] = _sf.info(fp).frames
+                except Exception:      # noqa: BLE001
+                    pass
+            if plan2 != po[2]:
+                po[2] = plan2
+            v25m = _s.modules.get("v25")
+            if ro is not None and isinstance(ro[2].get("spans"), list) and v25m is not None and frames_of:
+                reg2 = copy.deepcopy(ro[2])
+                changed = False
+                for sp in reg2["spans"]:
+                    if isinstance(sp, dict) and isinstance(sp.get("grants"), list) and sp["grants"]:
+                        try:
+                            g = [DIG(CAN(c)) for t in plan2["tracks"]
+                                 for c, ids in v25m.command_grants(t, frames_of.get(t.get("id")), plan2)]
+                        except Exception:      # noqa: BLE001
+                            continue
+                        if g != sp["grants"]:
+                            sp["grants"] = g
+                            changed = True
+                if changed:
+                    ro[2] = reg2
+                    RESIGN_LOG.append("registry operation grants")
+        # a call that checks recomputed operation commands against the registry (v25.validate_rules(reg, commands)):
+        # the grants are the commands' digests, as the test computed them from the same commands (test_v25 put())
+        cmds = next((vals[n] for n in names if n == "commands" and isinstance(vals.get(n), list)), None)
+        if po is None and ro is not None and cmds and isinstance(ro[2].get("spans"), list):
+            try:
+                g = [DIG(CAN(c)) for c, ids in cmds]
+            except Exception:      # noqa: BLE001
+                g = None
+            if g:
+                reg2 = copy.deepcopy(ro[2])
+                ch = False
+                for sp in reg2["spans"]:
+                    if isinstance(sp, dict) and isinstance(sp.get("grants"), list) and sp["grants"] and sp["grants"] != g:
+                        sp["grants"] = g
+                        ch = True
+                if ch:
+                    ro[2] = reg2
+                    RESIGN_LOG.append("registry operation grants")
+        plan = po[2] if po is not None else None
+        reg = ro[2] if ro is not None else None
+        if not trusts:
+            for (holder, n, obj, path), orig in zip(objs, originals):
+                if obj is orig or path is None and holder is None:
+                    continue
+                if path is None:
+                    holder[n] = obj
+                else:
+                    with open(path, "w", encoding="utf8") as fh:
+                        json.dump(obj, fh)
+            if RESIGN_LOG:
+                self.note("resigned#pins", "plan source pins / registry operation grants recomputed for the input copies "
+                          "the way the test computed them: %s" % ", ".join(dict.fromkeys(RESIGN_LOG)))
+            return
+        signed = [o for o in objs if isinstance(o[2].get("payload"), dict) and isinstance(o[2].get("signatures"), dict)]
+        # baselines first: an approval's baseline_digest covers the re-signed baseline
+        signed.sort(key=lambda o: 0 if "baseline" in str(o[2]["payload"].get("schema", "")) else 1)
+        resigned = {}
+        for o in signed:
+            p = dict(o[2]["payload"])
+            if p.get("trust_digest") in newest:
+                p["trust_digest"] = newest[p["trust_digest"]]
+            if "plan_digest" in p and plan is not None:
+                p["plan_digest"] = DIG(CAN(plan))
+            if "registry_digest" in p and reg is not None:
+                p["registry_digest"] = DIG(CAN(reg))
+            if "baseline_digest" in p and "baseline" in resigned:
+                p["baseline_digest"] = DIG(CAN(resigned["baseline"]))
+            roles = list(o[2]["signatures"])
+            if any(r not in RESIGN_KEYS and not any(r in t[2]["keys"] for t in trusts) for r in roles):
+                continue
+            obj = dict(o[2], payload=p, signatures={r: RESIGN_KEYS[r].sign(CAN(p)).hex() if r in RESIGN_KEYS else
+                                                     Ed25519PrivateKey.generate().sign(CAN(p)).hex() for r in roles})
+            o[2] = obj
+            if "baseline" in str(p.get("schema", "")):
+                resigned["baseline"] = obj
+            RESIGN_LOG.append("%s re-signed for %s" % (p.get("schema"), "+".join(roles)))
+        for (holder, n, obj, path), orig in zip(objs, originals):
+            if obj is orig:
+                continue
+            if path is None:
+                holder[n] = obj
+            else:
+                with open(path, "w", encoding="utf8") as fh:
+                    json.dump(obj, fh)
+        if os.environ.get("PM215_DEBUG") and plan is not None:
+            import hashlib as _h
+            dirs = [str(v) for v in vals.values() if isinstance(v, (str, os.PathLike)) and os.path.isdir(str(v))]
+            for t in plan.get("tracks", []):
+                for d in dirs:
+                    fp = os.path.join(d, str(t.get("path")))
+                    if os.path.isfile(fp):
+                        fh_ = _h.sha256(open(fp, "rb").read()).hexdigest()
+                        _s.__stderr__.write("DBG resign-src %s %s plan=%s file=%s pins=%s inputs=%s\n" % (
+                            t.get("path"), d[-40:], str(t.get("sha256"))[:12], fh_[:12],
+                            {k[:8]: v[:8] for k, v in self.pin_map.items()}, sorted(os.path.realpath(c)[-30:] for c in self.input_copies)[:4]))
+        if tmap:
+            self.note("resigned#test_keys", "synthetic fixtures signed again with fresh test keys (trust policy keys "
+                      "replaced by their public keys): %s; no approval effect" % ", ".join(dict.fromkeys(RESIGN_LOG)))
 
     def _bind_bare_names(self, names, args, vals):
         """Relative audio file names: the test wrote that file itself (in a folder argument, or in its working folder)
@@ -1315,6 +1502,22 @@ class Replay:
         sf.write(dst, x, self.ctx.sr, format="FLAC" if ext == ".flac" else "WAV", subtype=sub or "PCM_16")
         self.input_copies[os.path.realpath(dst)] = dst
         return dst
+
+    def _same_copy(self, sha, dst):
+        """(215) the test's file `sha` was already replaced by an input copy in this replay: this place gets the same
+        bytes (one recorded file, one replacement), so a digest pinned from one copy holds for every other copy."""
+        src = self._copies_by_sha.get(sha) if sha else None
+        if not src or not os.path.isfile(src):
+            return False
+        if os.path.lexists(dst):
+            os.remove(dst)
+        shutil.copyfile(src, dst)
+        self.input_copies[os.path.realpath(dst)] = dst
+        return True
+
+    def _remember_copy(self, sha, dst):
+        if sha and os.path.isfile(dst):
+            self._copies_by_sha.setdefault(sha, dst)
 
     def _copy_in(self, ext, dst, info=None):
         """Ctx.input_copy, remembered: file references that name this copy are pinned to its digest."""

@@ -1599,7 +1599,36 @@ def evaluate_v5(item, mod):
                 sys.__stderr__.write("DBG clock3 %s %s %s %s\n" % (item["technology_id"], (rec3 or {}).get("status"), att3[-2:],
                                                               ((rec3 or {}).get("reason") or "")[:300]))
             att = att + ["with the clock at the trace time: " + "; ".join(att3)[:600]]
+    texts = " ".join(att) + " " + ((rec or {}).get("reason") or "") + " " + ((rec or {}).get("error") or "")
+    if (rec is None or rec.get("status") not in ("EXECUTED", "ANALYSIS_ONLY")) and _SIG_RE.search(texts) and \
+            os.environ.get("PM215_RESIGN", "1") == "1":
+        # (215) the test's synthetic signed fixtures signed again with fresh test keys (user: "시험용 키 허용")
+        when = _trace_time(item.get("v5_targets") or [])
+        R5.RESIGN[0] = True
+        del R5.RESIGN_LOG[:]
+        try:
+            with (_clock_at(when) if when is not None else contextlib.nullcontext()):
+                rec6, att6 = evaluate_v5_once(item, mod)
+        finally:
+            R5.RESIGN[0] = False
+        if os.environ.get("PM215_DEBUG"):
+            sys.__stderr__.write("DBG resign %s %s %s %s\n" % (item["technology_id"], (rec6 or {}).get("status"),
+                                                              att6[-2:], ((rec6 or {}).get("reason") or "")[:300]))
+        note = ("the test's synthetic signed fixtures (trust policy, baseline, approval) signed again with fresh "
+                "synthetic test keys after the input replaced the test's audio (%s); test keys allowed by the user for "
+                "synthetic runs; no approval effect" % ", ".join(dict.fromkeys(R5.RESIGN_LOG)) +
+                ("; clock at the traced test's run time" if when is not None else ""))
+        if rec6 is not None and rec6.get("status") in ("EXECUTED", "ANALYSIS_ONLY"):
+            rec6.setdefault("adaptation", []).append(note)
+            rec6["test_key_resigned"] = True
+            if when is not None:
+                rec6["clock_at_trace_time"] = when
+            return rec6, att + ["with " + note]
+        att = att + ["with test-key re-signing: " + "; ".join(att6)[:600]]
     return rec, att
+
+
+_SIG_RE = re.compile(r"signature payload differs|InvalidSignature|trust policy pin mismatch|approval not bound|not granted by", re.I)
 
 
 PF_ALL = []     # (215) producers that failed on the input in this evaluation (any attempt)
