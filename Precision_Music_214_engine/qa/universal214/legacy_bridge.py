@@ -650,6 +650,23 @@ def _documented_evidence():
             _DOCEV = (funcs, runs)
         except (OSError, ValueError, KeyError):
             pass
+        # 215: evidence/cli215 (tools/cli215: documented lines the cli214 collector skipped or left as interactive,
+        # and the documented desktop windows pressed through like a reviewer); command numbers from 9001
+        d2 = os.path.join(HERE, "evidence", "cli215")
+        if os.environ.get("PM215_CLI215", "1") == "1" and os.path.isfile(os.path.join(d2, "functions.json")):
+            try:
+                f2 = json.load(open(os.path.join(d2, "functions.json")))["functions"]
+                r2 = {c["n"]: c for c in json.load(open(os.path.join(d2, "runs.json")))["commands"]}
+                funcs, runs = dict(_DOCEV[0]), dict(_DOCEV[1])
+                for tid, e in f2.items():
+                    if tid in funcs:
+                        funcs[tid] = dict(funcs[tid], commands=funcs[tid]["commands"] + e["commands"])
+                    else:
+                        funcs[tid] = e
+                runs.update(r2)
+                _DOCEV = (funcs, runs)
+            except (OSError, ValueError, KeyError):
+                pass
     return _DOCEV
 
 
@@ -690,6 +707,9 @@ def _doc_cmd_desc(n, c):
     elif kind == "late":
         what = "`%s` (its program written by an earlier documented command; values derived and declared)" % (
             (c.get("args") or "")[:90].strip())
+    elif kind == "gui":
+        what = "the documented window of `%s %s` pressed through like a reviewer" % (
+            c.get("script_rel") or c.get("script"), (c.get("args") or "")[:40].strip())
     elif kind == "smoke":
         what = "the request-example script `%s` (the documents name it as the routes' examples), run as `python -B " \
                "SCRIPT OUT` with each route call kept as a unit" % (c.get("script_rel") or c.get("script"))
@@ -706,6 +726,8 @@ def _doc_cmd_desc(n, c):
             " (others: %s)" % rest if rest else "")
     else:
         status = "exit %s%s" % (rc, "" if rc == 0 else ", documented as a completed result")
+    if c.get("evidence") == "error_path":
+        status = "exit %s, the documented outcome on this machine: %s" % (rc, c.get("note", ""))
     if c.get("adaptation"):
         status += "; declared adaptation: " + c["adaptation"]
     elif c.get("cwd_note"):

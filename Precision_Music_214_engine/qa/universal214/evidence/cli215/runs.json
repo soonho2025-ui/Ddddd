@@ -1,0 +1,159 @@
+{
+ "commands": [
+  {
+   "n": 9001,
+   "kind": "script",
+   "block": "qa/studio204.md:30",
+   "docs": [
+    "qa/studio204.md:31"
+   ],
+   "interp": "python3",
+   "flags": [
+    "-I",
+    "-B"
+   ],
+   "script": "qa/studio204.py",
+   "script_rel": "qa/studio204.py",
+   "args": "--self-test --engine /usr/bin/python3 --compat",
+   "cwd": "",
+   "evidence": "all",
+   "adaptation": "documented placeholder value derived: the documented engine path /opt/pm/bin/python3 is not on this machine; this machine's Python 3 (/usr/bin/python3) was given instead (the program requires an absolute python path)",
+   "recorder": "tools/cli214/cliprof.py",
+   "rc": 0,
+   "seconds": 20.661,
+   "success": true,
+   "entered": 15,
+   "registry_functions": 13
+  },
+  {
+   "n": 9003,
+   "kind": "script",
+   "block": "skills/precision-production/scripts/bench195.md:51",
+   "docs": [
+    "skills/precision-production/scripts/bench195.md:52",
+    "skills/precision-production/scripts/bench195.md:56"
+   ],
+   "interp": "python3",
+   "flags": [
+    "-I",
+    "-B",
+    "-X utf8"
+   ],
+   "script": "skills/precision-production/scripts/bench195_ui.py",
+   "script_rel": "skills/precision-production/scripts/bench195_ui.py",
+   "args": "--pin PM_PACKAGE_PIN --selftest NEW_FOLDER",
+   "cwd": "",
+   "evidence": "all",
+   "adaptation": "documented placeholder values derived: PM_PACKAGE_PIN is the SHA-256 of the package's own package-integrity.json (user decision 2: integrity pins computed from the files, synthetic runs only); NEW_FOLDER is a new empty scratch folder; the documented '--selftest 새폴더' variant (bench195.md:56) runs the synthetic Qt check without a screen; /usr/bin/python3 (3.13) instead of /usr/bin/python3.13",
+   "recorder": "tools/cli214/cliprof.py",
+   "rc": 0,
+   "seconds": 3.371,
+   "success": true,
+   "entered": 84,
+   "registry_functions": 56
+  },
+  {
+   "n": 9004,
+   "kind": "gui",
+   "block": "skills/precision-production/scripts/host190.md:13",
+   "docs": [
+    "skills/precision-production/scripts/host190.md:13",
+    "skills/precision-production/scripts/host190.py:389"
+   ],
+   "interp": "python3",
+   "flags": [
+    "-B"
+   ],
+   "script": "skills/precision-production/scripts/host190.py",
+   "script_rel": "skills/precision-production/scripts/host190.py",
+   "args": "desktop",
+   "cwd": "",
+   "evidence": "all",
+   "adaptation": "the window that the installed desktop_command opens (start.py route gui = host190.py desktop) was opened from the package folder without the install copy, and its five buttons were pressed in turn by tools/cli215/tkdrive.py like a reviewer, answering each dialog: a new scratch folder for the diagnostic project, that project's folder and the contract SHA-256 the window printed for the render comparison (it reports HOLD: no REAPER receipt yet, as designed when REAPER was not run between the two presses), the lab request written by the documented command of studio194.md:67 and a new report path (a real lab report was written)",
+   "recorder": "tools/cli215/tkdrive.py",
+   "rc": 0,
+   "seconds": 80.247,
+   "success": true,
+   "entered": 132,
+   "registry_functions": 77
+  },
+  {
+   "n": 9005,
+   "kind": "gui",
+   "block": "qa/finish212/desktop212_KO.md:9",
+   "docs": [
+    "qa/finish212/desktop212_KO.md:10",
+    "qa/finish212/README_KO.md:11"
+   ],
+   "interp": "python3",
+   "flags": [
+    "-I",
+    "-B"
+   ],
+   "script": "qa/finish212/desktop212.py",
+   "script_rel": "qa/finish212/desktop212.py",
+   "args": "",
+   "cwd": "",
+   "evidence": "all",
+   "adaptation": "the documented interactive window (Qt offscreen) driven by tools/cli215/qtdrive.py like a reviewer: 합성 예제 실행 into a new scratch folder (finished), WAV 분석 on a synthetic WAV (the program rejected it: not 48 kHz PCM 16/24, its own rule), 검토 ZIP 열기 with the review212.zip the demo wrote and that file's SHA-256 (user decision 2), a second demo cancelled with 취소, then the window closed with its close button",
+   "recorder": "tools/cli215/qtdrive.py",
+   "rc": 0,
+   "seconds": 115.837,
+   "success": true,
+   "entered": 78,
+   "registry_functions": 60
+  },
+  {
+   "n": 9006,
+   "kind": "gui",
+   "block": "qa/studio204.md:11",
+   "docs": [
+    "qa/studio204.md:12",
+    "START_HERE_KO.md:88"
+   ],
+   "interp": "python3",
+   "flags": [
+    "-I",
+    "-B"
+   ],
+   "script": "qa/studio204.py",
+   "script_rel": "qa/studio204.py",
+   "args": "--engine /usr/bin/python3 --base SCRATCH",
+   "cwd": "",
+   "evidence": "all",
+   "adaptation": "the documented interactive window (Qt offscreen) driven by tools/cli215/qtdrive.py like a reviewer (qa/studio204.md 사용 방법 1-3): session204 chosen, 예제 실행 pressed (verified), 검증된 청취 화면 열기 pressed (no browser on this machine: the window showed its own '기본 브라우저를 확인해 주세요.'), then the window closed; --base points to a scratch folder (documented option) and --engine to this machine's Python",
+   "recorder": "tools/cli215/qtdrive.py",
+   "rc": 0,
+   "seconds": 25.777,
+   "success": true,
+   "entered": 15,
+   "registry_functions": 13
+  },
+  {
+   "n": 9002,
+   "kind": "script",
+   "block": "qa/studio204.md:30",
+   "docs": [
+    "qa/studio204.md:31"
+   ],
+   "interp": "python3",
+   "flags": [
+    "-I",
+    "-B"
+   ],
+   "script": "qa/studio204.py",
+   "script_rel": "qa/studio204.py",
+   "args": "--self-test --engine /opt/pm/bin/python3 --compat",
+   "cwd": "",
+   "evidence": "error_path",
+   "success": true,
+   "expected_rc": 1,
+   "note": "the documented line run verbatim: /opt/pm/bin/python3 does not exist here, so the window's own engine-start error path ran and the program exited 1 with '엔진 Python을 시작할 수 없습니다.' (its documented message); only functions on that error path are counted from this run",
+   "recorder": "tools/cli215/qtdrive.py",
+   "rc": 1,
+   "seconds": 0.067,
+   "entered": 12,
+   "registry_functions": 1
+  }
+ ]
+}
