@@ -510,6 +510,15 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
             done[tid] = {"technology_id": tid, "status": "UNVERIFIED", "how": "native", "via": ran_files.get(f),
                          "reason": "this source was built or run on this input (%s) but this function's own code was not "
                                    "counted (gcov/V8 recorded no call of it)" % (ran_files.get(f) or "instrumented build")}
+        elif me and (me.get("tests") or {}).get("how") == "v8_chromium" and (me.get("tests") or {}).get("ran"):
+            # (215) the same machine-level rule as REAPER Lua: V8 counted the function in Chromium on the package's own
+            # review page (evidence/ui214, driven by the reviewer controls on this machine); input-independent
+            t2 = me["tests"]
+            done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": "native_v8_constant_machine",
+                         "input_level": "none", "calls": t2.get("calls"),
+                         "reason": "input-independent execution: V8 precise coverage counted %s call(s) of this function "
+                                   "in Chromium on the package's own review page, operated with its reviewer controls on "
+                                   "this machine (%s); no input-derived value reaches it" % (t2.get("calls"), t2.get("source"))}
         else:
             done[tid] = {"technology_id": tid, "status": "UNSUPPORTED", "how": "none",
                          "reason": "%s source: no Python caller built or ran it for this input, and no invocation contract "

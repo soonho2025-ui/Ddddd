@@ -1596,7 +1596,7 @@ def evaluate_v5(item, mod):
                 rec3["clock_at_trace_time"] = when
                 return rec3, att + ["with " + note]
             if os.environ.get("PM215_DEBUG"):
-                sys.__stderr__.write("DBG clock3 %s %s %s\n" % (item["technology_id"], (rec3 or {}).get("status"),
+                sys.__stderr__.write("DBG clock3 %s %s %s %s\n" % (item["technology_id"], (rec3 or {}).get("status"), att3[-2:],
                                                               ((rec3 or {}).get("reason") or "")[:300]))
             att = att + ["with the clock at the trace time: " + "; ".join(att3)[:600]]
     return rec, att
