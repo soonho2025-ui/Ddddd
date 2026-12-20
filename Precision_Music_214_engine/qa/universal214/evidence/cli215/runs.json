@@ -45,12 +45,12 @@
    "cwd": "",
    "evidence": "all",
    "adaptation": "documented placeholder values derived: PM_PACKAGE_PIN is the SHA-256 of the package's own package-integrity.json (user decision 2: integrity pins computed from the files, synthetic runs only); NEW_FOLDER is a new empty scratch folder; the documented '--selftest 새폴더' variant (bench195.md:56) runs the synthetic Qt check without a screen; /usr/bin/python3 (3.13) instead of /usr/bin/python3.13",
-   "recorder": "tools/cli214/cliprof.py",
+   "recorder": "tools/cli215/qtdrive.py (sys.monitoring: the window's QThread work is seen)",
    "rc": 0,
-   "seconds": 3.371,
+   "seconds": 2.034,
    "success": true,
-   "entered": 84,
-   "registry_functions": 56
+   "entered": 117,
+   "registry_functions": 78
   },
   {
    "n": 9004,
@@ -128,6 +128,34 @@
    "success": true,
    "entered": 15,
    "registry_functions": 13
+  },
+  {
+   "n": 9007,
+   "kind": "gui",
+   "block": "skills/precision-production/scripts/bench195.md:49",
+   "docs": [
+    "skills/precision-production/scripts/bench195.md:52",
+    "skills/precision-production/scripts/bench195.md:54",
+    "skills/precision-production/scripts/bench195.md:10"
+   ],
+   "interp": "python3",
+   "flags": [
+    "-I",
+    "-B",
+    "-X utf8"
+   ],
+   "script": "skills/precision-production/scripts/bench195_ui.py",
+   "script_rel": "skills/precision-production/scripts/bench195_ui.py",
+   "args": "--pin PM_PACKAGE_PIN",
+   "cwd": "",
+   "evidence": "all",
+   "adaptation": "the documented recovery window (Qt offscreen) driven by tools/cli215/qtdrive.py like a reviewer: the checkpoint folder came from the documented commands of bench195.md:10-11 (job.json, precision.py lab -> saved.zip, unzipped as bench195.md:54 says); 색인 열기 picked checkpoint.json, the index SHA-256 that saved.zip's review.json recorded was typed, 원본 사본 복구 restored the copy, 새 WAV 저장 wrote it to a new path outside the package; the edit-rights box was not ticked (the resume path already ran in the package's own --selftest, #9003); PM_PACKAGE_PIN as in #9003",
+   "recorder": "tools/cli215/qtdrive.py",
+   "rc": 0,
+   "seconds": 6.976,
+   "success": true,
+   "entered": 80,
+   "registry_functions": 49
   },
   {
    "n": 9002,

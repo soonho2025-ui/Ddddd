@@ -1,0 +1,8 @@
+{"steps":[
+ {"press":"합성 예제 실행","answers":["/home/user/work/cli215/d212"],"wait":"enabled","wait_ms":240000},
+ {"press":"WAV 분석","answers":["/home/user/work/cli215/h190/panel-demo/0-candidate.wav"],"wait":"enabled","wait_ms":120000},
+ {"press":"검토 ZIP 열기","answers":[{"newest":"/home/user/work/cli215/d212/*/review212.zip"},{"sha256_of":"/home/user/work/cli215/d212/*/review212.zip"}],"wait":"enabled","wait_ms":120000},
+ {"press":"합성 예제 실행","answers":["/home/user/work/cli215/d212"],"after_ms":4000},
+ {"press":"취소","after_ms":1000},
+ {"sleep_ms":30000}
+],"close":true,"close_wait_ms":5000}

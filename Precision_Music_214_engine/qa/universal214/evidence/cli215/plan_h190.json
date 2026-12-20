@@ -1,0 +1,7 @@
+{"steps":[
+ {"press":"원문 대조","wait_ms":4000},
+ {"press":"REAPER 진단 생성","answers":["/home/user/work/cli215/h190"],"wait_ms":4000},
+ {"press":"렌더 비교","answers":[{"from_window":"\"directory\": \"([^\"]+)\""},{"from_window":"\"contract_sha256\": \"([0-9a-f]{64})\""}],"wait_ms":4000},
+ {"press":"Lab 요청 실행","answers":["/home/user/work/cli215/h190/panel-demo/request.json","/home/user/work/cli215/h190/lab_report"],"wait_ms":60000},
+ {"press":"승인 연결 검사","wait_ms":3000}
+]}

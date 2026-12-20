@@ -1,0 +1,5 @@
+{"steps":[
+ {"choose":"session204"},
+ {"press":"예제 실행","wait":"enabled","wait_ms":200000},
+ {"press":"검증된 청취 화면 열기","after_ms":2000}
+],"close":true,"close_wait_ms":3000}

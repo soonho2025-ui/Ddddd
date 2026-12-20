@@ -1,0 +1,6 @@
+{"steps":[
+ {"press":"색인 열기","answers":["/home/user/work/cli215/saved/checkpoint.json"],"after_ms":1500},
+ {"fill":{"placeholder":"저장한 색인의 SHA-256 64자리","text":"78315e4b0402a8b03d9b2b0e5539f3c8cf7408eada94049bca1ffdc802b7ff67"}},
+ {"press":"원본 사본 복구","wait":"enabled","wait_ms":120000},
+ {"press":"새 WAV 저장","answers":["/home/user/work/cli215/b195out/copy.wav"],"after_ms":2000}
+],"close":true}

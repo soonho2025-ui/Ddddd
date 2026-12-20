@@ -11,6 +11,7 @@ PLAN_JSON: {"steps": [...], "close": true}. A step is one of
       (the dialog's Open button), a text query gets the text and OK (the dialog's OK button), null is the dialog's Cancel.
       "wait": "enabled" waits (at most wait_ms) until that button can be pressed again, i.e. its work finished.
   {"choose": "<text in a combo box item>"}   pick that item in the window's combo box, as a person does.
+  {"fill": {"placeholder": "<field placeholder>", "text": <answer>}}   type into that text field.
   {"sleep_ms": N}
 An answer may be {"newest": "<glob>"} (the newest file matching it, e.g. the ZIP the previous step wrote into a
 folder the program named), or {"sha256_of": "<path or glob>"}: the SHA-256 of that file, as a person computes it with sha256sum before
@@ -149,6 +150,14 @@ def _install():
             delay = 800
             if "sleep_ms" in s:
                 delay = int(s["sleep_ms"])
+            elif "fill" in s:
+                # type into the text field that shows this placeholder, as a person pastes a value
+                f = s["fill"]
+                edits = [e for e in W.QApplication.allWidgets() if isinstance(e, W.QLineEdit) and e.isVisible()
+                         and e.placeholderText() == f["placeholder"]]
+                if edits:
+                    edits[0].setText(resolve(f["text"]))
+                LOG.append({"fill": f["placeholder"], "found": bool(edits)})
             elif "choose" in s:
                 hit = False
                 for box in [b for b in W.QApplication.allWidgets() if isinstance(b, W.QComboBox)]:
