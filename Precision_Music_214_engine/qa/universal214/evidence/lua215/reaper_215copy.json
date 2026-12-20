@@ -826,6 +826,17 @@
    ]
   },
   {
+   "technology_id": "LT06065",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line": 16,
+   "function": "render",
+   "status_214": "BLOCKED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_12 host190 (HOLD_INCONCLUSIVE)"
+   ]
+  },
+  {
    "technology_id": "LT06066",
    "file": "skills/precision-production/scripts/host190.lua",
    "line": 33,

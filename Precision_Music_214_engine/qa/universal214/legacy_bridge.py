@@ -602,7 +602,7 @@ def _machine_evidence():
             # session whose package check passed, is EXECUTED (machine-level, input-independent)
             for u in json.load(open(p)).get("upgrades", []):
                 d = _MACH.get(u["technology_id"])
-                if d and d.get("lua", {}).get("status") == "FAILED":
+                if d and d.get("lua", {}).get("status") in ("FAILED", "BLOCKED"):
                     x = dict(d["lua"])
                     x.update(status="EXECUTED", reason="entered inside REAPER 7.86 in session(s) %s on the 215 copy of "
                              "the package (declared REAPER 7.86 fixes, qa/universal214/patches215/PATCHES.md); 214 on "

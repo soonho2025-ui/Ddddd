@@ -66,10 +66,10 @@ upd = []
 for r in recs:
     # the ledger line of a function is its 'function' keyword line; luac's linedefined can be the next line
     key = next((k for k in ((r["file"], r["line"]), (r["file"], r["line"] + 1)) if k in by), None)
-    if r.get("status") == "FAILED" and key:
+    if r.get("status") in ("FAILED", "BLOCKED") and key:
         e = by[key]
         upd.append({"technology_id": r["technology_id"], "file": r["file"], "line": r["line"], "function": r.get("function"),
-                    "status_214": "FAILED", "status_215": "EXECUTED",
+                    "status_214": r.get("status"), "status_215": "EXECUTED",
                     "sessions": ["%s %s (%s)" % (x["session"], x["step"], x["check"]) for x in e]})
 json.dump({"label": "REAPER 7.86 sessions run on the 215 copy (patches215: declared fixes of the package's REAPER 7.86 "
                     "defects); machine-level, input-independent", "entries": outrecs, "upgrades": upd},
