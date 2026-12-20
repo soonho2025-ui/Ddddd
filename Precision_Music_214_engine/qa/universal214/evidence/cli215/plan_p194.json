@@ -1,0 +1,10 @@
+{"steps":[
+ {"press":"보조 트랙 열기","answers":["/home/user/work/cli215/b195out/copy.wav"],"after_ms":1500},
+ {"press":"합성 신호로 돌아가기","after_ms":800},
+ {"press":"미리 듣기 만들기","wait":"enabled","wait_ms":200000},
+ {"press":"효과 WAV 저장","answers":["/home/user/work/cli215/p194out/preview.wav"],"after_ms":1500},
+ {"press":"▶  원본","after_ms":2500},
+ {"press":"정지","after_ms":800},
+ {"press":"보존본 만들기","wait":"enabled","wait_ms":200000},
+ {"press":"보존 ZIP 저장","answers":["/home/user/work/cli215/p194out/backup.zip"],"after_ms":1500}
+],"close":true,"close_wait_ms":3000}

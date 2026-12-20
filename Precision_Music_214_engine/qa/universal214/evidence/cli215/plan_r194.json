@@ -1,0 +1,6 @@
+{"steps":[
+ {"press":"요청 JSON 열기","answers":["/home/user/work/cli215/fx_demo/job.json"],"after_ms":1500},
+ {"press":"합성 예제","after_ms":800},
+ {"press":"검토 실행","wait":"enabled","wait_ms":100000},
+ {"press":"결과 ZIP 저장","answers":["/home/user/work/cli215/p194out/review_result.zip"],"after_ms":1500}
+],"close":true,"close_wait_ms":3000}

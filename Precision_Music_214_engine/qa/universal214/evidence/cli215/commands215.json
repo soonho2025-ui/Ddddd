@@ -154,5 +154,49 @@
   "entered_json": "out/bench195_ui_window.json",
   "adaptation": "the documented recovery window (Qt offscreen) driven by tools/cli215/qtdrive.py like a reviewer: the checkpoint folder came from the documented commands of bench195.md:10-11 (job.json, precision.py lab -> saved.zip, unzipped as bench195.md:54 says); 색인 열기 picked checkpoint.json, the index SHA-256 that saved.zip's review.json recorded was typed, 원본 사본 복구 restored the copy, 새 WAV 저장 wrote it to a new path outside the package; the edit-rights box was not ticked (the resume path already ran in the package's own --selftest, #9003); PM_PACKAGE_PIN as in #9003",
   "recorder": "tools/cli215/qtdrive.py"
+ },
+ {
+  "n": 9008,
+  "kind": "gui",
+  "block": "skills/precision-production/scripts/platform194.md:19",
+  "docs": [
+   "skills/precision-production/scripts/platform194.md:19"
+  ],
+  "interp": "python3",
+  "flags": [
+   "-I",
+   "-B",
+   "-X utf8"
+  ],
+  "script": "skills/precision-production/scripts/platform194/desktop.py",
+  "script_rel": "skills/precision-production/scripts/platform194/desktop.py",
+  "args": "ROOT PIN echo",
+  "cwd": "",
+  "evidence": "all",
+  "entered_json": "out/platform194_open.json",
+  "adaptation": "the window that the documented '$HOME/Precision194/desktop194.py --open' launches: Precision194 installed by the documented 'platform194.py install' (#373, pin = SHA-256 of package-integrity.json, user decision 2) into a scratch home, and the installed copy's platform194/desktop.py started with the launcher's own arguments (root, pin, echo) on Qt offscreen (this machine's xcb plugin cannot load), then driven by tools/cli215/qtdrive.py like a reviewer: 보조 트랙 열기 (a synthetic 48 kHz WAV written by the package's own bench195 example), 합성 신호로 돌아가기, 미리 듣기 만들기, 효과 WAV 저장 to a new path, ▶ 원본 (no audio device: the window showed its own Qt-multimedia message), 정지, 보존본 만들기, 보존 ZIP 저장 to a new path, then closed",
+  "recorder": "tools/cli215/qtdrive.py"
+ },
+ {
+  "n": 9009,
+  "kind": "gui",
+  "block": "skills/precision-production/scripts/platform194.md:114",
+  "docs": [
+   "skills/precision-production/scripts/platform194.md:114"
+  ],
+  "interp": "python3",
+  "flags": [
+   "-I",
+   "-B",
+   "-X utf8"
+  ],
+  "script": "skills/precision-production/scripts/platform194/review.py",
+  "script_rel": "skills/precision-production/scripts/platform194/review.py",
+  "args": "PIN REVIEW_PYTHON",
+  "cwd": "",
+  "evidence": "all",
+  "entered_json": "out/platform194_review.json",
+  "adaptation": "the eleven-task review window that the documented 'desktop194.py --review' launches (installed copy as in #9008, started with the launcher's own arguments: pin, review interpreter) on Qt offscreen, driven by tools/cli215/qtdrive.py like a reviewer: 요청 JSON 열기 (a request written by the documented bench195.md:10 command), 합성 예제, 검토 실행 (REVIEW_ONLY), 결과 ZIP 저장 to a new path, then closed",
+  "recorder": "tools/cli215/qtdrive.py"
  }
 ]
