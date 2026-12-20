@@ -1,0 +1,644 @@
+{
+ "reaper_root": "/home/user/work/reaper/reaper_linux_x86_64/REAPER",
+ "tree_sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6",
+ "image_sha256": "5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482",
+ "version": "7.86/linux-x86_64",
+ "steps": {
+  "offline196": {
+   "ok": true,
+   "seconds": 16.8,
+   "host_executed": true,
+   "artifacts": 14,
+   "comparison": {
+    "dry": {
+     "frames": 192000,
+     "max_abs_error": [
+      0.0,
+      0.0
+     ],
+     "rms": [
+      0.0,
+      0.0
+     ]
+    },
+    "baseline": {
+     "frames": 147692,
+     "max_abs_error": [
+      0.0,
+      0.0
+     ],
+     "rms": [
+      0.0,
+      0.0
+     ]
+    },
+    "wet": {
+     "frames": 147692,
+     "max_abs_error": [
+      0.0,
+      0.0
+     ],
+     "rms": [
+      0.0,
+      0.0
+     ]
+    },
+    "recalled": {
+     "frames": 147692,
+     "max_abs_error": [
+      0.0,
+      0.0
+     ],
+     "rms": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "hosts193": {
+   "ok": true,
+   "seconds": 7.3,
+   "result": {
+    "status": "SYNTHETIC_MEASURED",
+    "host_executed": true,
+    "system": "Linux",
+    "application": {
+     "entries": 2723,
+     "bytes": 133659560,
+     "sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6"
+    },
+    "nonce": "3965b28ade8fcbd9d72ec6b8fa42644a",
+    "reload": {
+     "max_abs_error": 0.0,
+     "rms": 0.0,
+     "frames": 147692
+    },
+    "receipt": {
+     "host_version": "7.86/linux-x86_64",
+     "source_sha256": "8bd6d3eddcecdda33978c47a0bad95a6ba593c7a0b0955bef663220053f0a4fd",
+     "dry": {
+      "sha256": "3c348748421202e66abbf8ef1ac9dc3217f7534576de6b4295b993a28a714d25",
+      "bytes": 1152690,
+      "container": "WAV",
+      "decoded_dtype": "int32",
+      "sr": 48000,
+      "frames": 192000,
+      "channels": 2
+     },
+     "baseline": {
+      "sha256": "534fe6118f5c72c377e55a060b270ca8e12ef82069113af64d813e9f000b3718",
+      "bytes": 886842,
+      "container": "WAV",
+      "decoded_dtype": "int32",
+      "sr": 48000,
+      "frames": 147692,
+      "channels": 2
+     },
+     "wet": {
+      "sha256": "fc85d30afcdab8120ae6babdfd263fb8dcedc3449ccfa6c1b38413e8b552fa7a",
+      "bytes": 886842,
+      "container": "WAV",
+      "decoded_dtype": "int32",
+      "sr": 48000,
+      "frames": 147692,
+      "channels": 2
+     },
+     "saved_sha256": "f20047ee0376fa16d0e2ef30bc33cb984975bbbcefb8461af81925f6a2b542c6",
+     "dry_max_error": 5.9594794363238e-08,
+     "baseline_metrics": {
+      "peak_outside_markers": 0.00030308517219711543,
+      "pitch_cent_errors": "[...]",
+      "pitch_hz": "[...]",
+      "transients": "[...]"
+     },
+     "gain_metrics": [
+      "{...}",
+      "{...}",
+      "{...}"
+     ],
+     "independent_attestation": false,
+     "approval": false,
+     "end.rpp_sha256": "a915cde04f4f1a249b951f75aedfe9849bfeab78048bf94b0389d2030726f3c3",
+     "recalled.rpp_sha256": "7aba6fe5a51106da12c6bcffb33e514735563cc293541aabacdeee253fc269a8"
+    },
+    "script_sha256": "ef1fed79bba5f126304e3fe0edce78aa3b2ac9d53e571e9cd07d096400e6ee15",
+    "outputs": {
+     "dry.wav": "3c348748421202e66abbf8ef1ac9dc3217f7534576de6b4295b993a28a714d25",
+     "baseline.wav": "534fe6118f5c72c377e55a060b270ca8e12ef82069113af64d813e9f000b3718",
+     "wet.wav": "fc85d30afcdab8120ae6babdfd263fb8dcedc3449ccfa6c1b38413e8b552fa7a",
+     "recalled.wav": "fc85d30afcdab8120ae6babdfd263fb8dcedc3449ccfa6c1b38413e8b552fa7a",
+     "readback.txt": "fc54cb3475dc28a81697c2f018522955c215665241f0927e641367199e904932"
+    },
+    "approval": false
+   },
+   "files": 5,
+   "take": [
+    {
+     "shape": [
+      147692,
+      2
+     ],
+     "expected": [
+      147692,
+      2
+     ],
+     "finite": true,
+     "peak": 0.41573143005371094
+    },
+    {
+     "shape": [
+      147692,
+      2
+     ],
+     "expected": [
+      147692,
+      2
+     ],
+     "finite": true,
+     "peak": 0.41573143005371094
+    }
+   ]
+  },
+  "native192": {
+   "ok": true,
+   "seconds": 3.7,
+   "result": {
+    "status": "MEASURED",
+    "host_executed": true,
+    "tree": {
+     "sha256": "1957639050055b99183522e08c8db0c390e7f0bdb90cf6e0c7990ebdd34901db",
+     "bytes": 133659560,
+     "entries": 2723
+    },
+    "launcher_sha256": "4656c60000330403db4bac0dd6778242d999f5be8414954860c0d497f169e5c7",
+    "content_sha256": "2a3b630c9c45f71712a2df1d8d22c48f639bb63cd28ea8890a43b491b4fefede",
+    "host_version": "7.86/linux-x86_64",
+    "source_sha256": "8bd6d3eddcecdda33978c47a0bad95a6ba593c7a0b0955bef663220053f0a4fd",
+    "dry": {
+     "sha256": "eb694adfde0d5e61d90920a69dd56d90ba6bd9e316628e235c45cd1580dae0b3",
+     "bytes": 1152690,
+     "container": "WAV",
+     "decoded_dtype": "int32",
+     "sr": 48000,
+     "frames": 192000,
+     "channels": 2
+    },
+    "baseline": {
+     "sha256": "ab23f31b1c6d85fda51cecfcfd6d854ce8e6aa46530db1fc005339d47b4522a9",
+     "bytes": 886842,
+     "container": "WAV",
+     "decoded_dtype": "int32",
+     "sr": 48000,
+     "frames": 147692,
+     "channels": 2
+    },
+    "wet": {
+     "sha256": "12cb263598afa350c60b279c384f8cc6efa36cd4e228eda9e84982460ab5e153",
+     "bytes": 886842,
+     "container": "WAV",
+     "decoded_dtype": "int32",
+     "sr": 48000,
+     "frames": 147692,
+     "channels": 2
+    },
+    "saved_sha256": "b4f7dc51a582c48bb9b2b5c500821137398bc20df8427fededa33ac442dfd823",
+    "dry_max_error": 5.9594794363238e-08,
+    "baseline_metrics": {
+     "peak_outside_markers": 0.00030308517219711543,
+     "pitch_cent_errors": [
+      -3.939100787161778,
+      -3.939100787161778
+     ],
+     "pitch_hz": [
+      439.0,
+      658.5
+     ],
+     "transients": [
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}"
+     ]
+    },
+    "gain_metrics": [
+     {
+      "target": 0.5,
+      "measured": "[...]",
+      "rms": "[...]"
+     },
+     {
+      "target": 0.25,
+      "measured": "[...]",
+      "rms": "[...]"
+     },
+     {
+      "target": 0.75,
+      "measured": "[...]",
+      "rms": "[...]"
+     }
+    ],
+    "independent_attestation": false,
+    "approval": false
+   },
+   "files": 0,
+   "take": [
+    {
+     "shape": [
+      147692,
+      2
+     ],
+     "expected": [
+      147692,
+      2
+     ],
+     "finite": true,
+     "peak": 0.41573143005371094
+    }
+   ]
+  },
+  "project194": {
+   "ok": true,
+   "seconds": 10.1,
+   "plan_status": "PLAN_READY",
+   "result": {
+    "status": "SYNTHETIC_PROJECT_MEASURED",
+    "host_executed": true,
+    "approval": false,
+    "independently_attested": false,
+    "master_sha256": "5707449a5381d3422080acb4f3ede2f650946568f86397e47b96f6c80dd92a03",
+    "project_pin": "b966403edb9a0a5a1792f04b270adb7120cdfbcc01023cb16f1ac66f3c49f5d3",
+    "session_sha256": "be7310b6d7974eb89c11483ae6c51b117cc3daf1e07ef99179ef2d54f6301c0b",
+    "intent": "execute",
+    "task_scope": "synthetic_only",
+    "base_bpm": 120,
+    "tempo": [
+     [
+      0,
+      156
+     ],
+     [
+      48000,
+      120
+     ],
+     [
+      86400,
+      132.5
+     ]
+    ],
+    "tracks": 2,
+    "frames": 120000,
+    "notes": 4,
+    "map_points": 23,
+    "end_quarters": "1379/240",
+    "timeline_sha256": "be9cdadf8c9fee4aede13264cdd93b6ce29704698d2121b605deb6112d953a5f",
+    "preflight": {
+     "standalone_lua_executed": true,
+     "version": "5.4",
+     "library_sha256": "4b7546b6feee8838bda664963fb00d5c8bcdbd6d6de9fc3286b06cb33ca6d594",
+     "diagnostic_sha256": "e6612f1af509492bdd0e012b65eebcf934ff702951913262c5f2e5fe74acd521",
+     "measured_quarter_error": 8.881784197001252e-16,
+     "scope": "RPP, media, timing model and exact rational comparison in a standalone Lua interpreter"
+    },
+    "os": "Linux",
+    "request_sha256": "1b81308b46d9169b287aee09fa3d551f830721dea78794d3253ad52a89796210",
+    "write": {
+     "phase": "write",
+     "session": "a89b16ad7e25c674cb808aee598a36c0",
+     "version": "7.86/linux-x86_64",
+     "receipt_sha256": "a557be9d8d50e76d6d5c583a1d60a0d5b917b3baf8de2bad12b1602d235205e6",
+     "quarter_model_error": 8.881784197001252e-16,
+     "quarter_map_error": 0.0,
+     "inverse_error_samples": 1.4551915228366852e-11,
+     "actual_tempo_markers": [
+      "[...]",
+      "[...]",
+      "[...]"
+     ],
+     "note_count": 4,
+     "track_guids": [
+      "{ffc3ea74-8bd3-34d2-6a92-4d4df9b52259}",
+      "{cc6420c5-1a63-be38-e5f3-30568a7212b7}"
+     ],
+     "saved": {
+      "sha256": "10cd48c442b125bce8e3aa27e4a0d932287c0e9cdad345b6ccdb2a5acf748431",
+      "tempo": "[...]",
+      "media_count": 2,
+      "midi_sources": 1
+     },
+     "live_linux_exe_sha256_verified": true,
+     "script_sha256": "331293a5ef480a7c25a57956e17647b4cc550f3bb2fe47da807b447c36b4bd75",
+     "binary_sha256": "5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482",
+     "deployment": {
+      "entries": 2723,
+      "bytes": 133659560,
+      "sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6"
+     }
+    },
+    "reload": {
+     "phase": "reload",
+     "session": "fe93d7d436fcb911dace673a1171ccbb",
+     "version": "7.86/linux-x86_64",
+     "receipt_sha256": "7aaa3f9f7234563123c3982f45176a4f9546ec0d6c15e4c3986f132df95f1daf",
+     "quarter_model_error": 8.881784197001252e-16,
+     "quarter_map_error": 0.0,
+     "inverse_error_samples": 1.4551915228366852e-11,
+     "actual_tempo_markers": [
+      "[...]",
+      "[...]",
+      "[...]"
+     ],
+     "note_count": 4,
+     "track_guids": [
+      "{ffc3ea74-8bd3-34d2-6a92-4d4df9b52259}",
+      "{cc6420c5-1a63-be38-e5f3-30568a7212b7}"
+     ],
+     "saved": {
+      "sha256": "0235cd03cfbb77115a2ab8c8441081051420c82f650ed56f1213d450f9a23fea",
+      "tempo": "[...]",
+      "media_count": 2,
+      "midi_sources": 1
+     },
+     "live_linux_exe_sha256_verified": true,
+     "script_sha256": "eb30362d0d771efcd6648ee2051165f7948f9a207ce7ce18c85507e7bd00a028",
+     "binary_sha256": "5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482",
+     "deployment": {
+      "entries": 2723,
+      "bytes": 133659560,
+      "sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6"
+     }
+    },
+    "audio": {
+     "dry": {
+      "frames": 120000,
+      "max_abs_error": "[...]",
+      "rms": "[...]"
+     },
+     "wet": {
+      "frames": 120000,
+      "max_abs_error": "[...]",
+      "rms": "[...]"
+     },
+     "recalled": {
+      "frames": 120000,
+      "max_abs_error": "[...]",
+      "rms": "[...]"
+     },
+     "gain_change_rms": 0.016814641790718395
+    },
+    "render_sha256": {
+     "dry.wav": "1b03a4c344dcf9aedfe55ffe24bc81ce4947a43ec0c6db92a27a1477028faef5",
+     "wet.wav": "ba0588be9f514114d1bdbe95bd7221cd179fb438f8d86916c7bcf8b1d93c7736",
+     "recalled.wav": "48ef359560b1f97b8b3eea0c403242b52445adb8b6d10fa27c36d5576195867b"
+    }
+   },
+   "files": 4
+  },
+  "host204": {
+   "ok": true,
+   "seconds": 129.8,
+   "90bars": {
+    "status": "SYNTHETIC_MEASURED",
+    "host_executed": true,
+    "files": 5
+   },
+   "142s": {
+    "status": "SYNTHETIC_MEASURED",
+    "host_executed": true,
+    "files": 5
+   },
+   "142.02s": {
+    "status": "SYNTHETIC_MEASURED",
+    "host_executed": true,
+    "files": 5
+   }
+  },
+  "host190": {
+   "ok": true,
+   "seconds": 15.7,
+   "prepare": "HOLD_REAPER_RUN",
+   "effect": "VST3: PM Focus 212 (Precision Music)",
+   "plugin_modules": {
+    "PrecisionFocus212.lv2/focus.so": "f34bf32c2645b0a5fec2dcc97838647644c3ea3a8c97f1d0aaf329e760df1087",
+    "PrecisionFocus212.vst3/Contents/x86_64-linux/PrecisionFocus212.so": "a3e16b9cbbb1e2c2068cff5ae5626801c8ed66284dc1fe2b296d6cd6c5b531e8"
+   },
+   "operator": {
+    "seconds": 11.4,
+    "quit_by_itself": false,
+    "returncode": -15,
+    "outputs": {
+     "receipt.txt": true
+    },
+    "diagnostics": {
+     "windows": [
+      "Error opening devices",
+      "Finished in 0:00    (28x realtime)",
+      "probe [modified] - REAPER v7.86 - EVALUATION LICENSE",
+      "About REAPER v7.86/linux-x86_64 rev f6d046 (Nov 13 2026)"
+     ],
+     "screenshot": "/home/user/work/reaper215/run_1797762837.png"
+    }
+   },
+   "inspect": {
+    "status": "HOLD_INCONCLUSIVE",
+    "host_reported": "7.86/linux-x86_64",
+    "fx_reported": "VST3: PM Focus 212 (Precision Music)",
+    "identifier_reported": "/tmp/pm214-h190-_3_rck7e/plugins/PrecisionFocus212.vst3<885694085{504D323132466F637573436F72653031",
+    "pdc_samples_reported": 0,
+    "delta_rms": 0.0,
+    "dry_error_rms": 0.0,
+    "dry_sha256": "ce0955ed054446d0c26850eb4772b3219910265c15da2d824352aac8a7786aa7",
+    "wet_sha256": "ccfe5c4d08b91fde3544830a8e0d4e9dd83ce6f1e4793f21574d611a5a7c3ba8",
+    "independent_host_attestation": false,
+    "approval": false
+   }
+  },
+  "daw191": {
+   "ok": false,
+   "seconds": 249.8,
+   "error": "FileNotFoundError(2, 'No such file or directory')",
+   "trace": "dict(operation=\"verify\", job=job, folder=os.path.relpath(d, Path.cwd()), pin=rep[\"pin\"]))\n           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/pkg215/skills/precision-production/scripts/daw191.py\", line 232, in run\n    return verify(root,spec['folder'],files,config,dry,wet),{}\n           ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/pkg215/skills/precision-production/scripts/daw191.py\", line 182, in verify\n    receipt=read('readback.txt',32768).decode().splitlines()\n            ~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/pkg215/skills/precision-production/scripts/daw191.py\", line 179, in read\n    return host190.safe_file(path,name,limit)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/pkg215/skills/precision-production/scripts/host190.py\", line 52, in safe_file\n    check(not path.is_symlink() and path.resolve(strict=True).is_relative_to(root), 'unexpected file link')\n                                    ~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/pathlib/_local.py\", line 670, in resolve\n    return self.with_segments(os.path.realpath(self, strict=strict))\n                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen posixpath>\", line 451, in realpath\nFileNotFoundError: [Errno 2] No such file or directory: '/home/user/work/pkg215/skills/precision-production/scripts/pm214-d191-y34ge_ym/readback.txt'\n"
+  },
+  "daw212": {
+   "ok": true,
+   "seconds": 28.9,
+   "stage": "PREPARED",
+   "lua": [
+    "reference.lua"
+   ],
+   "rewritten_by_reaper": {
+    "trace.tsv": true,
+    "dry.wav": true,
+    "X.wav": true,
+    "repeat.wav": true
+   },
+   "operator": {
+    "seconds": 28.3,
+    "quit_by_itself": false,
+    "returncode": -15,
+    "outputs": {
+     "trace.tsv": true,
+     "dry.wav": true,
+     "X.wav": true,
+     "repeat.wav": true
+    },
+    "diagnostics": {
+     "windows": [
+      "[unsaved project] - REAPER v7.86 - EVALUATION LICENSE",
+      "Error opening devices",
+      "PM212"
+     ],
+     "screenshot": "/home/user/work/reaper215/reference_1797763099.png"
+    }
+   },
+   "files_after": [
+    "X.wav",
+    "clock.json",
+    "dry.wav",
+    "original.wav",
+    "plan.json",
+    "reference.lua",
+    "repeat.wav",
+    "trace.tsv"
+   ],
+   "inspect": {
+    "schema": "pm212.daw.audit.1",
+    "plan_sha256": "46cdbb92d24f08c90f6d04cf8dce42dd77ddfbb108ebb49defeb6f4b875d060f",
+    "source": {
+     "master": "5707449a5381d3422080acb4f3ede2f650946568f86397e47b96f6c80dd92a03",
+     "clause": "L388.01",
+     "span": [
+      642943,
+      643010
+     ],
+     "sha256": "3219b5abd364614ccb41b0edbf0c217676b6ffba5159b63fc38c6d27993c64f5",
+     "engines": {
+      "daw212.lua": "2c7c00cb64996807453e3305aa782642d912b94289333b503d0cbc35b1359492",
+      "daw212.py": "fc2d14f2fb0d0ff78d12072a456f68702cd09ea99938fca92c5112db3864cf7a",
+      "host204.py": "77f132ad313e6b23ccd86ea7295f2178a33272f8d1c0bae2d8770784669e9e27",
+      "daw191.py": "6a1ee178dc589f495219b70a933d89d63f1cb8b427739845b6d5bde474323a11",
+      "project194.py": "d172f81388251fc8161aedaf2624945cbe6bee3e75116a18e5efcbc1cdfcd3ef"
+     }
+    },
+    "files": {
+     "dry.wav": "6edd70e719a48c0374801422c852bd8bd10bb87d6dbf43db9f4ee3c574a1ce37",
+     "X.wav": "022411fad35c9f7936abee9c2967d0f3744f43dd44c0775d8bc3ff4837dd4db6",
+     "repeat.wav": "022411fad35c9f7936abee9c2967d0f3744f43dd44c0775d8bc3ff4837dd4db6",
+     "trace.tsv": "c9d39dfba33bdcd783c83efec58a0d9aa94c40de3026113b7b7da22f4c962e41"
+    },
+    "original": "6edd70e719a48c0374801422c852bd8bd10bb87d6dbf43db9f4ee3c574a1ce37",
+    "script": "5e01796cb632bda86e68c5d03df8f39cbfaf200bbaef8d2fb3eed56698563ded",
+    "rights": "SYNTHETIC",
+    "synthetic_only": true,
+    "observation": {
+     "version_reported": "7.86/linux-x86_64",
+     "tracks": [
+      "{...}",
+      "{...}"
+     ],
+     "markers": {
+      "markers": 5,
+      "positions_sha256": "1a2b26ed53bf1d57dd73871c1caa89e7d3c1921b419c021e9f3a154e76ba0432",
+      "peak_error_samples": "1/52000000000"
+     },
+     "captures": {
+      "dry.wav": "{...}",
+      "X.wav": "{...}",
+      "repeat.wav": "{...}"
+     },
+     "initial_bpm": 120.0,
+     "dirty_after_undo": true,
+     "restored_verified": true,
+     "source_muted": true,
+     "sequence": [
+      "dry.wav",
+      "X.wav",
+      "repeat.wav",
+      "restored"
+     ]
+    },
+    "dry_difference": {
+     "peak": 0.0,
+     "rms": 0.0,
+     "different_samples": 0,
+     "compared_samples": 691200
+    },
+    "repeat_difference": {
+     "peak": 0.0,
+     "rms": 0.0,
+     "different_samples": 0,
+     "compared_samples": 664616
+    },
+    "correspondence": {
+     "cells": 27,
+     "matched_active": 27,
+     "missing": [],
+     "median_abs_level_db": 0.001951572296169061,
+     "single_carrier_windows": 0,
+     "median_abs_pitch_cents": null,
+     "instability_warning": false
+    },
+    "known_signal_diagnostics": {
+     "timing": [
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}"
+     ],
+     "pitch_end_frame_hz": [
+      "[...]",
+      "[...]",
+      "[...]",
+      "[...]",
+      "[...]",
+      "[...]",
+      "[...]"
+     ],
+     "pitch_max_cents_on_1Hz_bins": 0.0,
+     "off_carrier_energy_ratio": 0.018139005352109216,
+     "outside_highpass_peak": 0.00012408006471257676,
+     "scope": "two known calibration tones and impulses, not perceptual quality"
+    },
+    "issues": [],
+    "selection": "ORIGINAL",
+    "state": "HOLD",
+    "editable": false,
+    "capture_consistency": "PASS",
+    "findings": {
+     "L388.01": {
+      "technical": "UNVERIFIED",
+      "semantic": "UNVERIFIED",
+      "edit_authority": false
+     }
+    },
+    "host_executed": false,
+    "actual_host": "UNVERIFIED",
+    "chronology": "UNATTESTED",
+    "scope": "Reconstructed pre-FX take path and imported capture consistency only.",
+    "approval": false,
+    "release_authorized": false,
+    "authorization": false,
+    "signature": "OMITTED",
+    "actual_listening": "UNVERIFIED",
+    "independence": "UNVERIFIED",
+    "semantic_completion": false
+   }
+  }
+ },
+ "first_run_answers": [
+  "2026-12-20T10:31:24Z answered No to 'Portable installation' window 4194307",
+  "2026-12-20T10:31:32Z answered No to 'Portable installation' window 2097155",
+  "2026-12-20T10:31:37Z answered No to 'Portable installation' window 2097155",
+  "2026-12-20T10:31:41Z answered No to 'Portable installation' window 2097155",
+  "2026-12-20T10:33:59Z typed 'VST3: PM Focus 212 (Precision Music)' + Return into 'Trusted installed effect on synthetic audio' window 2097155",
+  "2026-12-20T10:34:01Z answered Yes (default button) to 'Local diagnostic only' window 2097155",
+  "2026-12-20T10:34:03Z accepted default '0,0.25,0.75' (Return) in 'Normalized parameter ramp' window 2097453",
+  "2026-12-20T10:34:04Z closed 'Precision Music' notice (OK) window 2097678"
+ ]
+}

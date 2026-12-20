@@ -1,0 +1,1020 @@
+{
+ "label": "REAPER 7.86 sessions run on the 215 copy (patches215: declared fixes of the package's REAPER 7.86 defects); machine-level, input-independent",
+ "entries": [
+  {
+   "session": "R3202_12",
+   "step": "host190",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line_original": 5,
+   "line_session": 5,
+   "check": "HOLD_INCONCLUSIVE",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_12",
+   "step": "host190",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line_original": 12,
+   "line_session": 12,
+   "check": "HOLD_INCONCLUSIVE",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_12",
+   "step": "host190",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line_original": 15,
+   "line_session": 15,
+   "check": "HOLD_INCONCLUSIVE",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_12",
+   "step": "host190",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line_original": 16,
+   "line_session": 16,
+   "check": "HOLD_INCONCLUSIVE",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_12",
+   "step": "host190",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line_original": 34,
+   "line_session": 34,
+   "check": "HOLD_INCONCLUSIVE",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 7,
+   "line_session": 7,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 8,
+   "line_session": 8,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 9,
+   "line_session": 9,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 13,
+   "line_session": 13,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 14,
+   "line_session": 14,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 16,
+   "line_session": 16,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 23,
+   "line_session": 23,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 25,
+   "line_session": 25,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 41,
+   "line_session": 41,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 45,
+   "line_session": 45,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 47,
+   "line_session": 47,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 64,
+   "line_session": 64,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 70,
+   "line_session": 70,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 78,
+   "line_session": 78,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 81,
+   "line_session": 81,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 88,
+   "line_session": 88,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 118,
+   "line_session": 118,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 160,
+   "line_session": 160,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 168,
+   "line_session": 168,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 191,
+   "line_session": 191,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 198,
+   "line_session": 198,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 206,
+   "line_session": 206,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 210,
+   "line_session": 210,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 247,
+   "line_session": 247,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 268,
+   "line_session": 268,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 293,
+   "line_session": 293,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_14",
+   "step": "daw212",
+   "file": "qa/finish212/daw212.lua",
+   "line_original": 311,
+   "line_session": 311,
+   "check": "HOLD",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 5,
+   "line_session": 5,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 6,
+   "line_session": 6,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 13,
+   "line_session": 13,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 14,
+   "line_session": 14,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 18,
+   "line_session": 18,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 19,
+   "line_session": 19,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 20,
+   "line_session": 20,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 26,
+   "line_session": 26,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 32,
+   "line_session": 32,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 47,
+   "line_session": 50,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 61,
+   "line_session": 64,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 73,
+   "line_session": 76,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 99,
+   "line_session": 102,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 127,
+   "line_session": 130,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_6",
+   "step": "native192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 157,
+   "line_session": 160,
+   "check": "MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 5,
+   "line_session": 5,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 6,
+   "line_session": 6,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 13,
+   "line_session": 13,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 14,
+   "line_session": 14,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 18,
+   "line_session": 18,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 19,
+   "line_session": 19,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 20,
+   "line_session": 20,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 26,
+   "line_session": 26,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 32,
+   "line_session": 32,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 47,
+   "line_session": 50,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 61,
+   "line_session": 64,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 73,
+   "line_session": 76,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 99,
+   "line_session": 102,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 127,
+   "line_session": 130,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  },
+  {
+   "session": "R3202_5",
+   "step": "hosts193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line_original": 157,
+   "line_session": 160,
+   "check": "SYNTHETIC_MEASURED",
+   "rejected_or_failed": null
+  }
+ ],
+ "upgrades": [
+  {
+   "technology_id": "LT05762",
+   "file": "qa/finish212/daw212.lua",
+   "line": 7,
+   "function": "norm",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05763",
+   "file": "qa/finish212/daw212.lua",
+   "line": 8,
+   "function": "dec",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05764",
+   "file": "qa/finish212/daw212.lua",
+   "line": 9,
+   "function": "near",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05765",
+   "file": "qa/finish212/daw212.lua",
+   "line": 13,
+   "function": "put",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05766",
+   "file": "qa/finish212/daw212.lua",
+   "line": 14,
+   "function": "opened",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05767",
+   "file": "qa/finish212/daw212.lua",
+   "line": 23,
+   "function": "slot",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05768",
+   "file": "qa/finish212/daw212.lua",
+   "line": 41,
+   "function": "update",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05769",
+   "file": "qa/finish212/daw212.lua",
+   "line": 45,
+   "function": "original",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05770",
+   "file": "qa/finish212/daw212.lua",
+   "line": 64,
+   "function": "active",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05771",
+   "file": "qa/finish212/daw212.lua",
+   "line": 70,
+   "function": "empty",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05772",
+   "file": "qa/finish212/daw212.lua",
+   "line": 78,
+   "function": "routes",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05773",
+   "file": "qa/finish212/daw212.lua",
+   "line": 81,
+   "function": "owned",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05774",
+   "file": "qa/finish212/daw212.lua",
+   "line": 88,
+   "function": "validate",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05775",
+   "file": "qa/finish212/daw212.lua",
+   "line": 118,
+   "function": "add",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05776",
+   "file": "qa/finish212/daw212.lua",
+   "line": 160,
+   "function": "clock",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05777",
+   "file": "qa/finish212/daw212.lua",
+   "line": 168,
+   "function": "marks",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05778",
+   "file": "qa/finish212/daw212.lua",
+   "line": 191,
+   "function": "header",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05779",
+   "file": "qa/finish212/daw212.lua",
+   "line": 198,
+   "function": "capture",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05780",
+   "file": "qa/finish212/daw212.lua",
+   "line": 247,
+   "function": "transaction",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05781",
+   "file": "qa/finish212/daw212.lua",
+   "line": 268,
+   "function": "cleanup",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT05782",
+   "file": "qa/finish212/daw212.lua",
+   "line": 293,
+   "function": "main",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_14 daw212 (HOLD)"
+   ]
+  },
+  {
+   "technology_id": "LT06062",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line": 5,
+   "function": "read",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_12 host190 (HOLD_INCONCLUSIVE)"
+   ]
+  },
+  {
+   "technology_id": "LT06063",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line": 12,
+   "function": "fresh",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_12 host190 (HOLD_INCONCLUSIVE)"
+   ]
+  },
+  {
+   "technology_id": "LT06064",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line": 15,
+   "function": "canonical",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_12 host190 (HOLD_INCONCLUSIVE)"
+   ]
+  },
+  {
+   "technology_id": "LT06066",
+   "file": "skills/precision-production/scripts/host190.lua",
+   "line": 33,
+   "function": "run",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_12 host190 (HOLD_INCONCLUSIVE)"
+   ]
+  },
+  {
+   "technology_id": "LT06187",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 5,
+   "function": "norm",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06188",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 6,
+   "function": "read",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06189",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 13,
+   "function": "unopened",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06190",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 14,
+   "function": "project",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06191",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 18,
+   "function": "near",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06192",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 19,
+   "function": "track",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06193",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 20,
+   "function": "current",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06194",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 26,
+   "function": "unique_save",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06195",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 32,
+   "function": "export",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06196",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 47,
+   "function": "confirm_media",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06197",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 61,
+   "function": "tempo",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06198",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 73,
+   "function": "baseline",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06199",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 99,
+   "function": "notation",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06200",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 127,
+   "function": "automate",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  },
+  {
+   "technology_id": "LT06201",
+   "file": "skills/precision-production/scripts/native192/reaper.lua",
+   "line": 157,
+   "function": "run",
+   "status_214": "FAILED",
+   "status_215": "EXECUTED",
+   "sessions": [
+    "R3202_6 native192 (MEASURED)",
+    "R3202_5 hosts193 (SYNTHETIC_MEASURED)"
+   ]
+  }
+ ]
+}

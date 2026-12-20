@@ -1,0 +1,25 @@
+--- a/skills/precision-production/scripts/native192/reaper.lua
++++ b/skills/precision-production/scripts/native192/reaper.lua
+@@ -32,7 +32,10 @@
+ local function export(name,frames)
+   current()
+   unopened(name..'.wav')
+-  local fields={RENDER_SETTINGS=0,RENDER_BOUNDSFLAG=0,RENDER_STARTPOS=0,RENDER_ENDPOS=frames/48000,
++  -- 215 fix (declared): REAPER 7.86 cuts custom render bounds to whole milliseconds (147692 frames -> 147648); the
++  -- same bounds as a time selection render every frame, so the time selection is set to them and used
++  r.GetSet_LoopTimeRange2(0,true,false,0,frames/48000,false)
++  local fields={RENDER_SETTINGS=0,RENDER_BOUNDSFLAG=2,RENDER_STARTPOS=0,RENDER_ENDPOS=frames/48000,
+     RENDER_TAILFLAG=0,RENDER_CHANNELS=2,RENDER_SRATE=48000,RENDER_NORMALIZE=0,RENDER_DITHER=16,RENDER_ADDTOPROJ=0}
+   for k,v in pairs(fields) do r.GetSetProjectInfo(0,k,v,true) end
+   for k,v in pairs(fields) do near(r.GetSetProjectInfo(0,k,0,false),v) end
+--- a/skills/precision-production/scripts/native192.py
++++ b/skills/precision-production/scripts/native192.py
+@@ -252,7 +252,7 @@
+     bins=abs(np.fft.rfft(center*np.hanning(len(center))[:,None],n=SR*4,axis=0))
+     return (np.argmax(bins,axis=0)/4).tolist()
+ 
+-LUA_PIN='818b39c0d5ac296c771c6759db420d749b21e3e0d867d00ffd4d4f327c08a5a6'
++LUA_PIN='6ec635c353672d7a20201d72e0d99c7fa2ec8a9e308e1716837d3227b5b5d24a'  # 215: pin of the patched native192/reaper.lua (patches215/0004)
+ X_FRAMES=round(SR*40/13)
+ TEST_MARKS=np.arange(8)*.5+.125
+ 

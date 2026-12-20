@@ -545,7 +545,8 @@ def lua_executed_record(tid, x):
     (tier input_independent, like the documented commands): the input's own answer (NOT_APPLICABLE) is kept as
     direct_attempt. tools/summarize_batch214.py lua_final builds the same record."""
     return {"technology_id": tid, "status": "EXECUTED", "how": "reaper_lua_constant", "input_level": "none",
-            "via": "REAPER (evidence/lua214)",
+            "via": "REAPER (evidence/lua215, 215 copy)" if x.get("copy215") else "REAPER (evidence/lua214)",
+            "adaptation": ["215 copy of the package with declared REAPER 7.86 fixes (patches215)"] if x.get("copy215") else [],
             "direct_attempt": {"status": "NOT_APPLICABLE", "how": "machine_evidence",
                                "reason": "REAPER session script function: it works on the package's fixed synthetic "
                                          "REAPER session (project/configuration files), never on the input audio"},
@@ -594,6 +595,21 @@ def _machine_evidence():
                 d = _MACH.setdefault(x["technology_id"], {})
                 d["lua"] = x
                 d["tests"] = {"how": "lua_hook", "status": x["status"], "hosts_at_entry": x.get("hosts_at_entry")}
+        p = os.path.join(ev, "lua215", "reaper_215copy.json")
+        if os.path.exists(p) and os.environ.get("PM215_LUA_215COPY", "1") == "1":
+            # (215) REAPER 7.86 sessions on the 215 copy (patches215: declared fixes of the package's REAPER 7.86
+            # defects, user decision 1): a function 214 saw entered only in rejected sessions, entered here in a
+            # session whose package check passed, is EXECUTED (machine-level, input-independent)
+            for u in json.load(open(p)).get("upgrades", []):
+                d = _MACH.get(u["technology_id"])
+                if d and d.get("lua", {}).get("status") == "FAILED":
+                    x = dict(d["lua"])
+                    x.update(status="EXECUTED", reason="entered inside REAPER 7.86 in session(s) %s on the 215 copy of "
+                             "the package (declared REAPER 7.86 fixes, qa/universal214/patches215/PATCHES.md); 214 on "
+                             "the original: %s" % ("; ".join(u["sessions"]), (x.get("reason") or "")[:200]),
+                             copy215=True)
+                    d["lua"] = x
+                    d["tests"] = {"how": "lua_hook", "status": "EXECUTED", "hosts_at_entry": u["sessions"]}
         p = os.path.join(ev, "lua214", "analysis.json")
         if os.path.exists(p):
             for x in json.load(open(p)):
