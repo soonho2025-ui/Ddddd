@@ -1583,6 +1583,8 @@ def evaluate_v5(item, mod):
     texts = " ".join(att) + " " + ((rec or {}).get("reason") or "") + " " + ((rec or {}).get("error") or "")
     if (rec is None or rec.get("status") not in ("EXECUTED", "ANALYSIS_ONLY")) and _WINDOW_RE.search(texts):
         when = _trace_time(item.get("v5_targets") or [])
+        if os.environ.get("PM215_DEBUG"):
+            sys.__stderr__.write("DBG clock %s when=%s\n" % (item["technology_id"], when))
         if when is not None:
             with _clock_at(when):
                 rec3, att3 = evaluate_v5_once(item, mod)
@@ -1593,6 +1595,9 @@ def evaluate_v5(item, mod):
                 rec3.setdefault("adaptation", []).append(note)
                 rec3["clock_at_trace_time"] = when
                 return rec3, att + ["with " + note]
+            if os.environ.get("PM215_DEBUG"):
+                sys.__stderr__.write("DBG clock3 %s %s %s\n" % (item["technology_id"], (rec3 or {}).get("status"),
+                                                              ((rec3 or {}).get("reason") or "")[:300]))
             att = att + ["with the clock at the trace time: " + "; ".join(att3)[:600]]
     return rec, att
 

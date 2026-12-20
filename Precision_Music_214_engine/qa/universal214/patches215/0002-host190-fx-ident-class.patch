@@ -1,0 +1,13 @@
+--- a/skills/precision-production/scripts/host190.lua
++++ b/skills/precision-production/scripts/host190.lua
+@@ -98,7 +98,9 @@
+   local ok,loaded=r.TrackFX_GetFXName(track,index)
+   assert(ok and loaded==fx and r.TrackFX_GetEnabled(track,index) and not r.TrackFX_GetOffline(track,index),'effect mismatch')
+   local exact,current=r.TrackFX_GetNamedConfigParm(track,index,'fx_ident')
+-  assert(exact and current==ident,'identifier mismatch')
++  -- 215 fix (declared): REAPER 7.86's EnumInstalledFX gives the plug-in file only, while fx_ident adds the loaded
++  -- class after '<' (file<class id); the same file with its class appended is the same installed effect
++  assert(exact and (current==ident or current:sub(1,#ident+1)==ident..'<'),'identifier mismatch')
+   assert(r.TrackFX_GetNumParams(track,index)>0,'parameter unavailable')
+   local ack,settings=r.GetUserInputs('Normalized parameter ramp',3,'Zero-based index,Start,End','0,0.25,0.75')
+   if not ack then return end

@@ -1,0 +1,18 @@
+--- a/skills/precision-production/scripts/host190.lua
++++ b/skills/precision-production/scripts/host190.lua
+@@ -63,9 +63,13 @@
+   assert(good and title=='PM-'..nonce and r.TrackFX_GetCount(track)==0 and r.CountTrackMediaItems(track)==0,'wrong track')
+   assert(r.CountTempoTimeSigMarkers(0)==0,'unexpected existing tempo markers')
+   for j,row in ipairs({{0,120},{1,156}}) do
+-    assert(r.SetTempoTimeSigMarker(0,-1,row[1],-1,-1,row[2],4,4,false),'tempo failed')
++    -- 215 fix (declared): REAPER 7.86 moves a marker that sets a time signature to the next bar start, so the 4/4
++    -- meter is set on the first marker only; the later tempo marker keeps the meter (readback -1/-1 = unchanged)
++    local tn=(j==1) and 4 or 0
++    assert(r.SetTempoTimeSigMarker(0,-1,row[1],-1,-1,row[2],tn,tn,false),'tempo failed')
+     local ok,t,_,_,bpm,num,den,linear=r.GetTempoTimeSigMarker(0,j-1)
+-    assert(ok and math.abs(t-row[1])<1/48000 and math.abs(bpm-row[2])<1e-8 and num==4 and den==4 and not linear,'tempo readback')
++    local meter=(j==1) and (num==4 and den==4) or ((num==4 and den==4) or (num<=0 and den<=0))
++    assert(ok and math.abs(t-row[1])<1/48000 and math.abs(bpm-row[2])<1e-8 and meter and not linear,'tempo readback')
+   end
+   local source=assert(r.PCM_Source_CreateFromFile(path..'fixture.wav'))
+   local item=assert(r.AddMediaItemToTrack(track))
