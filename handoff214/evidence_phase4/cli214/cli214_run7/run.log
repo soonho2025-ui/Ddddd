@@ -1,0 +1,28 @@
+ 51 blocks/028 script  rc=0         161s ent=1474  all          qa/run204.py ../tests204.json
+ 52 blocks/028 script  rc=0          94s ent=1132  all          qa/qualify204.py ../check204
+ 53 blocks/028 script  rc=0         160s ent=963   all          qa/qualify204.py ../check204_16 16
+ 54 blocks/028 script  rc=0         162s ent=963   all          qa/qualify204.py ../check204_24 24
+ 55 blocks/028 script  rc=0         134s ent=1247  all          qa/run_decisions204.py ../decisions204.json
+ 56 blocks/029 script  rc=0         107s ent=1570  all          qa/run203.py ../tests203.json
+ 57 blocks/029 script  rc=1           4s ent=0     None         qa/qualify203.py ../check203
+ 58 blocks/029 script  rc=1         125s ent=0     None         qa/qualify203.py ../check203_16 16
+ 59 blocks/029 script  rc=1         122s ent=0     None         qa/qualify203.py ../check203_24 24
+ 60 blocks/030 script  rc=0          85s ent=1412  all          qa/run202.py ../new.json
+ 61 blocks/030 script  rc=1           2s ent=0     None         qa/qualify202.py ../check
+ 62 blocks/030 script  rc=1          87s ent=0     None         qa/qualify202.py ../check90_16 16
+ 63 blocks/030 script  rc=1          93s ent=0     None         qa/qualify202.py ../check90_24 24
+ 64 blocks/030 script  rc=0         160s ent=1411  all          qa/run201.py ../prior.json
+ 65 blocks/030 script  rc=0        1189s ent=5074  all          qa/regress201.py ../legacy.json
+ 66 blocks/031 script  rc=0         154s ent=1411  all          qa/run201.py receipt201.json
+ 67 blocks/032 script  rc=0          91s ent=587   all          qa/run200.py receipt200.json
+ 68 blocks/033 script  rc=0          53s ent=690   all          qa/run199.py receipt199.json
+ 69 blocks/034 script  rc=0          37s ent=379   all          qa/run198.py receipt198.json
+ 70 blocks/035 script  rc=0         180s ent=1167  all          qa/run197.py cases.json
+654 blocks/035 script  rc=0         870s ent=4295  all          qa/regress197.py prior.json
+ 71 blocks/036 script  rc=0         119s ent=1285  all          qa/run196.py results196.json
+ 72 blocks/036 script  rc=0         762s ent=3837  all          qa/regress195.py previous.json
+ 73 blocks/037 script  rc=0         121s ent=1052  all          qa/run195.py cases195.json
+ 74 blocks/037 script  rc=0          68s ent=269   all          qa/draft90_195.py result90.json
+ 75 blocks/037 script  rc=0           4s ent=395   all          qa/examples195.py examples-local
+done in 5149 s
+EXIT 0

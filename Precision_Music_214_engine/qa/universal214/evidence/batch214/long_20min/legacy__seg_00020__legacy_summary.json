@@ -1,0 +1,245 @@
+{
+ "technologies": 6322,
+ "status_counts": {
+  "EXECUTED": 2373,
+  "ANALYSIS_ONLY": 1794,
+  "IDENTITY_APPLIED": 0,
+  "NOT_APPLICABLE": 328,
+  "CONFLICT_RESOLVED": 0,
+  "BLOCKED": 11,
+  "UNSUPPORTED": 1459,
+  "FAILED": 267,
+  "UNVERIFIED": 90
+ },
+ "really_ran_on_this_input": 4167,
+ "really_ran_ratio": 0.6591,
+ "ran_by": {
+  "constant_replay": 648,
+  "constant_call": 266,
+  "direct": 1937,
+  "transitive": 894,
+  "transitive_none": 46,
+  "documented_cli": 8,
+  "native_v8": 10,
+  "native_v8_constant_page": 10,
+  "native_v8_constant_test": 4,
+  "native_gcov_lines": 28,
+  "native_gcov": 237,
+  "native_v8_page": 13,
+  "reaper_lua_constant": 66
+ },
+ "every_technology_has_status_and_reason": true,
+ "blocked_reasons": {
+  "module time budget of 250 s exceeded before this function was evaluated": 2,
+  "module time budget of 110 s exceeded before this function was evaluated": 2,
+  "module import": 2,
+  "out of memory": 1,
+  "external program 'gio' is not available in the sandbox (in the form the function": 1,
+  "module time budget of 270 s exceeded before this function was evaluated": 1,
+  "module time budget of 240 s exceeded before this function was evaluated": 1,
+  "machine-level result of this REAPER script function (not input-dependent)": 1
+ },
+ "seconds": 3823.9,
+ "input_integrity": {
+  "input_frames.npy": {
+   "sha256": "6929970d7f392a8e149151be2a375b777f4cd99098aa9138cac58429b16f4ac3",
+   "unchanged": true
+  },
+  "input.wav": {
+   "sha256": "2a8be313da61b8e46204b2fd5955aa7741dcb944a9ac21941610d00783c01505",
+   "unchanged": true
+  },
+  "input_original.wav": {
+   "sha256": "0569b472863b65734e7a62b4c8ddc5ae7ea1eb34cb47df64d0f183a520662659",
+   "unchanged": true
+  }
+ },
+ "pages_run": {
+  "rc": 0,
+  "stdout": "{\"pages\": 2, \"ok\": 2, \"short_tmp\": true, \"launch_error\": null}\n",
+  "stderr": ""
+ },
+ "cli_contracts": [
+  {
+   "file": "qa/finish212/dry213.cjs",
+   "usage": "node qa/finish212/dry213.cjs X.wav response1.wav '[0,73846,147692]'",
+   "doc": "qa/finish212/arrange212_KO.md",
+   "rc": 0,
+   "stdout": "{\"scope\":\"DRY_SPECTRAL_COMPARISON_ONLY\",\"approval\":false,\"rate\":48000,\"pairs\":[{\"bars\":[1,2],\"question\":{\"active_frames\":188,\"shares\":[0.0006034383861688653,0.999192922658964,0.00004121626248637334],\"flux_mean\":0.003808030916678489,\"flux_p75\":0.0001519172580089214,\"limit\":null},\"response\":{\"active_f",
+   "stderr": "",
+   "adaptation": [
+    "resampled 44100 -> 48000 Hz (polyphase)",
+    "24-bit WAVE_FORMAT_PCM copy (the layout the script's reader accepts)",
+    "16 bars of 1.875 s",
+    "the response file is the input itself (no candidate edit), so response_texture_change is zero by construction"
+   ],
+   "bars": 16,
+   "scope": "DRY_SPECTRAL_COMPARISON_ONLY",
+   "pairs": 8
+  },
+  {
+   "file": "qa/finish212/test_dry213.cjs",
+   "doc": "qa/finish212/arrange212_KO.md",
+   "test": true,
+   "rc": 0,
+   "stdout": "partial RIFF\",\"cancellation\",\"zero\",\"floor\",\"percentile\",\"independent reset\",\"DFT 0\",\"DFT 1\",\"DFT 2\",\"DFT 7\",\"DFT 99\",\"DFT 170\",\"DFT 171\",\"DFT 500\",\"DFT 854\",\"DFT 1024\",\"p75 impulse\",\"mean impulse\",\"flat impulse\",\"missing measurement\",\"later protected bar\",\"CLI\"],\"max_error\":1.2292389328649733e-12}\n",
+   "stderr": ""
+  }
+ ],
+ "documented_commands": {
+  "evidence": false,
+  "replaced": {},
+  "annotated": {}
+ },
+ "native_vst214": {
+  "evidence": false,
+  "replaced": {},
+  "annotated": {},
+  "by_driver": {}
+ },
+ "package_tests": {
+  "evidence": false,
+  "replaced": {},
+  "annotated": {}
+ },
+ "documented_input_commands": [
+  {
+   "name": "measure",
+   "doc": "skills/precision-production/references/engine-v2.md:12, references/workflow.md:18",
+   "usage": "python scripts/precision.py measure --wav /project/render-v2/mix.wav --out /project/measure.json",
+   "rc": 0,
+   "seconds": 0.6,
+   "entered": 9,
+   "stdout": "\": \"FFmpeg loudnorm input measurements; no rendered change\",\n  \"integrated_lufs\": -22.86,\n  \"true_peak_dbtp\": -6.18,\n  \"loudness_range_lu\": 0.2,\n  \"ffmpeg_version\": \"ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers\",\n  \"status\": \"MEASURED_ONLY; not full rule validation\"\n}\n",
+   "stderr": "",
+   "argv": [
+    "measure",
+    "--wav",
+    "/home/user/work/r5/batch214d/long_20min/run_bd5b262bff7038ae/legacy/seg_00020/run/input.wav",
+    "--out",
+    "project/measure.json"
+   ],
+   "adaptation": [
+    "the input's 24-bit WAV copy at its own rate and channel count"
+   ]
+  },
+  {
+   "name": "v6_analyze",
+   "doc": "skills/precision-production/references/engine-v6.md:11",
+   "usage": "python scripts/v6.py analyze --wav /project/working/lead.wav --out /project/analysis",
+   "rc": 0,
+   "seconds": 31.4,
+   "entered": 36,
+   "stdout": "",
+   "stderr": "",
+   "argv": [
+    "analyze",
+    "--wav",
+    "project/working/lead.wav",
+    "--out",
+    "project/analysis"
+   ],
+   "adaptation": [
+    "resampled 44100 -> 48000 Hz (polyphase)"
+   ]
+  },
+  {
+   "name": "v6_master",
+   "doc": "skills/precision-production/references/engine-v6.md:13",
+   "usage": "python scripts/v6.py master --wav /project/dsp-output/mix-f64.wav --out /project/gain-master",
+   "rc": 0,
+   "seconds": 2.5,
+   "entered": 17,
+   "stdout": "",
+   "stderr": "",
+   "argv": [
+    "master",
+    "--wav",
+    "project/dsp-output/mix-f64.wav",
+    "--out",
+    "project/gain-master"
+   ],
+   "adaptation": [
+    "resampled 44100 -> 48000 Hz (polyphase)",
+    "IEEE float64 WAV copy (the documented mix-f64.wav)"
+   ]
+  },
+  {
+   "name": "v6_limit_master",
+   "doc": "skills/precision-production/references/engine-v6.md:14",
+   "usage": "python scripts/v6.py limit_master --wav /project/dsp-output/mix-f64.wav --out /project/dynamic-master",
+   "rc": 0,
+   "seconds": 2.4,
+   "entered": 16,
+   "stdout": "",
+   "stderr": "",
+   "argv": [
+    "limit_master",
+    "--wav",
+    "project/dsp-output/mix-f64.wav",
+    "--out",
+    "project/dynamic-master"
+   ],
+   "adaptation": [
+    "resampled 44100 -> 48000 Hz (polyphase)",
+    "IEEE float64 WAV copy (the documented mix-f64.wav)"
+   ]
+  },
+  {
+   "name": "verify_inspect",
+   "doc": "skills/precision-production/references/engine-v6.md:15",
+   "usage": "python scripts/verify_v6.py inspect --wav /project/dsp-output/mix-f64.wav --out /project/metrics.json",
+   "rc": 0,
+   "seconds": 2.0,
+   "entered": 18,
+   "stdout": "",
+   "stderr": "",
+   "argv": [
+    "inspect",
+    "--wav",
+    "project/dsp-output/mix-f64.wav",
+    "--out",
+    "project/metrics.json"
+   ],
+   "adaptation": [
+    "resampled 44100 -> 48000 Hz (polyphase)",
+    "IEEE float64 WAV copy (the documented mix-f64.wav)"
+   ]
+  },
+  {
+   "name": "verify_translate",
+   "doc": "skills/precision-production/references/engine-v6.md:16",
+   "usage": "python scripts/verify_v6.py translate --wav /project/gain-master/master-24.wav --out /project/translation",
+   "rc": 0,
+   "seconds": 5.4,
+   "entered": 14,
+   "stdout": "",
+   "stderr": "",
+   "argv": [
+    "translate",
+    "--wav",
+    "project/gain-master/master-24.wav",
+    "--out",
+    "project/translation"
+   ],
+   "adaptation": [
+    "reads what v6_master wrote from this input's copy"
+   ]
+  },
+  {
+   "name": "store_archive",
+   "doc": "skills/precision-production/scripts/platform194.md:128",
+   "usage": "python -B store194.py archive input.wav --pin \"$WAV_SHA256\" --replica \"$FIRST\" --replica \"$SECOND\"",
+   "not_run": "stores a copy of the input and records rights_confirmed: runs only when the person running the engine states they hold the rights to this input (PM214_INPUT_RIGHTS_CONFIRMED=1)"
+  },
+  {
+   "name": "store_restore",
+   "doc": "skills/precision-production/scripts/platform194.md:129",
+   "usage": "python -B store194.py restore restored.wav --pin \"$INDEX_SHA256\" --replica \"$FIRST\" --replica \"$SECOND\"",
+   "not_run": "needs the output of store_archive, which did not complete"
+  }
+ ],
+ "segment": 20,
+ "start_s": 600.0,
+ "seconds_of_audio": 30.0
+}

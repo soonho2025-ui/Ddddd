@@ -1,0 +1,16 @@
+{
+ "zip": "Precision_Music_214_handoff.zip",
+ "zip_bytes": 54460794,
+ "zip_sha256": "db450a6ed8e7b7b5fe6056456b719d95bab232297960f5e33b1c1d11a6098f34",
+ "crc_check": "OK",
+ "duplicate_names": [],
+ "original_entries": 1560,
+ "original_ok": 1560,
+ "original_changed": [],
+ "original_missing": [],
+ "engine_entries": 248,
+ "engine_ok": 248,
+ "added_entries": 114,
+ "entries_total": 1922,
+ "verdict": "PASS"
+}

@@ -1,0 +1,13 @@
+.............s.......................................................... [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 68%]
+....................................................ssss................ [ 91%]
+..........................                                               [100%]
+=========================== short test summary info ============================
+SKIPPED [1] qa/universal214/test_adm214.py:71: UNVERIFIED here: EBU ADM Renderer (ear) not installed
+SKIPPED [1] qa/universal214/test_server214_netns.py:89: needs root and iproute2 for network namespaces
+SKIPPED [1] qa/universal214/test_server214_netns.py:107: needs root and iproute2 for network namespaces
+SKIPPED [1] qa/universal214/test_server214_netns.py:115: needs root and iproute2 for network namespaces
+SKIPPED [1] qa/universal214/test_server214_netns.py:124: needs root and iproute2 for network namespaces
+309 passed, 5 skipped in 5046.76s (1:24:06)
+PYTEST_EXIT=0

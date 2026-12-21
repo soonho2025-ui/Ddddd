@@ -1,0 +1,1013 @@
+{
+ "inputs": 15,
+ "technologies": 6322,
+ "union_really_ran": 5640,
+ "union_best_status_counts": {
+  "EXECUTED": 3911,
+  "UNSUPPORTED": 444,
+  "NOT_APPLICABLE": 28,
+  "ANALYSIS_ONLY": 1729,
+  "FAILED": 201,
+  "BLOCKED": 9
+ },
+ "union_ran_by_best_tier": {
+  "input_strong": 1994,
+  "input_transitive": 949,
+  "input_native": 279,
+  "input_weak": 161,
+  "input_independent": 2257
+ },
+ "union_ran_input_derived": 3383,
+ "union_ran_on_input_samples": 3222,
+ "unexplained_records": {},
+ "unexplained_total": 0,
+ "per_input": [
+  {
+   "input": "drums_bpm_tone",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3714,
+    "UNSUPPORTED": 512,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1800,
+    "FAILED": 259,
+    "BLOCKED": 9
+   },
+   "really_ran": 5514,
+   "ran_by_tier": {
+    "input_strong": 1834,
+    "input_transitive": 904,
+    "input_native": 275,
+    "input_weak": 159,
+    "input_independent": 2342
+   },
+   "ran_input_derived": 3172,
+   "ran_on_input_samples": 3013,
+   "ran_with_declared_adaptation": 1066,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "5bf852631bce9a6760b8310571adde19e1ae1dc4c09a31a9aaffd6e9123e44c7",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+     "unchanged": true
+    }
+   },
+   "seconds": 3227.1,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 135,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 13
+   }
+  },
+  {
+   "input": "drums_protect",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3714,
+    "UNSUPPORTED": 512,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1800,
+    "FAILED": 259,
+    "BLOCKED": 9
+   },
+   "really_ran": 5514,
+   "ran_by_tier": {
+    "input_strong": 1834,
+    "input_transitive": 904,
+    "input_native": 275,
+    "input_weak": 159,
+    "input_independent": 2342
+   },
+   "ran_input_derived": 3172,
+   "ran_on_input_samples": 3013,
+   "ran_with_declared_adaptation": 1066,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "5bf852631bce9a6760b8310571adde19e1ae1dc4c09a31a9aaffd6e9123e44c7",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+     "unchanged": true
+    }
+   },
+   "seconds": 3005.6,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 135,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 13
+   }
+  },
+  {
+   "input": "environmental",
+   "audio_type": "environmental",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3729,
+    "UNSUPPORTED": 514,
+    "NOT_APPLICABLE": 30,
+    "ANALYSIS_ONLY": 1792,
+    "FAILED": 248,
+    "BLOCKED": 9
+   },
+   "really_ran": 5521,
+   "ran_by_tier": {
+    "input_strong": 1844,
+    "input_transitive": 905,
+    "input_native": 275,
+    "input_weak": 164,
+    "input_independent": 2333
+   },
+   "ran_input_derived": 3188,
+   "ran_on_input_samples": 3024,
+   "ran_with_declared_adaptation": 1033,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "b15620763c5e0fd428f8e36ef4dcb95f6cca1d82f5cd310178d56f8eeed01dbc",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "4c5338d221ea469064b02c88223b5d4a577d2c30bcf49b120a63ef10aa52f51d",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "4c5338d221ea469064b02c88223b5d4a577d2c30bcf49b120a63ef10aa52f51d",
+     "unchanged": true
+    }
+   },
+   "seconds": 2837.4,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 135,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 13
+   }
+  },
+  {
+   "input": "hires96",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3728,
+    "UNSUPPORTED": 514,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1796,
+    "FAILED": 248,
+    "BLOCKED": 8
+   },
+   "really_ran": 5524,
+   "ran_by_tier": {
+    "input_strong": 1845,
+    "input_transitive": 924,
+    "input_native": 275,
+    "input_weak": 163,
+    "input_independent": 2317
+   },
+   "ran_input_derived": 3207,
+   "ran_on_input_samples": 3044,
+   "ran_with_declared_adaptation": 1042,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "f3c38f4091692da9676d0371ae0210e2c2f19f7c6210c653dbde9c148b8b9597",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "6fd56893992c4edb3e65490bcafab40bfa6dc97f8ffcc246a265d21452e8d3e6",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "6fd56893992c4edb3e65490bcafab40bfa6dc97f8ffcc246a265d21452e8d3e6",
+     "unchanged": true
+    }
+   },
+   "seconds": 2636.6,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 135,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 13
+   }
+  },
+  {
+   "input": "long_20min",
+   "audio_type": "monophonic_pitched",
+   "long": true,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3693,
+    "UNSUPPORTED": 528,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1794,
+    "FAILED": 267,
+    "BLOCKED": 12
+   },
+   "really_ran": 5487,
+   "ran_by_tier": {
+    "input_strong": 1796,
+    "input_transitive": 902,
+    "input_native": 275,
+    "input_weak": 154,
+    "input_independent": 2360
+   },
+   "ran_input_derived": 3127,
+   "ran_on_input_samples": 2973,
+   "ran_with_declared_adaptation": 1086,
+   "input_integrity": {
+    "seg_00000:input_frames.npy": {
+     "sha256": "6929970d7f392a8e149151be2a375b777f4cd99098aa9138cac58429b16f4ac3",
+     "unchanged": true
+    },
+    "seg_00000:input.wav": {
+     "sha256": "2a8be313da61b8e46204b2fd5955aa7741dcb944a9ac21941610d00783c01505",
+     "unchanged": true
+    },
+    "seg_00000:input_original.wav": {
+     "sha256": "0569b472863b65734e7a62b4c8ddc5ae7ea1eb34cb47df64d0f183a520662659",
+     "unchanged": true
+    },
+    "seg_00020:input_frames.npy": {
+     "sha256": "6929970d7f392a8e149151be2a375b777f4cd99098aa9138cac58429b16f4ac3",
+     "unchanged": true
+    },
+    "seg_00020:input.wav": {
+     "sha256": "2a8be313da61b8e46204b2fd5955aa7741dcb944a9ac21941610d00783c01505",
+     "unchanged": true
+    },
+    "seg_00020:input_original.wav": {
+     "sha256": "0569b472863b65734e7a62b4c8ddc5ae7ea1eb34cb47df64d0f183a520662659",
+     "unchanged": true
+    },
+    "seg_00039:input_frames.npy": {
+     "sha256": "6929970d7f392a8e149151be2a375b777f4cd99098aa9138cac58429b16f4ac3",
+     "unchanged": true
+    },
+    "seg_00039:input.wav": {
+     "sha256": "2a8be313da61b8e46204b2fd5955aa7741dcb944a9ac21941610d00783c01505",
+     "unchanged": true
+    },
+    "seg_00039:input_original.wav": {
+     "sha256": "0569b472863b65734e7a62b4c8ddc5ae7ea1eb34cb47df64d0f183a520662659",
+     "unchanged": true
+    }
+   },
+   "seconds": null,
+   "record_files": 1,
+   "pages": {
+    "runs": 3,
+    "driven": 6,
+    "ok": 6,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 135,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 13
+   }
+  },
+  {
+   "input": "mono_pitch",
+   "audio_type": "monophonic_pitched",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3735,
+    "UNSUPPORTED": 508,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1793,
+    "FAILED": 247,
+    "BLOCKED": 11
+   },
+   "really_ran": 5528,
+   "ran_by_tier": {
+    "input_strong": 1843,
+    "input_transitive": 910,
+    "input_native": 275,
+    "input_weak": 169,
+    "input_independent": 2331
+   },
+   "ran_input_derived": 3197,
+   "ran_on_input_samples": 3028,
+   "ran_with_declared_adaptation": 1033,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "eb848a1eb971586594e8ced84cd53c7923e3b56632d765c59ca2630136ecadbd",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "e20add9f803c83c025c1f8ecb4895ffd085a2a4c509688b2213b3399ab9a98ad",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "e20add9f803c83c025c1f8ecb4895ffd085a2a4c509688b2213b3399ab9a98ad",
+     "unchanged": true
+    }
+   },
+   "seconds": 3139.7,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 135,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 13
+   }
+  },
+  {
+   "input": "nodrums_bpm",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3708,
+    "UNSUPPORTED": 514,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1799,
+    "FAILED": 262,
+    "BLOCKED": 11
+   },
+   "really_ran": 5507,
+   "ran_by_tier": {
+    "input_strong": 1831,
+    "input_transitive": 897,
+    "input_native": 275,
+    "input_weak": 159,
+    "input_independent": 2345
+   },
+   "ran_input_derived": 3162,
+   "ran_on_input_samples": 3003,
+   "ran_with_declared_adaptation": 1070,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "a13e5e265169e6e3b277f6525fa906a03bef77fb02674c05332239792c62da2b",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "e5b7a337193d8b26c9e9ec036253980af47629cc1847c698ed70d016e9682889",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "e5b7a337193d8b26c9e9ec036253980af47629cc1847c698ed70d016e9682889",
+     "unchanged": true
+    }
+   },
+   "seconds": 3382.9,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 135,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 13
+   }
+  },
+  {
+   "input": "noisy_mp3",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3721,
+    "UNSUPPORTED": 508,
+    "NOT_APPLICABLE": 30,
+    "ANALYSIS_ONLY": 1806,
+    "FAILED": 248,
+    "BLOCKED": 9
+   },
+   "really_ran": 5527,
+   "ran_by_tier": {
+    "input_strong": 1858,
+    "input_transitive": 902,
+    "input_native": 275,
+    "input_weak": 162,
+    "input_independent": 2330
+   },
+   "ran_input_derived": 3197,
+   "ran_on_input_samples": 3035,
+   "ran_with_declared_adaptation": 1041,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "21af735706da476425098c6ea1c2da8079256a1e99364e3bdb074e7dd1ca262b",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "3eeb8a7940a825bd3b94e8af11d9a09f7991475c52606ad57fed04475aa712b9",
+     "unchanged": true
+    },
+    "input_original.mp3": {
+     "sha256": "9dc9eecee3dda40f53888be3c579dc124f0c0cd48d3050eb00b11ae6e5ea49e9",
+     "unchanged": true
+    }
+   },
+   "seconds": 2781.8,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 135,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 13
+   }
+  },
+  {
+   "input": "percussion",
+   "audio_type": "percussion",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3710,
+    "UNSUPPORTED": 520,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1795,
+    "FAILED": 261,
+    "BLOCKED": 8
+   },
+   "really_ran": 5505,
+   "ran_by_tier": {
+    "input_strong": 1828,
+    "input_transitive": 897,
+    "input_native": 275,
+    "input_weak": 160,
+    "input_independent": 2345
+   },
+   "ran_input_derived": 3160,
+   "ran_on_input_samples": 3000,
+   "ran_with_declared_adaptation": 1059,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "2a2d3509ac13dd7d428c94df12156fa8f3b84e5098e8a86daf2e0a507c4baef3",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "0ba8a565a7d417f151628b378d76a4290fc94de990cec305e383c8462210dd5b",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "0ba8a565a7d417f151628b378d76a4290fc94de990cec305e383c8462210dd5b",
+     "unchanged": true
+    }
+   },
+   "seconds": 3034.9,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 135,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 13
+   }
+  },
+  {
+   "input": "speech_denoise",
+   "audio_type": "speech",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3709,
+    "UNSUPPORTED": 510,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1833,
+    "FAILED": 229,
+    "BLOCKED": 13
+   },
+   "really_ran": 5542,
+   "ran_by_tier": {
+    "input_strong": 1851,
+    "input_transitive": 930,
+    "input_native": 275,
+    "input_weak": 170,
+    "input_independent": 2316
+   },
+   "ran_input_derived": 3226,
+   "ran_on_input_samples": 3056,
+   "ran_with_declared_adaptation": 1056,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "043a4d4438e8bd06695f366abc5de3ab7176d1dcf6f901134dce6b256694a59d",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "415ee29533f20f411a7e1f2a0585d57713d207661cfdc82aca783a53233caa45",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "76c3bcfe685b2c52dc234d44e82cb8b4bce2ed7e753d0caba9d5ec4139a5b0aa",
+     "unchanged": true
+    }
+   },
+   "seconds": 3449.5,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 135,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 13
+   }
+  },
+  {
+   "input": "stems",
+   "audio_type": "multistem",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3669,
+    "UNSUPPORTED": 460,
+    "NOT_APPLICABLE": 30,
+    "ANALYSIS_ONLY": 1858,
+    "FAILED": 297,
+    "BLOCKED": 8
+   },
+   "really_ran": 5527,
+   "ran_by_tier": {
+    "input_strong": 1904,
+    "input_transitive": 908,
+    "input_native": 279,
+    "input_weak": 167,
+    "input_independent": 2269
+   },
+   "ran_input_derived": 3258,
+   "ran_on_input_samples": 3091,
+   "ran_with_declared_adaptation": 3670,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "e844b9bfd6aa6a4772a43f6cd2e348c8d22d70d01cf3af2c159b206cbd5f8058",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "4a9274c6d89a2314bd89595e3183d1635fdae7aeecac218239ced4ac89dfe676",
+     "unchanged": true
+    }
+   },
+   "seconds": 2837.2,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 131,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 17
+   }
+  },
+  {
+   "input": "stereo_music",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3721,
+    "UNSUPPORTED": 510,
+    "NOT_APPLICABLE": 29,
+    "ANALYSIS_ONLY": 1791,
+    "FAILED": 259,
+    "BLOCKED": 12
+   },
+   "really_ran": 5512,
+   "ran_by_tier": {
+    "input_strong": 1851,
+    "input_transitive": 902,
+    "input_native": 275,
+    "input_weak": 159,
+    "input_independent": 2325
+   },
+   "ran_input_derived": 3187,
+   "ran_on_input_samples": 3028,
+   "ran_with_declared_adaptation": 748,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "f281f358b427bcb0b5ec837d45f4438869d2ad271fdd8268f9ef626f372bfe1b",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "36a926fb2593456199ac81e4db8f442ffb182b11dc91bb627882ea10a8d55ae1",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "36a926fb2593456199ac81e4db8f442ffb182b11dc91bb627882ea10a8d55ae1",
+     "unchanged": true
+    }
+   },
+   "seconds": 3822.9,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 135,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 13
+   }
+  },
+  {
+   "input": "surround51",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3725,
+    "UNSUPPORTED": 489,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1825,
+    "FAILED": 247,
+    "BLOCKED": 8
+   },
+   "really_ran": 5550,
+   "ran_by_tier": {
+    "input_strong": 1883,
+    "input_transitive": 914,
+    "input_native": 279,
+    "input_weak": 165,
+    "input_independent": 2309
+   },
+   "ran_input_derived": 3241,
+   "ran_on_input_samples": 3076,
+   "ran_with_declared_adaptation": 1019,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "6db843162bb8fd45d854845ec09bd10af92cb39823912652976456cac5f2e3f9",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "d5f3519e6bcac7cfbf6b1c511c54444859789cba265e97d91c571c3d5579a243",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "d5f3519e6bcac7cfbf6b1c511c54444859789cba265e97d91c571c3d5579a243",
+     "unchanged": true
+    }
+   },
+   "seconds": 2824.7,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 131,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 17
+   }
+  },
+  {
+   "input": "surround714",
+   "audio_type": "music",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3710,
+    "UNSUPPORTED": 492,
+    "NOT_APPLICABLE": 30,
+    "ANALYSIS_ONLY": 1833,
+    "FAILED": 248,
+    "BLOCKED": 9
+   },
+   "really_ran": 5543,
+   "ran_by_tier": {
+    "input_strong": 1888,
+    "input_transitive": 917,
+    "input_native": 279,
+    "input_weak": 165,
+    "input_independent": 2294
+   },
+   "ran_input_derived": 3249,
+   "ran_on_input_samples": 3084,
+   "ran_with_declared_adaptation": 1029,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "84e0a1616a2a5b435eae1763b032782087c6821f2ecbe421f1f7323f8f16a8ff",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "e59b0954dd15a80584ffe2fc1839ecf21c1ae6f3dd6d3ca800a4513957510bca",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "e59b0954dd15a80584ffe2fc1839ecf21c1ae6f3dd6d3ca800a4513957510bca",
+     "unchanged": true
+    }
+   },
+   "seconds": 2859.9,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 131,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 17
+   }
+  },
+  {
+   "input": "vocal",
+   "audio_type": "vocal",
+   "long": false,
+   "records": 6322,
+   "status_counts": {
+    "EXECUTED": 3732,
+    "UNSUPPORTED": 511,
+    "NOT_APPLICABLE": 28,
+    "ANALYSIS_ONLY": 1791,
+    "FAILED": 249,
+    "BLOCKED": 11
+   },
+   "really_ran": 5523,
+   "ran_by_tier": {
+    "input_strong": 1849,
+    "input_transitive": 901,
+    "input_native": 275,
+    "input_weak": 167,
+    "input_independent": 2331
+   },
+   "ran_input_derived": 3192,
+   "ran_on_input_samples": 3025,
+   "ran_with_declared_adaptation": 1037,
+   "input_integrity": {
+    "input_frames.npy": {
+     "sha256": "b0bd008ae9a9c2fe6373c42e73a123c98c3653da1e432f7df5917a1e05361449",
+     "unchanged": true
+    },
+    "input.wav": {
+     "sha256": "7b2e42b0dce46903849960662ae0e87e000ded0db472c591478bd03f3629a0e5",
+     "unchanged": true
+    },
+    "input_original.wav": {
+     "sha256": "7b2e42b0dce46903849960662ae0e87e000ded0db472c591478bd03f3629a0e5",
+     "unchanged": true
+    }
+   },
+   "seconds": 3223.9,
+   "record_files": 1,
+   "pages": {
+    "runs": 1,
+    "driven": 2,
+    "ok": 2,
+    "launch_errors": []
+   },
+   "js_ran_by_how": {
+    "documented_cli_constant": 135,
+    "native_v8": 10,
+    "native_v8_constant_page": 10,
+    "native_v8_constant_test": 4,
+    "native_v8_page": 13
+   }
+  }
+ ],
+ "top_unsupported_reasons": [
+  [
+   "replay of mN.N.N: producer audio failed on this input (ValueError: unsupported format); replay of mN.N.N: prod",
+   82
+  ],
+  [
+   "nested function: no test call observed, and its enclosing function did not run it on this input",
+   50
+  ],
+  [
+   "replay of mN.N.N: producer measure failed on this input (ValueError: N kHz required); replay of mN.N.N: produc",
+   28
+  ],
+  [
+   "replay of mN.N.N: producer _run_impl.<locals>.rows failed on this input (ValueError: missing/mismatched/outsid",
+   14
+  ],
+  [
+   "required parameter(s) spec: no test call observed and no input-derived meaning by name",
+   14
+  ],
+  [
+   "replay of mN.N.N: producer _windows failed on this input (IndexError: boolean index did not match indexed arra",
+   11
+  ],
+  [
+   "replay of mN.N.N: producer pinned failed on this input (ValueError: input changed); replay of mN.N.N: producer",
+   10
+  ],
+  [
+   "instance of Studio could not be constructed: required parameter(s) pin, engine: no test call observed and no i",
+   9
+  ],
+  [
+   "instance of Result could not be constructed: required parameter(s) stream, descriptions, verbosity: no test ca",
+   7
+  ],
+  [
+   "replay of mN.N.N: producer example failed on this input (ValueError: 합성 예시에는 빈 폴더가 필요합니다.); replay of mN.N.N: ",
+   7
+  ],
+  [
+   "replay of mN.N.N: producer calibrate.<locals>.observe failed on this input (ValueError: input changed); replay",
+   7
+  ],
+  [
+   "cpp source: no Python caller built or ran it for this input, and no invocation contract binds it to audio dire",
+   7
+  ],
+  [
+   "replay of mN.N.N: producer read_wav failed on this input (ValueError: unsupported format); replay of mN.N.N: p",
+   5
+  ],
+  [
+   "instance of Ledger could not be constructed: required parameter(s) stream, descriptions, verbosity: no test ca",
+   4
+  ],
+  [
+   "replay of mN.N.N: producer _attach failed on this input (ValueError: detached receipt); replay of mN.N.N: prod",
+   4
+  ]
+ ],
+ "top_failed_reasons": [
+  [
+   "machine-level result of this REAPER script function (not input-dependent): entered inside REAPER, but the pack",
+   40
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised KeyError: 'X'",
+   6
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: operands could not be broadcast ",
+   6
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: no overwrite",
+   4
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: map domain",
+   3
+  ],
+  [
+   "called with the test-observed contract bound to this input and raised ValueError",
+   3
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: intake binding",
+   3
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: all the input array dimensions e",
+   3
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: regular file and budget",
+   3
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: input missing",
+   3
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: clause status",
+   2
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: duplicate clause",
+   2
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: unsigned inspection only",
+   2
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: input changed",
+   2
+  ],
+  [
+   "replayed on this input with the whole provenance chain and raised ValueError: expected PMN record",
+   2
+  ]
+ ],
+ "top_blocked_reasons": [
+  [
+   "module time budget of N s exceeded before this function was evaluated",
+   4
+  ],
+  [
+   "module import: needs missing package 'X'",
+   2
+  ],
+  [
+   "out of memory: needed more than this worker's memory cap of N GB (RLIMIT_DATA, PMN_WORKER_MEM_GB; set by the l",
+   1
+  ],
+  [
+   "external program 'X' is not available in the sandbox (in the form the function accepted after rejecting the by",
+   1
+  ],
+  [
+   "machine-level result of this REAPER script function (not input-dependent): not reached: this script did run in",
+   1
+  ]
+ ],
+ "top_unverified_reasons": [],
+ "top_not_applicable_reasons": [
+  [
+   "takes no audio-derived input (the by-name binding uses no input-derived data (constants only), so it says noth",
+   27
+  ],
+  [
+   "takes no audio-derived input (the observed test binding uses no input-derived data (constants only), so it say",
+   1
+  ]
+ ]
+}

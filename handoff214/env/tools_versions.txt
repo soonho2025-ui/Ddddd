@@ -1,0 +1,42 @@
+# system python
+Python 3.13.18
+/usr/local/bin/python3
+# python3.11 (package minimum, used for M13)
+Python 3.11.18
+/home/user/work/py311/pythons/cpython-3.11.18-linux-x86_64-gnu/bin/python3.11
+# node
+v22.23.5
+/opt/node22/bin/node
+# chromium (pre-installed for playwright)
+chromium
+chromium-1243
+chromium_headless_shell
+chromium_headless_shell-1243
+ffmpeg-1011
+# playwright (python)
+1.63.0
+# Xvfb / xvfb-run / xdotool
+/usr/bin/Xvfb
+/usr/bin/xvfb-run
+/usr/bin/xdotool
+# gcc/g++/cmake
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+cmake version 3.28.3
+# uv
+/root/.local/bin/uv
+uv 0.11.32 (x86_64-unknown-linux-gnu)
+# REAPER
+download.html
+hashes.html
+old.html
+reaper786_linux_x86_64.tar.xz
+c2f9d8616bd1dc6175993b82451e1c6e352c6761e7ae6d72400a3f3dfb03bedb  /home/user/work/reaper_dl/reaper786_linux_x86_64.tar.xz
+# OS
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+6.18.44-fc-v2771
+4
+               total        used        free      shared  buff/cache   available
+Mem:              15           0          14           0           1          15

@@ -1,0 +1,18 @@
+{
+ "reaper_root": "/home/user/work/reaper/reaper_linux_x86_64/REAPER",
+ "tree_sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6",
+ "image_sha256": "5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482",
+ "version": "7.86/linux-x86_64",
+ "steps": {
+  "host190": {
+   "ok": false,
+   "seconds": 327.7,
+   "error": "FileNotFoundError(2, 'No such file or directory')",
+   "trace": "Traceback (most recent call last):\n  File \"/home/user/work/r5/dev214b/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 258, in <module>\n    v = globals()[s + \"_step\"]()\n  File \"/home/user/work/r5/dev214b/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 207, in host190_step\n    rep = host190.inspect(str(kit), r[\"contract_sha256\"])\n  File \"/home/user/work/r5/reaper_full/pkg3/skills/precision-production/scripts/host190.py\", line 156, in inspect\n    lines=safe_file(folder,'receipt.txt',8192).decode().splitlines()\n          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_full/pkg3/skills/precision-production/scripts/host190.py\", line 52, in safe_file\n    check(not path.is_symlink() and path.resolve(strict=True).is_relative_to(root), 'unexpected file link')\n                                    ~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/pathlib/_local.py\", line 670, in resolve\n    return self.with_segments(os.path.realpath(self, strict=strict))\n                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen posixpath>\", line 451, in realpath\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/pm214-h190-wlag2elg/kit/receipt.txt'\n"
+  }
+ },
+ "first_run_answers": [
+  "2026-12-18T10:06:58Z typed 'VST3: PM Focus 212 (Precision Music)' + Return into 'Trusted installed effect on synthetic audio' window 2097155",
+  "2026-12-18T10:06:59Z answered Yes (default button) to 'Local diagnostic only' window 2097363"
+ ]
+}

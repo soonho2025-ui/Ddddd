@@ -1,0 +1,1 @@
+{"kinds": ["smoke"], "also": [], "timeout": 1800, "rerun_timeout": 2700, "discover_timeout": 18000, "only": null}

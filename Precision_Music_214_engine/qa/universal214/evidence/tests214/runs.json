@@ -1,0 +1,877 @@
+{
+ "mapping": {
+  "kept but not a registry function (module bodies, lambdas, ...)": 917,
+  "registry function with a returned call": 4338
+ },
+ "per_test_file": {
+  "qa/contract205/test_authority.py": {
+   "PASS": 10
+  },
+  "qa/contract205/test_contract.py": {
+   "PASS": 11
+  },
+  "qa/contract205/test_delivery.py": {
+   "PASS": 7
+  },
+  "qa/contract205/test_reference.py": {
+   "PASS": 8
+  },
+  "qa/contract205/test_rhythm.py": {
+   "PASS": 10
+  },
+  "qa/contract205/test_sound.py": {
+   "PASS": 7
+  },
+  "qa/contract205/test_windows.py": {
+   "PASS": 8
+  },
+  "qa/decision204/test_acoustic.py": {
+   "PASS": 5
+  },
+  "qa/decision204/test_context.py": {
+   "PASS": 5
+  },
+  "qa/decision204/test_decision_packet.py": {
+   "PASS": 3
+  },
+  "qa/decision204/test_events.py": {
+   "PASS": 7
+  },
+  "qa/decision204/test_limits.py": {
+   "PASS": 4
+  },
+  "qa/decision204/test_meter.py": {
+   "PASS": 3
+  },
+  "qa/decision204/test_production.py": {
+   "PASS": 4
+  },
+  "qa/expansion/test_advance.py": {
+   "PASS": 7
+  },
+  "qa/expansion/test_alias209r1.py": {
+   "PASS": 6
+  },
+  "qa/expansion/test_delivery208.py": {
+   "PASS": 17
+  },
+  "qa/expansion/test_rhythm207.py": {
+   "PASS": 11
+  },
+  "qa/expansion/test_scene207.py": {
+   "PASS": 6
+  },
+  "qa/expansion/test_sound206.py": {
+   "PASS": 11
+  },
+  "qa/expansion/test_source208.py": {
+   "PASS": 13
+  },
+  "qa/expansion/test_studio209.py": {
+   "PASS": 5
+  },
+  "qa/expansion/test_voice206.py": {
+   "PASS": 6
+  },
+  "qa/finish212/test_acoustic212.py": {
+   "PASS": 35
+  },
+  "qa/finish212/test_alignment212.py": {
+   "PASS": 23
+  },
+  "qa/finish212/test_arrange212.py": {
+   "PASS": 30
+  },
+  "qa/finish212/test_auditory212.py": {
+   "PASS": 18
+  },
+  "qa/finish212/test_comparison212.py": {
+   "PASS": 6
+  },
+  "qa/finish212/test_cover212.py": {
+   "PASS": 27
+  },
+  "qa/finish212/test_daw212.py": {
+   "PASS": 21
+  },
+  "qa/finish212/test_desktop212.py": {
+   "PASS": 37
+  },
+  "qa/finish212/test_focus212.py": {
+   "PASS": 14
+  },
+  "qa/finish212/test_formant212.py": {
+   "PASS": 19
+  },
+  "qa/finish212/test_history212.py": {
+   "PASS": 3
+  },
+  "qa/finish212/test_intake212.py": {
+   "PASS": 12
+  },
+  "qa/finish212/test_intent212.py": {
+   "PASS": 24
+  },
+  "qa/finish212/test_jsfx212.py": {
+   "PASS": 30
+  },
+  "qa/finish212/test_pulse212.py": {
+   "PASS": 21
+  },
+  "qa/finish212/test_separation212.py": {
+   "PASS": 17
+  },
+  "qa/finish212/test_session212.py": {
+   "PASS": 12
+  },
+  "qa/finish212/test_stems212.py": {
+   "PASS": 30
+  },
+  "qa/finish212/test_styles212.py": {
+   "PASS": 11
+  },
+  "qa/finish212/test_web212.py": {
+   "PASS": 11
+  },
+  "qa/research/test_bus211.py": {
+   "PASS": 4
+  },
+  "qa/research/test_channels211.py": {
+   "PASS": 15
+  },
+  "qa/research/test_groupdelay211r1.py": {
+   "PASS": 10
+  },
+  "qa/research/test_levels211.py": {
+   "PASS": 11
+  },
+  "qa/research/test_listen211.py": {
+   "PASS": 8
+  },
+  "qa/research/test_pairs211.py": {
+   "PASS": 13
+  },
+  "qa/research/test_session211.py": {
+   "PASS": 6
+  },
+  "qa/research/test_velocity211.py": {
+   "PASS": 12
+  },
+  "qa/research/test_vowel211.py": {
+   "PASS": 8
+  },
+  "qa/revision/test_intent210.py": {
+   "PASS": 12
+  },
+  "qa/revision/test_monitor210.py": {
+   "PASS": 9
+  },
+  "qa/revision/test_pulse210.py": {
+   "PASS": 17
+  },
+  "qa/revision/test_pulse210_sparse_r1.py": {
+   "PASS": 2
+  },
+  "qa/revision/test_rank210.py": {
+   "PASS": 9
+  },
+  "qa/revision/test_resonance210.py": {
+   "PASS": 13
+  },
+  "qa/revision/test_space210.py": {
+   "PASS": 17
+  },
+  "qa/revision/test_stems210.py": {
+   "PASS": 17
+  },
+  "qa/revision/test_studio210.py": {
+   "PASS": 4
+  },
+  "qa/revision/test_vault210.py": {
+   "PASS": 23
+  },
+  "qa/revision/test_vst210.py": {
+   "PASS": 10
+  },
+  "qa/test_audition210.py": {
+   "PASS": 5
+  },
+  "qa/test_midi_compat.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_acoustics201.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_analyze192.py": {
+   "PASS": 22,
+   "SKIP": 1
+  },
+  "skills/precision-production/scripts/test_arrange190.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_arrange193.py": {
+   "PASS": 14
+  },
+  "skills/precision-production/scripts/test_arrange204.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_au191.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_audit122.py": {
+   "FAIL": 1,
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_audit123.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_audit124.py": {
+   "PASS": 14
+  },
+  "skills/precision-production/scripts/test_audit125.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_audit126.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_audit180.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_audit182.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_audit184.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_audit185.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_audit186.py": {
+   "PASS": 7
+  },
+  "skills/precision-production/scripts/test_audit187.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_audit188.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_audition195.py": {
+   "PASS": 17
+  },
+  "skills/precision-production/scripts/test_auditory194.py": {
+   "PASS": 50
+  },
+  "skills/precision-production/scripts/test_balance196.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_batch1.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_batch10.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_batch11.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_batch12.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_batch13.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_batch14.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_batch15.py": {
+   "PASS": 14
+  },
+  "skills/precision-production/scripts/test_batch16.py": {
+   "PASS": 24
+  },
+  "skills/precision-production/scripts/test_batch18.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_batch190.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_batch2.py": {
+   "PASS": 13
+  },
+  "skills/precision-production/scripts/test_batch20.py": {
+   "PASS": 22
+  },
+  "skills/precision-production/scripts/test_batch22.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_batch23.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_batch24.py": {
+   "PASS": 18
+  },
+  "skills/precision-production/scripts/test_batch25.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_batch26.py": {
+   "PASS": 27
+  },
+  "skills/precision-production/scripts/test_batch27.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_batch28.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_batch29.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_batch3.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_batch30.py": {
+   "PASS": 17
+  },
+  "skills/precision-production/scripts/test_batch32.py": {
+   "PASS": 2
+  },
+  "skills/precision-production/scripts/test_batch34.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_batch35.py": {
+   "PASS": 2
+  },
+  "skills/precision-production/scripts/test_batch36.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_batch38.py": {
+   "PASS": 13
+  },
+  "skills/precision-production/scripts/test_batch39.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_batch4.py": {
+   "PASS": 14
+  },
+  "skills/precision-production/scripts/test_batch40.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_batch41.py": {
+   "PASS": 6
+  },
+  "skills/precision-production/scripts/test_batch42.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_batch43.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_batch44.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_batch45.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_batch5.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_batch6.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_batch7.py": {
+   "PASS": 8,
+   "SKIP": 1
+  },
+  "skills/precision-production/scripts/test_batch8.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_batch9.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_bench195.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_bounded193.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_bounds196.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_budget194.py": {
+   "PASS": 2
+  },
+  "skills/precision-production/scripts/test_budget_fir194.py": {
+   "PASS": 1
+  },
+  "skills/precision-production/scripts/test_calibration196.py": {
+   "PASS": 6
+  },
+  "skills/precision-production/scripts/test_claims191.py": {
+   "PASS": 2
+  },
+  "skills/precision-production/scripts/test_clause204.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_contour193.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_contract191.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_contract194.py": {
+   "PASS": 38
+  },
+  "skills/precision-production/scripts/test_copy195.py": {
+   "PASS": 1
+  },
+  "skills/precision-production/scripts/test_cover193.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_cover194.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_cycles192.py": {
+   "PASS": 29
+  },
+  "skills/precision-production/scripts/test_daw191.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_draft195.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_dsp190.py": {
+   "PASS": 13
+  },
+  "skills/precision-production/scripts/test_engine192.py": {
+   "PASS": 24
+  },
+  "skills/precision-production/scripts/test_exact202.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_expression194.py": {
+   "PASS": 32,
+   "SKIP": 2
+  },
+  "skills/precision-production/scripts/test_external192.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_final.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_finish196.py": {
+   "PASS": 6
+  },
+  "skills/precision-production/scripts/test_form194.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_form197.py": {
+   "PASS": 6
+  },
+  "skills/precision-production/scripts/test_form198.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_graph198.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_graph201.py": {
+   "PASS": 7
+  },
+  "skills/precision-production/scripts/test_grid193.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_hearing193.py": {
+   "PASS": 16
+  },
+  "skills/precision-production/scripts/test_hearing197.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_hearing199.py": {
+   "PASS": 7
+  },
+  "skills/precision-production/scripts/test_hearing201.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_hearing202.py": {
+   "PASS": 17
+  },
+  "skills/precision-production/scripts/test_hearing203.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_hearing_repair203.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_host190.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_host202.py": {
+   "PASS": 9,
+   "SKIP": 1
+  },
+  "skills/precision-production/scripts/test_host204.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_hosts193.py": {
+   "PASS": 10,
+   "SKIP": 1
+  },
+  "skills/precision-production/scripts/test_iir197.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_install197.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_install199.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_install201.py": {
+   "PASS": 14
+  },
+  "skills/precision-production/scripts/test_intent193.py": {
+   "PASS": 20
+  },
+  "skills/precision-production/scripts/test_intent195.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_intent202.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_lab190.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_language203.py": {
+   "PASS": 7
+  },
+  "skills/precision-production/scripts/test_limits193.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_linux191.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_longnotes191.py": {
+   "PASS": 7
+  },
+  "skills/precision-production/scripts/test_low203.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_master192.py": {
+   "PASS": 26
+  },
+  "skills/precision-production/scripts/test_master200.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_math192.py": {
+   "PASS": 31
+  },
+  "skills/precision-production/scripts/test_measure195.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_melody192.py": {
+   "PASS": 6
+  },
+  "skills/precision-production/scripts/test_melody196.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_mix191.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_monitor191.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_native192.py": {
+   "PASS": 18
+  },
+  "skills/precision-production/scripts/test_noteedit190.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_notes190.py": {
+   "PASS": 13
+  },
+  "skills/precision-production/scripts/test_numeric190.py": {
+   "PASS": 14
+  },
+  "skills/precision-production/scripts/test_offline196.py": {
+   "PASS": 4,
+   "SKIP": 1
+  },
+  "skills/precision-production/scripts/test_operands201.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_orchestration192.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_panel194.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_part203.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_part204.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_part_stereo_repair203.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_pcm193.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_peak204.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_perceptual192.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_percussion191.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_perform193.py": {
+   "PASS": 17,
+   "SKIP": 1
+  },
+  "skills/precision-production/scripts/test_phrase194.py": {
+   "PASS": 11,
+   "SKIP": 1
+  },
+  "skills/precision-production/scripts/test_phrase195.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_plan196.py": {
+   "PASS": 6
+  },
+  "skills/precision-production/scripts/test_platform194.py": {
+   "PASS": 15,
+   "SKIP": 2
+  },
+  "skills/precision-production/scripts/test_platform203.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_pm204_stereo_clause_r1.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_pm204_uncertainty_r1.py": {
+   "PASS": 7
+  },
+  "skills/precision-production/scripts/test_poly193.py": {
+   "PASS": 10,
+   "SKIP": 1
+  },
+  "skills/precision-production/scripts/test_poly197.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_poly198.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_poly201.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_portable196.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_preedit183.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_production192.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_project194.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_pulse194.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_rack196.py": {
+   "PASS": 2,
+   "SKIP": 2
+  },
+  "skills/precision-production/scripts/test_registry190.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_registry192.py": {
+   "PASS": 2
+  },
+  "skills/precision-production/scripts/test_repair192.py": {
+   "PASS": 27,
+   "SKIP": 1
+  },
+  "skills/precision-production/scripts/test_restore190.py": {
+   "PASS": 18
+  },
+  "skills/precision-production/scripts/test_review190.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_review204.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_rhythm194.py": {
+   "PASS": 31
+  },
+  "skills/precision-production/scripts/test_rolls193.py": {
+   "PASS": 7
+  },
+  "skills/precision-production/scripts/test_rules190.py": {
+   "PASS": 14
+  },
+  "skills/precision-production/scripts/test_rules202.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_scene202.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_score197.py": {
+   "PASS": 6
+  },
+  "skills/precision-production/scripts/test_score199.py": {
+   "PASS": 7
+  },
+  "skills/precision-production/scripts/test_score201.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_scoring195.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_seal193.py": {
+   "PASS": 5
+  },
+  "skills/precision-production/scripts/test_sections192.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_selection202.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_semantic181.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_semantics190.py": {
+   "PASS": 6
+  },
+  "skills/precision-production/scripts/test_semantics191.py": {
+   "PASS": 7
+  },
+  "skills/precision-production/scripts/test_session193.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_session197.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_session200.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_session201.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_session202.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_session203.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_session204.py": {
+   "PASS": 6
+  },
+  "skills/precision-production/scripts/test_setup191.py": {
+   "PASS": 2
+  },
+  "skills/precision-production/scripts/test_solver191.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_speech194.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_stems191.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_stream192.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_studio191.py": {
+   "PASS": 6
+  },
+  "skills/precision-production/scripts/test_studio194.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_theme194.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_timbre196.py": {
+   "PASS": 8,
+   "SKIP": 1
+  },
+  "skills/precision-production/scripts/test_time203.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_time_clause203.py": {
+   "PASS": 1
+  },
+  "skills/precision-production/scripts/test_time_competing203.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_time_sparse_repair203.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_tools_v15.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_trace197.py": {
+   "PASS": 4
+  },
+  "skills/precision-production/scripts/test_trace204.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_transcribe194.py": {
+   "PASS": 25,
+   "SKIP": 1
+  },
+  "skills/precision-production/scripts/test_transcribe196.py": {
+   "PASS": 6
+  },
+  "skills/precision-production/scripts/test_v100.py": {
+   "PASS": 24
+  },
+  "skills/precision-production/scripts/test_v15.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_v6.py": {
+   "PASS": 10
+  },
+  "skills/precision-production/scripts/test_vault193.py": {
+   "PASS": 3
+  },
+  "skills/precision-production/scripts/test_vault203.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_vocal191.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_vocal195.py": {
+   "PASS": 12
+  },
+  "skills/precision-production/scripts/test_voice197.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_voice198.py": {
+   "PASS": 7
+  },
+  "skills/precision-production/scripts/test_voice201.py": {
+   "PASS": 11
+  },
+  "skills/precision-production/scripts/test_voice202.py": {
+   "PASS": 9
+  },
+  "skills/precision-production/scripts/test_voice203.py": {
+   "PASS": 8
+  },
+  "skills/precision-production/scripts/test_voice204.py": {
+   "PASS": 6
+  },
+  "skills/precision-production/scripts/test_voice_boundary_repair203.py": {
+   "PASS": 2
+  }
+ },
+ "rule": "a registry function counts when at least one kept call of it in the package's own tests returned normally",
+ "store": "store5_full",
+ "test_files": 281,
+ "test_outcomes": {
+  "FAIL": 1,
+  "PASS": 2886,
+  "SKIP": 17
+ },
+ "trace_runs": [
+  "trace5_out"
+ ]
+}

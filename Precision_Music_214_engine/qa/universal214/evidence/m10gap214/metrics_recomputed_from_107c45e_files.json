@@ -1,0 +1,973 @@
+{
+ "technologies": 6322,
+ "inputs": [
+  "drums_bpm_tone",
+  "drums_protect",
+  "environmental",
+  "hires96",
+  "long_20min",
+  "mono_pitch",
+  "nodrums_bpm",
+  "noisy_mp3",
+  "percussion",
+  "speech_denoise",
+  "stems",
+  "stereo_music",
+  "surround51",
+  "surround714",
+  "vocal"
+ ],
+ "metrics": [
+  {
+   "no": 1,
+   "name": "명세 보존율",
+   "numerator": 1562,
+   "denominator": 1562,
+   "percent": 100.0,
+   "definition": "원본 ZIP(크기·SHA-256 일치 1) + 압축을 푼 원본 파일 1,560개 각각의 SHA-256 일치 + 패키지 명세 Part C 선언 해시 일치(1)",
+   "detail": {
+    "restored_zip_matches": true,
+    "extracted_ok": 1560,
+    "extracted_total": 1560,
+    "spec_part_c_hash": "strip_one_trailing_newline",
+    "spec_clauses_registered": 2000
+   }
+  },
+  {
+   "no": 2,
+   "name": "기술 등록률",
+   "numerator": 6322,
+   "denominator": 6322,
+   "percent": 100.0,
+   "definition": "정적 감사가 찾은 함수(파이썬 비시험 함수 + C/C++/JS/CJS/Lua/hpp 함수) 중 레지스트리(원장)에 등록된 수",
+   "detail": {
+    "math_technologies": 3153,
+    "non_math_technologies": 3169,
+    "formulas_from_source_registered": 3153,
+    "formulas_from_spec_partc": 216
+   }
+  },
+  {
+   "no": 3,
+   "name": "실행 경로 연결률",
+   "numerator": 5120,
+   "denominator": 6322,
+   "percent": 80.99,
+   "definition": "15개 입력 중 하나 이상에서 실제로 호출돼 끝난 기술(EXECUTED/ANALYSIS_ONLY) + 기계 수준에서 실행이 계수된 기술(gcov/V8 호출 수 > 0, REAPER 안에서 진입하고 세션이 검사를 통과한 Lua, 패키지 문서에 적힌 명령을 이 기계에서 한 번 실행해 끝까지 완료된 명령 안에서 진입·계수된 함수, 패키지 플러그인·호스트·LV2 쌍을 이 엔진의 VST3 호스트·프로브로 gcov 계수하며 실행한 함수, 패키지 자체 단위시험을 이 기계에서 추적 실행했을 때 호출돼 정상 반환된 함수)",
+   "detail": {
+    "ran_on_some_input": 4083,
+    "machine_level_only": 1037,
+    "documented_commands_machine_level": 0,
+    "documented_commands_only": 0,
+    "native_vst214_machine_level": 329,
+    "native_vst214_only": 113,
+    "package_tests_machine_level": 4338,
+    "package_tests_only": 798
+   }
+  },
+  {
+   "no": 4,
+   "name": "전수 적용성 평가율",
+   "numerator": 94830,
+   "denominator": 94830,
+   "percent": 100.0,
+   "definition": "입력 15개 × 기술 6322개 각각에 9개 상태 중 하나와 이유가 붙은 판정 수",
+   "detail": {
+    "per_input": {
+     "drums_bpm_tone": [
+      6322,
+      6322
+     ],
+     "drums_protect": [
+      6322,
+      6322
+     ],
+     "environmental": [
+      6322,
+      6322
+     ],
+     "hires96": [
+      6322,
+      6322
+     ],
+     "long_20min": [
+      6322,
+      6322
+     ],
+     "mono_pitch": [
+      6322,
+      6322
+     ],
+     "nodrums_bpm": [
+      6322,
+      6322
+     ],
+     "noisy_mp3": [
+      6322,
+      6322
+     ],
+     "percussion": [
+      6322,
+      6322
+     ],
+     "speech_denoise": [
+      6322,
+      6322
+     ],
+     "stems": [
+      6322,
+      6322
+     ],
+     "stereo_music": [
+      6322,
+      6322
+     ],
+     "surround51": [
+      6322,
+      6322
+     ],
+     "surround714": [
+      6322,
+      6322
+     ],
+     "vocal": [
+      6322,
+      6322
+     ]
+    }
+   }
+  },
+  {
+   "no": 5,
+   "name": "적용 가능 기술 실행률",
+   "numerator": 59452,
+   "denominator": 89464,
+   "percent": 66.45,
+   "definition": "입력마다 (전체 − NOT_APPLICABLE) 중 실제로 실행돼 끝난(EXECUTED+ANALYSIS_ONLY) 수의 합. 입력 의존 정도별로 나눠 따로 셉니다",
+   "detail": {
+    "per_input": {
+     "drums_bpm_tone": [
+      3958,
+      5964
+     ],
+     "drums_protect": [
+      3955,
+      5962
+     ],
+     "environmental": [
+      3975,
+      5960
+     ],
+     "hires96": [
+      3994,
+      5971
+     ],
+     "long_20min": [
+      3889,
+      5954
+     ],
+     "mono_pitch": [
+      3996,
+      5965
+     ],
+     "nodrums_bpm": [
+      3950,
+      5963
+     ],
+     "noisy_mp3": [
+      3994,
+      5968
+     ],
+     "percussion": [
+      3953,
+      5963
+     ],
+     "speech_denoise": [
+      3995,
+      5957
+     ],
+     "stems": [
+      3848,
+      5972
+     ],
+     "stereo_music": [
+      3979,
+      5968
+     ],
+     "surround51": [
+      3992,
+      5965
+     ],
+     "surround714": [
+      3994,
+      5972
+     ],
+     "vocal": [
+      3980,
+      5960
+     ]
+    },
+    "by_tier": {
+     "input_strong": 24009,
+     "input_transitive": 12122,
+     "input_native": 3690,
+     "input_weak": 2600,
+     "input_independent": 17031
+    },
+    "input_derived": 42421,
+    "with_declared_adaptation": 7737
+   }
+  },
+  {
+   "no": 6,
+   "name": "정상 결과 검증률",
+   "numerator": 59491,
+   "denominator": 59602,
+   "percent": 99.81,
+   "definition": "실행된 레거시 결과 중 비유한 값(NaN/inf)이 없는 결과 + 엔진 처리 단계 감사 검사 통과 수 + 자동 시험 통과 수(결과가 기대값과 맞는지는 시험이 있는 기능만 판정; SKIP은 분모에서 뺌)",
+   "detail": {
+    "legacy_ran_finite": [
+     59341,
+     59452
+    ],
+    "engine_checks": [
+     150,
+     150
+    ],
+    "tests": null
+   }
+  },
+  {
+   "no": 7,
+   "name": "플랫폼 실행률",
+   "numerator": 25,
+   "denominator": 30,
+   "percent": 83.33,
+   "definition": "안드로이드 대상 JNI 커널 시험 사례: 에뮬레이터 ART x86_64/x86 10 + 설치한 APK x86_64/x86 10 + ARM qemu-user 5 + 실제 휴대폰 0(기기 없음, UNVERIFIED)",
+   "detail": {
+    "linux_x86_64_technologies_called": [
+     5120,
+     6322
+    ],
+    "android_emulator_ART_cases": [
+     10,
+     10
+    ],
+    "android_apk_instrumentation_cases": [
+     10,
+     10
+    ],
+    "arm_qemu_user_cases": [
+     5,
+     5
+    ],
+    "android_physical_device_cases": [
+     0,
+     5
+    ],
+    "reaper_786_lua_functions": [
+     66,
+     107
+    ]
+   }
+  },
+  {
+   "no": 8,
+   "name": "실제 음원 일반화 성능",
+   "numerator": 10,
+   "denominator": 11,
+   "percent": 90.91,
+   "definition": "실제 녹음(MAESTRO·NSynth·Groove·LibriSpeech)으로 측정한 주장 수 / 전체 주장 수. 품질 수치는 측정값 그대로(점수 합산 안 함)",
+   "detail": {
+    "polyphonic notes (U213.PITCH.POLY_NOTES)": {
+     "note_F_onset50ms_pitch_mean": 0.4071666666666667,
+     "min": 0.324,
+     "max": 0.5206
+    },
+    "polyphonic frame pitch (U213.PITCH.POLY, k_pitch.poly_pitch)": {
+     "frames": 522,
+     "precision": 0.44588344125809437,
+     "recall": 0.5262008733624454,
+     "f": 0.48272408612919376,
+     "chroma_precision": 0.47641073080481033
+    },
+    "extended chords (U213.PITCH.CHORDS_EXT)": {
+     "segments_with_reference_chord": 377,
+     "label_exact_rate": 0.2546419098143236,
+     "root_rate": 0.4376657824933687,
+     "pitch_class_jaccard_mean": 0.7182644941265625,
+     "reference": "k_pitch.chord_segments (the engine's namer, same 0.5 s segments and overlap rule) applied to the aligned MIDI notes (sustain pedal applied); segments whose reference is N are skipped"
+    },
+    "monophonic pitch (U213.PITCH.F0, k_pitch.yin)": {
+     "raw_pitch_accuracy_50c": 0.8447839506172838,
+     "voiced_frame_accuracy_50c": 0.9040047073343918,
+     "octave_error_rate": 0.028215879758631886
+    },
+    "formant preservation (U213.XFORM.PITCH_SHIFT preserve_formants)": {
+     "preserved": {
+      "n": 8,
+      "median_abs_formant_shift_cents": 98.10150742362175,
+      "median_formant_shift_fraction_of_pitch_shift": -0.06442767153811407
+     },
+     "not_preserved": {
+      "n": 8,
+      "median_abs_formant_shift_cents": 322.6324643124645,
+      "median_formant_shift_fraction_of_pitch_shift": 0.5479237742989662
+     }
+    },
+    "tempo / metric level (U213.TIME.TEMPO)": {
+     "n": 52,
+     "acc1_4pct": 0.34615384615384615,
+     "acc2_octave_4pct": 0.6730769230769231,
+     "tempo_range_bpm": [
+      60.0,
+      215.0
+     ],
+     "no_tempo_returned": 7,
+     "error_classes": {
+      "x1": 18,
+      "none": 7,
+      "x0.5": 1,
+      "other": 3,
+      "x2": 15,
+      "x3": 1,
+      "x3/2": 1,
+      "x4/3": 5,
+      "x2/3": 1
+     }
+    },
+    "meter 3 (incl. 6/8 as 2x3)": {
+     "n": 11,
+     "correct": 8,
+     "n_with_labelled_beats": 10,
+     "correct_from_labelled_beats": 10
+    },
+    "meter 4": {
+     "n": 40,
+     "correct": 30,
+     "n_with_labelled_beats": 40,
+     "correct_from_labelled_beats": 36
+    },
+    "meter 5": {
+     "n": 2,
+     "correct": 1,
+     "n_with_labelled_beats": 2,
+     "correct_from_labelled_beats": 2
+    },
+    "meter 7": null,
+    "masking between stems (U213.SPEC.MASKING_STEMS)": {
+     "piano_fraction_non_decreasing_with_drum_level": true,
+     "drum_fraction_non_increasing_with_drum_level": true
+    }
+   }
+  },
+  {
+   "no": 9,
+   "name": "원본 보존 충족률",
+   "numerator": 1604,
+   "denominator": 1605,
+   "percent": 99.94,
+   "definition": "원본 패키지 파일 1,560개 해시 일치 + 입력 원본 파일 해시(실행 전 = 실행 후) + 레거시 실행 중 입력 사본 무결성 + 엔진 원장 originals_unchanged",
+   "detail": {
+    "package_files": [
+     1560,
+     1560
+    ],
+    "input_sources_unchanged": [
+     15,
+     15
+    ],
+    "legacy_input_copies_unchanged": [
+     14,
+     15
+    ],
+    "engine_originals_unchanged": [
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "no": 10,
+   "name": "전체 필수조건 충족률",
+   "numerator": 3736,
+   "denominator": 6322,
+   "percent": 59.1,
+   "definition": "등록됨 ∧ 입력 15개 모두에서 상태·이유 있음 ∧ 하나 이상의 입력에서 실행 ∧ 어느 입력에서도 FAILED/UNSUPPORTED/BLOCKED/UNVERIFIED 아님"
+  }
+ ],
+ "per_input": [
+  {
+   "input": "drums_bpm_tone",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2397,
+    "NOT_APPLICABLE": 358,
+    "UNSUPPORTED": 1620,
+    "ANALYSIS_ONLY": 1561,
+    "FAILED": 289,
+    "BLOCKED": 4,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3958,
+   "not_applicable": 358,
+   "applicable": 5964,
+   "ran_by_tier": {
+    "input_strong": 1588,
+    "input_transitive": 807,
+    "input_native": 246,
+    "input_weak": 169,
+    "input_independent": 1148
+   },
+   "ran_input_derived": 2810,
+   "ran_with_declared_adaptation": 560,
+   "ran_finite": 3952,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+   "source_sha256_now": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 3
+  },
+  {
+   "input": "drums_protect",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2394,
+    "NOT_APPLICABLE": 360,
+    "UNSUPPORTED": 1620,
+    "ANALYSIS_ONLY": 1561,
+    "FAILED": 290,
+    "BLOCKED": 4,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3955,
+   "not_applicable": 360,
+   "applicable": 5962,
+   "ran_by_tier": {
+    "input_strong": 1588,
+    "input_transitive": 806,
+    "input_native": 246,
+    "input_weak": 169,
+    "input_independent": 1146
+   },
+   "ran_input_derived": 2809,
+   "ran_with_declared_adaptation": 560,
+   "ran_finite": 3949,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+   "source_sha256_now": "33090825bb1afad204dee7e772cefc6abbefbd13e2dce0405992cfbbdc65f70e",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 3
+  },
+  {
+   "input": "environmental",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2401,
+    "NOT_APPLICABLE": 362,
+    "UNSUPPORTED": 1619,
+    "ANALYSIS_ONLY": 1574,
+    "FAILED": 270,
+    "BLOCKED": 3,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3975,
+   "not_applicable": 362,
+   "applicable": 5960,
+   "ran_by_tier": {
+    "input_strong": 1615,
+    "input_transitive": 802,
+    "input_native": 246,
+    "input_weak": 170,
+    "input_independent": 1142
+   },
+   "ran_input_derived": 2833,
+   "ran_with_declared_adaptation": 545,
+   "ran_finite": 3969,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "4c5338d221ea469064b02c88223b5d4a577d2c30bcf49b120a63ef10aa52f51d",
+   "source_sha256_now": "4c5338d221ea469064b02c88223b5d4a577d2c30bcf49b120a63ef10aa52f51d",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 3
+  },
+  {
+   "input": "hires96",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2403,
+    "NOT_APPLICABLE": 351,
+    "UNSUPPORTED": 1615,
+    "ANALYSIS_ONLY": 1591,
+    "FAILED": 266,
+    "BLOCKED": 3,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3994,
+   "not_applicable": 351,
+   "applicable": 5971,
+   "ran_by_tier": {
+    "input_strong": 1634,
+    "input_transitive": 828,
+    "input_native": 246,
+    "input_weak": 167,
+    "input_independent": 1119
+   },
+   "ran_input_derived": 2875,
+   "ran_with_declared_adaptation": 574,
+   "ran_finite": 3988,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "6fd56893992c4edb3e65490bcafab40bfa6dc97f8ffcc246a265d21452e8d3e6",
+   "source_sha256_now": "6fd56893992c4edb3e65490bcafab40bfa6dc97f8ffcc246a265d21452e8d3e6",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 3
+  },
+  {
+   "input": "long_20min",
+   "long": true,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2390,
+    "NOT_APPLICABLE": 368,
+    "UNSUPPORTED": 1634,
+    "ANALYSIS_ONLY": 1499,
+    "FAILED": 336,
+    "BLOCKED": 2,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3889,
+   "not_applicable": 368,
+   "applicable": 5954,
+   "ran_by_tier": {
+    "input_strong": 1496,
+    "input_transitive": 801,
+    "input_native": 246,
+    "input_weak": 165,
+    "input_independent": 1181
+   },
+   "ran_input_derived": 2708,
+   "ran_with_declared_adaptation": 517,
+   "ran_finite": 3883,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "6e90b0853d8129a1cbc4ad83de55f0cc9704d1e5d00518153292be8695971309",
+   "source_sha256_now": "6e90b0853d8129a1cbc4ad83de55f0cc9704d1e5d00518153292be8695971309",
+   "input_copies_unchanged": null,
+   "input_copies_checked": 0
+  },
+  {
+   "input": "mono_pitch",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2396,
+    "NOT_APPLICABLE": 357,
+    "UNSUPPORTED": 1614,
+    "ANALYSIS_ONLY": 1600,
+    "FAILED": 260,
+    "BLOCKED": 2,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3996,
+   "not_applicable": 357,
+   "applicable": 5965,
+   "ran_by_tier": {
+    "input_strong": 1624,
+    "input_transitive": 817,
+    "input_native": 246,
+    "input_weak": 187,
+    "input_independent": 1122
+   },
+   "ran_input_derived": 2874,
+   "ran_with_declared_adaptation": 563,
+   "ran_finite": 3985,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "e20add9f803c83c025c1f8ecb4895ffd085a2a4c509688b2213b3399ab9a98ad",
+   "source_sha256_now": "e20add9f803c83c025c1f8ecb4895ffd085a2a4c509688b2213b3399ab9a98ad",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 3
+  },
+  {
+   "input": "nodrums_bpm",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2393,
+    "NOT_APPLICABLE": 359,
+    "UNSUPPORTED": 1623,
+    "ANALYSIS_ONLY": 1557,
+    "FAILED": 294,
+    "BLOCKED": 3,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3950,
+   "not_applicable": 359,
+   "applicable": 5963,
+   "ran_by_tier": {
+    "input_strong": 1582,
+    "input_transitive": 804,
+    "input_native": 246,
+    "input_weak": 169,
+    "input_independent": 1149
+   },
+   "ran_input_derived": 2801,
+   "ran_with_declared_adaptation": 559,
+   "ran_finite": 3944,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "e5b7a337193d8b26c9e9ec036253980af47629cc1847c698ed70d016e9682889",
+   "source_sha256_now": "e5b7a337193d8b26c9e9ec036253980af47629cc1847c698ed70d016e9682889",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 3
+  },
+  {
+   "input": "noisy_mp3",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2390,
+    "NOT_APPLICABLE": 354,
+    "UNSUPPORTED": 1610,
+    "ANALYSIS_ONLY": 1604,
+    "FAILED": 265,
+    "BLOCKED": 6,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3994,
+   "not_applicable": 354,
+   "applicable": 5968,
+   "ran_by_tier": {
+    "input_strong": 1646,
+    "input_transitive": 810,
+    "input_native": 246,
+    "input_weak": 172,
+    "input_independent": 1120
+   },
+   "ran_input_derived": 2874,
+   "ran_with_declared_adaptation": 573,
+   "ran_finite": 3988,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "9dc9eecee3dda40f53888be3c579dc124f0c0cd48d3050eb00b11ae6e5ea49e9",
+   "source_sha256_now": "9dc9eecee3dda40f53888be3c579dc124f0c0cd48d3050eb00b11ae6e5ea49e9",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 3
+  },
+  {
+   "input": "percussion",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2398,
+    "NOT_APPLICABLE": 359,
+    "UNSUPPORTED": 1626,
+    "ANALYSIS_ONLY": 1555,
+    "FAILED": 289,
+    "BLOCKED": 2,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3953,
+   "not_applicable": 359,
+   "applicable": 5963,
+   "ran_by_tier": {
+    "input_strong": 1585,
+    "input_transitive": 804,
+    "input_native": 246,
+    "input_weak": 168,
+    "input_independent": 1150
+   },
+   "ran_input_derived": 2803,
+   "ran_with_declared_adaptation": 555,
+   "ran_finite": 3942,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "0ba8a565a7d417f151628b378d76a4290fc94de990cec305e383c8462210dd5b",
+   "source_sha256_now": "0ba8a565a7d417f151628b378d76a4290fc94de990cec305e383c8462210dd5b",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 3
+  },
+  {
+   "input": "speech_denoise",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2370,
+    "NOT_APPLICABLE": 365,
+    "UNSUPPORTED": 1619,
+    "ANALYSIS_ONLY": 1625,
+    "FAILED": 247,
+    "BLOCKED": 3,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3995,
+   "not_applicable": 365,
+   "applicable": 5957,
+   "ran_by_tier": {
+    "input_strong": 1636,
+    "input_transitive": 822,
+    "input_native": 246,
+    "input_weak": 177,
+    "input_independent": 1114
+   },
+   "ran_input_derived": 2881,
+   "ran_with_declared_adaptation": 586,
+   "ran_finite": 3983,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "76c3bcfe685b2c52dc234d44e82cb8b4bce2ed7e753d0caba9d5ec4139a5b0aa",
+   "source_sha256_now": "76c3bcfe685b2c52dc234d44e82cb8b4bce2ed7e753d0caba9d5ec4139a5b0aa",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 3
+  },
+  {
+   "input": "stems",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2388,
+    "NOT_APPLICABLE": 350,
+    "UNSUPPORTED": 1643,
+    "ANALYSIS_ONLY": 1460,
+    "FAILED": 386,
+    "BLOCKED": 2,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3848,
+   "not_applicable": 350,
+   "applicable": 5972,
+   "ran_by_tier": {
+    "input_strong": 1458,
+    "input_transitive": 797,
+    "input_native": 246,
+    "input_weak": 178,
+    "input_independent": 1169
+   },
+   "ran_input_derived": 2679,
+   "ran_with_declared_adaptation": 317,
+   "ran_finite": 3842,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true,
+    true,
+    true
+   ],
+   "source_sha256_at_start": "3d608be4dae1cc12f195e11ddefbabe9da6ceeb9016b135ab5526be3c460b6c2",
+   "source_sha256_now": "3d608be4dae1cc12f195e11ddefbabe9da6ceeb9016b135ab5526be3c460b6c2",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 2
+  },
+  {
+   "input": "stereo_music",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2390,
+    "NOT_APPLICABLE": 354,
+    "UNSUPPORTED": 1619,
+    "ANALYSIS_ONLY": 1589,
+    "FAILED": 272,
+    "BLOCKED": 5,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3979,
+   "not_applicable": 354,
+   "applicable": 5968,
+   "ran_by_tier": {
+    "input_strong": 1634,
+    "input_transitive": 810,
+    "input_native": 246,
+    "input_weak": 169,
+    "input_independent": 1120
+   },
+   "ran_input_derived": 2859,
+   "ran_with_declared_adaptation": 228,
+   "ran_finite": 3973,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "36a926fb2593456199ac81e4db8f442ffb182b11dc91bb627882ea10a8d55ae1",
+   "source_sha256_now": "36a926fb2593456199ac81e4db8f442ffb182b11dc91bb627882ea10a8d55ae1",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 3
+  },
+  {
+   "input": "surround51",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2388,
+    "NOT_APPLICABLE": 357,
+    "UNSUPPORTED": 1604,
+    "ANALYSIS_ONLY": 1604,
+    "FAILED": 274,
+    "BLOCKED": 2,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3992,
+   "not_applicable": 357,
+   "applicable": 5965,
+   "ran_by_tier": {
+    "input_strong": 1648,
+    "input_transitive": 804,
+    "input_native": 246,
+    "input_weak": 178,
+    "input_independent": 1116
+   },
+   "ran_input_derived": 2876,
+   "ran_with_declared_adaptation": 518,
+   "ran_finite": 3985,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "d5f3519e6bcac7cfbf6b1c511c54444859789cba265e97d91c571c3d5579a243",
+   "source_sha256_now": "d5f3519e6bcac7cfbf6b1c511c54444859789cba265e97d91c571c3d5579a243",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 3
+  },
+  {
+   "input": "surround714",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2386,
+    "NOT_APPLICABLE": 350,
+    "UNSUPPORTED": 1604,
+    "ANALYSIS_ONLY": 1608,
+    "FAILED": 279,
+    "BLOCKED": 2,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3994,
+   "not_applicable": 350,
+   "applicable": 5972,
+   "ran_by_tier": {
+    "input_strong": 1650,
+    "input_transitive": 805,
+    "input_native": 246,
+    "input_weak": 178,
+    "input_independent": 1115
+   },
+   "ran_input_derived": 2879,
+   "ran_with_declared_adaptation": 523,
+   "ran_finite": 3986,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "e59b0954dd15a80584ffe2fc1839ecf21c1ae6f3dd6d3ca800a4513957510bca",
+   "source_sha256_now": "e59b0954dd15a80584ffe2fc1839ecf21c1ae6f3dd6d3ca800a4513957510bca",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 3
+  },
+  {
+   "input": "vocal",
+   "long": false,
+   "records": 6322,
+   "technologies": 6322,
+   "status_counts": {
+    "EXECUTED": 2387,
+    "NOT_APPLICABLE": 362,
+    "UNSUPPORTED": 1616,
+    "ANALYSIS_ONLY": 1593,
+    "FAILED": 269,
+    "BLOCKED": 2,
+    "UNVERIFIED": 93
+   },
+   "explained": 6322,
+   "ran": 3980,
+   "not_applicable": 362,
+   "applicable": 5960,
+   "ran_by_tier": {
+    "input_strong": 1625,
+    "input_transitive": 805,
+    "input_native": 246,
+    "input_weak": 184,
+    "input_independent": 1120
+   },
+   "ran_input_derived": 2860,
+   "ran_with_declared_adaptation": 559,
+   "ran_finite": 3972,
+   "engine_checks_true": 10,
+   "engine_checks": 10,
+   "originals_unchanged": [
+    true
+   ],
+   "source_sha256_at_start": "7b2e42b0dce46903849960662ae0e87e000ded0db472c591478bd03f3629a0e5",
+   "source_sha256_now": "7b2e42b0dce46903849960662ae0e87e000ded0db472c591478bd03f3629a0e5",
+   "input_copies_unchanged": true,
+   "input_copies_checked": 3
+  }
+ ]
+}

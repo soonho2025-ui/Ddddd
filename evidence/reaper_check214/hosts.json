@@ -1,0 +1,409 @@
+{
+ "reaper_root": "/home/user/work/reaper/reaper_linux_x86_64/REAPER",
+ "tree_sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6",
+ "image_sha256": "5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482",
+ "version": "7.86/linux-x86_64",
+ "steps": {
+  "offline196": {
+   "ok": true,
+   "seconds": 28.4,
+   "host_executed": true,
+   "artifacts": 14,
+   "comparison": {
+    "dry": {
+     "frames": 192000,
+     "max_abs_error": [
+      0.0,
+      0.0
+     ],
+     "rms": [
+      0.0,
+      0.0
+     ]
+    },
+    "baseline": {
+     "frames": 147692,
+     "max_abs_error": [
+      0.0,
+      0.0
+     ],
+     "rms": [
+      0.0,
+      0.0
+     ]
+    },
+    "wet": {
+     "frames": 147692,
+     "max_abs_error": [
+      0.0,
+      0.0
+     ],
+     "rms": [
+      0.0,
+      0.0
+     ]
+    },
+    "recalled": {
+     "frames": 147692,
+     "max_abs_error": [
+      0.0,
+      0.0
+     ],
+     "rms": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "hosts193": {
+   "ok": false,
+   "seconds": 6.5,
+   "error": "RuntimeError(\"ValueError('baseline geometry'); rendered take seen by the check: [{'shape': [147648, 2], 'expected': [147692, 2], 'finite': True, 'peak': 0.41573143005371094}]\")",
+   "trace": ").max()),baseline_metrics=assess_retime(x),\n                                                             ~~~~~~~~~~~~~^^^\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 75, in wrapped\n    return orig(x, *a, **k)\n  File \"/home/user/work/r5/reaper_full/pkg/skills/precision-production/scripts/native192.py\", line 295, in assess_retime\n    require(x.shape==(X_FRAMES,2) and np.isfinite(x).all() and .05<abs(x).max()<1,'baseline geometry')\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_full/pkg/skills/precision-production/scripts/policy190.py\", line 16, in require\n    if not condition: raise ValueError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: baseline geometry\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 257, in <module>\n    v = globals()[s + \"_step\"]()\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 60, in hosts193_step\n    raise RuntimeError(\"%r; rendered take seen by the check: %s\" % (e, seen))\nRuntimeError: ValueError('baseline geometry'); rendered take seen by the check: [{'shape': [147648, 2], 'expected': [147692, 2], 'finite': True, 'peak': 0.41573143005371094}]\n"
+  },
+  "native192": {
+   "ok": false,
+   "seconds": 7.7,
+   "error": "RuntimeError(\"ValueError('baseline geometry'); rendered take seen by the check: [{'shape': [147648, 2], 'expected': [147692, 2], 'finite': True, 'peak': 0.41573143005371094}]\")",
+   "trace": "n_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 75, in wrapped\n    return orig(x, *a, **k)\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 75, in wrapped\n    return orig(x, *a, **k)\n  File \"/home/user/work/r5/reaper_full/pkg/skills/precision-production/scripts/native192.py\", line 295, in assess_retime\n    require(x.shape==(X_FRAMES,2) and np.isfinite(x).all() and .05<abs(x).max()<1,'baseline geometry')\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_full/pkg/skills/precision-production/scripts/policy190.py\", line 16, in require\n    if not condition: raise ValueError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: baseline geometry\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 257, in <module>\n    v = globals()[s + \"_step\"]()\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 88, in native192_step\n    raise RuntimeError(\"%r; rendered take seen by the check: %s\" % (e, seen))\nRuntimeError: ValueError('baseline geometry'); rendered take seen by the check: [{'shape': [147648, 2], 'expected': [147692, 2], 'finite': True, 'peak': 0.41573143005371094}]\n"
+  },
+  "project194": {
+   "ok": true,
+   "seconds": 17.2,
+   "plan_status": "PLAN_READY",
+   "result": {
+    "status": "SYNTHETIC_PROJECT_MEASURED",
+    "host_executed": true,
+    "approval": false,
+    "independently_attested": false,
+    "master_sha256": "5707449a5381d3422080acb4f3ede2f650946568f86397e47b96f6c80dd92a03",
+    "project_pin": "b966403edb9a0a5a1792f04b270adb7120cdfbcc01023cb16f1ac66f3c49f5d3",
+    "session_sha256": "be7310b6d7974eb89c11483ae6c51b117cc3daf1e07ef99179ef2d54f6301c0b",
+    "intent": "execute",
+    "task_scope": "synthetic_only",
+    "base_bpm": 120,
+    "tempo": [
+     [
+      0,
+      156
+     ],
+     [
+      48000,
+      120
+     ],
+     [
+      86400,
+      132.5
+     ]
+    ],
+    "tracks": 2,
+    "frames": 120000,
+    "notes": 4,
+    "map_points": 23,
+    "end_quarters": "1379/240",
+    "timeline_sha256": "be9cdadf8c9fee4aede13264cdd93b6ce29704698d2121b605deb6112d953a5f",
+    "preflight": {
+     "standalone_lua_executed": true,
+     "version": "5.4",
+     "library_sha256": "4b7546b6feee8838bda664963fb00d5c8bcdbd6d6de9fc3286b06cb33ca6d594",
+     "diagnostic_sha256": "e6612f1af509492bdd0e012b65eebcf934ff702951913262c5f2e5fe74acd521",
+     "measured_quarter_error": 8.881784197001252e-16,
+     "scope": "RPP, media, timing model and exact rational comparison in a standalone Lua interpreter"
+    },
+    "os": "Linux",
+    "request_sha256": "70df1858e9bc0452f5617590a7f4e234bc2ed60cb704d8a926697ec08b36417c",
+    "write": {
+     "phase": "write",
+     "session": "17cdc2d5a59716fcfe19cf5d03d374d0",
+     "version": "7.86/linux-x86_64",
+     "receipt_sha256": "2819083ba4534768fa81a46c4f27312ba9d9483fc42d7f6e0b3fef2dcd2aa8d6",
+     "quarter_model_error": 8.881784197001252e-16,
+     "quarter_map_error": 0.0,
+     "inverse_error_samples": 1.4551915228366852e-11,
+     "actual_tempo_markers": [
+      "[...]",
+      "[...]",
+      "[...]"
+     ],
+     "note_count": 4,
+     "track_guids": [
+      "{b18f07ad-bf8a-de14-55a9-4859ea2f7575}",
+      "{b0c21555-3322-df73-0a06-7f6d6cc7307c}"
+     ],
+     "saved": {
+      "sha256": "f2325167953e3f94578b6a36e170bc9bdac8eba28537bfbad3c444b63dafea51",
+      "tempo": "[...]",
+      "media_count": 2,
+      "midi_sources": 1
+     },
+     "live_linux_exe_sha256_verified": true,
+     "script_sha256": "7d1ed5266d3d98775db1b481af40f96a2d561cb55b8be0e45c00eff6ac41ab63",
+     "binary_sha256": "5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482",
+     "deployment": {
+      "entries": 2723,
+      "bytes": 133659560,
+      "sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6"
+     }
+    },
+    "reload": {
+     "phase": "reload",
+     "session": "f0e6e6a235f1ca3a039e38f7995c904d",
+     "version": "7.86/linux-x86_64",
+     "receipt_sha256": "3adbb8240a68b352b52b7375fe7d92c6d68ae009f93dd6238e4724a4bbb2b550",
+     "quarter_model_error": 8.881784197001252e-16,
+     "quarter_map_error": 0.0,
+     "inverse_error_samples": 1.4551915228366852e-11,
+     "actual_tempo_markers": [
+      "[...]",
+      "[...]",
+      "[...]"
+     ],
+     "note_count": 4,
+     "track_guids": [
+      "{b18f07ad-bf8a-de14-55a9-4859ea2f7575}",
+      "{b0c21555-3322-df73-0a06-7f6d6cc7307c}"
+     ],
+     "saved": {
+      "sha256": "7def1cff971a3672598d2706e592d31cd131764a3740c4cf8f4399ca3d702e19",
+      "tempo": "[...]",
+      "media_count": 2,
+      "midi_sources": 1
+     },
+     "live_linux_exe_sha256_verified": true,
+     "script_sha256": "9112e896033ba8a5d28c87cb4c4406439b019c43e0190f19d6265124301c9405",
+     "binary_sha256": "5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482",
+     "deployment": {
+      "entries": 2723,
+      "bytes": 133659560,
+      "sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6"
+     }
+    },
+    "audio": {
+     "dry": {
+      "frames": 120000,
+      "max_abs_error": "[...]",
+      "rms": "[...]"
+     },
+     "wet": {
+      "frames": 120000,
+      "max_abs_error": "[...]",
+      "rms": "[...]"
+     },
+     "recalled": {
+      "frames": 120000,
+      "max_abs_error": "[...]",
+      "rms": "[...]"
+     },
+     "gain_change_rms": 0.016814641790718395
+    },
+    "render_sha256": {
+     "dry.wav": "58ce9776aaa9bfbd7920a98a98fa6c31a486f24571575c4c87e493aea634793f",
+     "wet.wav": "05d170f19b60cdcff83dba4808167e80bb2df4dcd06b0a9632e652df41aba0ca",
+     "recalled.wav": "a8e11c79feeab82e7e07ee094235657bf49275630a6332c1e3e7ed1642858ee3"
+    }
+   },
+   "files": 4
+  },
+  "host204": {
+   "ok": true,
+   "seconds": 266.2,
+   "90bars": {
+    "status": "SYNTHETIC_MEASURED",
+    "host_executed": true,
+    "files": 5
+   },
+   "142s": {
+    "status": "SYNTHETIC_MEASURED",
+    "host_executed": true,
+    "files": 5
+   },
+   "142.02s": {
+    "status": "SYNTHETIC_MEASURED",
+    "host_executed": true,
+    "files": 5
+   }
+  },
+  "host190": {
+   "ok": false,
+   "seconds": 112.7,
+   "error": "FileNotFoundError(2, 'No such file or directory')",
+   "trace": "Traceback (most recent call last):\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 257, in <module>\n    v = globals()[s + \"_step\"]()\n  File \"/home/user/work/r5/Precision_Music_214_engine/qa/universal214/tools/reaper214/run_reaper_hosts.py\", line 206, in host190_step\n    rep = host190.inspect(str(kit), r[\"contract_sha256\"])\n  File \"/home/user/work/r5/reaper_full/pkg/skills/precision-production/scripts/host190.py\", line 156, in inspect\n    lines=safe_file(folder,'receipt.txt',8192).decode().splitlines()\n          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_full/pkg/skills/precision-production/scripts/host190.py\", line 52, in safe_file\n    check(not path.is_symlink() and path.resolve(strict=True).is_relative_to(root), 'unexpected file link')\n                                    ~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/pathlib/_local.py\", line 670, in resolve\n    return self.with_segments(os.path.realpath(self, strict=strict))\n                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen posixpath>\", line 451, in realpath\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/pm214-h190-u1cgup7u/kit/receipt.txt'\n"
+  },
+  "daw191": {
+   "ok": false,
+   "seconds": 251.1,
+   "error": "FileNotFoundError(2, 'No such file or directory')",
+   "trace": "Path.cwd()), pin=rep[\"pin\"]))\n           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_full/pkg/skills/precision-production/scripts/daw191.py\", line 232, in run\n    return verify(root,spec['folder'],files,config,dry,wet),{}\n           ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_full/pkg/skills/precision-production/scripts/daw191.py\", line 182, in verify\n    receipt=read('readback.txt',32768).decode().splitlines()\n            ~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_full/pkg/skills/precision-production/scripts/daw191.py\", line 179, in read\n    return host190.safe_file(path,name,limit)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/home/user/work/r5/reaper_full/pkg/skills/precision-production/scripts/host190.py\", line 52, in safe_file\n    check(not path.is_symlink() and path.resolve(strict=True).is_relative_to(root), 'unexpected file link')\n                                    ~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/pathlib/_local.py\", line 670, in resolve\n    return self.with_segments(os.path.realpath(self, strict=strict))\n                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen posixpath>\", line 451, in realpath\nFileNotFoundError: [Errno 2] No such file or directory: '/home/user/work/r5/reaper_full/pkg/skills/precision-production/scripts/pm214-d191-hdmr0ewh/readback.txt'\n"
+  },
+  "daw212": {
+   "ok": true,
+   "seconds": 57.4,
+   "stage": "PREPARED",
+   "lua": [
+    "reference.lua"
+   ],
+   "rewritten_by_reaper": {
+    "trace.tsv": true,
+    "dry.wav": true,
+    "X.wav": true,
+    "repeat.wav": true
+   },
+   "operator": {
+    "seconds": 46.0,
+    "quit_by_itself": false,
+    "returncode": -15,
+    "outputs": {
+     "trace.tsv": true,
+     "dry.wav": true,
+     "X.wav": true,
+     "repeat.wav": true
+    },
+    "diagnostics": null
+   },
+   "files_after": [
+    "X.wav",
+    "clock.json",
+    "dry.wav",
+    "original.wav",
+    "plan.json",
+    "reference.lua",
+    "repeat.wav",
+    "trace.tsv"
+   ],
+   "inspect": {
+    "schema": "pm212.daw.audit.1",
+    "plan_sha256": "376d0b64c0f45b8fc27e90812795453f4b10a16172e3284de2f2c669b08d5cbb",
+    "source": {
+     "master": "5707449a5381d3422080acb4f3ede2f650946568f86397e47b96f6c80dd92a03",
+     "clause": "L388.01",
+     "span": [
+      642943,
+      643010
+     ],
+     "sha256": "3219b5abd364614ccb41b0edbf0c217676b6ffba5159b63fc38c6d27993c64f5",
+     "engines": {
+      "daw212.lua": "2c7c00cb64996807453e3305aa782642d912b94289333b503d0cbc35b1359492",
+      "daw212.py": "24c5c19cdc58fb28672fdc05efe5160ccde54b183dd703e35cbac63533b62417",
+      "host204.py": "77f132ad313e6b23ccd86ea7295f2178a33272f8d1c0bae2d8770784669e9e27",
+      "daw191.py": "6a1ee178dc589f495219b70a933d89d63f1cb8b427739845b6d5bde474323a11",
+      "project194.py": "d172f81388251fc8161aedaf2624945cbe6bee3e75116a18e5efcbc1cdfcd3ef"
+     }
+    },
+    "files": {
+     "dry.wav": "6edd70e719a48c0374801422c852bd8bd10bb87d6dbf43db9f4ee3c574a1ce37",
+     "X.wav": "022411fad35c9f7936abee9c2967d0f3744f43dd44c0775d8bc3ff4837dd4db6",
+     "repeat.wav": "022411fad35c9f7936abee9c2967d0f3744f43dd44c0775d8bc3ff4837dd4db6",
+     "trace.tsv": "dcb90cca0487caabc5f4b551d6323a6a971597510a2e32a1ae17dd76797fc2ee"
+    },
+    "original": "6edd70e719a48c0374801422c852bd8bd10bb87d6dbf43db9f4ee3c574a1ce37",
+    "script": "d5c3d1dbe1d1f0663f1f23bff7072f2da0b93d718159bc676261a0e10da4ea07",
+    "rights": "SYNTHETIC",
+    "synthetic_only": true,
+    "observation": {
+     "version_reported": "7.86/linux-x86_64",
+     "tracks": [
+      "{...}",
+      "{...}"
+     ],
+     "markers": {
+      "markers": 5,
+      "positions_sha256": "1a2b26ed53bf1d57dd73871c1caa89e7d3c1921b419c021e9f3a154e76ba0432",
+      "peak_error_samples": "1/52000000000"
+     },
+     "captures": {
+      "dry.wav": "{...}",
+      "X.wav": "{...}",
+      "repeat.wav": "{...}"
+     },
+     "initial_bpm": 120.0,
+     "dirty_after_undo": true,
+     "source_muted": true,
+     "sequence": [
+      "dry.wav",
+      "X.wav",
+      "repeat.wav",
+      "restored"
+     ]
+    },
+    "dry_difference": {
+     "peak": 0.0,
+     "rms": 0.0,
+     "different_samples": 0,
+     "compared_samples": 691200
+    },
+    "repeat_difference": {
+     "peak": 0.0,
+     "rms": 0.0,
+     "different_samples": 0,
+     "compared_samples": 664616
+    },
+    "correspondence": {
+     "cells": 27,
+     "matched_active": 27,
+     "missing": [],
+     "median_abs_level_db": 0.001951572296169061,
+     "single_carrier_windows": 0,
+     "median_abs_pitch_cents": null,
+     "instability_warning": false
+    },
+    "known_signal_diagnostics": {
+     "timing": [
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}"
+     ],
+     "pitch_end_frame_hz": [
+      "[...]",
+      "[...]",
+      "[...]",
+      "[...]",
+      "[...]",
+      "[...]",
+      "[...]"
+     ],
+     "pitch_max_cents_on_1Hz_bins": 0.0,
+     "off_carrier_energy_ratio": 0.018139005352109216,
+     "outside_highpass_peak": 0.00012408006471257676,
+     "scope": "two known calibration tones and impulses, not perceptual quality"
+    },
+    "issues": [
+     "DIRTY_TAB"
+    ],
+    "selection": "ORIGINAL",
+    "state": "REJECT",
+    "editable": false,
+    "capture_consistency": "FAIL",
+    "findings": {
+     "L388.01": {
+      "technical": "UNVERIFIED",
+      "semantic": "UNVERIFIED",
+      "edit_authority": false
+     }
+    },
+    "host_executed": false,
+    "actual_host": "UNVERIFIED",
+    "chronology": "UNATTESTED",
+    "scope": "Reconstructed pre-FX take path and imported capture consistency only.",
+    "approval": false,
+    "release_authorized": false,
+    "authorization": false,
+    "signature": "OMITTED",
+    "actual_listening": "UNVERIFIED",
+    "independence": "UNVERIFIED",
+    "semantic_completion": false
+   }
+  }
+ },
+ "first_run_answers": [
+  "2026-12-18T09:42:52Z answered No to 'Portable installation' window 2097155",
+  "2026-12-18T09:43:00Z answered No to 'Portable installation' window 2097155",
+  "2026-12-18T09:43:10Z answered No to 'Portable installation' window 2097155",
+  "2026-12-18T09:43:17Z answered No to 'Portable installation' window 2097155",
+  "2026-12-18T09:48:01Z typed 'VST3: PM Focus 212 (Precision Music)' + Return into 'Trusted installed effect on synthetic audio' window 2097155",
+  "2026-12-18T09:48:03Z answered Yes (default button) to 'Local diagnostic only' window 2097360"
+ ]
+}

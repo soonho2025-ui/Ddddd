@@ -1,0 +1,177 @@
+{
+ "reaper_root": "/home/user/work/reaper/reaper_linux_x86_64/REAPER",
+ "tree_sha256": "e3f832ee52fd167da13eb8bac29e9fe01253be1a519f2c531a36ae19b74f93a6",
+ "image_sha256": "5a3e7719e21f1f29c18aabae13ea683108e1ffdfbbbbbe70f39590b340d44482",
+ "version": "7.86/linux-x86_64",
+ "steps": {
+  "daw212": {
+   "ok": true,
+   "seconds": 28.5,
+   "stage": "PREPARED",
+   "lua": [
+    "reference.lua"
+   ],
+   "rewritten_by_reaper": {
+    "trace.tsv": true,
+    "dry.wav": true,
+    "X.wav": true,
+    "repeat.wav": true
+   },
+   "operator": {
+    "seconds": 27.9,
+    "quit_by_itself": false,
+    "returncode": -15,
+    "outputs": {
+     "trace.tsv": true,
+     "dry.wav": true,
+     "X.wav": true,
+     "repeat.wav": true
+    },
+    "diagnostics": {
+     "windows": [
+      "[unsaved project] - REAPER v7.86 - EVALUATION LICENSE",
+      "Error opening devices",
+      "PM212"
+     ],
+     "screenshot": "/home/user/work/r5/reaper_cov/diag/reference_1797360579.png"
+    }
+   },
+   "files_after": [
+    "X.wav",
+    "clock.json",
+    "dry.wav",
+    "original.wav",
+    "plan.json",
+    "reference.lua",
+    "repeat.wav",
+    "trace.tsv"
+   ],
+   "inspect": {
+    "schema": "pm212.daw.audit.1",
+    "plan_sha256": "fc22b1090138fe3e237959bdaff6a483b6361a2008426894cd09748d2ff32e3f",
+    "source": {
+     "master": "5707449a5381d3422080acb4f3ede2f650946568f86397e47b96f6c80dd92a03",
+     "clause": "L388.01",
+     "span": [
+      642943,
+      643010
+     ],
+     "sha256": "3219b5abd364614ccb41b0edbf0c217676b6ffba5159b63fc38c6d27993c64f5",
+     "engines": {
+      "daw212.lua": "2c7c00cb64996807453e3305aa782642d912b94289333b503d0cbc35b1359492",
+      "daw212.py": "24c5c19cdc58fb28672fdc05efe5160ccde54b183dd703e35cbac63533b62417",
+      "host204.py": "77f132ad313e6b23ccd86ea7295f2178a33272f8d1c0bae2d8770784669e9e27",
+      "daw191.py": "6a1ee178dc589f495219b70a933d89d63f1cb8b427739845b6d5bde474323a11",
+      "project194.py": "d172f81388251fc8161aedaf2624945cbe6bee3e75116a18e5efcbc1cdfcd3ef"
+     }
+    },
+    "files": {
+     "dry.wav": "6edd70e719a48c0374801422c852bd8bd10bb87d6dbf43db9f4ee3c574a1ce37",
+     "X.wav": "022411fad35c9f7936abee9c2967d0f3744f43dd44c0775d8bc3ff4837dd4db6",
+     "repeat.wav": "022411fad35c9f7936abee9c2967d0f3744f43dd44c0775d8bc3ff4837dd4db6",
+     "trace.tsv": "cbc65971fea87c13a81e2f18745c2922cded3d2f0d9e127101b5e040d8c3364f"
+    },
+    "original": "6edd70e719a48c0374801422c852bd8bd10bb87d6dbf43db9f4ee3c574a1ce37",
+    "script": "919c13703199f053dbbc160fe0772993d6affb9a9d2bc73ab7fae8c50ec07c4a",
+    "rights": "SYNTHETIC",
+    "synthetic_only": true,
+    "observation": {
+     "version_reported": "7.86/linux-x86_64",
+     "tracks": [
+      "{...}",
+      "{...}"
+     ],
+     "markers": {
+      "markers": 5,
+      "positions_sha256": "1a2b26ed53bf1d57dd73871c1caa89e7d3c1921b419c021e9f3a154e76ba0432",
+      "peak_error_samples": "1/52000000000"
+     },
+     "captures": {
+      "dry.wav": "{...}",
+      "X.wav": "{...}",
+      "repeat.wav": "{...}"
+     },
+     "initial_bpm": 120.0,
+     "dirty_after_undo": true,
+     "source_muted": true,
+     "sequence": [
+      "dry.wav",
+      "X.wav",
+      "repeat.wav",
+      "restored"
+     ]
+    },
+    "dry_difference": {
+     "peak": 0.0,
+     "rms": 0.0,
+     "different_samples": 0,
+     "compared_samples": 691200
+    },
+    "repeat_difference": {
+     "peak": 0.0,
+     "rms": 0.0,
+     "different_samples": 0,
+     "compared_samples": 664616
+    },
+    "correspondence": {
+     "cells": 27,
+     "matched_active": 27,
+     "missing": [],
+     "median_abs_level_db": 0.001951572296169061,
+     "single_carrier_windows": 0,
+     "median_abs_pitch_cents": null,
+     "instability_warning": false
+    },
+    "known_signal_diagnostics": {
+     "timing": [
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}",
+      "{...}"
+     ],
+     "pitch_end_frame_hz": [
+      "[...]",
+      "[...]",
+      "[...]",
+      "[...]",
+      "[...]",
+      "[...]",
+      "[...]"
+     ],
+     "pitch_max_cents_on_1Hz_bins": 0.0,
+     "off_carrier_energy_ratio": 0.018139005352109216,
+     "outside_highpass_peak": 0.00012408006471257676,
+     "scope": "two known calibration tones and impulses, not perceptual quality"
+    },
+    "issues": [
+     "DIRTY_TAB"
+    ],
+    "selection": "ORIGINAL",
+    "state": "REJECT",
+    "editable": false,
+    "capture_consistency": "FAIL",
+    "findings": {
+     "L388.01": {
+      "technical": "UNVERIFIED",
+      "semantic": "UNVERIFIED",
+      "edit_authority": false
+     }
+    },
+    "host_executed": false,
+    "actual_host": "UNVERIFIED",
+    "chronology": "UNATTESTED",
+    "scope": "Reconstructed pre-FX take path and imported capture consistency only.",
+    "approval": false,
+    "release_authorized": false,
+    "authorization": false,
+    "signature": "OMITTED",
+    "actual_listening": "UNVERIFIED",
+    "independence": "UNVERIFIED",
+    "semantic_completion": false
+   }
+  }
+ },
+ "first_run_answers": []
+}

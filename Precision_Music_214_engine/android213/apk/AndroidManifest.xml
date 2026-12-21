@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Minimal test APK for the PM213 JNI bridge (214). No activity, no permissions: it is driven by
+     "am instrument -w com.precisionmusic.pm213.check/.PmApkCheck" and reports through the instrumentation result. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.precisionmusic.pm213.check"
+    android:versionCode="214"
+    android:versionName="214.0">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="30" />
+    <application android:label="PM213 JNI check" android:hasCode="true" android:extractNativeLibs="true" />
+    <instrumentation android:name="com.precisionmusic.pm213.PmApkCheck"
+        android:targetPackage="com.precisionmusic.pm213.check"
+        android:label="PM213 JNI check" />
+</manifest>

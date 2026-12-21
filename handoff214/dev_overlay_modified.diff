@@ -1,0 +1,1293 @@
+--- a/qa/universal214/legacy_bridge.py
++++ b/qa/universal214/legacy_bridge.py
+@@ -22,6 +22,7 @@
+ writes and deletes outside the sandbox are refused, and network connections other than to localhost are
+ refused.  Refusals are recorded as BLOCKED with the program, path or host.
+ """
++import glob
+ import hashlib
+ import json
+ import os
+@@ -337,6 +338,24 @@
+         prev = {kk: cur.get(kk) for kk in ("status", "reason")} if cur else None
+         done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": "transitive", "via": via,
+                      "reason": "ran inside %s while it processed this input" % via, "direct_attempt": prev}
++    # the package's documented command lines that take an audio file, run on this input's copy (214 phase 4): every
++    # package function their processes entered ran while the command processed this input
++    doc_in = {}
++    doc_run = []
++    if os.environ.get("PM214_DOC_INPUT", "1") == "1":
++        doc_in, doc_run = _doc_input_commands(work, inp, x, sr, sand)
++    for k, (name, desc, parts) in doc_in.items():
++        tid = by_key.get(tuple(k))
++        if tid is None:
++            continue
++        cur = done.get(tid)
++        if cur and cur["status"] in ("EXECUTED", "ANALYSIS_ONLY") and cur.get("input_level") != "none":
++            continue
++        prev = {kk: cur.get(kk) for kk in ("status", "reason", "how")} if cur else None
++        done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": "documented_cli", "via": desc,
++                     "command": name, "reason": "ran while %s processed this input" % desc, "direct_attempt": prev}
++        if parts:
++            done[tid]["adaptation"] = "; ".join(parts)
+     # input-independent executions (214 phase 3): functions entered while a constant-argument call ran in this input's
+     # run. They only replace NOT_APPLICABLE (and the "enclosing function did not run it" UNSUPPORTED of nested
+     # functions); a FAILED/BLOCKED/UNVERIFIED/other UNSUPPORTED result on the input is never hidden by them.
+@@ -408,7 +427,11 @@
+         if ev and ev.get("ran"):
+             done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": "native_" + ev["how"], "via": ran_files.get(f),
+                          "calls": ev["count"],
+-                         "reason": "%s counted %d call(s) of this function while legacy functions processed this input"
++                         "reason": ("gcov line counts show this function's own lines executed (lines %s; it has no "
++                                    "out-of-line copy: inlined into its callers), the busiest %d time(s), while legacy "
++                                    "functions processed this input" % ("-".join(map(str, ev.get("lines") or [])), ev["count"]))
++                                   if ev["how"] == "gcov_lines" else
++                                   "%s counted %d call(s) of this function while legacy functions processed this input"
+                                    % ({"gcov": "gcov", "v8": "V8 precise coverage"}.get(ev["how"], ev["how"]), ev["count"])}
+             if f in cli_notes:
+                 cn = cli_notes[f]
+@@ -420,9 +443,12 @@
+             lu = (me or {}).get("lua") or {}
+             ms = lu.get("status")
+             if ms == "EXECUTED":
+-                st, why = "NOT_APPLICABLE", "REAPER session script function, verified on this machine (%s); it works on the " \
+-                          "package's fixed synthetic REAPER session (project/configuration files), never on the input audio" \
+-                          % lu.get("reason", "EXECUTED")
++                # input-independent execution inside REAPER on this machine (phase 4: counted like the documented
++                # commands, in the input_independent tier; the input's own answer is kept as direct_attempt)
++                done[tid] = lua_executed_record(tid, lu)
++                if me and me.get("tests"):
++                    done[tid]["machine_evidence"] = me["tests"]
++                continue
+             elif ms in ("FAILED", "BLOCKED", "UNVERIFIED"):
+                 st, why = ms, "machine-level result of this REAPER script function (not input-dependent): " + lu.get("reason", "")
+             elif lu.get("needs_reaper", True):
+@@ -463,6 +489,9 @@
+                                    "binds it to audio directly" % ext}
+         if me and me.get("tests"):
+             done[tid]["machine_evidence"] = me["tests"]
++    doc_stats = _apply_documented(done, rows)
++    vst_stats = _apply_vst(done, rows)
++    test_stats = _apply_tests(done, rows)
+     recs = []
+     for r in rows:
+         d = done.get(r["technology_id"]) or _rec(r, "UNVERIFIED", "no result recorded")
+@@ -473,9 +502,29 @@
+     summ["input_integrity"] = {k: {"sha256": v, "unchanged": integrity1.get(k) == v} for k, v in integrity0.items()}
+     summ["pages_run"] = pages_run
+     summ["cli_contracts"] = cli_run
++    summ["documented_commands"] = doc_stats
++    summ["native_vst214"] = vst_stats
++    summ["package_tests"] = test_stats
++    summ["documented_input_commands"] = doc_run
+     if not all(e["unchanged"] for e in summ["input_integrity"].values()):
+         sys.stderr.write("WARNING: an input copy changed during the legacy run: %r\n" % summ["input_integrity"])
+     return recs, summ
++
++
++def lua_executed_record(tid, x):
++    """A REAPER Lua function that was entered inside REAPER on this machine in a session that passed the package's
++    own check (evidence/lua214/status.json status EXECUTED). It works on the package's fixed synthetic REAPER session
++    (project/configuration files), never on the input audio, so for every input it is an input-independent execution
++    (tier input_independent, like the documented commands): the input's own answer (NOT_APPLICABLE) is kept as
++    direct_attempt. tools/summarize_batch214.py lua_final builds the same record."""
++    return {"technology_id": tid, "status": "EXECUTED", "how": "reaper_lua_constant", "input_level": "none",
++            "via": "REAPER (evidence/lua214)",
++            "direct_attempt": {"status": "NOT_APPLICABLE", "how": "machine_evidence",
++                               "reason": "REAPER session script function: it works on the package's fixed synthetic "
++                                         "REAPER session (project/configuration files), never on the input audio"},
++            "reason": "input-independent execution: entered inside REAPER on this machine and the session passed the "
++                      "package's own check (%s; evidence/lua214); it works on the package's fixed synthetic REAPER "
++                      "session, no input-derived value reached it" % x.get("reason", "EXECUTED")}
+ 
+ 
+ def _input_digests(inp):
+@@ -524,6 +573,265 @@
+                 if "technology_id" in x:
+                     _MACH.setdefault(x["technology_id"], {}).setdefault("lua", x)
+     return _MACH
++
++
++_DOCEV = None
++# Parts of a result that say something about this input: such a result is kept, whatever ran elsewhere
++_INPUT_SIGNS = ("failed on this input", "rejected by the function", "the function rejected", "producer result has no",
++                "worker process died", "no result recorded")
++_COUNTED_BY = {"python": "Python profile hook (the function's code object was entered)", "gcov": "gcov call count",
++               "gcov_lines": "gcov line counts of the function's own lines (no out-of-line copy: inlined)",
++               "v8": "V8 precise coverage", "v8_page": "V8 precise coverage in Chromium, on a page the commands wrote"}
++
++
++def _documented_evidence():
++    """evidence/cli214 (tools/cli214/run_documented.py + collect_documented.py): the package's own documented command
++    lines, run once on this machine on the package's own examples. ({technology_id: {how, commands, calls}},
++    {command number: command}); empty when the evidence is not there."""
++    global _DOCEV
++    if _DOCEV is None:
++        _DOCEV = ({}, {})
++        d = os.path.join(HERE, "evidence", "cli214")
++        try:
++            funcs = json.load(open(os.path.join(d, "functions.json")))["functions"]
++            runs = {c["n"]: c for c in json.load(open(os.path.join(d, "runs.json")))["commands"]}
++            _DOCEV = (funcs, runs)
++        except (OSError, ValueError, KeyError):
++            pass
++    return _DOCEV
++
++
++def _doc_replaceable(cur):
++    """Whether this input's result may be replaced by the input-independent documented-command execution: a
++    NOT_APPLICABLE result, an UNSUPPORTED result that only says no call contract binds the function to the input
++    (no test call observed, argument recorded as a hash only, instance not constructible, nested function, no Python
++    caller of a native source, ...), and an UNVERIFIED native result whose code was built but not counted. FAILED,
++    BLOCKED and any result that says something about this input (a producer failed on it, the function rejected the
++    input-derived binding) are kept."""
++    if cur is None:
++        return True
++    st, why = cur.get("status"), cur.get("reason") or ""
++    if st == "NOT_APPLICABLE":
++        return True
++    if st == "UNSUPPORTED":
++        return not any(s in why for s in _INPUT_SIGNS)
++    if st == "UNVERIFIED":
++        return cur.get("how") == "native" and "was not counted" in why
++    return False
++
++
++def _doc_cmd_desc(n, c):
++    """One documented command for a reason text: what ran, where the documentation gives it and how it counted."""
++    kind = c.get("kind") or "script"
++    rc = c.get("rc")
++    docs = c.get("docs") or ["?"]
++    flags = " ".join(f for f in c.get("flags") or [] if f in ("-I", "-B", "-E", "-s", "-u", "-O"))
++    flags = (flags + " ") if flags else ""
++    where = docs[0]
++    if kind == "example":
++        what = "the fenced Python example(s) of %s, run in order in one interpreter" % docs[0].rsplit(":", 1)[0]
++        where = "lines " + ", ".join(d.rsplit(":", 1)[-1] for d in docs)
++    elif kind == "module":
++        what = "`%s %s-m %s %s`" % (c.get("interp", "python"), flags, c.get("module"), (c.get("args") or "")[:70].strip())
++    elif kind == "inline":
++        what = "`%s %s-c \"%s...\"`" % (c.get("interp", "python"), flags, (c.get("code") or "")[:60])
++    elif kind == "smoke":
++        what = "the request-example script `%s` (the documents name it as the routes' examples), run as `python -B " \
++               "SCRIPT OUT` with each route call kept as a unit" % (c.get("script_rel") or c.get("script"))
++        if len(docs) > 1:
++            where = "%s and %d more mention(s)" % (docs[0], len(docs) - 1)
++    else:
++        what = "`%s %s %s`" % (c.get("interp", "python"), c.get("script_rel") or c.get("script"),
++                               (c.get("args") or "")[:70].strip())
++    if c.get("evidence") == "passed_tests":
++        u = c.get("units") or {}
++        rest = ", ".join("%d %s" % (v, k) for k, v in sorted(u.items()) if k != "passed")
++        status = "exit %s; counted only inside its %d %s that passed%s" % (
++            rc, u.get("passed", 0), "route call(s)" if kind == "smoke" else "unit(s)",
++            " (others: %s)" % rest if rest else "")
++    else:
++        status = "exit %s%s" % (rc, "" if rc == 0 else ", documented as a completed result")
++    if c.get("adaptation"):
++        status += "; declared adaptation: " + c["adaptation"]
++    elif c.get("cwd_note"):
++        status += "; " + c["cwd_note"]
++    return "#%s %s (%s; %s)" % (n, what, where, status)
++
++
++def _doc_desc(e, runs):
++    out = []
++    for n in e["commands"][:3]:
++        if n == "pages":
++            out.append("the pages those commands wrote, driven in Chromium like a reviewer (tools/ui214/drive_pages.py)")
++            continue
++        c = runs.get(n)
++        if c:
++            out.append(_doc_cmd_desc(n, c))
++    more = len(e["commands"]) - 3
++    return "; ".join(out) + (" and %d more" % more if more > 0 else "")
++
++
++def _apply_documented(done, rows):
++    """Input-independent executions in the package's own documented command lines (evidence/cli214), applied to this
++    input's results by _doc_replaceable; every replaced result keeps the input's own attempt (direct_attempt), every
++    kept one is annotated (also_ran_in_documented_commands)."""
++    funcs, runs = _documented_evidence()
++    stats = {"evidence": bool(funcs), "replaced": {}, "annotated": {}}
++    if not funcs:
++        return stats
++    for r in rows:
++        tid = r["technology_id"]
++        e = funcs.get(tid)
++        if not e:
++            continue
++        cur = done.get(tid)
++        if cur and cur["status"] in ("EXECUTED", "ANALYSIS_ONLY"):
++            continue
++        if not _doc_replaceable(cur):
++            cur["also_ran_in_documented_commands"] = e["commands"][:8]
++            stats["annotated"][cur["status"]] = stats["annotated"].get(cur["status"], 0) + 1
++            continue
++        prev = {kk: cur.get(kk) for kk in ("status", "reason", "how")} if cur else None
++        ps = prev["status"] if prev else "none"
++        stats["replaced"][ps] = stats["replaced"].get(ps, 0) + 1
++        done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": "documented_cli_constant", "input_level": "none",
++                     "counted_by": _COUNTED_BY.get(e["how"], e["how"]), "commands": e["commands"][:8],
++                     "calls": e.get("calls") or None, "via": "documented command line", "direct_attempt": prev,
++                     "reason": "input-independent execution: ran once on this machine in the package's own documented "
++                               "command(s) %s on the package's own example data (evidence/cli214, counted by %s); no "
++                               "input-derived value reached it" % (_doc_desc(e, runs), _COUNTED_BY.get(e["how"], e["how"]))}
++        cmd_recs = [runs.get(n) for n in e["commands"] if n != "pages"]
++        if cmd_recs and all(c and c.get("adaptation") for c in cmd_recs):
++            done[tid]["adaptation"] = cmd_recs[0]["adaptation"]
++    return stats
++
++
++_VSTEV = None
++_VST_HOW = {
++    "host214": ("native_host214_constant",
++                "%s when host214 (a conformance-style VST3 host written for this "
++                "engine, tools/vst214/host214.cpp) loaded the package plug-in built from this source with the package's "
++                "own compiler command (%s) and called its whole VST3 interface in specification order on host214's own "
++                "test signal"),
++    "probe214": ("native_probe214_constant",
++                 "%s when the package's own host (%s), built with the "
++                 "package's own compiler command, ran with probe214 or shim214 (a conformance probe plug-in and a "
++                 "forwarding module written for this engine, tools/vst214) that call the host-side methods none of the "
++                 "package's plug-ins calls (the package's own probe checks all passed)"),
++    "lv2_pair": ("native_lv2_pair_constant",
++                 "%s when the package's LV2 pair (%s) was built with external192's "
++                 "own compiler commands and run the way external192.lv2 runs it, on a synthetic input"),
++}
++
++
++def _vst_evidence():
++    """evidence/vst214 (tools/vst214/run_vst214.py): the package's VST3 plug-ins under host214, the package's own hosts
++    with probe214/shim214, and the LV2 pair, run once on this machine with gcov. {technology_id: {how, calls, driver,
++    builds}}; empty when the evidence is not there."""
++    global _VSTEV
++    if _VSTEV is None:
++        _VSTEV = {}
++        try:
++            _VSTEV = json.load(open(os.path.join(HERE, "evidence", "vst214", "functions.json")))["functions"]
++        except (OSError, ValueError, KeyError):
++            pass
++    return _VSTEV
++
++
++def _apply_vst(done, rows):
++    """Input-independent native executions of evidence/vst214, applied to this input's results by the rule of
++    _doc_replaceable (after the documented commands); replaced results keep the input's own attempt (direct_attempt),
++    kept ones are annotated (also_ran_natively_in)."""
++    funcs = _vst_evidence()
++    stats = {"evidence": bool(funcs), "replaced": {}, "annotated": {}, "by_driver": {}}
++    if not funcs:
++        return stats
++    for r in rows:
++        tid = r["technology_id"]
++        e = funcs.get(tid)
++        if not e or e.get("driver") not in _VST_HOW:
++            continue
++        cur = done.get(tid)
++        if cur and cur["status"] in ("EXECUTED", "ANALYSIS_ONLY"):
++            continue
++        builds = ", ".join(e.get("builds") or []) or "?"
++        if not _doc_replaceable(cur):
++            cur["also_ran_natively_in"] = "evidence/vst214 (%s: %s)" % (e["driver"], builds)
++            stats["annotated"][cur["status"]] = stats["annotated"].get(cur["status"], 0) + 1
++            continue
++        prev = {kk: cur.get(kk) for kk in ("status", "reason", "how")} if cur else None
++        ps = prev["status"] if prev else "none"
++        stats["replaced"][ps] = stats["replaced"].get(ps, 0) + 1
++        stats["by_driver"][e["driver"]] = stats["by_driver"].get(e["driver"], 0) + 1
++        how, text = _VST_HOW[e["driver"]]
++        done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": how, "input_level": "none",
++                     "counted_by": _COUNTED_BY.get(e.get("how"), "gcov call count"), "calls": e.get("calls") or None,
++                     "builds": e.get("builds"),
++                     "via": "evidence/vst214", "direct_attempt": prev,
++                     "reason": "input-independent execution: " + text % (
++                         ("gcov line counts show this function's own lines %s executed, the busiest %s time(s) (it has "
++                          "no out-of-line copy: inlined into its callers)" % ("-".join(map(str, e.get("lines") or [])),
++                                                                              e.get("calls")))
++                         if e.get("how") == "gcov_lines" else "gcov counted %s call(s) of this function" % e.get("calls"),
++                         builds) + " (evidence/vst214); no input-derived value reached it"}
++    return stats
++
++
++_TESTEV = None
++
++
++def _tests_evidence():
++    """evidence/tests214 (tools/trace5/tests_evidence.py): the package's own unit tests, run on this machine under the
++    tracer; functions with a kept call that returned normally. ({technology_id: {returned, calls_kept, via_tests}},
++    run summary); empty when the evidence is not there."""
++    global _TESTEV
++    if _TESTEV is None:
++        _TESTEV = ({}, {})
++        d = os.path.join(HERE, "evidence", "tests214")
++        try:
++            _TESTEV = (json.load(open(os.path.join(d, "functions.json")))["functions"],
++                       json.load(open(os.path.join(d, "runs.json"))))
++        except (OSError, ValueError, KeyError):
++            pass
++    return _TESTEV
++
++
++def _apply_tests(done, rows):
++    """Input-independent executions in the package's own unit tests (evidence/tests214), applied last, by the rule of
++    _doc_replaceable; replaced results keep the input's own attempt (direct_attempt), kept ones are annotated
++    (also_ran_in_package_tests)."""
++    funcs, runs = _tests_evidence()
++    stats = {"evidence": bool(funcs), "replaced": {}, "annotated": {}}
++    if not funcs:
++        return stats
++    oc = runs.get("test_outcomes") or {}
++    summary = "%s passed, %s failed, %s skipped" % (oc.get("PASS", 0), oc.get("FAIL", 0) + oc.get("ERROR", 0),
++                                                     oc.get("SKIP", 0))
++    for r in rows:
++        tid = r["technology_id"]
++        e = funcs.get(tid)
++        if not e:
++            continue
++        cur = done.get(tid)
++        if cur and cur["status"] in ("EXECUTED", "ANALYSIS_ONLY"):
++            continue
++        if not _doc_replaceable(cur):
++            cur["also_ran_in_package_tests"] = e.get("via_tests", [])[:4]
++            stats["annotated"][cur["status"]] = stats["annotated"].get(cur["status"], 0) + 1
++            continue
++        prev = {kk: cur.get(kk) for kk in ("status", "reason", "how")} if cur else None
++        ps = prev["status"] if prev else "none"
++        stats["replaced"][ps] = stats["replaced"].get(ps, 0) + 1
++        tests = e.get("via_tests") or []
++        done[tid] = {"technology_id": tid, "status": "EXECUTED", "how": "package_test_constant", "input_level": "none",
++                     "counted_by": "tracer v5 call record with a return value", "calls": e.get("returned"),
++                     "via": "package unit tests", "tests": tests[:4], "direct_attempt": prev,
++                     "reason": "input-independent execution: called and returned normally in %s kept call(s) during the "
++                               "package's own unit test(s) %s%s, run on this machine (traced run of the package's test "
++                               "modules: %s; evidence/tests214); no input-derived value reached it"
++                               % (e.get("returned"), ", ".join(tests[:2]),
++                                  " and %d more" % (len(tests) - 2) if len(tests) > 2 else "", summary)}
++    return stats
+ 
+ 
+ PAGE_DRIVER = os.path.join(HERE, "tools", "ui214", "drive_pages.py")
+@@ -678,6 +986,214 @@
+     return notes, (tdir if os.path.isdir(os.path.join(tdir, "js")) else None), summary
+ 
+ 
++# The package's documented command lines that take an audio file (214 phase 4): each runs on this input's copy, under
++# the Python profile hook of tools/cli214 (every package function the command's processes enter is recorded), in the
++# documented working folder of a sandbox copy of the package. "{...}" are the documented paths, adapted to this run:
++# wav = the input's 24-bit WAV copy; wav48 / f64 = a 48 kHz mono/stereo copy (24-bit PCM / IEEE float64), the staging the
++# v6 tools and store194 require ("48kHz mono or stereo staging required"); out = a new folder of this run. Every change
++# made to fit a command is declared in the records. Commands marked "rights" store a copy of the input
++# (store194 records rights_confirmed itself; platform194.md: "처리 권한이 있는 입력만 선택한다") and run only when the
++# person running the engine states that they hold the rights to the input (PM214_INPUT_RIGHTS_CONFIRMED=1); commands
++# marked "operator" verify that the operating system refuses writes to their read-only copies, which never holds for
++# root, so they run as an unprivileged operator (the documented operator owning the replica folders).
++DOC_INPUT_COMMANDS = [
++    {"name": "measure", "cwd": "skills/precision-production", "script": "scripts/precision.py", "flags": [],
++     "doc": "skills/precision-production/references/engine-v2.md:12, references/workflow.md:18",
++     "usage": "python scripts/precision.py measure --wav /project/render-v2/mix.wav --out /project/measure.json",
++     "argv": ["measure", "--wav", "{wav}", "--out", "{out}/measure.json"]},
++    {"name": "v6_analyze", "cwd": "skills/precision-production", "script": "scripts/v6.py", "flags": [],
++     "doc": "skills/precision-production/references/engine-v6.md:11",
++     "usage": "python scripts/v6.py analyze --wav /project/working/lead.wav --out /project/analysis",
++     "argv": ["analyze", "--wav", "{wav48}", "--out", "{out}/analysis"]},
++    {"name": "v6_master", "cwd": "skills/precision-production", "script": "scripts/v6.py", "flags": [],
++     "doc": "skills/precision-production/references/engine-v6.md:13",
++     "usage": "python scripts/v6.py master --wav /project/dsp-output/mix-f64.wav --out /project/gain-master",
++     "argv": ["master", "--wav", "{f64}", "--out", "{out}/gain-master"]},
++    {"name": "v6_limit_master", "cwd": "skills/precision-production", "script": "scripts/v6.py", "flags": [],
++     "doc": "skills/precision-production/references/engine-v6.md:14",
++     "usage": "python scripts/v6.py limit_master --wav /project/dsp-output/mix-f64.wav --out /project/dynamic-master",
++     "argv": ["limit_master", "--wav", "{f64}", "--out", "{out}/dynamic-master"]},
++    {"name": "verify_inspect", "cwd": "skills/precision-production", "script": "scripts/verify_v6.py", "flags": [],
++     "doc": "skills/precision-production/references/engine-v6.md:15",
++     "usage": "python scripts/verify_v6.py inspect --wav /project/dsp-output/mix-f64.wav --out /project/metrics.json",
++     "argv": ["inspect", "--wav", "{f64}", "--out", "{out}/metrics.json"]},
++    {"name": "verify_translate", "cwd": "skills/precision-production", "script": "scripts/verify_v6.py", "flags": [],
++     "doc": "skills/precision-production/references/engine-v6.md:16", "after": "v6_master",
++     "usage": "python scripts/verify_v6.py translate --wav /project/gain-master/master-24.wav --out /project/translation",
++     "argv": ["translate", "--wav", "{out}/gain-master/master-24.wav", "--out", "{out}/translation"]},
++    {"name": "store_archive", "cwd": "skills/precision-production/scripts", "script": "store194.py", "flags": ["-B"],
++     "doc": "skills/precision-production/scripts/platform194.md:128", "rights": True, "operator": True,
++     "usage": 'python -B store194.py archive input.wav --pin "$WAV_SHA256" --replica "$FIRST" --replica "$SECOND"',
++     "argv": ["archive", "{store_src}", "--pin", "{store_sha}", "--replica", "{out}/first", "--replica", "{out}/second"]},
++    {"name": "store_restore", "cwd": "skills/precision-production/scripts", "script": "store194.py", "flags": ["-B"],
++     "doc": "skills/precision-production/scripts/platform194.md:129", "rights": True, "operator": True,
++     "after": "store_archive",
++     "usage": 'python -B store194.py restore restored.wav --pin "$INDEX_SHA256" --replica "$FIRST" --replica "$SECOND"',
++     "argv": ["restore", "{out}/restored.wav", "--pin", "{index_sha256}", "--replica", "{out}/first", "--replica",
++              "{out}/second"]},
++]
++DOC_INPUT_TIMEOUT = 600
++_STORE_LIMIT = 64 << 20          # platform194.LIMIT: the largest source the archive reads
++
++
++def _reachable_by_others(path):
++    """Whether an unprivileged user can reach path (every folder above it searchable by others)."""
++    p = os.path.abspath(path)
++    while True:
++        try:
++            if not os.stat(p).st_mode & 0o001:
++                return False
++        except OSError:
++            return False
++        if p == os.path.dirname(p):
++            return True
++        p = os.path.dirname(p)
++
++
++def _doc_input_commands(work, inp, x, sr, sand):
++    """Run DOC_INPUT_COMMANDS on this input. Returns ({entered key: command description}, summary list). Only commands
++    that exit with status 0 contribute; never raises."""
++    from . import io213
++    summary, entered = [], {}
++    d = os.path.join(work, "doc_input")
++    try:
++        if os.path.isdir(d):
++            shutil.rmtree(d)
++        out = os.path.join(d, "project")
++        os.makedirs(out)
++        sys.path.insert(0, os.path.join(HERE, "tools", "cli214"))
++        try:
++            import run_documented as RD
++        finally:
++            sys.path.pop(0)
++        vpy = RD.make_venv(d)
++        y = np.asarray(x, dtype=np.float64)
++        adapt = []
++        if y.shape[1] > 2:
++            from . import replay5 as R5
++            y, how = R5.adapt_channels(y, 2)
++            adapt.append("channels %d -> 2 (%s)" % (x.shape[1], how))
++        if int(sr) != 48000:
++            from math import gcd
++            from scipy.signal import resample_poly
++            g = gcd(48000, int(sr))
++            y = resample_poly(y, 48000 // g, int(sr) // g, axis=0)
++            adapt.append("resampled %d -> 48000 Hz (polyphase)" % int(sr))
++        peak = float(np.max(np.abs(y))) if y.size else 0.0
++        if peak > 1.0:
++            y = y / peak
++            adapt.append("scaled by %.6g so the resampled peak %.6g fits full scale" % (1.0 / peak, peak))
++        wav48 = os.path.join(out, "working", "lead.wav")
++        f64 = os.path.join(out, "dsp-output", "mix-f64.wav")
++        os.makedirs(os.path.dirname(wav48))
++        os.makedirs(os.path.dirname(f64))
++        io213.write_wav(wav48, y, 48000, 24, False)
++        io213.write_wav(f64, y, 48000, 64, True)
++        store_dir = os.path.join(out, "source")
++        os.makedirs(store_dir)
++        store_src = os.path.join(store_dir, "input.wav")
++        ys, store_note = y, None
++        per_s = 48000 * 3 * y.shape[1]
++        if len(y) * 3 * y.shape[1] + 4096 > _STORE_LIMIT:
++            ys = y[:int((_STORE_LIMIT - 4096) // per_s) * 48000]
++            store_note = "cut to the first %.1f s (store194 reads at most 64 MiB)" % (len(ys) / 48000.0)
++        io213.write_wav(store_src, ys, 48000, 24, False)
++        vals = {"wav": inp["wav"], "wav48": wav48, "f64": f64, "out": out, "store_src": store_src,
++                "store_sha": hashlib.sha256(open(store_src, "rb").read()).hexdigest()}
++        rights = os.environ.get("PM214_INPUT_RIGHTS_CONFIRMED") == "1"
++        root = os.geteuid() == 0
++        nobody = None
++        if root:
++            try:
++                import pwd
++                pw = pwd.getpwnam("nobody")
++                nobody = (pw.pw_uid, pw.pw_gid)
++            except (KeyError, ImportError):
++                nobody = None
++        ok = set()
++        home = os.path.join(d, "home")
++        tmp = os.path.join(d, "tmp")
++        os.makedirs(home)
++        os.makedirs(tmp)
++        for c in DOC_INPUT_COMMANDS:
++            rec = {"name": c["name"], "doc": c["doc"], "usage": c["usage"]}
++            summary.append(rec)
++            if c.get("after") and c["after"] not in ok:
++                rec["not_run"] = "needs the output of %s, which did not complete" % c["after"]
++                continue
++            if c.get("rights") and not rights:
++                rec["not_run"] = ("stores a copy of the input and records rights_confirmed: runs only when the person "
++                                  "running the engine states they hold the rights to this input "
++                                  "(PM214_INPUT_RIGHTS_CONFIRMED=1)")
++                continue
++            for i, a0 in enumerate(c["argv"][:-1]):
++                if a0 == "--replica":           # the documented replica folders are prepared beforehand, owner only
++                    os.makedirs(c["argv"][i + 1].format(**vals), mode=0o700, exist_ok=True)
++            prefix = []
++            if c.get("operator") and root:
++                if nobody is None or not _reachable_by_others(out) or not shutil.which("setpriv"):
++                    rec["not_run"] = ("its write-protection checks need a non-root operator, and this run is root with no "
++                                      "unprivileged user that can reach the run folder")
++                    continue
++                for p0 in (out, home, tmp):
++                    for dd, ds, fs in os.walk(p0):
++                        os.chown(dd, *nobody)
++                        for f in fs:
++                            os.chown(os.path.join(dd, f), *nobody)
++                prefix = [shutil.which("setpriv"), "--reuid=%d" % nobody[0], "--regid=%d" % nobody[1], "--clear-groups"]
++                rec["operator"] = "unprivileged uid %d (nobody)" % nobody[0]
++            pdir = os.path.join(d, "prof", c["name"])
++            os.makedirs(pdir)
++            if prefix:
++                os.chown(pdir, *nobody)
++            argv = [a.format(**vals) for a in c["argv"]]
++            env = dict(os.environ, PYTHONHASHSEED="0", MPLBACKEND="Agg", PYTHONDONTWRITEBYTECODE="1", HOME=home,
++                       TMPDIR=tmp, PATH=os.path.join(d, "venv", "bin") + ":" + os.environ.get("PATH", ""),
++                       PM214_CLIPROF_DIR=pdir, PM214_CLIPROF_PKG=sand)
++            for k in [k for k in env if k.startswith(("PM5_", "PM214_LEGACY", "PM214_NATCOV", "PYTHONPATH"))]:
++                env.pop(k)
++            t1 = time.time()
++            try:
++                p = subprocess.run(prefix + [vpy] + c["flags"] + [os.path.join(sand, c["cwd"], c["script"])] + argv,
++                                   cwd=os.path.join(sand, c["cwd"]), env=env, capture_output=True, text=True,
++                                   timeout=DOC_INPUT_TIMEOUT, stdin=subprocess.DEVNULL)
++                rc, so, se = p.returncode, p.stdout, p.stderr
++            except subprocess.TimeoutExpired:
++                rc, so, se = "timeout", "", ""
++            ent = set()
++            for pf in glob.glob(os.path.join(pdir, "*.json")):
++                try:
++                    ent.update(tuple(e) for e in json.load(open(pf)).get("entered", []))
++                except ValueError:
++                    pass
++            parts = list(adapt) if any(v in c["argv"][i] for i in range(len(c["argv"]))
++                                       for v in ("{wav48}", "{f64}", "{store_src}")) else []
++            if "{f64}" in "".join(c["argv"]):
++                parts.append("IEEE float64 WAV copy (the documented mix-f64.wav)")
++            if "{store_src}" in "".join(c["argv"]) and store_note:
++                parts.append(store_note)
++            if "{wav}" in "".join(c["argv"]):
++                parts.append("the input's 24-bit WAV copy at its own rate and channel count")
++            if c.get("after"):
++                parts.append("reads what %s wrote from this input's copy" % c["after"])
++            rec.update(rc=rc, seconds=round(time.time() - t1, 1), entered=len(ent), stdout=so[-300:], stderr=se[-300:],
++                       argv=[os.path.relpath(a, d) if a.startswith(d) else a for a in argv], adaptation=parts)
++            if rc == 0:
++                ok.add(c["name"])
++                if c["name"] == "store_archive":
++                    try:
++                        vals["index_sha256"] = json.loads(so)["index_sha256"]
++                    except (ValueError, KeyError, TypeError):
++                        ok.discard(c["name"])
++                desc = "the package's documented command line `%s` (%s) on this input's copy%s" % (
++                    c["usage"], c["doc"], (" (" + "; ".join(parts) + ")") if parts else "")
++                for k in ent:
++                    entered.setdefault(k, (c["name"], desc, parts))
++    except Exception as e:      # noqa: BLE001
++        summary.append({"error": "%s: %s" % (type(e).__name__, str(e)[:300])})
++    return entered, summary
++
++
+ def _rec(r, status, reason):
+     return {"technology_id": r["technology_id"], "status": status, "reason": reason, "how": "none",
+             "file": r["original_source_file"], "function": r["original_function"]}
+--- a/qa/universal214/legacy_worker.py
++++ b/qa/universal214/legacy_worker.py
+@@ -1063,12 +1063,13 @@
+     if key in _NORM:
+         return _NORM[key]
+     st = v5_state()
++    r5 = st.get("mod") or _load_replay5()      # no replay store (a run without one): replay5 from this folder
+     from math import gcd
+     from scipy.signal import resample_poly
+     x = np.asarray(FR, dtype=np.float64)
+     parts = []
+     if nch and nch != x.shape[1]:
+-        x, how = st["mod"].adapt_channels(x, int(nch))
++        x, how = r5.adapt_channels(x, int(nch))
+         parts.append("channels %d -> %d (%s)" % (NCH, nch, how))
+     if rate != SR:
+         g = gcd(int(rate), int(SR))
+@@ -1083,8 +1084,8 @@
+     sf.write(p, np.clip(x, -1, 1), int(rate), subtype="FLOAT")
+     protect(p)
+     m = x.mean(axis=1) if x.shape[1] > 1 else x[:, 0].copy()
+-    ctx = st["mod"].Ctx(PKG, V5["blobs"], int(rate), lambda: x.copy(), lambda: m.copy(), lambda ext: p, tmp_dir,
+-                        _import_rel, len(x), x.shape[1], p, None)
++    ctx = r5.Ctx(PKG, V5.get("blobs"), int(rate), lambda: x.copy(), lambda: m.copy(), lambda ext: p, tmp_dir,
++                 _import_rel, len(x), x.shape[1], p, None)
+     ctx.protect = protect
+     note = "input %s because the function's own guard requires it" % ", ".join(parts or ["unchanged"])
+     _NORM[key] = (ctx, note, x)
+@@ -1095,7 +1096,7 @@
+ # "48k mono/stereo", "44.1k PCM": a rate written with a bare k, only where an audio word follows (a count such as
+ # "8k frames" is not a rate)
+ _KRATE_RE = re.compile(r"\b(8|11\.025|16|22\.05|24|32|44\.1|48|88\.2|96)\s*k\b(?=\s*(?:mono|stereo|audio|sample.?rate|"
+-                       r"rate|wav|pcm|signal)\b|\s*[/,;)]|\s*$)", re.I)
++                       r"rate|wav|pcm|signal|source)\b|\s*[/,;)]|\s*$)", re.I)
+ _HZ_RE = re.compile(r"\b(8000|11025|16000|22050|24000|32000|44100|48000|88200|96000)\s*hz\b", re.I)
+ _SPAN_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:\.\.|\u2013|\u2014|-|to)\s*(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds)\b", re.I)
+ _LEN_RE = re.compile(r"\blength\b|duration|\bseconds?\b|too long|\bframes\b", re.I)
+@@ -1131,7 +1132,7 @@
+ 
+ _RATE_WORD = re.compile(r"sample.?rate|samplerate|\brate\b|khz|\bhz\b", re.I)
+ # a package WAV reader that rejects the input copy without naming what it needs (lab190.read_wav: 48 kHz, 1-2
+-# channels; backlog109: '48k mono/stereo and frame budget')
++# channels; backlog109: '48k mono/stereo and frame budget'; "48k source": backlog120's 'PCM16 48k source')
+ _FMT_REJECT = re.compile(r"unsupported format|frame budget", re.I)
+ _RATES = (8000, 11025, 16000, 22050, 24000, 32000, 44100, 48000, 88200, 96000)
+ _SR_NAMES = ("SR", "RATE", "SAMPLE_RATE", "SAMPLERATE", "FS", "SR_HZ", "TARGET_SR")
+@@ -1489,13 +1490,17 @@
+ def evaluate(item, mod, plan_by_q):
+     _guard_soundfile()
+     ADAPT.clear()
++    RETRY_HINT[0] = None
+     rec = _evaluate(item, mod, plan_by_q)
+     if rec.get("status") not in ("EXECUTED", "ANALYSIS_ONLY", "BLOCKED") and rec.get("contract_source") != "v5-replay":
+         texts = [rec.get("error", ""), rec.get("reason", "")]
+-        hint = _norm_hint(texts) or _module_rate_hint(mod, texts)
+-        if hint:
++        hint = _norm_hint(texts) or _module_rate_hint(mod, texts) or RETRY_HINT[0]
++        tried = []
++        while hint and len(tried) < 2 and tuple(hint) not in tried:
+             # declared adaptation for the test-contract / by-name bindings too: the input in the rate / channel layout the
+-            # function's own guard asks for
++            # function's own guard asks for (a second pass when the retried forms meet a further requirement there)
++            tried.append(tuple(hint))
++            RETRY_HINT[0] = None
+             with _normalized_globals(*hint) as note:
+                 ADAPT.clear()
+                 rec2 = evaluate_v4(item, mod, plan_by_q)
+@@ -1505,6 +1510,8 @@
+                 return rec2
+             rec["normalization_attempt"] = {"note": note, "status": rec2.get("status"),
+                                             "reason": (rec2.get("reason") or "")[:240]}
++            nh = RETRY_HINT[0]
++            hint = (nh[0] or hint[0], nh[1] or hint[1], nh[2] or hint[2]) if nh else None
+     if ADAPT and rec.get("status") in ("EXECUTED", "ANALYSIS_ONLY") and not rec.get("adaptation") and \
+             rec.get("contract_source") != "v5-replay":
+         rec["adaptation"] = list(dict.fromkeys(ADAPT))
+@@ -1538,6 +1545,245 @@
+         rec["reason"] = ("; ".join(dict.fromkeys(v5_attempts))[:400] + " | 213 binding: " + rec.get("reason", ""))[:900]
+         rec["v5_attempts"] = v5_attempts[:6]
+     return rec
++
++
++# ------------------------------------------------------------------------------------------------ 214 phase 4: M9
++# A by-name binding that the function itself rejected is retried with other standard forms of the same input values,
++# one form at a time. The first form the function accepts is kept and declared as an adaptation (counted on its own,
++# like resampling). Forms: the input samples as a JSON number list (mono mixdown), as a (frames, channels) or
++# (frames, 1) array, or as (real, 0) complex pairs for a transform that takes complex samples, each cut to the longest
++# power-of-two prefix that the function's own guard accepts (never below RETRY_MIN samples); an input path as a
++# pathlib.Path; an input path as the {path, sha256} source reference that the package's pinned readers take
++# (backlog108.receipt: the input copied into the sandbox root, outputs placed inside that root), written as 16-bit
++# PCM when the guard asks for PCM16; a path the function must create as a new sandbox file. A module that declares
++# its own sample rate gets the array and source forms only at that rate: evaluate() repeats the evaluation with the
++# input resampled to it (declared as before).
++RETRY_MAX = 60              # calls per rejected binding
++RETRY_SECONDS = 150.0       # wall time per rejected binding; each call keeps the per-call time limit
++RETRY_MIN = 128             # shortest prefix tried (samples / frames)
++RETRY_LIST = 1 << 16        # a list form starts at this many samples: JSON vectors carry small budgets
++RETRY_HINT = [None]         # (rate, max_s, nch) that evaluate() repeats the evaluation under
++_STR_ATTR = re.compile(r"'str' object has no attribute '(\w+)'")
++_MAPPING = re.compile(r"([\w.]+)\(\) argument after \*\* must be a mapping")
++# the guard asks for 16-bit PCM, or the stdlib wave reader refuses the float copy ("unknown format: 3")
++_PCM16 = re.compile(r"pcm ?_?16|16-bit|16 bit|unknown format: 3", re.I)
++_COMPLEX = re.compile(r"complex|\bpairs?\b|\bdft\b|\bfft\b|_fft\b|_dft\b|\bfft_|\bdft_", re.I)
++_DERIVED_NOTES = ("input signal", "input sample rate", "input audio file", "bytes of the input WAV file")
++
++
++class _RetryBudget(Exception):
++    pass
++
++
++class _RetryGate(Exception):
++    """A rejection names a rate / channel layout / span other than the input's: the forms are tried on the input
++    normalized to it (evaluate() repeats the evaluation under that hint)."""
++
++
++def _frames_prefix(n):
++    return np.array(FR[:n], dtype=np.float64)
++
++
++def _mono_prefix(n):
++    a = np.asarray(FR[:n], dtype=np.float64)
++    return a.mean(axis=1) if NCH > 1 else a[:, 0].copy()
++
++
++def _pow2_below(n):
++    """The largest power of two strictly below n (0 for n <= 1)."""
++    return 1 << ((int(n) - 1).bit_length() - 1) if n > 1 else 0
++
++
++def _is_guard(e):
++    return _guard_kind(e, last_frame(e)) is not None
++
++
++def _pairs_form(start):
++    mix = " (mono mixdown)" if NCH > 1 else ""
++    return ("input samples%s given as (real, 0) complex pairs" % mix,
++            lambda n: [[v, 0.0] for v in _mono_prefix(n).tolist()], start)
++
++
++def _array_forms(complex_mode):
++    """[(label, make(n) -> value, first n)] tried for the audio-bound arguments, in order."""
++    if complex_mode:
++        return [_pairs_form(min(NFR, RETRY_LIST))]
++    mix = " (mono mixdown)" if NCH > 1 else ""
++    forms = [("input samples%s given as a JSON number list" % mix, lambda n: _mono_prefix(n).tolist(),
++              min(NFR, RETRY_LIST)),
++             ("input given as a (frames, %d) array" % NCH, _frames_prefix, NFR)]
++    if NCH > 1:
++        forms.append(("mono mixdown given as a (frames, 1) array", lambda n: _mono_prefix(n)[:, None], NFR))
++    return forms
++
++
++def _lookup_callee(name, mod):
++    parts = name.split(".")
++    o = sys.modules.get(parts[0]) or getattr(mod, parts[0], None)
++    for a in parts[1:]:
++        o = getattr(o, a, None)
++    return o if callable(o) else None
++
++
++def _retry_done(out, kw, notes2, labels, info):
++    st, v = out
++    info["accepted"] = "; ".join(labels)
++    if st == "stop":
++        return ("err", v, info)
++    res, code, dt = v
++    ADAPT.extend(labels)
++    return ("ok", res, code, dt, kw, notes2, info)
++
++
++def _source_forms(attempt, kwargs, notes, fk, dk, out_k, info):
++    """The {path, sha256} source reference of an input copy inside the sandbox root (see the M9 note above)."""
++    import hashlib
++    import soundfile as sf
++    root = kwargs[dk]
++    pcm16 = False
++    n = NFR
++    while True:
++        name = "input.wav" if (n == NFR and not pcm16) else "input_%d%s.wav" % (n, "_pcm16" if pcm16 else "")
++        p = os.path.join(root, name)
++        if not os.path.exists(p):
++            if n == NFR and not pcm16:
++                _real_copyfile(INP["wav"], p)
++            else:
++                sf.write(p, np.clip(np.asarray(FR[:n], dtype=np.float64), -1, 1), int(SR),
++                         subtype="PCM_16" if pcm16 else "FLOAT")
++            protect(p)
++        with _real_open(p, "rb") as fh:
++            sha = hashlib.sha256(fh.read()).hexdigest()
++        kw = dict(kwargs)
++        kw[fk] = {"path": name, "sha256": sha}
++        for k in out_k:
++            kw[k] = os.path.join(root, os.path.basename(kwargs[k]) or "out")
++        lab = ["source %s given as the {path, sha256} reference that the package's pinned readers take (the input "
++               "copied into the sandbox root%s)" % (fk, ", outputs inside that root" if out_k else "")]
++        if pcm16:
++            lab.append("input written as 16-bit PCM (the function's guard requires PCM16)")
++        if n < NFR:
++            lab.append("cut to the first %d of %d frames (%.3f s)" % (n, NFR, n / float(SR)))
++        st, e = attempt(kw, "; ".join(lab))
++        if st != "rejected":
++            return _retry_done((st, e), kw, dict(notes, **{fk: "input audio file as a {path, sha256} source reference"}),
++                               lab, info)
++        if not pcm16 and _PCM16.search(str(e)):
++            pcm16 = True
++            continue
++        nxt = _pow2_below(n)
++        if not _is_guard(e) or nxt < RETRY_MIN:
++            return None
++        n = nxt
++
++
++def _rejection_retry(fn, qn, args, kwargs, notes, err, mod):
++    """Retry a by-name binding that the function rejected (see the M9 note above). Returns
++    ("ok", result, exit_code, seconds, kwargs, notes, info); ("err", exception, info) when a form passed the guards
++    and the call then hit a resource limit or a sandbox refusal; or ("none", info)."""
++    t0 = time.time()
++    info = {"first_error": "%s: %s" % (type(err).__name__, str(err)[:200]), "calls": 0, "tried": []}
++    msgs = [str(err)]
++    audio_k = [k for k in kwargs if notes.get(k) == "input signal"]
++    file_k = [k for k in kwargs if notes.get(k) == "input audio file" and isinstance(kwargs[k], str)]
++    out_k = [k for k in kwargs if notes.get(k) == "sandbox output path" and isinstance(kwargs[k], str)]
++    dir_k = [k for k in kwargs if notes.get(k) == "sandbox directory" and isinstance(kwargs[k], str)]
++    rate = _sr_const(mod) if mod is not None else None
++    gated = None
++    if rate and rate != SR and not any(notes.get(k) == "input sample rate" for k in kwargs):
++        gated = (rate, None, 2 if NCH > 2 and _CH_RE.search(str(err)) else None)
++    gated = _norm_hint([str(err)]) or gated
++    mm = _MAPPING.search(str(err))
++    source_ok = bool(file_k and dir_k and (mm or (_is_guard(err) and "source" in str(err).lower())))
++
++    def attempt(kw, label):
++        if info["calls"] >= RETRY_MAX or time.time() - t0 > RETRY_SECONDS:
++            raise _RetryBudget()
++        info["calls"] += 1
++        try:
++            res, code, dt = call(fn, args, kw)
++        except BaseException as e:     # noqa: BLE001
++            if classify_error(e)[0]:
++                return "stop", e
++            msgs.append(str(e))
++            info["last_error"] = "%s: %s" % (type(e).__name__, str(e)[:200])
++            if len(info["tried"]) < 16:
++                info["tried"].append("%s -> %s: %s" % (label[:160], type(e).__name__, str(e)[:100]))
++            h = _norm_hint([str(e)])
++            if h:
++                raise _RetryGate(h)
++            return "rejected", e
++        return "ok", (res, code, dt)
++
++    try:
++        m = _STR_ATTR.search(str(err))
++        if isinstance(err, AttributeError) and m:
++            ks = [k for k in kwargs if notes.get(k) in ("input audio file", "sandbox output path", "sandbox directory")
++                  and isinstance(kwargs[k], str)]
++            if ks:
++                import pathlib
++                kw = dict(kwargs, **{k: pathlib.Path(kwargs[k]) for k in ks})
++                lab = ["path argument%s %s given as pathlib.Path (the function calls Path methods such as .%s on %s)"
++                       % ("s" if len(ks) > 1 else "", ", ".join(ks), m.group(1), "them" if len(ks) > 1 else "it")]
++                out = attempt(kw, lab[0])
++                if out[0] != "rejected":
++                    return _retry_done(out, kw, notes, lab, info)
++        if isinstance(err, FileExistsError) and file_k and \
++                any(notes.get(k) in _DERIVED_NOTES for k in kwargs if k not in file_k):
++            kw = dict(kwargs, **{k: tmp_path(os.path.splitext(kwargs[k])[1]) for k in file_k})
++            lab = ["path %s bound to a new sandbox file (the function creates it and refuses an existing file)"
++                   % ", ".join(file_k)]
++            out = attempt(kw, lab[0])
++            if out[0] != "rejected":
++                return _retry_done(out, kw, dict(notes, **{k: "new sandbox file" for k in file_k}), lab, info)
++        if source_ok and not gated:
++            keys_ok = True
++            callee = _lookup_callee(mm.group(1), mod) if mm else None
++            if callee is not None:
++                try:
++                    ps = [p for i, p in enumerate(inspect.signature(callee).parameters.values())
++                          if i > 0 and p.default is p.empty and p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)]
++                    keys_ok = {p.name for p in ps} == {"path", "sha256"}
++                except (TypeError, ValueError):
++                    pass
++            if keys_ok:
++                out = _source_forms(attempt, kwargs, notes, file_k[0], dir_k[0], out_k, info)
++                if out is not None:
++                    return out
++        if audio_k and not gated:
++            cm = bool(_COMPLEX.search(qn.split(".")[-1]) or any(_COMPLEX.search(t) for t in msgs))
++            queue = list(_array_forms(cm))
++            pairs_seen = cm
++            while queue:
++                label, make, n = queue.pop(0)
++                while True:
++                    val = make(n)
++                    kw = dict(kwargs)
++                    for i, k in enumerate(audio_k):
++                        kw[k] = val if i == 0 else copy.copy(val)
++                    lab = [label] + (["cut to the first %d of %d samples (%.3f s)" % (n, NFR, n / float(SR))]
++                                     if n < NFR else [])
++                    st, e = attempt(kw, "; ".join(lab))
++                    if st != "rejected":
++                        return _retry_done((st, e), kw, dict(notes, **{k: "input signal (%s)" % label for k in audio_k}),
++                                           lab, info)
++                    if not pairs_seen and _COMPLEX.search(str(e)):
++                        # the guard names complex pairs: the same length in the pairs form
++                        pairs_seen = True
++                        queue.insert(0, _pairs_form(n))
++                        break
++                    nxt = _pow2_below(n)
++                    if not _is_guard(e) or nxt < RETRY_MIN:
++                        break
++                    n = nxt
++    except _RetryBudget:
++        info["stopped"] = "retry budget reached (%d calls or %.0f s)" % (RETRY_MAX, RETRY_SECONDS)
++    except _RetryGate as g:
++        gated = g.args[0]
++    if gated and (audio_k or source_ok):
++        RETRY_HINT[0] = tuple(gated)
++        info["needs_normalization"] = list(gated)
++    return ("none", info)
+ 
+ 
+ def evaluate_v4(item, mod, plan_by_q):
+@@ -1617,6 +1863,7 @@
+             if const_cand is None:
+                 const_cand = (fn, args, kwargs, notes, source)
+             continue
++        retry_info = None
+         try:
+             res, exit_code, dt = call(fn, args, kwargs)
+         except BaseException as e:
+@@ -1637,15 +1884,42 @@
+             if GUESS:
+                 return dict(rec, status="UNSUPPORTED", reason="argument(s) %s were bound by a guess (input bytes/frames) and the "
+                                                               "function rejected them (%s)" % (", ".join(GUESS), type(e).__name__))
+-            return dict(rec, status="UNSUPPORTED", reason="binding by parameter names was rejected by the function (%s); "
+-                                                          "no test-observed contract exists" % type(e).__name__)
++            # 214 phase 4 (M9): the other standard forms of the same input values, each a declared adaptation
++            rr = _rejection_retry(fn, qn, args, kwargs, notes, e, mod)
++            info = rr[-1]
++            if rr[0] == "err":
++                st2, why2 = classify_error(rr[1])
++                return dict(rec, status=st2, reason="%s (in the form the function accepted after rejecting the by-name "
++                                                    "binding: %s)" % (why2, info.get("accepted")), rejection_retry=info)
++            if rr[0] != "ok":
++                more = ""
++                if info.get("calls"):
++                    more = "; retried with %d other form(s) of the same input values, none accepted (last: %s)" % (
++                        info["calls"], info.get("last_error", "")[:160])
++                if info.get("needs_normalization"):
++                    r_, s_, c_ = info["needs_normalization"]
++                    more += ("; the guard or the module asks for %s, so the other forms are tried on the input "
++                             "normalized to it" % ", ".join(x for x in ("%d Hz" % r_ if r_ != SR else "",
++                                                                         "at most %g s" % s_ if s_ else "",
++                                                                         "%d channels" % c_ if c_ else "") if x))
++                if info.get("stopped"):
++                    more += "; " + info["stopped"]
++                return dict(rec, status="UNSUPPORTED", reason="binding by parameter names was rejected by the function (%s); "
++                                                              "no test-observed contract exists%s" % (type(e).__name__, more),
++                            rejection_retry=info)
++            _, res, exit_code, dt, kwargs, notes, retry_info = rr
+         entered = sorted(ENTERED)
+         if exit_code not in (None, 0):
+             return dict(base, status="FAILED" if source == "test" else "UNSUPPORTED", how="direct", contract_source=source,
+-                        binding=notes, seconds=round(dt, 4), reason="exited with code %s on this input" % exit_code)
++                        binding=notes, seconds=round(dt, 4), reason="exited with code %s on this input" % exit_code,
++                        **({"rejection_retry": retry_info} if retry_info else {}))
+         sig = signal_array(res)
+         rec = dict(base, how="direct", contract_source=source, binding=notes, seconds=round(dt, 4), result=describe(res),
+                    nonfinite_values=nonfinite_scalars(res))
++        if retry_info is not None:
++            rec["rejection_retry"] = retry_info
++            rec["first_attempt"] = {"status": "UNSUPPORTED", "reason": "binding by parameter names was rejected by the "
++                                                                       "function (%s)" % retry_info["first_error"][:200]}
+         if sig is not None and not np.isfinite(sig).all():
+             return dict(rec, status="FAILED", reason="signal-shaped output contains %d non-finite samples" % int(np.size(sig) - np.isfinite(sig).sum()))
+         if sig is not None:
+--- a/qa/universal214/replay5.py
++++ b/qa/universal214/replay5.py
+@@ -940,7 +940,8 @@
+                 self.rebuilt.append(qn)
+                 self.note(name, "native code rebuilt on this machine by %s (instrumented build, not the recorded binary)" % qn)
+             except Exception as e:      # noqa: BLE001 - fall back to the recorded binary
+-                self.note(name + "#rebuild", "rebuild by %s raised %s; the recorded binary was restored" % (qn, type(e).__name__))
++                self.note(name + "#rebuild", "rebuild by %s raised %s (%s); the recorded binary was restored"
++                          % (qn, type(e).__name__, str(e)[:160]))
+ 
+     def _remap_json(self, j):
+         used = [False]
+--- a/qa/universal214/test_harness214.py
++++ b/qa/universal214/test_harness214.py
+@@ -105,7 +105,8 @@
+     exec(compile(src.replace("root, out = sys.argv[1], sys.argv[2]", ""), spec.origin, "exec"), ns)
+     a = ns["lua_final"]({"technology_id": ex["technology_id"], "file": ex["file"], "status": "BLOCKED", "reason": "old"})
+     b = ns["lua_final"]({"technology_id": fl["technology_id"], "file": fl["file"], "status": "UNVERIFIED", "reason": "old"})
+-    assert a["status"] == "NOT_APPLICABLE" and "verified on this machine" in a["reason"]
++    assert a["status"] == "EXECUTED" and a["how"] == "reaper_lua_constant" and a["input_level"] == "none"
++    assert a["direct_attempt"]["status"] == "NOT_APPLICABLE" and "entered inside REAPER on this machine" in a["reason"]
+     assert b["status"] == "FAILED" and b["reason"].startswith("machine-level result")
+     py = {"technology_id": "LT00001", "file": "qa/x.py", "status": "UNSUPPORTED", "reason": "r"}
+     assert ns["lua_final"](py) == py
+--- a/qa/universal214/tools/metrics214.py
++++ b/qa/universal214/tools/metrics214.py
+@@ -106,6 +106,18 @@
+ nat = json.load(open(os.path.join(ev, "natcov214", "functions.json")))["functions"]
+ lua = {x["technology_id"]: x for x in json.load(open(os.path.join(ev, "lua214", "status.json")))["records"]}
+ machine_ran = {t for t, x in nat.items() if x.get("ran")} | {t for t, x in lua.items() if x["status"] == "EXECUTED"}
++# the package's own documented command lines, run once on this machine (evidence/cli214; completed commands only)
++_doc_p = os.path.join(ev, "cli214", "functions.json")
++doc_ran = set(json.load(open(_doc_p))["functions"]) if os.path.exists(_doc_p) else set()
++machine_ran |= doc_ran
++# the package's native plug-ins, hosts and LV2 pair under host214 / probe214 / shim214 with gcov (evidence/vst214)
++_vst_p = os.path.join(ev, "vst214", "functions.json")
++vst_ran = set(json.load(open(_vst_p))["functions"]) if os.path.exists(_vst_p) else set()
++machine_ran |= vst_ran
++# the package's own unit tests, run on this machine under the tracer: functions with a call that returned
++_tst_p = os.path.join(ev, "tests214", "functions.json")
++tests_ran = set(json.load(open(_tst_p))["functions"]) if os.path.exists(_tst_p) else set()
++machine_ran |= tests_ran
+ ran_any_input = {t for t, m in by_tech.items() if any(s in RAN for s in m.values())}
+ called = ran_any_input | machine_ran
+ 
+@@ -131,8 +143,13 @@
+         "formulas_from_source_registered": len(fs), "formulas_from_spec_partc": audit["formulas_from_spec_partc"]})
+ metric(3, "실행 경로 연결률", len(called), TOTAL,
+        "15개 입력 중 하나 이상에서 실제로 호출돼 끝난 기술(EXECUTED/ANALYSIS_ONLY) + 기계 수준에서 실행이 계수된 기술"
+-       "(gcov/V8 호출 수 > 0, REAPER 안에서 진입하고 세션이 검사를 통과한 Lua)",
+-       {"ran_on_some_input": len(ran_any_input), "machine_level_only": len(called - ran_any_input)})
++       "(gcov/V8 호출 수 > 0, REAPER 안에서 진입하고 세션이 검사를 통과한 Lua, 패키지 문서에 적힌 명령을 이 기계에서 한 번 "
++       "실행해 끝까지 완료된 명령 안에서 진입·계수된 함수, 패키지 플러그인·호스트·LV2 쌍을 이 엔진의 VST3 호스트·프로브로 "
++       "gcov 계수하며 실행한 함수, 패키지 자체 단위시험을 이 기계에서 추적 실행했을 때 호출돼 정상 반환된 함수)",
++       {"ran_on_some_input": len(ran_any_input), "machine_level_only": len(called - ran_any_input),
++        "documented_commands_machine_level": len(doc_ran), "documented_commands_only": len(doc_ran - ran_any_input - (machine_ran - doc_ran)),
++        "native_vst214_machine_level": len(vst_ran), "native_vst214_only": len(vst_ran - ran_any_input - (machine_ran - vst_ran)),
++        "package_tests_machine_level": len(tests_ran), "package_tests_only": len(tests_ran - ran_any_input - (machine_ran - tests_ran))})
+ expl = sum(p["explained"] for p in per_input)
+ metric(4, "전수 적용성 평가율", expl, TOTAL * NIN,
+        "입력 %d개 × 기술 %d개 각각에 9개 상태 중 하나와 이유가 붙은 판정 수" % (NIN, TOTAL),
+--- a/qa/universal214/tools/natcov214/collect.py
++++ b/qa/universal214/tools/natcov214/collect.py
+@@ -3,7 +3,11 @@
+ Usage: collect.py LEDGER NATCOV_COV_DIR SOURCES_JSON OUT_JSON
+ 
+ C/C++: for each instrumented compile, gcov (JSON) on its notes (.gcno) and the counts (.gcda) the programs wrote
+-when they exited; functions are matched to ledger rows by original file and start line (+-2) and name.
++when they exited; functions are matched to ledger rows by original file and start line (+-2) and name. A function
++that has no out-of-line copy (inlined into all its callers at -O2, e.g. one-line members, constructors, small
++helpers) has no gcov function record: it is credited from gcov's line counts instead ("gcov_lines") when a line of
++its own body (from its start line to its matching closing brace) executed. A constexpr function evaluated only at
++compile time has no executed line and is not credited.
+ JS: V8 precise call counts with the script source; a script is attributed to the original .js/.cjs file whose text
+ it contains (scripts are often wrapped: html pages, node -e drivers, vm contexts), and a function by name and the
+ line of its first character mapped back to the original file."""
+@@ -30,7 +34,7 @@
+     return m
+ 
+ 
+-def gcov_functions(cov):
++def gcov_functions(cov, lines_out=None):
+     out = []          # (original, func dict)
+     comp = os.path.join(cov, "compiles.jsonl")
+     if not os.path.exists(comp):
+@@ -58,11 +62,57 @@
+                         continue
+                     for f in j.get("files", []):
+                         base = os.path.basename(f["file"])
++                        if lines_out is not None and gd:
++                            acc = lines_out.setdefault((base, tuple(sorted(s["original"] for s in r["sources"]))), {})
++                            for ln in f.get("lines", []):
++                                acc[ln["line_number"]] = acc.get(ln["line_number"], 0) + ln["count"]
+                         for fn in f.get("functions", []):
+                             out.append({"compile": r["id"], "file_base": base, "sources": r["sources"], "ran": bool(gd),
+                                         "name": fn.get("demangled_name") or fn["name"], "line": fn["start_line"],
+                                         "count": fn["execution_count"] if gd else 0})
+     return out, len(recs), n_run
++
++
++def body_span(lines, start, limit=4000):
++    """(first, last) line numbers of the C/C++ function that starts at line `start` (1-based): from its start line to
++    the line of the brace that closes its body (comments, strings and character literals skipped). A declaration (a
++    ';' before any '{') or no body within 6 lines gives (start, start)."""
++    depth, opened, i = 0, False, start - 1
++    in_block = False
++    while i < len(lines) and i < start - 1 + limit:
++        text, k = lines[i], 0
++        while k < len(text):
++            c = text[k]
++            if in_block:
++                if text.startswith("*/", k):
++                    in_block, k = False, k + 2
++                    continue
++                k += 1
++                continue
++            if text.startswith("//", k):
++                break
++            if text.startswith("/*", k):
++                in_block, k = True, k + 2
++                continue
++            if c in "\"'":
++                q, k = c, k + 1
++                while k < len(text) and text[k] != q:
++                    k += 2 if text[k] == "\\" else 1
++                k += 1
++                continue
++            if c == "{":
++                depth, opened = depth + 1, True
++            elif c == "}" and opened:
++                depth -= 1
++                if depth == 0:
++                    return start, i + 1
++            elif c == ";" and not opened:
++                return start, start          # a declaration: no body follows
++            k += 1
++        if not opened and i >= start - 1 + 6:
++            return start, start
++        i += 1
++    return start, start
+ 
+ 
+ def js_functions(cov):
+@@ -114,12 +164,40 @@
+             e["compiled"] = True
+             e["ran"] = e["ran"] or (ran and count > 0)
+             e["count"] += count
+-    g, ncomp, nrun = gcov_functions(cov)
++    line_counts = {}
++    g, ncomp, nrun = gcov_functions(cov, line_counts)
+     for f in g:
+         origs = {s["original"] for s in f["sources"] if os.path.basename(s["original"]) == f["file_base"]} or \
+             base_to_orig.get(f["file_base"], set())
+         for rel in origs:
+             credit(rel, f["name"], f["line"], f["count"], "gcov", f["ran"])
++    # functions without an out-of-line copy: their own lines' counts (see the module docstring)
++    per_file = {}
++    for (base, srcs), counts in line_counts.items():
++        origs = {o for o in srcs if os.path.basename(o) == base} or base_to_orig.get(base, set())
++        for rel in origs:
++            acc = per_file.setdefault(rel, {})
++            for ln, c in counts.items():
++                acc[ln] = acc.get(ln, 0) + c
++    for rel, counts in per_file.items():
++        if not orig_root or not os.path.exists(os.path.join(orig_root, rel)):
++            continue
++        text = None
++        for r in by_file.get(rel, []):
++            e = ev.get(r["technology_id"])
++            if e and e["ran"]:
++                continue
++            if text is None:
++                text = open(os.path.join(orig_root, rel), encoding="utf-8", errors="replace").read().splitlines()
++            a, b = body_span(text, r["line"])
++            hit = max((counts.get(ln, 0) for ln in range(a, b + 1)), default=0)
++            if hit > 0:
++                e = ev.setdefault(r["technology_id"], {"file": rel, "function": r["original_function"], "count": 0,
++                                                       "how": "gcov_lines", "compiled": True, "ran": False})
++                e.update(compiled=True, ran=True, how="gcov_lines", count=hit, lines=[a, b])
++            elif r["technology_id"] not in ev and any(ln in counts for ln in range(a, b + 1)):
++                ev[r["technology_id"]] = {"file": rel, "function": r["original_function"], "count": 0,
++                                          "how": "gcov_lines", "compiled": True, "ran": False, "lines": [a, b]}
+     js = js_functions(cov)
+     texts = {}
+     for rel in set(smap.values()):
+--- a/qa/universal214/tools/summarize_batch214.py
++++ b/qa/universal214/tools/summarize_batch214.py
+@@ -17,8 +17,9 @@
+ rank = {"EXECUTED": 0, "ANALYSIS_ONLY": 1, "IDENTITY_APPLIED": 2, "CONFLICT_RESOLVED": 3, "FAILED": 4, "UNVERIFIED": 5,
+         "BLOCKED": 6, "NOT_APPLICABLE": 7, "UNSUPPORTED": 8}
+ # REAPER Lua rows do not depend on the input: the final machine-level result (evidence/lua214/status.json) is applied
+-# to every input the same way legacy_bridge does (EXECUTED -> NOT_APPLICABLE with the evidence; otherwise that status),
+-# so inputs run before the last REAPER session was recorded use the same final evidence.
++# to every input the same way legacy_bridge does (EXECUTED -> an input-independent EXECUTED, how "reaper_lua_constant",
++# input_level "none", with the input's own answer NOT_APPLICABLE kept as direct_attempt; otherwise that status), so
++# inputs run before the last REAPER session was recorded use the same final evidence.
+ EV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "evidence")
+ LUA = {x["technology_id"]: x for x in json.load(open(os.path.join(EV, "lua214", "status.json")))["records"]}
+ 
+@@ -28,9 +29,14 @@
+     if not x or not r.get("file", "").endswith(".lua"):
+         return r
+     if x["status"] == "EXECUTED":
+-        st, why = "NOT_APPLICABLE", ("REAPER session script function, verified on this machine (%s); it works on the "
+-                                     "package's fixed synthetic REAPER session (project/configuration files), never on "
+-                                     "the input audio" % x["reason"])
++        return dict(r, status="EXECUTED", how="reaper_lua_constant", input_level="none", via="REAPER (evidence/lua214)",
++                    direct_attempt={"status": "NOT_APPLICABLE", "how": "machine_evidence",
++                                    "reason": "REAPER session script function: it works on the package's fixed synthetic "
++                                              "REAPER session (project/configuration files), never on the input audio"},
++                    reason="input-independent execution: entered inside REAPER on this machine and the session passed "
++                           "the package's own check (%s; evidence/lua214); it works on the package's fixed synthetic "
++                           "REAPER session, no input-derived value reached it" % x["reason"],
++                    lua_final_applied=True)
+     else:
+         st, why = x["status"], "machine-level result of this REAPER script function (not input-dependent): " + x["reason"]
+     return dict(r, status=st, reason=why, how="machine_evidence", lua_final_applied=True)
+@@ -42,10 +48,16 @@
+ def tier(r):
+     """For a record that ran (EXECUTED / ANALYSIS_ONLY): what kind of input its run depended on. Counted separately:
+     input_strong      the input's samples / audio file / audio bytes reached the call (replay or binding)
+-    input_transitive  entered inside a package call that processed the input
++    input_transitive  entered inside a package call that processed the input, or inside one of the package's own
++                      documented command lines that processed the input's copy (how "documented_cli")
+     input_native      gcov / V8 counted this native or JS function while legacy functions processed the input
+     input_weak        only the input's properties (sample rate, channel count, length) reached the call
+-    input_independent ran inside this input's run with the test's recorded constants (no input-derived value)
++    input_independent ran with constants only (no input-derived value): inside this input's run with the test's recorded
++                      constants, or once on this machine in the package's own documented command lines (evidence/cli214,
++                      how "documented_cli_constant"), with the package's native plug-ins, hosts and LV2 pair under
++                      host214 / probe214 / shim214 (evidence/vst214, how "native_*214_constant", "native_lv2_pair_constant")
++                      or in the package's own unit tests (evidence/tests214, how "package_test_constant"), or inside
++                      REAPER in the package's synthetic session (evidence/lua214, how "reaper_lua_constant")
+     A declared adaptation (channel mapping, resampling, sample format, fixture names/pins) is counted on its own as
+     well ("adapted"): it overlaps the tiers above."""
+     lvl = r.get("input_level")
+@@ -56,7 +68,7 @@
+         return "input_weak"
+     if how.startswith("native"):
+         return "input_native"
+-    if how == "transitive":
++    if how in ("transitive", "documented_cli"):
+         return "input_transitive"
+     return "input_strong"
+ 
+--- a/qa/universal214/tools/trace5/pm5trace.py
++++ b/qa/universal214/tools/trace5/pm5trace.py
+@@ -34,8 +34,12 @@
+ FULL_PER_FUNC = int(os.environ.get("PM5_TRACE_FULL", "3"))
+ MAX_FULL_PER_FUNC = int(os.environ.get("PM5_TRACE_MAXFULL", "8"))
+ LRU_N = int(os.environ.get("PM5_TRACE_LRU", "15000"))
+-MAX_BLOB = 8 << 20
+-MAX_SNAP = 4 << 20
++MAX_BLOB = int(os.environ.get("PM5_TRACE_MAX_BLOB", str(8 << 20)))
++MAX_SNAP = int(os.environ.get("PM5_TRACE_MAX_SNAP", str(4 << 20)))
++# a targeted re-trace may also keep values produced by package calls (normally recomputed through their producer):
++# when the producer fell out of the provenance window before its consumer was written, the stored value is the only
++# way a replay can rebuild the argument
++STORE_PRODUCED = os.environ.get("PM5_TRACE_STORE_PRODUCED") == "1"
+ BLOBS = os.environ.get("PM5_TRACE_BLOBS") or os.path.join(OUTD, "blobs")
+ AUDIO_EXT = {".wav", ".wave", ".flac", ".mp3", ".aif", ".aiff", ".ogg", ".opus", ".m4a", ".aac", ".w64", ".caf"}
+ SKIP_FILES = ("/pm5trace.py", "/sitecustomize.py")
+@@ -322,7 +326,7 @@
+             return d
+         if al and audio_name(name) and v.nbytes > 65536:
+             d["audio_named"] = True  # the replay substitutes the input: content kept as a hash only
+-        elif rec is not None and v.nbytes > 65536:
++        elif rec is not None and v.nbytes > 65536 and not (STORE_PRODUCED and v.nbytes <= MAX_BLOB):
+             d["recompute_only"] = True  # produced by a package call: the replay recomputes it
+         elif v.nbytes <= MAX_BLOB:
+             buf = io.BytesIO()
+@@ -345,7 +349,7 @@
+             d["wav"] = True
+         if wav and len(v) > 65536:
+             d["head_sha"] = _blob(bytes(v[:4096]))  # format only: the replay encodes the input in this format
+-        elif rec is not None and len(v) > 65536:
++        elif rec is not None and len(v) > 65536 and not (STORE_PRODUCED and len(v) <= MAX_BLOB):
+             d["recompute_only"] = True
+         elif len(v) <= MAX_BLOB:
+             try:
+--- a/qa/universal214/tools/trace5/run_traced.py
++++ b/qa/universal214/tools/trace5/run_traced.py
+@@ -1,6 +1,6 @@
+ """Run every legacy unittest module of the 212.0.12 package under tracer v5 (and record test outcomes).
+ 
+-Usage: run_traced.py PKG_COPY OUT_DIR [--shard i/n] [--timeout s] [--only substr]
++Usage: run_traced.py PKG_COPY OUT_DIR [--shard i/n] [--timeout s] [--only substr] [--modules k,k,...]
+ 
+ PKG_COPY must be a writable copy of the package (tests write fixtures next to themselves); the original folder is
+ never touched.  Each test module runs in its own process; the tracer (installed as sitecustomize, inert unless the
+@@ -20,6 +20,7 @@
+ shard = None
+ tmo = 1800
+ only = None
++mods = None
+ i = 2
+ while i < len(args):
+     if args[i] == "--shard":
+@@ -28,6 +29,9 @@
+         tmo = int(args[i + 1]); i += 2
+     elif args[i] == "--only":
+         only = args[i + 1]; i += 2
++    elif args[i] == "--modules":
++        # module numbers of an earlier full trace (OUT_DIR/mods/<k>): a targeted re-trace keeps the same numbers
++        mods = {int(k) for k in args[i + 1].split(",") if k.strip()}; i += 2
+     else:
+         raise SystemExit("unknown option " + args[i])
+ LIB = os.path.dirname(os.path.abspath(__file__))
+@@ -68,6 +72,8 @@
+ files = [(k, d, m) for k, (d, m) in enumerate(files)]
+ if only:
+     files = [f for f in files if only in os.path.join(f[1], f[2])]
++if mods is not None:
++    files = [f for f in files if f[0] in mods]
+ if shard:
+     files = [f for f in files if f[0] % shard[1] == shard[0]]
+ 
+--- a/qa/universal214/tools/ui214/drive_pages.py
++++ b/qa/universal214/tools/ui214/drive_pages.py
+@@ -69,9 +69,10 @@
+         e = json.loads(line)
+     except ValueError:
+         continue
+-    if e.get("sha256") in seen or not os.path.exists(e.get("page", "")):
++    key = e.get("sha256") or e.get("page")     # an entry without a content hash is one page of its own
++    if key in seen or not os.path.exists(e.get("page", "")):
+         continue
+-    seen.add(e.get("sha256"))
++    seen.add(key)
+     entries.append(e)
+ if JS_ROOT and os.path.isdir(JS_ROOT):
+     marks = _package_js_marks(JS_ROOT)

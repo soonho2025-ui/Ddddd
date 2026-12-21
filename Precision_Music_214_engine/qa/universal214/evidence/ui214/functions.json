@@ -1,0 +1,176 @@
+{
+ "functions": {
+  "LT06067": {
+   "file": "skills/precision-production/scripts/panel204.js",
+   "function": "phaseStatus",
+   "how": "v8_chromium",
+   "calls": 3,
+   "ran": true,
+   "source": "evidence/ui214/panel204_cov.json"
+  },
+  "LT06068": {
+   "file": "skills/precision-production/scripts/panel204.js",
+   "function": "stage",
+   "how": "v8_chromium",
+   "calls": 3,
+   "ran": true,
+   "source": "evidence/ui214/panel204_cov.json"
+  },
+  "LT06069": {
+   "file": "skills/precision-production/scripts/panel204.js",
+   "function": "enablePair",
+   "how": "v8_chromium",
+   "calls": 2,
+   "ran": true,
+   "source": "evidence/ui214/panel204_cov.json"
+  },
+  "LT06070": {
+   "file": "skills/precision-production/scripts/panel204.js",
+   "function": "taps",
+   "how": "v8_chromium",
+   "calls": 2,
+   "ran": true,
+   "source": "evidence/ui214/panel204_cov.json"
+  },
+  "LT06071": {
+   "file": "skills/precision-production/scripts/panel204.js",
+   "function": "valuesOf",
+   "how": "v8_chromium",
+   "calls": 3,
+   "ran": true,
+   "source": "evidence/ui214/panel204_cov.json"
+  },
+  "LT06072": {
+   "file": "skills/precision-production/scripts/panel204.js",
+   "function": "phaseRecord",
+   "how": "v8_chromium",
+   "calls": 1,
+   "ran": true,
+   "source": "evidence/ui214/panel204_cov.json"
+  },
+  "LT06073": {
+   "file": "skills/precision-production/scripts/panel204.js",
+   "function": "audioUrl",
+   "how": "v8_chromium",
+   "calls": 6,
+   "ran": true,
+   "source": "evidence/ui214/panel204_cov.json"
+  },
+  "LT05783": {
+   "file": "qa/finish212/dry213.cjs",
+   "function": "check",
+   "how": "v8_node",
+   "calls": 4194,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  },
+  "LT05784": {
+   "file": "qa/finish212/dry213.cjs",
+   "function": "readPCM",
+   "how": "v8_node",
+   "calls": 37,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  },
+  "LT05785": {
+   "file": "qa/finish212/dry213.cjs",
+   "function": "tag",
+   "how": "v8_node",
+   "calls": 145,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  },
+  "LT05786": {
+   "file": "qa/finish212/dry213.cjs",
+   "function": "u16",
+   "how": "v8_node",
+   "calls": 144,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  },
+  "LT05787": {
+   "file": "qa/finish212/dry213.cjs",
+   "function": "magnitudes",
+   "how": "v8_node",
+   "calls": 3701,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  },
+  "LT05788": {
+   "file": "qa/finish212/dry213.cjs",
+   "function": "p75",
+   "how": "v8_node",
+   "calls": 26,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  },
+  "LT05789": {
+   "file": "qa/finish212/dry213.cjs",
+   "function": "measure",
+   "how": "v8_node",
+   "calls": 31,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  },
+  "LT05790": {
+   "file": "qa/finish212/dry213.cjs",
+   "function": "sum",
+   "how": "v8_node",
+   "calls": 50625,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  },
+  "LT05791": {
+   "file": "qa/finish212/dry213.cjs",
+   "function": "delta",
+   "how": "v8_node",
+   "calls": 31,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  },
+  "LT05792": {
+   "file": "qa/finish212/dry213.cjs",
+   "function": "compare",
+   "how": "v8_node",
+   "calls": 18,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  },
+  "LT05828": {
+   "file": "qa/finish212/test_dry213.cjs",
+   "function": "test",
+   "how": "v8_node",
+   "calls": 49,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  },
+  "LT05829": {
+   "file": "qa/finish212/test_dry213.cjs",
+   "function": "close",
+   "how": "v8_node",
+   "calls": 24,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  },
+  "LT05830": {
+   "file": "qa/finish212/test_dry213.cjs",
+   "function": "wav",
+   "how": "v8_node",
+   "calls": 15,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  },
+  "LT05831": {
+   "file": "qa/finish212/test_dry213.cjs",
+   "function": "hold",
+   "how": "v8_node",
+   "calls": 3,
+   "ran": true,
+   "source": "evidence/ui214/dry213_cov.json"
+  }
+ },
+ "ui192": {
+  "as_is": "FAIL",
+  "bypass_csp": "PASS"
+ }
+}

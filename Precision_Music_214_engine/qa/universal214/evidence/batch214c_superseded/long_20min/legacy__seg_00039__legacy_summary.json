@@ -1,0 +1,84 @@
+{
+ "technologies": 6322,
+ "status_counts": {
+  "EXECUTED": 2323,
+  "ANALYSIS_ONLY": 1500,
+  "IDENTITY_APPLIED": 0,
+  "NOT_APPLICABLE": 434,
+  "CONFLICT_RESOLVED": 0,
+  "BLOCKED": 2,
+  "UNSUPPORTED": 1634,
+  "FAILED": 336,
+  "UNVERIFIED": 93
+ },
+ "really_ran_on_this_input": 3823,
+ "really_ran_ratio": 0.6047,
+ "ran_by": {
+  "constant_replay": 721,
+  "constant_call": 319,
+  "direct": 1649,
+  "transitive": 800,
+  "transitive_none": 61,
+  "native_v8": 10,
+  "native_v8_constant_page": 10,
+  "native_v8_constant_test": 4,
+  "native_gcov": 236,
+  "native_v8_page": 13
+ },
+ "every_technology_has_status_and_reason": true,
+ "blocked_reasons": {
+  "module time budget of 240 s exceeded before this function was evaluated": 1,
+  "machine-level result of this REAPER script function (not input-dependent)": 1
+ },
+ "seconds": 2419.1,
+ "input_integrity": {
+  "input_frames.npy": {
+   "sha256": "6929970d7f392a8e149151be2a375b777f4cd99098aa9138cac58429b16f4ac3",
+   "unchanged": true
+  },
+  "input.wav": {
+   "sha256": "2a8be313da61b8e46204b2fd5955aa7741dcb944a9ac21941610d00783c01505",
+   "unchanged": true
+  },
+  "input_original.wav": {
+   "sha256": "0569b472863b65734e7a62b4c8ddc5ae7ea1eb34cb47df64d0f183a520662659",
+   "unchanged": true
+  }
+ },
+ "pages_run": {
+  "rc": 0,
+  "stdout": "{\"pages\": 2, \"ok\": 2, \"short_tmp\": true, \"launch_error\": null}\n",
+  "stderr": ""
+ },
+ "cli_contracts": [
+  {
+   "file": "qa/finish212/dry213.cjs",
+   "usage": "node qa/finish212/dry213.cjs X.wav response1.wav '[0,73846,147692]'",
+   "doc": "qa/finish212/arrange212_KO.md",
+   "rc": 0,
+   "stdout": "{\"scope\":\"DRY_SPECTRAL_COMPARISON_ONLY\",\"approval\":false,\"rate\":48000,\"pairs\":[{\"bars\":[1,2],\"question\":{\"active_frames\":188,\"shares\":[0.0006034383861688653,0.999192922658964,0.00004121626248637334],\"flux_mean\":0.003808030916678489,\"flux_p75\":0.0001519172580089214,\"limit\":null},\"response\":{\"active_f",
+   "stderr": "",
+   "adaptation": [
+    "resampled 44100 -> 48000 Hz (polyphase)",
+    "24-bit WAVE_FORMAT_PCM copy (the layout the script's reader accepts)",
+    "16 bars of 1.875 s",
+    "the response file is the input itself (no candidate edit), so response_texture_change is zero by construction"
+   ],
+   "bars": 16,
+   "scope": "DRY_SPECTRAL_COMPARISON_ONLY",
+   "pairs": 8
+  },
+  {
+   "file": "qa/finish212/test_dry213.cjs",
+   "doc": "qa/finish212/arrange212_KO.md",
+   "test": true,
+   "rc": 0,
+   "stdout": "partial RIFF\",\"cancellation\",\"zero\",\"floor\",\"percentile\",\"independent reset\",\"DFT 0\",\"DFT 1\",\"DFT 2\",\"DFT 7\",\"DFT 99\",\"DFT 170\",\"DFT 171\",\"DFT 500\",\"DFT 854\",\"DFT 1024\",\"p75 impulse\",\"mean impulse\",\"flat impulse\",\"missing measurement\",\"later protected bar\",\"CLI\"],\"max_error\":1.2292389328649733e-12}\n",
+   "stderr": ""
+  }
+ ],
+ "segment": 39,
+ "start_s": 1170.0,
+ "seconds_of_audio": 30.0,
+ "extracted_from": "long/manifest.pkl: the run's checkpoint result of step 'legacy_seg_00039' (this run predates the per-segment legacy_summary.json; extracted after the run, values unchanged)"
+}

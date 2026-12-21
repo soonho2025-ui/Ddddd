@@ -1,0 +1,2690 @@
+[
+ {
+  "technology_id": "LT05762",
+  "file": "qa/finish212/daw212.lua",
+  "line": 7,
+  "function": "norm",
+  "last_line": 7,
+  "globals": [],
+  "upvalues": [],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT05763",
+  "file": "qa/finish212/daw212.lua",
+  "line": 8,
+  "function": "dec",
+  "last_line": 8,
+  "globals": [
+   "string"
+  ],
+  "upvalues": [
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT05764",
+  "file": "qa/finish212/daw212.lua",
+  "line": 9,
+  "function": "near",
+  "last_line": 11,
+  "globals": [
+   "assert",
+   "math",
+   "type"
+  ],
+  "upvalues": [
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT05765",
+  "file": "qa/finish212/daw212.lua",
+  "line": 13,
+  "function": "put",
+  "last_line": 13,
+  "globals": [
+   "table"
+  ],
+  "upvalues": [
+   "records",
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT05766",
+  "file": "qa/finish212/daw212.lua",
+  "line": 14,
+  "function": "opened",
+  "last_line": 20,
+  "globals": [
+   "assert",
+   "debug",
+   "io",
+   "xpcall"
+  ],
+  "upvalues": [
+   "_ENV",
+   "home"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": true,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT05767",
+  "file": "qa/finish212/daw212.lua",
+  "line": 23,
+  "function": "slot",
+  "last_line": 34,
+  "globals": [],
+  "upvalues": [
+   "job",
+   "opened",
+   "_ENV"
+  ],
+  "calls_local": [
+   "opened"
+  ],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT05768",
+  "file": "qa/finish212/daw212.lua",
+  "line": 41,
+  "function": "update",
+  "last_line": 44,
+  "globals": [],
+  "upvalues": [
+   "crc_table"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT05769",
+  "file": "qa/finish212/daw212.lua",
+  "line": 45,
+  "function": "original",
+  "last_line": 59,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "opened",
+   "_ENV",
+   "job",
+   "update"
+  ],
+  "calls_local": [
+   "opened",
+   "update"
+  ],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT05770",
+  "file": "qa/finish212/daw212.lua",
+  "line": 64,
+  "function": "active",
+  "last_line": 69,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "r",
+   "_ENV",
+   "project",
+   "near"
+  ],
+  "calls_local": [
+   "near"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT05771",
+  "file": "qa/finish212/daw212.lua",
+  "line": 70,
+  "function": "empty",
+  "last_line": 77,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "active",
+   "r",
+   "project",
+   "_ENV"
+  ],
+  "calls_local": [
+   "active"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT05772",
+  "file": "qa/finish212/daw212.lua",
+  "line": 78,
+  "function": "routes",
+  "last_line": 80,
+  "globals": [],
+  "upvalues": [
+   "r"
+  ],
+  "calls_local": [],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT05773",
+  "file": "qa/finish212/daw212.lua",
+  "line": 81,
+  "function": "owned",
+  "last_line": 87,
+  "globals": [
+   "assert",
+   "ipairs"
+  ],
+  "upvalues": [
+   "active",
+   "_ENV",
+   "r",
+   "project",
+   "tracks"
+  ],
+  "calls_local": [
+   "active"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT05774",
+  "file": "qa/finish212/daw212.lua",
+  "line": 88,
+  "function": "validate",
+  "last_line": 117,
+  "globals": [
+   "assert",
+   "pairs"
+  ],
+  "upvalues": [
+   "owned",
+   "r",
+   "_ENV",
+   "tag",
+   "routes",
+   "near",
+   "norm",
+   "home",
+   "job"
+  ],
+  "calls_local": [
+   "near",
+   "norm",
+   "owned",
+   "routes"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT05775",
+  "file": "qa/finish212/daw212.lua",
+  "line": 118,
+  "function": "add",
+  "last_line": 159,
+  "globals": [
+   "assert",
+   "error",
+   "pairs"
+  ],
+  "upvalues": [
+   "owned",
+   "tracks",
+   "r",
+   "_ENV",
+   "project",
+   "tag",
+   "home",
+   "validate",
+   "put",
+   "dec",
+   "routes"
+  ],
+  "calls_local": [
+   "dec",
+   "owned",
+   "put",
+   "routes",
+   "validate"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT05776",
+  "file": "qa/finish212/daw212.lua",
+  "line": 160,
+  "function": "clock",
+  "last_line": 167,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "project",
+   "near"
+  ],
+  "calls_local": [
+   "near"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT05777",
+  "file": "qa/finish212/daw212.lua",
+  "line": 168,
+  "function": "marks",
+  "last_line": 190,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "owned",
+   "clock",
+   "job",
+   "r",
+   "project",
+   "near",
+   "tag",
+   "_ENV",
+   "put",
+   "dec"
+  ],
+  "calls_local": [
+   "clock",
+   "dec",
+   "near",
+   "owned",
+   "put"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT05778",
+  "file": "qa/finish212/daw212.lua",
+  "line": 191,
+  "function": "header",
+  "last_line": 197,
+  "globals": [
+   "string"
+  ],
+  "upvalues": [
+   "job",
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT05779",
+  "file": "qa/finish212/daw212.lua",
+  "line": 198,
+  "function": "capture",
+  "last_line": 246,
+  "globals": [
+   "assert",
+   "debug",
+   "xpcall"
+  ],
+  "upvalues": [
+   "validate",
+   "clock",
+   "job",
+   "_ENV",
+   "r",
+   "live_tap",
+   "near",
+   "slot",
+   "header",
+   "update",
+   "active",
+   "put",
+   "dec"
+  ],
+  "calls_local": [
+   "active",
+   "clock",
+   "dec",
+   "header",
+   "near",
+   "put",
+   "slot",
+   "update",
+   "validate"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT05780",
+  "file": "qa/finish212/daw212.lua",
+  "line": 247,
+  "function": "transaction",
+  "last_line": 267,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "r",
+   "project",
+   "started",
+   "_ENV",
+   "put",
+   "clock",
+   "add",
+   "job",
+   "capture",
+   "validate",
+   "dec",
+   "marks",
+   "original"
+  ],
+  "calls_local": [
+   "add",
+   "capture",
+   "clock",
+   "dec",
+   "marks",
+   "original",
+   "put",
+   "validate"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT05781",
+  "file": "qa/finish212/daw212.lua",
+  "line": 268,
+  "function": "cleanup",
+  "last_line": 288,
+  "globals": [
+   "assert",
+   "pcall"
+  ],
+  "upvalues": [
+   "started",
+   "attempted",
+   "live_tap",
+   "_ENV",
+   "r",
+   "project",
+   "tag",
+   "owned",
+   "empty",
+   "near",
+   "initial",
+   "put",
+   "dec"
+  ],
+  "calls_local": [
+   "dec",
+   "empty",
+   "near",
+   "owned",
+   "put"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT05782",
+  "file": "qa/finish212/daw212.lua",
+  "line": 293,
+  "function": "main",
+  "last_line": 312,
+  "globals": [
+   "assert",
+   "debug",
+   "ipairs",
+   "xpcall"
+  ],
+  "upvalues": [
+   "project",
+   "_ENV",
+   "r",
+   "empty",
+   "initial",
+   "slot",
+   "original",
+   "put",
+   "job",
+   "transaction",
+   "cleanup",
+   "records"
+  ],
+  "calls_local": [
+   "cleanup",
+   "empty",
+   "original",
+   "put",
+   "slot",
+   "transaction"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT06048",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 4,
+  "function": "norm",
+  "last_line": 4,
+  "globals": [],
+  "upvalues": [],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06049",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 6,
+  "function": "read",
+  "last_line": 12,
+  "globals": [
+   "assert",
+   "io"
+  ],
+  "upvalues": [
+   "_ENV",
+   "home"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": true,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06050",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 13,
+  "function": "fresh",
+  "last_line": 15,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "home"
+  ],
+  "calls_local": [],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06051",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 22,
+  "function": "crc",
+  "last_line": 26,
+  "globals": [],
+  "upvalues": [
+   "lut"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06052",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 27,
+  "function": "project",
+  "last_line": 30,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "r",
+   "norm",
+   "_ENV"
+  ],
+  "calls_local": [
+   "norm"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06053",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 31,
+  "function": "audio",
+  "last_line": 31,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r"
+  ],
+  "calls_local": [],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06054",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 32,
+  "function": "near",
+  "last_line": 32,
+  "globals": [
+   "assert",
+   "math"
+  ],
+  "upvalues": [
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06055",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 33,
+  "function": "envelope",
+  "last_line": 49,
+  "globals": [
+   "assert",
+   "ipairs"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "cfg",
+   "near"
+  ],
+  "calls_local": [
+   "near"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06056",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 50,
+  "function": "effect",
+  "last_line": 77,
+  "globals": [
+   "assert",
+   "tonumber"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "near",
+   "envelope"
+  ],
+  "calls_local": [
+   "envelope",
+   "near"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06057",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 78,
+  "function": "notation",
+  "last_line": 106,
+  "globals": [
+   "assert",
+   "ipairs",
+   "math"
+  ],
+  "upvalues": [
+   "cfg",
+   "r",
+   "audio",
+   "_ENV",
+   "near"
+  ],
+  "calls_local": [
+   "audio",
+   "near"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06058",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 107,
+  "function": "tempo",
+  "last_line": 122,
+  "globals": [
+   "assert",
+   "ipairs"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "cfg",
+   "near"
+  ],
+  "calls_local": [
+   "near"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06059",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 123,
+  "function": "media",
+  "last_line": 140,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "audio",
+   "r",
+   "_ENV",
+   "near",
+   "norm",
+   "home"
+  ],
+  "calls_local": [
+   "audio",
+   "near",
+   "norm"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06060",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 141,
+  "function": "render",
+  "last_line": 154,
+  "globals": [
+   "assert",
+   "pairs"
+  ],
+  "upvalues": [
+   "fresh",
+   "cfg",
+   "_ENV",
+   "r",
+   "near",
+   "home",
+   "norm"
+  ],
+  "calls_local": [
+   "fresh",
+   "near",
+   "norm"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06061",
+  "file": "skills/precision-production/scripts/daw191.lua",
+  "line": 155,
+  "function": "main",
+  "last_line": 196,
+  "globals": [
+   "assert",
+   "io",
+   "ipairs",
+   "table",
+   "type"
+  ],
+  "upvalues": [
+   "_ENV",
+   "cfg",
+   "project",
+   "r",
+   "fresh",
+   "read",
+   "crc",
+   "home",
+   "norm",
+   "media",
+   "tempo",
+   "notation",
+   "render",
+   "audio",
+   "envelope",
+   "effect"
+  ],
+  "calls_local": [
+   "audio",
+   "crc",
+   "effect",
+   "envelope",
+   "fresh",
+   "media",
+   "norm",
+   "notation",
+   "project",
+   "read",
+   "render",
+   "tempo"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": true,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06062",
+  "file": "skills/precision-production/scripts/host190.lua",
+  "line": 5,
+  "function": "read",
+  "last_line": 11,
+  "globals": [
+   "assert",
+   "io"
+  ],
+  "upvalues": [
+   "_ENV",
+   "path"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": true,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06063",
+  "file": "skills/precision-production/scripts/host190.lua",
+  "line": 12,
+  "function": "fresh",
+  "last_line": 14,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "path"
+  ],
+  "calls_local": [],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06064",
+  "file": "skills/precision-production/scripts/host190.lua",
+  "line": 15,
+  "function": "canonical",
+  "last_line": 15,
+  "globals": [],
+  "upvalues": [],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06065",
+  "file": "skills/precision-production/scripts/host190.lua",
+  "line": 16,
+  "function": "render",
+  "last_line": 32,
+  "globals": [
+   "assert",
+   "math",
+   "pairs"
+  ],
+  "upvalues": [
+   "fresh",
+   "_ENV",
+   "r",
+   "path",
+   "canonical"
+  ],
+  "calls_local": [
+   "canonical",
+   "fresh"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06066",
+  "file": "skills/precision-production/scripts/host190.lua",
+  "line": 33,
+  "function": "run",
+  "last_line": 126,
+  "globals": [
+   "assert",
+   "io",
+   "ipairs",
+   "math",
+   "pairs",
+   "table",
+   "tonumber"
+  ],
+  "upvalues": [
+   "_ENV",
+   "nonce",
+   "fresh",
+   "read",
+   "r",
+   "path",
+   "canonical",
+   "render"
+  ],
+  "calls_local": [
+   "canonical",
+   "fresh",
+   "read",
+   "render"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": true,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06187",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 5,
+  "function": "norm",
+  "last_line": 5,
+  "globals": [],
+  "upvalues": [],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06188",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 6,
+  "function": "read",
+  "last_line": 12,
+  "globals": [
+   "assert",
+   "io"
+  ],
+  "upvalues": [
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": true,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06189",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 13,
+  "function": "unopened",
+  "last_line": 13,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "home"
+  ],
+  "calls_local": [],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06190",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 14,
+  "function": "project",
+  "last_line": 17,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "r",
+   "norm",
+   "_ENV"
+  ],
+  "calls_local": [
+   "norm"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06191",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 18,
+  "function": "near",
+  "last_line": 18,
+  "globals": [
+   "assert",
+   "math"
+  ],
+  "upvalues": [
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06192",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 19,
+  "function": "track",
+  "last_line": 19,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r"
+  ],
+  "calls_local": [],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06193",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 20,
+  "function": "current",
+  "last_line": 25,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "norm",
+   "r",
+   "_ENV",
+   "job",
+   "read"
+  ],
+  "calls_local": [
+   "norm",
+   "read"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT06194",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 26,
+  "function": "unique_save",
+  "last_line": 31,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "current",
+   "unopened",
+   "r",
+   "home",
+   "_ENV",
+   "project",
+   "norm"
+  ],
+  "calls_local": [
+   "current",
+   "norm",
+   "project",
+   "unopened"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06195",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 32,
+  "function": "export",
+  "last_line": 46,
+  "globals": [
+   "assert",
+   "pairs"
+  ],
+  "upvalues": [
+   "current",
+   "unopened",
+   "_ENV",
+   "r",
+   "near",
+   "home",
+   "norm"
+  ],
+  "calls_local": [
+   "current",
+   "near",
+   "norm",
+   "unopened"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06196",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 47,
+  "function": "confirm_media",
+  "last_line": 60,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "track",
+   "_ENV",
+   "r",
+   "near",
+   "norm",
+   "home"
+  ],
+  "calls_local": [
+   "near",
+   "norm",
+   "track"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06197",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 61,
+  "function": "tempo",
+  "last_line": 72,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "near"
+  ],
+  "calls_local": [
+   "near"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06198",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 73,
+  "function": "baseline",
+  "last_line": 98,
+  "globals": [
+   "assert",
+   "pairs"
+  ],
+  "upvalues": [
+   "track",
+   "confirm_media",
+   "_ENV",
+   "r",
+   "tempo",
+   "job",
+   "home",
+   "export"
+  ],
+  "calls_local": [
+   "confirm_media",
+   "export",
+   "tempo",
+   "track"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT06199",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 99,
+  "function": "notation",
+  "last_line": 126,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "r",
+   "track",
+   "_ENV",
+   "job",
+   "near"
+  ],
+  "calls_local": [
+   "near",
+   "track"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT06200",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 127,
+  "function": "automate",
+  "last_line": 156,
+  "globals": [
+   "assert",
+   "ipairs"
+  ],
+  "upvalues": [
+   "track",
+   "norm",
+   "r",
+   "_ENV",
+   "read",
+   "job",
+   "near"
+  ],
+  "calls_local": [
+   "near",
+   "norm",
+   "read",
+   "track"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT06201",
+  "file": "skills/precision-production/scripts/native192/reaper.lua",
+  "line": 157,
+  "function": "run",
+  "last_line": 190,
+  "globals": [
+   "assert",
+   "io",
+   "ipairs",
+   "string",
+   "type"
+  ],
+  "upvalues": [
+   "_ENV",
+   "job",
+   "current",
+   "project",
+   "r",
+   "unopened",
+   "read",
+   "home",
+   "norm",
+   "track",
+   "confirm_media",
+   "export",
+   "baseline",
+   "notation",
+   "automate",
+   "unique_save",
+   "tempo"
+  ],
+  "calls_local": [
+   "automate",
+   "baseline",
+   "confirm_media",
+   "current",
+   "export",
+   "norm",
+   "notation",
+   "project",
+   "read",
+   "tempo",
+   "track",
+   "unique_save",
+   "unopened"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": true,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT06219",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 5,
+  "function": "norm",
+  "last_line": 5,
+  "globals": [],
+  "upvalues": [],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06220",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 6,
+  "function": "read",
+  "last_line": 12,
+  "globals": [
+   "assert",
+   "io"
+  ],
+  "upvalues": [
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": true,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06221",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 13,
+  "function": "unopened",
+  "last_line": 13,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "home"
+  ],
+  "calls_local": [],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06222",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 14,
+  "function": "project",
+  "last_line": 17,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "r",
+   "norm",
+   "_ENV"
+  ],
+  "calls_local": [
+   "norm"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06223",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 18,
+  "function": "near",
+  "last_line": 18,
+  "globals": [
+   "assert",
+   "math"
+  ],
+  "upvalues": [
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06224",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 19,
+  "function": "track",
+  "last_line": 19,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r"
+  ],
+  "calls_local": [],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06225",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 20,
+  "function": "current",
+  "last_line": 25,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "norm",
+   "r",
+   "_ENV",
+   "job",
+   "read"
+  ],
+  "calls_local": [
+   "norm",
+   "read"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT06226",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 26,
+  "function": "unique_save",
+  "last_line": 31,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "current",
+   "unopened",
+   "r",
+   "home",
+   "_ENV",
+   "project",
+   "norm"
+  ],
+  "calls_local": [
+   "current",
+   "norm",
+   "project",
+   "unopened"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06227",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 32,
+  "function": "export",
+  "last_line": 51,
+  "globals": [
+   "assert",
+   "pairs"
+  ],
+  "upvalues": [
+   "current",
+   "unopened",
+   "r",
+   "near",
+   "_ENV",
+   "home",
+   "norm"
+  ],
+  "calls_local": [
+   "current",
+   "near",
+   "norm",
+   "unopened"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06228",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 52,
+  "function": "confirm_media",
+  "last_line": 65,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "track",
+   "_ENV",
+   "r",
+   "near",
+   "norm",
+   "home"
+  ],
+  "calls_local": [
+   "near",
+   "norm",
+   "track"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06229",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 66,
+  "function": "tempo",
+  "last_line": 77,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "near"
+  ],
+  "calls_local": [
+   "near"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06230",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 78,
+  "function": "baseline",
+  "last_line": 103,
+  "globals": [
+   "assert",
+   "pairs"
+  ],
+  "upvalues": [
+   "track",
+   "confirm_media",
+   "_ENV",
+   "r",
+   "tempo",
+   "job",
+   "home",
+   "export"
+  ],
+  "calls_local": [
+   "confirm_media",
+   "export",
+   "tempo",
+   "track"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT06231",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 104,
+  "function": "notation",
+  "last_line": 131,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "r",
+   "track",
+   "_ENV",
+   "job",
+   "near"
+  ],
+  "calls_local": [
+   "near",
+   "track"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT06232",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 132,
+  "function": "automate",
+  "last_line": 161,
+  "globals": [
+   "assert",
+   "ipairs"
+  ],
+  "upvalues": [
+   "track",
+   "norm",
+   "r",
+   "_ENV",
+   "read",
+   "job",
+   "near"
+  ],
+  "calls_local": [
+   "near",
+   "norm",
+   "read",
+   "track"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT06233",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 163,
+  "function": "markers",
+  "last_line": 183,
+  "globals": [
+   "assert",
+   "string"
+  ],
+  "upvalues": [
+   "r",
+   "_ENV",
+   "near"
+  ],
+  "calls_local": [
+   "near"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06234",
+  "file": "skills/precision-production/scripts/offline196/gain.lua",
+  "line": 184,
+  "function": "run",
+  "last_line": 233,
+  "globals": [
+   "assert",
+   "io",
+   "ipairs",
+   "string",
+   "type"
+  ],
+  "upvalues": [
+   "_ENV",
+   "job",
+   "current",
+   "project",
+   "r",
+   "unopened",
+   "read",
+   "home",
+   "norm",
+   "track",
+   "confirm_media",
+   "export",
+   "baseline",
+   "markers",
+   "notation",
+   "automate",
+   "unique_save",
+   "tempo"
+  ],
+  "calls_local": [
+   "automate",
+   "baseline",
+   "confirm_media",
+   "current",
+   "export",
+   "markers",
+   "norm",
+   "notation",
+   "project",
+   "read",
+   "tempo",
+   "track",
+   "unique_save",
+   "unopened"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": true,
+  "uses_job": true
+ },
+ {
+  "technology_id": "LT06235",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 6,
+  "function": "norm",
+  "last_line": 6,
+  "globals": [],
+  "upvalues": [],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06236",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 7,
+  "function": "read",
+  "last_line": 13,
+  "globals": [
+   "assert",
+   "io"
+  ],
+  "upvalues": [
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": true,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06237",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 14,
+  "function": "near",
+  "last_line": 16,
+  "globals": [
+   "assert",
+   "math"
+  ],
+  "upvalues": [
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06238",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 17,
+  "function": "decimal",
+  "last_line": 17,
+  "globals": [
+   "string"
+  ],
+  "upvalues": [
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06239",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 18,
+  "function": "checksum",
+  "last_line": 28,
+  "globals": [],
+  "upvalues": [],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06240",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 30,
+  "function": "put",
+  "last_line": 30,
+  "globals": [
+   "table"
+  ],
+  "upvalues": [
+   "record",
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06241",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 31,
+  "function": "model",
+  "last_line": 40,
+  "globals": [
+   "ipairs",
+   "math"
+  ],
+  "upvalues": [
+   "_ENV",
+   "cfg"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06242",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 41,
+  "function": "preflight",
+  "last_line": 58,
+  "globals": [
+   "assert",
+   "ipairs",
+   "tonumber"
+  ],
+  "upvalues": [
+   "read",
+   "path",
+   "_ENV",
+   "cfg",
+   "near",
+   "checksum",
+   "put",
+   "decimal",
+   "model"
+  ],
+  "calls_local": [
+   "checksum",
+   "decimal",
+   "model",
+   "near",
+   "put",
+   "read"
+  ],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06243",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 67,
+  "function": "filename",
+  "last_line": 70,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "r",
+   "norm",
+   "_ENV"
+  ],
+  "calls_local": [
+   "norm"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06244",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 71,
+  "function": "fresh",
+  "last_line": 71,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "path"
+  ],
+  "calls_local": [],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06245",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 72,
+  "function": "session",
+  "last_line": 78,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "norm",
+   "r",
+   "cfg",
+   "read"
+  ],
+  "calls_local": [
+   "norm",
+   "read"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06246",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 79,
+  "function": "lock",
+  "last_line": 104,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "norm",
+   "path",
+   "near"
+  ],
+  "calls_local": [
+   "near",
+   "norm"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06247",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 105,
+  "function": "envelope",
+  "last_line": 120,
+  "globals": [
+   "assert",
+   "ipairs"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "cfg",
+   "near"
+  ],
+  "calls_local": [
+   "near"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06248",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 121,
+  "function": "tempos",
+  "last_line": 147,
+  "globals": [
+   "assert",
+   "ipairs"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "near",
+   "cfg",
+   "put",
+   "decimal",
+   "model"
+  ],
+  "calls_local": [
+   "decimal",
+   "model",
+   "near",
+   "put"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06249",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 148,
+  "function": "midi",
+  "last_line": 179,
+  "globals": [
+   "assert",
+   "ipairs",
+   "math"
+  ],
+  "upvalues": [
+   "cfg",
+   "r",
+   "_ENV",
+   "near",
+   "model",
+   "put",
+   "decimal"
+  ],
+  "calls_local": [
+   "decimal",
+   "model",
+   "near",
+   "put"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06250",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 180,
+  "function": "output",
+  "last_line": 199,
+  "globals": [
+   "assert",
+   "pairs"
+  ],
+  "upvalues": [
+   "session",
+   "fresh",
+   "r",
+   "cfg",
+   "near",
+   "_ENV",
+   "path",
+   "norm"
+  ],
+  "calls_local": [
+   "fresh",
+   "near",
+   "norm",
+   "session"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06251",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 200,
+  "function": "save",
+  "last_line": 205,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "fresh",
+   "session",
+   "r",
+   "path",
+   "_ENV",
+   "filename",
+   "norm"
+  ],
+  "calls_local": [
+   "filename",
+   "fresh",
+   "norm",
+   "session"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06252",
+  "file": "skills/precision-production/scripts/offline196/project.lua",
+  "line": 206,
+  "function": "run",
+  "last_line": 239,
+  "globals": [
+   "assert",
+   "io",
+   "ipairs",
+   "table"
+  ],
+  "upvalues": [
+   "session",
+   "_ENV",
+   "filename",
+   "r",
+   "fresh",
+   "preflight",
+   "cfg",
+   "checksum",
+   "read",
+   "path",
+   "norm",
+   "put",
+   "lock",
+   "tempos",
+   "midi",
+   "output",
+   "envelope",
+   "decimal",
+   "save",
+   "record"
+  ],
+  "calls_local": [
+   "checksum",
+   "decimal",
+   "envelope",
+   "filename",
+   "fresh",
+   "lock",
+   "midi",
+   "norm",
+   "output",
+   "preflight",
+   "put",
+   "read",
+   "save",
+   "session",
+   "tempos"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": true,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06284",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 6,
+  "function": "norm",
+  "last_line": 6,
+  "globals": [],
+  "upvalues": [],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06285",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 7,
+  "function": "read",
+  "last_line": 13,
+  "globals": [
+   "assert",
+   "io"
+  ],
+  "upvalues": [
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": true,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06286",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 14,
+  "function": "near",
+  "last_line": 16,
+  "globals": [
+   "assert",
+   "math"
+  ],
+  "upvalues": [
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06287",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 17,
+  "function": "decimal",
+  "last_line": 17,
+  "globals": [
+   "string"
+  ],
+  "upvalues": [
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06288",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 18,
+  "function": "checksum",
+  "last_line": 28,
+  "globals": [],
+  "upvalues": [],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06289",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 30,
+  "function": "put",
+  "last_line": 30,
+  "globals": [
+   "table"
+  ],
+  "upvalues": [
+   "record",
+   "_ENV"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06290",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 31,
+  "function": "model",
+  "last_line": 40,
+  "globals": [
+   "ipairs",
+   "math"
+  ],
+  "upvalues": [
+   "_ENV",
+   "cfg"
+  ],
+  "calls_local": [],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06291",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 41,
+  "function": "preflight",
+  "last_line": 58,
+  "globals": [
+   "assert",
+   "ipairs",
+   "tonumber"
+  ],
+  "upvalues": [
+   "read",
+   "path",
+   "_ENV",
+   "cfg",
+   "near",
+   "checksum",
+   "put",
+   "decimal",
+   "model"
+  ],
+  "calls_local": [
+   "checksum",
+   "decimal",
+   "model",
+   "near",
+   "put",
+   "read"
+  ],
+  "needs_reaper": false,
+  "direct_reaper": false,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06292",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 67,
+  "function": "filename",
+  "last_line": 70,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "r",
+   "norm",
+   "_ENV"
+  ],
+  "calls_local": [
+   "norm"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06293",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 71,
+  "function": "fresh",
+  "last_line": 71,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "path"
+  ],
+  "calls_local": [],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06294",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 72,
+  "function": "session",
+  "last_line": 78,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "norm",
+   "r",
+   "cfg",
+   "read"
+  ],
+  "calls_local": [
+   "norm",
+   "read"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06295",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 79,
+  "function": "lock",
+  "last_line": 104,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "norm",
+   "path",
+   "near"
+  ],
+  "calls_local": [
+   "near",
+   "norm"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06296",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 105,
+  "function": "envelope",
+  "last_line": 120,
+  "globals": [
+   "assert",
+   "ipairs"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "cfg",
+   "near"
+  ],
+  "calls_local": [
+   "near"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06297",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 121,
+  "function": "tempos",
+  "last_line": 147,
+  "globals": [
+   "assert",
+   "ipairs"
+  ],
+  "upvalues": [
+   "_ENV",
+   "r",
+   "near",
+   "cfg",
+   "put",
+   "decimal",
+   "model"
+  ],
+  "calls_local": [
+   "decimal",
+   "model",
+   "near",
+   "put"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06298",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 148,
+  "function": "midi",
+  "last_line": 179,
+  "globals": [
+   "assert",
+   "ipairs",
+   "math"
+  ],
+  "upvalues": [
+   "cfg",
+   "r",
+   "_ENV",
+   "near",
+   "model",
+   "put",
+   "decimal"
+  ],
+  "calls_local": [
+   "decimal",
+   "model",
+   "near",
+   "put"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06299",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 180,
+  "function": "output",
+  "last_line": 194,
+  "globals": [
+   "assert",
+   "pairs"
+  ],
+  "upvalues": [
+   "session",
+   "fresh",
+   "cfg",
+   "_ENV",
+   "r",
+   "near",
+   "path",
+   "norm"
+  ],
+  "calls_local": [
+   "fresh",
+   "near",
+   "norm",
+   "session"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06300",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 195,
+  "function": "save",
+  "last_line": 200,
+  "globals": [
+   "assert"
+  ],
+  "upvalues": [
+   "fresh",
+   "session",
+   "r",
+   "path",
+   "_ENV",
+   "filename",
+   "norm"
+  ],
+  "calls_local": [
+   "filename",
+   "fresh",
+   "norm",
+   "session"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": false,
+  "uses_job": false
+ },
+ {
+  "technology_id": "LT06301",
+  "file": "skills/precision-production/scripts/platform194/project.lua",
+  "line": 201,
+  "function": "run",
+  "last_line": 234,
+  "globals": [
+   "assert",
+   "io",
+   "ipairs",
+   "table"
+  ],
+  "upvalues": [
+   "session",
+   "_ENV",
+   "filename",
+   "r",
+   "fresh",
+   "preflight",
+   "cfg",
+   "checksum",
+   "read",
+   "path",
+   "norm",
+   "put",
+   "lock",
+   "tempos",
+   "midi",
+   "output",
+   "envelope",
+   "decimal",
+   "save",
+   "record"
+  ],
+  "calls_local": [
+   "checksum",
+   "decimal",
+   "envelope",
+   "filename",
+   "fresh",
+   "lock",
+   "midi",
+   "norm",
+   "output",
+   "preflight",
+   "put",
+   "read",
+   "save",
+   "session",
+   "tempos"
+  ],
+  "needs_reaper": true,
+  "direct_reaper": true,
+  "uses_io": true,
+  "uses_job": false
+ }
+]

@@ -1,0 +1,2 @@
+commands 654 counted {'all': 414, 'passed_tests': 6} functions 5345 {'python': 4962, 'gcov': 195, 'gcov_lines': 16, 'v8': 167, 'v8_page': 5}
+RC 0

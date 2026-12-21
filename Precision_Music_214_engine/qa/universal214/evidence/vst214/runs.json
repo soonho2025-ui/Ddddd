@@ -1,0 +1,2235 @@
+{
+ "host": "tools/vst214/host214.cpp",
+ "signal": "host214's deterministic two-tone test signal (441 Hz / 1102.5 Hz, -12 dBFS, 48 kHz, 1 s)",
+ "plugins": [
+  {
+   "plugin": "StereoEcho",
+   "builder": "skills/precision-production/scripts/platform194.py:_build",
+   "sources": [
+    "skills/precision-production/scripts/platform194/echo.cpp",
+    "skills/precision-production/scripts/platform194/stream.hpp",
+    "skills/precision-production/scripts/native192/params.hpp",
+    "skills/precision-production/scripts/native191/abi.hpp"
+   ],
+   "build_argv": [
+    "/usr/bin/g++",
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-ffp-contract=off",
+    "-O2",
+    "-fPIC",
+    "-shared",
+    "echo.cpp",
+    "-o",
+    "StereoEcho.vst3/Contents/x86_64-linux/StereoEcho.so"
+   ],
+   "build_rc": 0,
+   "host_rc": 0,
+   "host_stderr": "",
+   "calls": [
+    {
+     "call": "ModuleEntry",
+     "rc": 1
+    },
+    {
+     "call": "factory.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "factory.queryInterface(IPluginFactory)",
+     "rc": 0
+    },
+    {
+     "call": "factory.queryInterface(IPluginFactory2)",
+     "rc": -1
+    },
+    {
+     "call": "factory.addRef",
+     "rc": 3
+    },
+    {
+     "call": "factory.release",
+     "rc": 2
+    },
+    {
+     "call": "getFactoryInfo",
+     "rc": 0
+    },
+    {
+     "call": "countClasses",
+     "rc": 1
+    },
+    {
+     "call": "getClassInfo",
+     "rc": 0
+    },
+    {
+     "call": "createInstance(IComponent)",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(IAudioProcessor)",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "component.addRef",
+     "rc": 3
+    },
+    {
+     "call": "component.release",
+     "rc": 2
+    },
+    {
+     "call": "initialize",
+     "rc": 0
+    },
+    {
+     "call": "getControllerClassId",
+     "rc": 1
+    },
+    {
+     "call": "component.queryInterface(IEditController)",
+     "rc": -1
+    },
+    {
+     "call": "setIoMode(offline)",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 1
+    },
+    {
+     "call": "getBusInfo",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 1
+    },
+    {
+     "call": "getBusInfo",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 0
+    },
+    {
+     "call": "getRoutingInfo",
+     "rc": 3
+    },
+    {
+     "call": "activateBus(in)",
+     "rc": 0
+    },
+    {
+     "call": "activateBus(out)",
+     "rc": 0
+    },
+    {
+     "call": "processor.queryInterface(IComponent)",
+     "rc": 0
+    },
+    {
+     "call": "processor.addRef",
+     "rc": 3
+    },
+    {
+     "call": "processor.release",
+     "rc": 2
+    },
+    {
+     "call": "setBusArrangements",
+     "rc": 0
+    },
+    {
+     "call": "getBusArrangement(in)",
+     "rc": 0
+    },
+    {
+     "call": "getBusArrangement(out)",
+     "rc": 0
+    },
+    {
+     "call": "canProcessSampleSize(32)",
+     "rc": 0
+    },
+    {
+     "call": "canProcessSampleSize(64)",
+     "rc": 1
+    },
+    {
+     "call": "getLatencySamples",
+     "rc": 29
+    },
+    {
+     "call": "setupProcessing",
+     "rc": 0
+    },
+    {
+     "call": "setActive(1)",
+     "rc": 0
+    },
+    {
+     "call": "setProcessing(1)",
+     "rc": 0
+    },
+    {
+     "call": "process",
+     "rc": 0,
+     "blocks_ok": 94,
+     "blocks_failed": 0,
+     "first_failure_rc": 0,
+     "output_parameters": 0
+    },
+    {
+     "call": "getTailSamples",
+     "rc": 311
+    },
+    {
+     "call": "setProcessing(0)",
+     "rc": 0
+    },
+    {
+     "call": "setActive(0)",
+     "rc": 0
+    },
+    {
+     "call": "getState",
+     "rc": 0
+    },
+    {
+     "call": "setState",
+     "rc": 0,
+     "state_bytes": 2732
+    },
+    {
+     "call": "terminate",
+     "rc": 0
+    },
+    {
+     "call": "processor.release(final)",
+     "rc": 1
+    },
+    {
+     "call": "component.release(final)",
+     "rc": 0
+    },
+    {
+     "call": "factory.release(final)",
+     "rc": 1
+    },
+    {
+     "call": "ModuleExit",
+     "rc": 1
+    }
+   ]
+  },
+  {
+   "plugin": "PMGain",
+   "builder": "skills/precision-production/scripts/linux191.py",
+   "sources": [
+    "skills/precision-production/scripts/native191/fixture.cpp",
+    "skills/precision-production/scripts/native191/abi.hpp"
+   ],
+   "build_argv": [
+    "/usr/bin/g++",
+    "-std=c++17",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-fPIC",
+    "-shared",
+    "fixture.cpp",
+    "-o",
+    "PMGain.vst3/Contents/x86_64-linux/PMGain.so"
+   ],
+   "build_rc": 0,
+   "host_rc": 0,
+   "host_stderr": "",
+   "calls": [
+    {
+     "call": "ModuleEntry",
+     "rc": 1
+    },
+    {
+     "call": "factory.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "factory.queryInterface(IPluginFactory)",
+     "rc": 0
+    },
+    {
+     "call": "factory.queryInterface(IPluginFactory2)",
+     "rc": -1
+    },
+    {
+     "call": "factory.addRef",
+     "rc": 3
+    },
+    {
+     "call": "factory.release",
+     "rc": 2
+    },
+    {
+     "call": "getFactoryInfo",
+     "rc": 0
+    },
+    {
+     "call": "countClasses",
+     "rc": 1
+    },
+    {
+     "call": "getClassInfo",
+     "rc": 0
+    },
+    {
+     "call": "createInstance(IComponent)",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(IAudioProcessor)",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "component.addRef",
+     "rc": 3
+    },
+    {
+     "call": "component.release",
+     "rc": 2
+    },
+    {
+     "call": "initialize",
+     "rc": 0
+    },
+    {
+     "call": "getControllerClassId",
+     "rc": 1
+    },
+    {
+     "call": "component.queryInterface(IEditController)",
+     "rc": -1
+    },
+    {
+     "call": "setIoMode(offline)",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 1
+    },
+    {
+     "call": "getBusInfo",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 1
+    },
+    {
+     "call": "getBusInfo",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 0
+    },
+    {
+     "call": "getRoutingInfo",
+     "rc": 3
+    },
+    {
+     "call": "activateBus(in)",
+     "rc": 0
+    },
+    {
+     "call": "activateBus(out)",
+     "rc": 0
+    },
+    {
+     "call": "processor.queryInterface(IComponent)",
+     "rc": 0
+    },
+    {
+     "call": "processor.addRef",
+     "rc": 3
+    },
+    {
+     "call": "processor.release",
+     "rc": 2
+    },
+    {
+     "call": "setBusArrangements",
+     "rc": 0
+    },
+    {
+     "call": "getBusArrangement(in)",
+     "rc": 0
+    },
+    {
+     "call": "getBusArrangement(out)",
+     "rc": 0
+    },
+    {
+     "call": "canProcessSampleSize(32)",
+     "rc": 0
+    },
+    {
+     "call": "canProcessSampleSize(64)",
+     "rc": 1
+    },
+    {
+     "call": "getLatencySamples",
+     "rc": 0
+    },
+    {
+     "call": "setupProcessing",
+     "rc": 0
+    },
+    {
+     "call": "setActive(1)",
+     "rc": 0
+    },
+    {
+     "call": "setProcessing(1)",
+     "rc": 0
+    },
+    {
+     "call": "process",
+     "rc": 0,
+     "blocks_ok": 94,
+     "blocks_failed": 0,
+     "first_failure_rc": 0,
+     "output_parameters": 0
+    },
+    {
+     "call": "getTailSamples",
+     "rc": 0
+    },
+    {
+     "call": "setProcessing(0)",
+     "rc": 0
+    },
+    {
+     "call": "setActive(0)",
+     "rc": 0
+    },
+    {
+     "call": "getState",
+     "rc": 3
+    },
+    {
+     "call": "setState",
+     "rc": 3,
+     "state_bytes": 0
+    },
+    {
+     "call": "terminate",
+     "rc": 0
+    },
+    {
+     "call": "processor.release(final)",
+     "rc": 1
+    },
+    {
+     "call": "component.release(final)",
+     "rc": 0
+    },
+    {
+     "call": "factory.release(final)",
+     "rc": 1
+    },
+    {
+     "call": "ModuleExit",
+     "rc": 1
+    }
+   ]
+  },
+  {
+   "plugin": "PM192",
+   "builder": "skills/precision-production/scripts/native192.py:compile_vst",
+   "sources": [
+    "skills/precision-production/scripts/native192/fixture.cpp",
+    "skills/precision-production/scripts/native192/params.hpp",
+    "skills/precision-production/scripts/native191/abi.hpp"
+   ],
+   "build_argv": [
+    "/usr/bin/g++",
+    "-std=c++17",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-shared",
+    "-fPIC",
+    "fixture.cpp",
+    "-o",
+    "PM192.vst3/Contents/x86_64-linux/PM192.so"
+   ],
+   "build_rc": 0,
+   "host_rc": 0,
+   "host_stderr": "",
+   "calls": [
+    {
+     "call": "ModuleEntry",
+     "rc": 1
+    },
+    {
+     "call": "factory.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "factory.queryInterface(IPluginFactory)",
+     "rc": 0
+    },
+    {
+     "call": "factory.queryInterface(IPluginFactory2)",
+     "rc": -1
+    },
+    {
+     "call": "factory.addRef",
+     "rc": 3
+    },
+    {
+     "call": "factory.release",
+     "rc": 2
+    },
+    {
+     "call": "getFactoryInfo",
+     "rc": 0
+    },
+    {
+     "call": "countClasses",
+     "rc": 1
+    },
+    {
+     "call": "getClassInfo",
+     "rc": 0
+    },
+    {
+     "call": "createInstance(IComponent)",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(IAudioProcessor)",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "component.addRef",
+     "rc": 3
+    },
+    {
+     "call": "component.release",
+     "rc": 2
+    },
+    {
+     "call": "initialize",
+     "rc": 0
+    },
+    {
+     "call": "getControllerClassId",
+     "rc": 1
+    },
+    {
+     "call": "component.queryInterface(IEditController)",
+     "rc": -1
+    },
+    {
+     "call": "setIoMode(offline)",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 1
+    },
+    {
+     "call": "getBusInfo",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 1
+    },
+    {
+     "call": "getBusInfo",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 0
+    },
+    {
+     "call": "getRoutingInfo",
+     "rc": 3
+    },
+    {
+     "call": "activateBus(in)",
+     "rc": 0
+    },
+    {
+     "call": "activateBus(out)",
+     "rc": 0
+    },
+    {
+     "call": "processor.queryInterface(IComponent)",
+     "rc": 0
+    },
+    {
+     "call": "processor.addRef",
+     "rc": 3
+    },
+    {
+     "call": "processor.release",
+     "rc": 2
+    },
+    {
+     "call": "setBusArrangements",
+     "rc": 0
+    },
+    {
+     "call": "getBusArrangement(in)",
+     "rc": 0
+    },
+    {
+     "call": "getBusArrangement(out)",
+     "rc": 0
+    },
+    {
+     "call": "canProcessSampleSize(32)",
+     "rc": 0
+    },
+    {
+     "call": "canProcessSampleSize(64)",
+     "rc": 1
+    },
+    {
+     "call": "getLatencySamples",
+     "rc": 37
+    },
+    {
+     "call": "setupProcessing",
+     "rc": 0
+    },
+    {
+     "call": "setActive(1)",
+     "rc": 0
+    },
+    {
+     "call": "setProcessing(1)",
+     "rc": 0
+    },
+    {
+     "call": "process",
+     "rc": 0,
+     "blocks_ok": 94,
+     "blocks_failed": 0,
+     "first_failure_rc": 0,
+     "output_parameters": 0
+    },
+    {
+     "call": "getTailSamples",
+     "rc": 0
+    },
+    {
+     "call": "setProcessing(0)",
+     "rc": 0
+    },
+    {
+     "call": "setActive(0)",
+     "rc": 0
+    },
+    {
+     "call": "getState",
+     "rc": 3
+    },
+    {
+     "call": "setState",
+     "rc": 3,
+     "state_bytes": 0
+    },
+    {
+     "call": "terminate",
+     "rc": 0
+    },
+    {
+     "call": "processor.release(final)",
+     "rc": 1
+    },
+    {
+     "call": "component.release(final)",
+     "rc": 0
+    },
+    {
+     "call": "factory.release(final)",
+     "rc": 1
+    },
+    {
+     "call": "ModuleExit",
+     "rc": 1
+    }
+   ]
+  },
+  {
+   "plugin": "Drive",
+   "builder": "skills/precision-production/scripts/hosts193.py:drive_bundle",
+   "sources": [
+    "skills/precision-production/scripts/hosts193/drive.c"
+   ],
+   "build_argv": [
+    "/usr/bin/gcc",
+    "-std=c11",
+    "-O2",
+    "-ffp-contract=off",
+    "-Wall",
+    "-Werror",
+    "-fPIC",
+    "-shared",
+    "drive.c",
+    "-o",
+    "Drive.vst3/Contents/x86_64-linux/Drive.so"
+   ],
+   "build_rc": 0,
+   "host_rc": 0,
+   "host_stderr": "",
+   "calls": [
+    {
+     "call": "ModuleEntry",
+     "rc": 1
+    },
+    {
+     "call": "factory.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "factory.queryInterface(IPluginFactory)",
+     "rc": 0
+    },
+    {
+     "call": "factory.queryInterface(IPluginFactory2)",
+     "rc": -1
+    },
+    {
+     "call": "factory.addRef",
+     "rc": 3
+    },
+    {
+     "call": "factory.release",
+     "rc": 2
+    },
+    {
+     "call": "getFactoryInfo",
+     "rc": 0
+    },
+    {
+     "call": "countClasses",
+     "rc": 1
+    },
+    {
+     "call": "getClassInfo",
+     "rc": 0
+    },
+    {
+     "call": "createInstance(IComponent)",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(IAudioProcessor)",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "component.addRef",
+     "rc": 3
+    },
+    {
+     "call": "component.release",
+     "rc": 2
+    },
+    {
+     "call": "initialize",
+     "rc": 0
+    },
+    {
+     "call": "getControllerClassId",
+     "rc": 1
+    },
+    {
+     "call": "component.queryInterface(IEditController)",
+     "rc": -1
+    },
+    {
+     "call": "setIoMode(offline)",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 1
+    },
+    {
+     "call": "getBusInfo",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 1
+    },
+    {
+     "call": "getBusInfo",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 0
+    },
+    {
+     "call": "getRoutingInfo",
+     "rc": 3
+    },
+    {
+     "call": "activateBus(in)",
+     "rc": 0
+    },
+    {
+     "call": "activateBus(out)",
+     "rc": 0
+    },
+    {
+     "call": "processor.queryInterface(IComponent)",
+     "rc": 0
+    },
+    {
+     "call": "processor.addRef",
+     "rc": 3
+    },
+    {
+     "call": "processor.release",
+     "rc": 2
+    },
+    {
+     "call": "setBusArrangements",
+     "rc": 0
+    },
+    {
+     "call": "getBusArrangement(in)",
+     "rc": 0
+    },
+    {
+     "call": "getBusArrangement(out)",
+     "rc": 0
+    },
+    {
+     "call": "canProcessSampleSize(32)",
+     "rc": 0
+    },
+    {
+     "call": "canProcessSampleSize(64)",
+     "rc": 1
+    },
+    {
+     "call": "getLatencySamples",
+     "rc": 0
+    },
+    {
+     "call": "setupProcessing",
+     "rc": 0
+    },
+    {
+     "call": "setActive(1)",
+     "rc": 0
+    },
+    {
+     "call": "setProcessing(1)",
+     "rc": 0
+    },
+    {
+     "call": "process",
+     "rc": 0,
+     "blocks_ok": 94,
+     "blocks_failed": 0,
+     "first_failure_rc": 0,
+     "output_parameters": 0
+    },
+    {
+     "call": "getTailSamples",
+     "rc": 0
+    },
+    {
+     "call": "setProcessing(0)",
+     "rc": 0
+    },
+    {
+     "call": "setActive(0)",
+     "rc": 0
+    },
+    {
+     "call": "getState",
+     "rc": 3
+    },
+    {
+     "call": "setState",
+     "rc": 3,
+     "state_bytes": 0
+    },
+    {
+     "call": "terminate",
+     "rc": 0
+    },
+    {
+     "call": "processor.release(final)",
+     "rc": 1
+    },
+    {
+     "call": "component.release(final)",
+     "rc": 0
+    },
+    {
+     "call": "factory.release(final)",
+     "rc": 1
+    },
+    {
+     "call": "ModuleExit",
+     "rc": 1
+    }
+   ]
+  },
+  {
+   "plugin": "PrecisionFocus212",
+   "builder": "qa/finish212/focus212.py",
+   "sources": [
+    "qa/finish212/native/focus212.cpp",
+    "qa/finish212/native/focus212.hpp",
+    "qa/revision/native/width210.hpp",
+    "skills/precision-production/scripts/platform194/stream.hpp",
+    "skills/precision-production/scripts/native192/params.hpp",
+    "skills/precision-production/scripts/native191/abi.hpp"
+   ],
+   "build_argv": [
+    "/usr/bin/g++",
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O2",
+    "-ffp-contract=off",
+    "-fno-fast-math",
+    "-Wl,-z,now",
+    "-Wl,-z,relro",
+    "-Wl,--build-id=none",
+    "-fPIC",
+    "-fvisibility=hidden",
+    "-fvisibility-inlines-hidden",
+    "-Wl,-z,defs",
+    "-shared",
+    "focus212.cpp",
+    "-o",
+    "PrecisionFocus212.vst3/Contents/x86_64-linux/PrecisionFocus212.so"
+   ],
+   "build_rc": 0,
+   "host_rc": 0,
+   "host_stderr": "",
+   "calls": [
+    {
+     "call": "ModuleEntry",
+     "rc": 1
+    },
+    {
+     "call": "factory.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "factory.queryInterface(IPluginFactory)",
+     "rc": 0
+    },
+    {
+     "call": "factory.queryInterface(IPluginFactory2)",
+     "rc": 0
+    },
+    {
+     "call": "factory.addRef",
+     "rc": 3
+    },
+    {
+     "call": "factory.release",
+     "rc": 2
+    },
+    {
+     "call": "getFactoryInfo",
+     "rc": 0
+    },
+    {
+     "call": "countClasses",
+     "rc": 2
+    },
+    {
+     "call": "getClassInfo",
+     "rc": 0
+    },
+    {
+     "call": "createInstance(IComponent)",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(IAudioProcessor)",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "component.addRef",
+     "rc": 3
+    },
+    {
+     "call": "component.release",
+     "rc": 2
+    },
+    {
+     "call": "initialize",
+     "rc": 0
+    },
+    {
+     "call": "getControllerClassId",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(IEditController)",
+     "rc": -1
+    },
+    {
+     "call": "createInstance(IEditController)",
+     "rc": 0
+    },
+    {
+     "call": "controller.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "controller.queryInterface(IEditController)",
+     "rc": 0
+    },
+    {
+     "call": "controller.addRef",
+     "rc": 2
+    },
+    {
+     "call": "controller.release",
+     "rc": 1
+    },
+    {
+     "call": "controller.initialize",
+     "rc": 0
+    },
+    {
+     "call": "controller.getParameterCount",
+     "rc": 4
+    },
+    {
+     "call": "controller.getParameterInfo",
+     "rc": 0,
+     "id": 21201,
+     "title": "Low crossover",
+     "steps": 0,
+     "default": 0.5,
+     "normalized": 0.5,
+     "text_rc": 0,
+     "text": "113.137",
+     "parse_rc": 0,
+     "parsed": 0.49999963874363057,
+     "plain": 113.13708498984761,
+     "plain_to_normalized": 0.5,
+     "set_rc": 0
+    },
+    {
+     "call": "controller.getParameterInfo",
+     "rc": 0,
+     "id": 21202,
+     "title": "Monitor",
+     "steps": 7,
+     "default": 0,
+     "normalized": 0,
+     "text_rc": 0,
+     "text": "Stereo",
+     "parse_rc": 0,
+     "parsed": 0,
+     "plain": 0,
+     "plain_to_normalized": 0,
+     "set_rc": 0
+    },
+    {
+     "call": "controller.getParameterInfo",
+     "rc": 0,
+     "id": 21203,
+     "title": "Listen gain",
+     "steps": 0,
+     "default": 1,
+     "normalized": 1,
+     "text_rc": 0,
+     "text": "0.000",
+     "parse_rc": 0,
+     "parsed": 1,
+     "plain": 0,
+     "plain_to_normalized": 1,
+     "set_rc": 0
+    },
+    {
+     "call": "controller.getParameterInfo",
+     "rc": 0,
+     "id": 21204,
+     "title": "Bypass",
+     "steps": 1,
+     "default": 0,
+     "normalized": 0,
+     "text_rc": 0,
+     "text": "Off",
+     "parse_rc": 0,
+     "parsed": 0,
+     "plain": 0,
+     "plain_to_normalized": 0,
+     "set_rc": 0
+    },
+    {
+     "call": "controller.getParameterInfo(out of range)",
+     "rc": 2
+    },
+    {
+     "call": "controller.setComponentHandler",
+     "rc": 0
+    },
+    {
+     "call": "component.getState(for controller)",
+     "rc": 0
+    },
+    {
+     "call": "controller.setComponentState",
+     "rc": 0
+    },
+    {
+     "call": "controller.getState",
+     "rc": 0
+    },
+    {
+     "call": "controller.setState",
+     "rc": 0,
+     "state_bytes": 172
+    },
+    {
+     "call": "controller.createView(editor)",
+     "rc": 0
+    },
+    {
+     "call": "setIoMode(offline)",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 1
+    },
+    {
+     "call": "getBusInfo",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 1
+    },
+    {
+     "call": "getBusInfo",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 0
+    },
+    {
+     "call": "getRoutingInfo",
+     "rc": 3
+    },
+    {
+     "call": "activateBus(in)",
+     "rc": 0
+    },
+    {
+     "call": "activateBus(out)",
+     "rc": 0
+    },
+    {
+     "call": "processor.queryInterface(IComponent)",
+     "rc": 0
+    },
+    {
+     "call": "processor.addRef",
+     "rc": 3
+    },
+    {
+     "call": "processor.release",
+     "rc": 2
+    },
+    {
+     "call": "setBusArrangements",
+     "rc": 0
+    },
+    {
+     "call": "getBusArrangement(in)",
+     "rc": 0
+    },
+    {
+     "call": "getBusArrangement(out)",
+     "rc": 0
+    },
+    {
+     "call": "canProcessSampleSize(32)",
+     "rc": 0
+    },
+    {
+     "call": "canProcessSampleSize(64)",
+     "rc": 1
+    },
+    {
+     "call": "getLatencySamples",
+     "rc": 0
+    },
+    {
+     "call": "setupProcessing",
+     "rc": 0
+    },
+    {
+     "call": "setActive(1)",
+     "rc": 0
+    },
+    {
+     "call": "setProcessing(1)",
+     "rc": 0
+    },
+    {
+     "call": "process",
+     "rc": 0,
+     "blocks_ok": 94,
+     "blocks_failed": 0,
+     "first_failure_rc": 0,
+     "output_parameters": 0
+    },
+    {
+     "call": "getTailSamples",
+     "rc": 48000
+    },
+    {
+     "call": "setProcessing(0)",
+     "rc": 0
+    },
+    {
+     "call": "setActive(0)",
+     "rc": 0
+    },
+    {
+     "call": "getState",
+     "rc": 0
+    },
+    {
+     "call": "setState",
+     "rc": 0,
+     "state_bytes": 172
+    },
+    {
+     "call": "controller.setComponentHandler(null)",
+     "rc": 0
+    },
+    {
+     "call": "controller.terminate",
+     "rc": 0
+    },
+    {
+     "call": "controller.release(final)",
+     "rc": 0
+    },
+    {
+     "call": "terminate",
+     "rc": 0
+    },
+    {
+     "call": "processor.release(final)",
+     "rc": 1
+    },
+    {
+     "call": "component.release(final)",
+     "rc": 0
+    },
+    {
+     "call": "getClassInfo",
+     "rc": 0
+    },
+    {
+     "call": "factory.release(final)",
+     "rc": 1
+    },
+    {
+     "call": "ModuleExit",
+     "rc": 1
+    }
+   ]
+  },
+  {
+   "plugin": "Width210",
+   "builder": "qa/revision/vst210.py",
+   "sources": [
+    "qa/revision/native/width210.cpp",
+    "qa/revision/native/width210.hpp",
+    "skills/precision-production/scripts/platform194/stream.hpp",
+    "skills/precision-production/scripts/native192/params.hpp",
+    "skills/precision-production/scripts/native191/abi.hpp"
+   ],
+   "build_argv": [
+    "/usr/bin/g++",
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O2",
+    "-ffp-contract=off",
+    "-fno-fast-math",
+    "-Wl,-z,now",
+    "-Wl,-z,relro",
+    "-Wl,--build-id=none",
+    "-fPIC",
+    "-fvisibility=hidden",
+    "-fvisibility-inlines-hidden",
+    "-Wl,-z,defs",
+    "-shared",
+    "width210.cpp",
+    "-o",
+    "Width210.vst3/Contents/x86_64-linux/Width210.so"
+   ],
+   "build_rc": 0,
+   "host_rc": 0,
+   "host_stderr": "",
+   "calls": [
+    {
+     "call": "ModuleEntry",
+     "rc": 1
+    },
+    {
+     "call": "factory.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "factory.queryInterface(IPluginFactory)",
+     "rc": 0
+    },
+    {
+     "call": "factory.queryInterface(IPluginFactory2)",
+     "rc": 0
+    },
+    {
+     "call": "factory.addRef",
+     "rc": 3
+    },
+    {
+     "call": "factory.release",
+     "rc": 2
+    },
+    {
+     "call": "getFactoryInfo",
+     "rc": 0
+    },
+    {
+     "call": "countClasses",
+     "rc": 2
+    },
+    {
+     "call": "getClassInfo",
+     "rc": 0
+    },
+    {
+     "call": "createInstance(IComponent)",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(IAudioProcessor)",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "component.addRef",
+     "rc": 3
+    },
+    {
+     "call": "component.release",
+     "rc": 2
+    },
+    {
+     "call": "initialize",
+     "rc": 0
+    },
+    {
+     "call": "getControllerClassId",
+     "rc": 0
+    },
+    {
+     "call": "component.queryInterface(IEditController)",
+     "rc": -1
+    },
+    {
+     "call": "createInstance(IEditController)",
+     "rc": 0
+    },
+    {
+     "call": "controller.queryInterface(FUnknown)",
+     "rc": 0
+    },
+    {
+     "call": "controller.queryInterface(IEditController)",
+     "rc": 0
+    },
+    {
+     "call": "controller.addRef",
+     "rc": 2
+    },
+    {
+     "call": "controller.release",
+     "rc": 1
+    },
+    {
+     "call": "controller.initialize",
+     "rc": 0
+    },
+    {
+     "call": "controller.getParameterCount",
+     "rc": 3
+    },
+    {
+     "call": "controller.getParameterInfo",
+     "rc": 0,
+     "id": 21001,
+     "title": "Stereo width",
+     "steps": 0,
+     "default": 0.5,
+     "normalized": 0.5,
+     "text_rc": 0,
+     "text": "100.000",
+     "parse_rc": 0,
+     "parsed": 0.5,
+     "plain": 100,
+     "plain_to_normalized": 0.5,
+     "set_rc": 0
+    },
+    {
+     "call": "controller.getParameterInfo",
+     "rc": 0,
+     "id": 21002,
+     "title": "Bass guard",
+     "steps": 0,
+     "default": 1,
+     "normalized": 1,
+     "text_rc": 0,
+     "text": "100.000",
+     "parse_rc": 0,
+     "parsed": 1,
+     "plain": 100,
+     "plain_to_normalized": 1,
+     "set_rc": 0
+    },
+    {
+     "call": "controller.getParameterInfo",
+     "rc": 0,
+     "id": 21003,
+     "title": "Bypass",
+     "steps": 1,
+     "default": 0,
+     "normalized": 0,
+     "text_rc": 0,
+     "text": "Off",
+     "parse_rc": 0,
+     "parsed": 0,
+     "plain": 0,
+     "plain_to_normalized": 0,
+     "set_rc": 0
+    },
+    {
+     "call": "controller.getParameterInfo(out of range)",
+     "rc": 2
+    },
+    {
+     "call": "controller.setComponentHandler",
+     "rc": 0
+    },
+    {
+     "call": "component.getState(for controller)",
+     "rc": 0
+    },
+    {
+     "call": "controller.setComponentState",
+     "rc": 0
+    },
+    {
+     "call": "controller.getState",
+     "rc": 0
+    },
+    {
+     "call": "controller.setState",
+     "rc": 0,
+     "state_bytes": 92
+    },
+    {
+     "call": "controller.createView(editor)",
+     "rc": 0
+    },
+    {
+     "call": "setIoMode(offline)",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 1
+    },
+    {
+     "call": "getBusInfo",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 1
+    },
+    {
+     "call": "getBusInfo",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 0
+    },
+    {
+     "call": "getBusCount",
+     "rc": 0
+    },
+    {
+     "call": "getRoutingInfo",
+     "rc": 3
+    },
+    {
+     "call": "activateBus(in)",
+     "rc": 0
+    },
+    {
+     "call": "activateBus(out)",
+     "rc": 0
+    },
+    {
+     "call": "processor.queryInterface(IComponent)",
+     "rc": 0
+    },
+    {
+     "call": "processor.addRef",
+     "rc": 3
+    },
+    {
+     "call": "processor.release",
+     "rc": 2
+    },
+    {
+     "call": "setBusArrangements",
+     "rc": 0
+    },
+    {
+     "call": "getBusArrangement(in)",
+     "rc": 0
+    },
+    {
+     "call": "getBusArrangement(out)",
+     "rc": 0
+    },
+    {
+     "call": "canProcessSampleSize(32)",
+     "rc": 0
+    },
+    {
+     "call": "canProcessSampleSize(64)",
+     "rc": 1
+    },
+    {
+     "call": "getLatencySamples",
+     "rc": 0
+    },
+    {
+     "call": "setupProcessing",
+     "rc": 0
+    },
+    {
+     "call": "setActive(1)",
+     "rc": 0
+    },
+    {
+     "call": "setProcessing(1)",
+     "rc": 0
+    },
+    {
+     "call": "process",
+     "rc": 0,
+     "blocks_ok": 94,
+     "blocks_failed": 0,
+     "first_failure_rc": 0,
+     "output_parameters": 0
+    },
+    {
+     "call": "getTailSamples",
+     "rc": 0
+    },
+    {
+     "call": "setProcessing(0)",
+     "rc": 0
+    },
+    {
+     "call": "setActive(0)",
+     "rc": 0
+    },
+    {
+     "call": "getState",
+     "rc": 0
+    },
+    {
+     "call": "setState",
+     "rc": 0,
+     "state_bytes": 92
+    },
+    {
+     "call": "controller.setComponentHandler(null)",
+     "rc": 0
+    },
+    {
+     "call": "controller.terminate",
+     "rc": 0
+    },
+    {
+     "call": "controller.release(final)",
+     "rc": 0
+    },
+    {
+     "call": "terminate",
+     "rc": 0
+    },
+    {
+     "call": "processor.release(final)",
+     "rc": 1
+    },
+    {
+     "call": "component.release(final)",
+     "rc": 0
+    },
+    {
+     "call": "getClassInfo",
+     "rc": 0
+    },
+    {
+     "call": "factory.release(final)",
+     "rc": 1
+    },
+    {
+     "call": "ModuleExit",
+     "rc": 1
+    }
+   ]
+  }
+ ],
+ "package_hosts": [
+  {
+   "own_module": "probe214.cpp",
+   "build_rc": 0,
+   "build_stderr": ""
+  },
+  {
+   "own_module": "shim214.cpp",
+   "build_rc": 0,
+   "build_stderr": ""
+  },
+  {
+   "host": "render",
+   "builder": "skills/precision-production/scripts/linux191.py",
+   "sources": [
+    "skills/precision-production/scripts/native191/render.cpp",
+    "skills/precision-production/scripts/native191/abi.hpp"
+   ],
+   "build_argv": [
+    "/usr/bin/g++",
+    "-std=c++17",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "render.cpp",
+    "-ldl",
+    "-o",
+    "render"
+   ],
+   "build_rc": 0,
+   "runs": [
+    {
+     "argv": [
+      "render",
+      "Probe214.so",
+      "in.raw",
+      "out.raw",
+      "0"
+     ],
+     "rc": 0,
+     "stdout": "4800\n",
+     "stderr": "",
+     "expected_output": true
+    }
+   ],
+   "probe_log": [
+    {
+     "call": "host.queryInterface(IHostApplication)",
+     "rc": 0
+    },
+    {
+     "call": "host.getName",
+     "rc": 0,
+     "name": "PM191"
+    },
+    {
+     "call": "host.createInstance(IMessage)",
+     "rc": 3,
+     "object": null
+    },
+    {
+     "call": "host.release",
+     "rc": 1
+    },
+    {
+     "call": "terminate",
+     "rc": 0,
+     "blocks": 10,
+     "input_points_refused": 0,
+     "input_queues_refused": 0,
+     "input_points_accepted": 0,
+     "input_queues_accepted": 0,
+     "output_points": 0
+    }
+   ]
+  },
+  {
+   "host": "runner",
+   "builder": "skills/precision-production/scripts/native192.py:compile_vst",
+   "sources": [
+    "skills/precision-production/scripts/native192/runner.cpp",
+    "skills/precision-production/scripts/native192/params.hpp",
+    "skills/precision-production/scripts/native191/abi.hpp"
+   ],
+   "build_argv": [
+    "/usr/bin/g++",
+    "-std=c++17",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "runner.cpp",
+    "-ldl",
+    "-o",
+    "runner"
+   ],
+   "build_rc": 0,
+   "runs": [
+    {
+     "argv": [
+      "runner",
+      "Probe214.so",
+      "in3.raw",
+      "out.raw",
+      "0",
+      "19"
+     ],
+     "rc": 0,
+     "stdout": "4800 0 19\n",
+     "stderr": "",
+     "expected_output": true
+    }
+   ],
+   "probe_log": [
+    {
+     "call": "host.queryInterface(IHostApplication)",
+     "rc": 0
+    },
+    {
+     "call": "host.getName",
+     "rc": 0,
+     "name": "PM192"
+    },
+    {
+     "call": "host.createInstance(IMessage)",
+     "rc": 3,
+     "object": null
+    },
+    {
+     "call": "host.release",
+     "rc": 1
+    },
+    {
+     "call": "input_queue.addPoint",
+     "rc": 3
+    },
+    {
+     "call": "input_changes.addParameterData",
+     "rc": 1,
+     "queues": 1,
+     "points_read": 257,
+     "queue": null
+    },
+    {
+     "call": "terminate",
+     "rc": 0,
+     "blocks": 19,
+     "input_points_refused": 19,
+     "input_queues_refused": 19,
+     "input_points_accepted": 0,
+     "input_queues_accepted": 0,
+     "output_points": 0
+    }
+   ]
+  },
+  {
+   "host": "rack",
+   "builder": "skills/precision-production/scripts/platform194.py:_build",
+   "sources": [
+    "skills/precision-production/scripts/platform194/rack.cpp",
+    "skills/precision-production/scripts/platform194/stream.hpp",
+    "skills/precision-production/scripts/native192/params.hpp",
+    "skills/precision-production/scripts/native191/abi.hpp"
+   ],
+   "build_argv": [
+    "/usr/bin/g++",
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-ffp-contract=off",
+    "-O2",
+    "rack.cpp",
+    "-ldl",
+    "-o",
+    "rack"
+   ],
+   "build_rc": 0,
+   "runs": [
+    {
+     "argv": [
+      "rack",
+      "Probe214.so",
+      "504d32313450726f6265436f72653031",
+      "prefix",
+      "7"
+     ],
+     "rc": 0,
+     "stdout": "PM194 4800 0 0 19 24\n",
+     "stderr": ""
+    },
+    {
+     "argv": [
+      "rack",
+      "Probe214.so",
+      "504d32313450726f6265436f72653031",
+      "resume",
+      "7"
+     ],
+     "rc": 0,
+     "stdout": "PM194 4800 0 0 19 24\n",
+     "stderr": ""
+    },
+    {
+     "argv": [
+      "rack",
+      "Probe214.so",
+      "504d32313450726f6265436f72653031",
+      "full",
+      "7"
+     ],
+     "rc": 0,
+     "stdout": "PM194 4800 0 0 19 0\n",
+     "stderr": ""
+    }
+   ],
+   "probe_log": [
+    {
+     "call": "host.queryInterface(IHostApplication)",
+     "rc": 0
+    },
+    {
+     "call": "host.getName",
+     "rc": 0,
+     "name": "PrecisionMusic"
+    },
+    {
+     "call": "host.createInstance(IMessage)",
+     "rc": 3,
+     "object": null
+    },
+    {
+     "call": "host.release",
+     "rc": 1
+    },
+    {
+     "call": "input_queue.addPoint",
+     "rc": 3
+    },
+    {
+     "call": "input_changes.addParameterData",
+     "rc": 1,
+     "queues": 1,
+     "points_read": 257,
+     "queue": null
+    },
+    {
+     "call": "stream.queryInterface(IBStream)",
+     "rc": 0
+    },
+    {
+     "call": "getState",
+     "rc": 0,
+     "tell": 0,
+     "write": 0,
+     "written": 24,
+     "seek_cur": 0,
+     "seek_set": 0,
+     "seek_end": 0,
+     "tell_end": 0,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "call": "stream.release",
+     "rc": 1
+    },
+    {
+     "call": "terminate",
+     "rc": 0,
+     "blocks": 19,
+     "input_points_refused": 19,
+     "input_queues_refused": 19,
+     "input_points_accepted": 0,
+     "input_queues_accepted": 0,
+     "output_points": 0
+    },
+    {
+     "call": "host.queryInterface(IHostApplication)",
+     "rc": 0
+    },
+    {
+     "call": "host.getName",
+     "rc": 0,
+     "name": "PrecisionMusic"
+    },
+    {
+     "call": "host.createInstance(IMessage)",
+     "rc": 3,
+     "object": null
+    },
+    {
+     "call": "host.release",
+     "rc": 1
+    },
+    {
+     "call": "stream.queryInterface(IBStream)",
+     "rc": 0
+    },
+    {
+     "call": "setState",
+     "rc": 0,
+     "tell": 0,
+     "read": 0,
+     "read_again": 0,
+     "seek_cur": 0,
+     "seek_set": 0,
+     "tell_end": 0,
+     "valid": true,
+     "blocks": 19
+    },
+    {
+     "call": "stream.release",
+     "rc": 1
+    },
+    {
+     "call": "input_queue.addPoint",
+     "rc": 3
+    },
+    {
+     "call": "input_changes.addParameterData",
+     "rc": 1,
+     "queues": 1,
+     "points_read": 257,
+     "queue": null
+    },
+    {
+     "call": "terminate",
+     "rc": 0,
+     "blocks": 38,
+     "input_points_refused": 19,
+     "input_queues_refused": 19,
+     "input_points_accepted": 0,
+     "input_queues_accepted": 0,
+     "output_points": 0
+    },
+    {
+     "call": "host.queryInterface(IHostApplication)",
+     "rc": 0
+    },
+    {
+     "call": "host.getName",
+     "rc": 0,
+     "name": "PrecisionMusic"
+    },
+    {
+     "call": "host.createInstance(IMessage)",
+     "rc": 3,
+     "object": null
+    },
+    {
+     "call": "host.release",
+     "rc": 1
+    },
+    {
+     "call": "input_queue.addPoint",
+     "rc": 3
+    },
+    {
+     "call": "input_changes.addParameterData",
+     "rc": 1,
+     "queues": 1,
+     "points_read": 257,
+     "queue": null
+    },
+    {
+     "call": "terminate",
+     "rc": 0,
+     "blocks": 19,
+     "input_points_refused": 19,
+     "input_queues_refused": 19,
+     "input_points_accepted": 0,
+     "input_queues_accepted": 0,
+     "output_points": 0
+    }
+   ]
+  },
+  {
+   "host": "probe212",
+   "builder": "qa/finish212/focus212.py:compile_native",
+   "sources": [
+    "qa/finish212/native/probe212.cpp",
+    "qa/revision/native/width210.hpp",
+    "skills/precision-production/scripts/platform194/rack.cpp",
+    "skills/precision-production/scripts/platform194/stream.hpp",
+    "skills/precision-production/scripts/native192/params.hpp",
+    "skills/precision-production/scripts/native191/abi.hpp"
+   ],
+   "build_argv": [
+    "/usr/bin/g++",
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O2",
+    "-ffp-contract=off",
+    "-fno-fast-math",
+    "-Wl,-z,now",
+    "-Wl,-z,relro",
+    "-Wl,--build-id=none",
+    "probe212.cpp",
+    "-ldl",
+    "-o",
+    "probe212"
+   ],
+   "build_rc": 0,
+   "shim_target": "PrecisionFocus212",
+   "runs": [
+    {
+     "argv": [
+      "probe212",
+      "Shim214.so",
+      "48000"
+     ],
+     "rc": 0,
+     "stdout": "PM212 446 11 172 48000\n",
+     "stderr": "",
+     "expected_output": true
+    }
+   ],
+   "probe_log": [
+    {
+     "call": "input_queue.addPoint",
+     "rc": 3
+    },
+    {
+     "call": "input_changes.addParameterData",
+     "rc": 1
+    },
+    {
+     "call": "summary",
+     "rc": 0,
+     "process_calls": 204,
+     "input_points_refused": 14,
+     "input_queues_refused": 14,
+     "accepted": 0
+    }
+   ]
+  },
+  {
+   "host": "probe210",
+   "builder": "qa/revision/vst210.py:_compile",
+   "sources": [
+    "qa/revision/native/probe210.cpp",
+    "qa/revision/native/width210.hpp",
+    "skills/precision-production/scripts/platform194/rack.cpp",
+    "skills/precision-production/scripts/platform194/stream.hpp",
+    "skills/precision-production/scripts/native192/params.hpp",
+    "skills/precision-production/scripts/native191/abi.hpp"
+   ],
+   "build_argv": [
+    "/usr/bin/g++",
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O2",
+    "-ffp-contract=off",
+    "-fno-fast-math",
+    "-Wl,-z,now",
+    "-Wl,-z,relro",
+    "-Wl,--build-id=none",
+    "probe210.cpp",
+    "-ldl",
+    "-o",
+    "probe210"
+   ],
+   "build_rc": 0,
+   "shim_target": "Width210",
+   "runs": [
+    {
+     "argv": [
+      "probe210",
+      "Shim214.so",
+      "48000"
+     ],
+     "rc": 0,
+     "stdout": "PM210 446 11 92 48000\n",
+     "stderr": "",
+     "expected_output": true
+    }
+   ],
+   "probe_log": [
+    {
+     "call": "input_queue.addPoint",
+     "rc": 3
+    },
+    {
+     "call": "input_changes.addParameterData",
+     "rc": 1
+    },
+    {
+     "call": "summary",
+     "rc": 0,
+     "process_calls": 17,
+     "input_points_refused": 14,
+     "input_queues_refused": 14,
+     "accepted": 0
+    }
+   ]
+  },
+  {
+   "host": "lv2_pair",
+   "builder": "skills/precision-production/scripts/external192.py:lv2",
+   "sources": [
+    "skills/precision-production/scripts/lv2_fixture/stateful.c",
+    "skills/precision-production/scripts/native192/lv2_runner.c"
+   ],
+   "build_argv": [
+    [
+     "/usr/bin/gcc",
+     "-std=c11",
+     "-Wall",
+     "-Wextra",
+     "-Werror",
+     "-O2",
+     "-ffp-contract=off",
+     "-fPIC",
+     "-shared",
+     "stateful.c",
+     "-o",
+     "stateful.so"
+    ],
+    [
+     "/usr/bin/gcc",
+     "-std=c11",
+     "-Wall",
+     "-Wextra",
+     "-Werror",
+     "-O2",
+     "-ffp-contract=off",
+     "lv2_runner.c",
+     "-ldl",
+     "-o",
+     "runner"
+    ]
+   ],
+   "build_rc": 0,
+   "runs": [
+    {
+     "argv": [
+      "runner",
+      "421"
+     ],
+     "rc": 0,
+     "stdout": "48000 421\n",
+     "stderr": "",
+     "expected_output": true
+    }
+   ]
+  }
+ ],
+ "own_modules": {
+  "probe214": "tools/vst214/probe214.cpp",
+  "shim214": "tools/vst214/shim214.cpp",
+  "host214": "tools/vst214/host214.cpp",
+  "abi": "tools/vst214/abi214.hpp"
+ }
+}
