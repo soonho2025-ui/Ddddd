@@ -340,6 +340,42 @@ def _clean_tmp(n0):
                     os.remove(p)
             except OSError:
                 pass
+    _sweep_dropped(d, keep)
+
+
+_SWEEP_FLOOR = [None]   # scratch numbers made up to the module import (module state may refer to them): never swept
+
+
+def _sweep_dropped(d, keep):
+    """(215, disk guard, test harness only) Scratch entries of functions already evaluated that are no longer kept:
+    a normalized input dropped from the bounded cache (_NORM) and its conversions stayed on disk, because the
+    per-function clean-up only covers the current function's own entries. On a 4-minute corpus track these filled
+    the disk (12-22). Removing them changes no function's input or result: a dropped input is rebuilt the same way
+    (normalized_ctx is deterministic) when a later function asks for it again."""
+    import re as _re
+    import shutil
+    floor = _SWEEP_FLOOR[0]
+    if floor is None:
+        return
+    try:
+        names = os.listdir(d)
+    except OSError:
+        return
+    cwd = os.path.realpath(os.getcwd())
+    for x in names:
+        m = _re.match(r"o(\d+)(?:\.|$)", x)
+        if not m or int(m.group(1)) <= floor:
+            continue
+        p = os.path.join(d, x)
+        if p in keep or os.path.realpath(p) == cwd or cwd.startswith(os.path.realpath(p) + os.sep):
+            continue
+        try:
+            if os.path.isdir(p) and not os.path.islink(p):
+                shutil.rmtree(p, ignore_errors=True)
+            else:
+                os.remove(p)
+        except OSError:
+            pass
 
 
 def _tmp_names_with(n, d):
@@ -2810,6 +2846,7 @@ def main():
             emit({"technology_id": it["technology_id"], "status": st, "reason": "module import: " + why, "how": "none"})
         return
     import_entered = sorted(ENTERED)
+    _SWEEP_FLOOR[0] = _tmpn[0]
     emit({"kind": "import", "file": REL, "seconds": round(time.perf_counter() - t0, 3)})
     for it in plan:
         emit({"kind": "begin", "begin": it["technology_id"]})

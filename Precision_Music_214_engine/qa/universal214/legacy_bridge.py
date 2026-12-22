@@ -184,6 +184,7 @@ def load_v5(store):
 
 HEAVY_BUNDLE_BYTES = float(os.environ.get("PM214_HEAVY_BUNDLE_MB", "12")) * 1e6
 HEAVY_MEM_GB = os.environ.get("PM214_HEAVY_MEM_GB", "8")
+DISK_RESERVE_GB = float(os.environ.get("PM215_DISK_RESERVE_GB", "8"))   # (215) see the disk guard in run()
 
 
 def _heavy(v5job):
@@ -257,6 +258,12 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
     os.makedirs(env["TMPDIR"], exist_ok=True)
     while pending or running:
         while pending and len(running) < workers:
+            # (215, disk guard, test harness only) a new worker starts only while the disk keeps a reserve free: on
+            # the long real corpus tracks a function's sandbox holds several full-length copies of the input, and
+            # four such workers at once filled the disk (12-22, records then failed with 'No space left on device').
+            # The module's time budget starts when its worker starts, so waiting here changes no budget.
+            if running and shutil.disk_usage(env["TMPDIR"]).free < DISK_RESERVE_GB * (1 << 30):
+                break
             # a module whose recorded-call bundle is large (its worker needs ~4-7 GB) gets a larger cap; at most one
             # such worker runs at a time, next to at most two ordinary ones, so the caps together stay within memory
             heavy_running = any(x[7] for x in running)

@@ -4,6 +4,7 @@ default). Results per file under OUT/<file stem>/ (same layout as tools/run_batc
 already there is skipped, so the run can be resumed after an interruption.
 
 usage: python3 -B run_corpus215.py CORPUS_DIR OUT AUDIT_DIR [FILE ...]"""
+import glob
 import json
 import os
 import re
@@ -36,6 +37,16 @@ for f in files:
                    legacy_status=lg.get("status_counts"), long=bool(L.get("long")))
     except Exception as e:      # noqa: BLE001
         rec.update(seconds=round(time.time() - t, 1), crash=repr(e)[:300], trace=traceback.format_exc()[-1500:])
+    # (215) records that failed because the disk was full are an environment fault, not a result of the function:
+    # their ids are listed so they are evaluated again (see the disk guard in legacy_bridge.run)
+    full = set()
+    for rp in glob.glob(os.path.join(dst, "run_*", "legacy_records.jsonl")):
+        for line in open(rp, errors="replace"):
+            if "No space left on device" in line or "Errno 28" in line:
+                m = re.search(r'"technology_id": *"([^"]+)"', line)
+                full.add(m.group(1) if m else "?")
+    if full:
+        rec["disk_full_ids"] = sorted(full)
     # large intermediate signal arrays are removed after each file (records and outputs kept), as batch215.sh does
     for root_, _, fs in os.walk(dst):
         for x in fs:
