@@ -1120,7 +1120,52 @@ OOM_REASON = ("out of memory: needed more than this worker's memory cap of %s GB
               "set by the legacy bridge on this 15 GB machine) (resource limit)" % os.environ.get("PM214_WORKER_MEM_GB", "3"))
 
 
+# (215, disk guard, test harness only) a function's sandbox can hold many full-length copies of the input (a recorded
+# test folder with each audio file replaced by the input): on the long real corpus tracks, several such functions at
+# once filled the disk (12-22). While a function runs, a watcher stops it when the free disk falls below the floor;
+# its record is then BLOCKED with DISK_REASON (an environment limit, not a result of the function) and the run
+# evaluates it again later with one worker.
+DISK_FLOOR_GB = float(os.environ.get("PM215_DISK_FLOOR_GB", "2"))
+DISK_REASON = ("disk space: the free disk fell below %g GB while this function ran (environment limit, not a result of "
+               "the function)" % DISK_FLOOR_GB)
+_DISK = {"in_fn": False, "hit": False}
+
+
+class _DiskFull(BaseException):
+    pass
+
+
+def _disk_sig(signum, frame):
+    if _DISK["in_fn"]:
+        raise _DiskFull()
+
+
+def _disk_watch():
+    while True:
+        time.sleep(0.2)
+        if not _DISK["in_fn"] or _DISK["hit"]:
+            continue
+        try:
+            free = shutil.disk_usage(WORK).free
+        except OSError:
+            continue
+        if free < DISK_FLOOR_GB * (1 << 30):
+            _DISK["hit"] = True
+            try:
+                os.kill(os.getpid(), signal.SIGUSR1)
+            except OSError:
+                pass
+
+
+def _disk_start():
+    import threading
+    signal.signal(signal.SIGUSR1, _disk_sig)
+    threading.Thread(target=_disk_watch, daemon=True).start()
+
+
 def classify_error(e):
+    if isinstance(e, _DiskFull):
+        return "BLOCKED", DISK_REASON
     if isinstance(e, _Timeout):
         return "BLOCKED", "exceeded the per-call time budget of %.0f s (resource limit)" % CALL_TIMEOUT
     if isinstance(e, SandboxRefusal):
@@ -2821,6 +2866,7 @@ def main():
     _exit_with_parent(JOB.get("parent") or _PARENT)   # the bridge writes its own process id into the job
     install_guards()
     _gui_autoclose()
+    _disk_start()
     os.chdir(tmp_dir())
     plan = JOB["plan"]
     plan_by_q = {}
@@ -2852,12 +2898,19 @@ def main():
         emit({"kind": "begin", "begin": it["technology_id"]})
         n0 = _tmpn[0]
         del GUI_CLOSED[:]
+        _DISK["hit"] = False
+        _DISK["in_fn"] = True
         try:
             rec = evaluate(it, mod, plan_by_q)
         except BaseException as e:  # never lose a technology
             st, why = classify_error(e)
             rec = {"technology_id": it["technology_id"], "status": st or "FAILED", "how": "none",
                    "reason": why or "evaluation error %s: %s" % (type(e).__name__, str(e)[:200])}
+        finally:
+            _DISK["in_fn"] = False
+        if _DISK["hit"] or "No space left on device" in json.dumps(rec, default=str):
+            rec = {"technology_id": it["technology_id"], "status": "BLOCKED", "how": "none", "reason": DISK_REASON,
+                   "disk_guard_record": {k: rec.get(k) for k in ("status", "how", "reason", "error")}}
         if GUI_CLOSED:
             rec["gui_autoclosed"] = GUI_CLOSED[0]
             rec.setdefault("adaptation", []).append(GUI_CLOSED[0])
