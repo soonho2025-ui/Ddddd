@@ -1,0 +1,68 @@
+/** 키프레임·이징·베지어. 시각은 눈금 단위이고 값은 수 또는 수 배열이다. */
+import type { Anim, Curve, Ease, Key } from './model.ts';
+
+export const isCurve = (a: any): a is Curve<any> => !!a && typeof a === 'object' && !Array.isArray(a) && Array.isArray(a.k);
+
+/** 3차 베지어 이징(양 끝 0·1 고정). x(s)=t를 뉴턴+이분으로 푼다. */
+export function bezierEase(x1: number, y1: number, x2: number, y2: number, t: number): number {
+  if (t <= 0) return 0; if (t >= 1) return 1;
+  const f = (a: number, b: number, s: number) => ((1 - 3 * b + 3 * a) * s + (3 * b - 6 * a)) * s * s + 3 * a * s;
+  let lo = 0, hi = 1, s = t;
+  for (let i = 0; i < 40; i++) {
+    const x = f(x1, x2, s) - t; if (Math.abs(x) < 1e-9) break;
+    if (x > 0) hi = s; else lo = s;
+    const d = 3 * (1 - 3 * x2 + 3 * x1) * s * s + 2 * (3 * x2 - 6 * x1) * s + 3 * x1;
+    const n = d > 1e-7 ? s - x / d : NaN; s = n > lo && n < hi ? n : (lo + hi) / 2;
+  }
+  return f(y1, y2, s);
+}
+export function ease(e: Ease | undefined, t: number): number {
+  if (t <= 0) return 0; if (t >= 1) return e === 'hold' ? 1 : 1;
+  switch (e) {
+    case undefined: case 'linear': return t;
+    case 'hold': return 0;
+    case 'in': return t * t * t;
+    case 'out': return 1 - (1 - t) ** 3;
+    case 'inout': return t * t * (3 - 2 * t);
+    case 'snap': return 1 - 2 ** (-10 * t) * (1 - t);
+    case 'back': { const c = 1.70158, u = t - 1; return 1 + (c + 1) * u ** 3 + c * u * u; }
+    case 'bounce': { const n = 7.5625, d = 2.75; let u = t; if (u < 1 / d) return n * u * u; if (u < 2 / d) return n * (u -= 1.5 / d) * u + 0.75; if (u < 2.5 / d) return n * (u -= 2.25 / d) * u + 0.9375; return n * (u -= 2.625 / d) * u + 0.984375; }
+    case 'spring': return 1 - Math.exp(-6 * t) * Math.cos(9 * t) * (1 - t);
+    default: return bezierEase(e[0], e[1], e[2], e[3], t);
+  }
+}
+const mix = (a: any, b: any, u: number): any => (typeof a === 'number' ? a + (b - a) * u : Array.isArray(a) ? a.map((v, i) => mix(v, b[i] ?? v, u)) : u < 1 ? a : b);
+
+export function valueAt<T>(a: Anim<T>, t: number): T {
+  if (!isCurve(a)) return a as T;
+  const k = a.k as Key<T>[]; if (!k.length) return 0 as T;
+  if (t <= k[0]!.t) return k[0]!.v; const last = k[k.length - 1]!; if (t >= last.t) return last.v;
+  let lo = 0, hi = k.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (k[m]!.t <= t) lo = m; else hi = m; }
+  const p = k[lo]!, q = k[hi]!;
+  return mix(p.v, q.v, ease(p.e, (t - p.t) / (q.t - p.t)));
+}
+export const curve = <T>(...k: [t: number, v: T, e?: Ease][]): Curve<T> => ({ k: k.map(([t, v, e]) => (e === undefined ? { t, v } : { t, v, e })).sort((a, b) => a.t - b.t) });
+export function setKey<T>(a: Anim<T>, t: number, v: T, e?: Ease): Curve<T> {
+  const k = isCurve(a) ? (a.k as Key<T>[]).filter(x => x.t !== t) : [];
+  const old = isCurve(a) ? (a.k as Key<T>[]).find(x => x.t === t) : undefined;
+  const key: Key<T> = { t, v }; const ee = e ?? old?.e; if (ee !== undefined) key.e = ee;
+  return { k: [...k, key].sort((x, y) => x.t - y.t) };
+}
+export const removeKey = <T>(a: Anim<T>, t: number): Anim<T> => (isCurve(a) ? (a.k.length <= 1 ? (a.k[0] as Key<T>).v : { k: (a.k as Key<T>[]).filter(x => x.t !== t) }) : a);
+export const shiftAnim = <T>(a: Anim<T>, d: number): Anim<T> => (isCurve(a) && d ? { k: (a.k as Key<T>[]).map(x => ({ ...x, t: x.t + d })) } : a);
+/** 객체 안의 모든 곡선 시각을 d만큼 옮긴다(클립 앞을 잘랐을 때 화면상 위치 유지). */
+export function shiftAll<T>(o: T, d: number): T {
+  if (!d || !o || typeof o !== 'object') return o;
+  if (isCurve(o)) return shiftAnim(o as any, d) as any;
+  if (Array.isArray(o)) return o.map(x => shiftAll(x, d)) as any;
+  const r: any = {}; for (const [k, v] of Object.entries(o)) r[k] = shiftAll(v, d); return r;
+}
+/** 공간 베지어 경로: 매개변수 u∈[0,1]의 점. */
+export const bezierPoint = (p: number[][], u: number): number[] => p[0]!.map((_, i) => { const v = 1 - u; return v * v * v * p[0]![i]! + 3 * v * v * u * p[1]![i]! + 3 * v * u * u * p[2]![i]! + u * u * u * p[3]![i]!; });
+/** 등속 이동용: 경로 길이를 따라 비율 s∈[0,1]인 점. */
+export function bezierByLength(p: number[][], s: number, n = 256): number[] {
+  const pts = Array.from({ length: n + 1 }, (_, i) => bezierPoint(p, i / n)); const L = [0];
+  for (let i = 1; i <= n; i++) L.push(L[i - 1]! + Math.hypot(...pts[i]!.map((v, j) => v - pts[i - 1]![j]!)));
+  const want = s * L[n]!; let i = 1; while (i < n && L[i]! < want) i++;
+  const f = (want - L[i - 1]!) / (L[i]! - L[i - 1]! || 1); return pts[i - 1]!.map((v, j) => v + (pts[i]![j]! - v) * f);
+}

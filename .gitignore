@@ -1,0 +1,8 @@
+node_modules/
+engine/target/
+stage/target/
+build/
+models/
+tmp/
+*.log
+.DS_Store
