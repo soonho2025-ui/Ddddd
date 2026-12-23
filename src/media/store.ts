@@ -40,12 +40,12 @@ export class FrameStore {
   nearest(id: Id, idx: number, span = 90): Tex | null { for (let d = 0; d <= span; d++) for (const i of d ? [idx - d, idx + d] : [idx]) { const t = this.cache.get(`${id}:${i}`); if (t) return t; } return null; }
   /** 이 목록이 화면에 쓰이는 동안에는 비우지 않는다. */
   pin(list: readonly (readonly [Id, number])[]): void { this.pins = new Set(list.map(([a, i]) => `${a}:${i}`)); }
-  async ensure(list: readonly (readonly [Id, number])[]): Promise<void> { const jobs: Promise<void>[] = []; for (const [id, i] of list) { if (this.cache.has(`${id}:${i}`)) continue; const p = this.load(id, i); if (p) jobs.push(p); } if (jobs.length) await Promise.all(jobs); }
-  private load(id: Id, i: number): Promise<void> | null {
+  async ensure(list: readonly (readonly [Id, number])[], firm = false): Promise<void> { const jobs: Promise<void>[] = []; for (const [id, i] of list) { if (this.cache.has(`${id}:${i}`)) continue; const p = this.load(id, i, firm); if (p) jobs.push(p); } if (jobs.length) await Promise.all(jobs); }
+  private load(id: Id, i: number, firm = false): Promise<void> | null {
     const e = this.entry(id); if (!e) return Promise.reject(new Error('원본 파일이 연결되지 않았습니다')); const [w, h] = this.size(id);
     if (e.synth) { const t = this.g.scope(() => this.g.detach(e.synth!(this.g, i, w, h))); this.put(id, i, t); return null; }
     if (e.bitmap) { const s = this.g.gpu.make(e.bitmap.width, e.bitmap.height, 'rgba8'); this.g.gpu.putImage(s, e.bitmap); const t = this.g.gpu.make(w, h, 'srgb8'); this.g.gpu.run('rgb_in', t, [s], { trc: 1, prim: I3, premul: 0, rot: rotMat(e.asset.rot ?? 0), aa: e.w / w, gain: 1 }); this.g.gpu.free(s); this.put(id, i, t); return null; }
-    return e.reader ? e.reader.need(i) : Promise.reject(new Error('원본을 읽을 수 없습니다'));
+    return e.reader ? e.reader.need(i, firm) : Promise.reject(new Error('원본을 읽을 수 없습니다'));
   }
   private put(id: Id, i: number, t: Tex): void {
     const k = `${id}:${i}`, o = this.cache.get(k); if (o) { this.bytes -= o.bytes; this.cache.delete(k); this.g.gpu.free(o); } this.cache.set(k, t); this.bytes += t.bytes;

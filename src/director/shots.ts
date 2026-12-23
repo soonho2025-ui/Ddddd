@@ -7,6 +7,11 @@ export function apartPics(a: ArrayLike<number>, b: ArrayLike<number>, w: number,
   for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { ha[k * 16 + (a[i * ch + k]! >> 4)]!++; hb[k * 16 + (b[i * ch + k]! >> 4)]!++; } let d = 0; for (let i = 0; i < H; i++) d += Math.abs(ha[i]! - hb[i]!); return Math.min(1, 0.6 * (s / ((w - 2) * (h - 2) * 3 * 60)) + 0.4 * (d / (n * 6)) * 1.6);
 }
 const NEAR = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+/** 두 작은 그림의 짜임(밝기의 로그 기울기)이 얼마나 같은가 −1..1. 조명만 바뀌면 1에 가깝고 다른 장면이면 0에 가깝다. */
+export function sameShape(a: ArrayLike<number>, b: ArrayLike<number>, w: number, h: number, ch = 4): number {
+  const L = (p: ArrayLike<number>): Float32Array => { const o = new Float32Array(w * h); for (let i = 0; i < w * h; i++) o[i] = Math.log(12 + p[i * ch]! * 0.3 + p[i * ch + 1]! * 0.59 + p[i * ch + 2]! * 0.11); return o; }, A = L(a), B = L(b); let best = -1;
+  /* 카메라가 조금 움직였을 수 있으니 한 칸씩 밀어 본 값 가운데 가장 큰 값 */ for (const [dx, dy] of NEAR) { let s = 0, m = 0, n = 0; for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) { const i = y * w + x, j = (y + dy!) * w + x + dx!, ax = A[i + 1]! - A[i - 1]!, ay = A[i + w]! - A[i - w]!, bx = B[j + 1]! - B[j - 1]!, by = B[j + w]! - B[j - w]!; s += ax * bx + ay * by; m += ax * ax + ay * ay; n += bx * bx + by * by; } best = Math.max(best, s / Math.sqrt(Math.max(1e-9, m * n))); } return best;
+}
 /** 차이 값의 줄에서 컷을 고른다. i번 값은 i−1번과 i번 장 사이의 차이다. 돌려주는 값은 새 장면의 첫 장 번호 */
 export function cutsFrom(d: ArrayLike<number>, o: { min?: number; gap?: number; win?: number } = {}): number[] {
   const n = d.length, W = o.win ?? 12, floor = o.min ?? 0.11, gap = o.gap ?? 4, out: number[] = []; for (let i = 1; i < n; i++) { const v = d[i]!; if (v < floor) continue; const r: number[] = []; let top = true; for (let k = Math.max(1, i - W); k <= Math.min(n - 1, i + W); k++) { if (k === i) continue; if (Math.abs(k - i) <= 2 && d[k]! > v) top = false; r.push(d[k]!); } if (!top || !r.length) continue; r.sort((a, b) => a - b); const med = r[r.length >> 1]!, hi = r[Math.floor(r.length * 0.86)]!; if (v < med * 3 + 0.05 || v < hi * 1.7 + 0.02) { if (v < 0.5 || v < hi * 1.25) continue; } if (out.length && i - out[out.length - 1]! < gap) { if (v > d[out[out.length - 1]!]!) out[out.length - 1] = i; continue; } out.push(i); }

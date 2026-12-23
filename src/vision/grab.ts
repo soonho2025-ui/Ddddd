@@ -11,7 +11,7 @@ interface Ask { w: number; h: number; ok: (b: Uint8Array) => void; no: (e: Error
 export class Grab {
   readonly g: Gfx; readonly store: FrameStore; constructor(g: Gfx, store: FrameStore) { this.g = g; this.store = store; }
   private shrink(t: Tex, w: number, h: number): Tex { let s = t; while (s.w >= w * 2 && s.h >= h * 2) s = this.g.pass('half', [s], { k: 1 }, Math.ceil(s.w / 2), Math.ceil(s.h / 2)); return s; }
-  async tex(id: Id, i: number): Promise<Tex> { let t = this.store.peek(id, i) ? this.store.get(id, i) : null; for (let k = 0; !t && k < 4; k++) { await this.store.ensure([[id, i]]); t = this.store.get(id, i); } if (!t) throw new Error('프레임을 읽지 못했습니다'); return t; }
+  async tex(id: Id, i: number): Promise<Tex> { let t = this.store.peek(id, i) ? this.store.get(id, i) : null; for (let k = 0; !t && k < 4; k++) { await this.store.ensure([[id, i]], true); t = this.store.get(id, i); } if (!t) throw new Error('프레임을 읽지 못했습니다'); return t; }
   /** 다른 해독기로 같은 원본의 다른 곳을 함께 읽는다. */ fork(): Grab { return new Grab(this.g, this.store.lane()); }
   /** 해독기를 놓아준다. */ close(): void { for (const d of this.direct.values()) d.r?.dispose(); this.direct.clear(); }
   private direct = new Map<Id, { of: object; r: VideoReader | null; want: Map<number, Ask[]>; pool: Uint8Array[] }>();

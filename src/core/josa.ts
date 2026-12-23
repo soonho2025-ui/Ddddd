@@ -1,0 +1,6 @@
+/** 앞말의 끝소리에 맞는 토씨를 붙인다. jo('영상', '을/를') → '영상을' */
+const LAT = 'lmnr', DIG = '013678';
+/** 0 받침 없음, 1 받침 있음, 2 ㄹ 받침 */
+export function tailOf(w: string): 0 | 1 | 2 { const s = w.normalize('NFC').replace(/[^\p{L}\p{N}]+$/u, ''), c = s[s.length - 1]; if (!c) return 0; const i = c.charCodeAt(0) - 0xac00; if (i >= 0 && i <= 11171) { const t = i % 28; return t === 0 ? 0 : t === 8 ? 2 : 1; } if (/\d/.test(c)) return DIG.includes(c) ? ('178'.includes(c) ? 2 : 1) : 0; const l = c.toLowerCase(); return LAT.includes(l) ? ('lr'.includes(l) ? 2 : 1) : 0; }
+/** pair: '이/가', '을/를', '은/는', '과/와', '으로/로', '이라는/라는' */
+export function jo(w: string, pair: string): string { const [a, b] = pair.split('/') as [string, string], t = tailOf(w); return w + (t === 0 || (t === 2 && a === '으로') ? b : a); }

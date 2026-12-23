@@ -11,7 +11,7 @@ const live = new Set<VideoReader>();
 
 export class VideoReader {
   frames!: Frames; rate: Rate | null = null; keys!: Int32Array; decoded = 0; seeks = 0; config!: VideoDecoderConfig; error: string | null = null;
-  private sink: EncodedPacketSink; private byUs = new Map<number, number>(); private dec: VideoDecoder | null = null; private it: AsyncGenerator<EncodedPacket> | null = null; private next = 0; private fed = -1; private ended = false; private want = new Map<number, { p: Promise<void>; ok: () => void; no: (e: Error) => void }>(); private busy = false; private used = 0; private soft = false; private wake: (() => void) | null = null; private gen = 0; onFrame: OnFrame = () => {}; /** 요청보다 앞서 해독된 다음 프레임(버리지 않고 보관하면 이어 읽기가 빨라진다) */ onExtra: OnFrame | null = null; private goal = Infinity;
+  private sink: EncodedPacketSink; private byUs = new Map<number, number>(); private dec: VideoDecoder | null = null; private it: AsyncGenerator<EncodedPacket> | null = null; private next = 0; private fed = -1; private ended = false; private want = new Map<number, { p: Promise<void>; ok: () => void; no: (e: Error) => void; firm: boolean }>(); private busy = false; private used = 0; private soft = false; private wake: (() => void) | null = null; private gen = 0; onFrame: OnFrame = () => {}; /** 요청보다 앞서 해독된 다음 프레임(버리지 않고 보관하면 이어 읽기가 빨라진다) */ onExtra: OnFrame | null = null; private goal = Infinity;
   readonly track: InputVideoTrack; private zero: number;
   /** zero: 파일 전체의 시작 시각(초). 이 값이 0초가 된다. */
   constructor(track: InputVideoTrack, zero = 0) { this.track = track; this.zero = zero; this.sink = new EncodedPacketSink(track); }
@@ -34,12 +34,12 @@ export class VideoReader {
   get count(): number { return this.raw.length; }
   /** 파일 안에서 0초로 삼은 시각(초) */ get origin(): number { return this.zero; }
   get pending(): number { return this.want.size; }
-  /** 프레임 idx가 onFrame으로 전달되면 끝난다. */
-  need(idx: number): Promise<void> {
-    const e = this.want.get(idx); if (e) return e.p; if (this.error) return Promise.reject(new Error(this.error)); let ok!: () => void, no!: (e: Error) => void; const p = new Promise<void>((a, b) => { ok = a; no = b; }); p.catch(() => {}); this.want.set(idx, { p, ok, no }); this.kick(); if (!this.busy) void this.pump(); return p;
+  /** 프레임 idx가 onFrame으로 전달되면 끝난다. firm: 재생이나 훑어보기가 밀어내지 못한다 */
+  need(idx: number, firm = false): Promise<void> {
+    const e = this.want.get(idx); if (e) { if (firm) e.firm = true; return e.p; } if (this.error) return Promise.reject(new Error(this.error)); let ok!: () => void, no!: (e: Error) => void; const p = new Promise<void>((a, b) => { ok = a; no = b; }); p.catch(() => {}); this.want.set(idx, { p, ok, no, firm }); this.kick(); if (!this.busy) void this.pump(); return p;
   }
   /** 더 필요 없는 요청을 거둔다(빠른 훑어보기). */
-  cancel(keep: (i: number) => boolean): void { for (const [i, w] of this.want) if (!keep(i)) { this.want.delete(i); w.no(new Error('취소')); } }
+  cancel(keep: (i: number) => boolean, all = false): void { for (const [i, w] of this.want) if ((all || !w.firm) && !keep(i)) { this.want.delete(i); w.no(new Error('취소')); } }
   private kick(): void { const w = this.wake; this.wake = null; w?.(); }
   private nap(ms: number): Promise<void> { return new Promise(z => { const t = setTimeout(done, ms); function done() { clearTimeout(t); z(); } this.wake = done; }); }
   private async start(key: number): Promise<void> {
@@ -65,7 +65,7 @@ export class VideoReader {
     } catch (e) { this.error = (e as Error).message; for (const w of this.want.values()) w.no(e as Error); this.want.clear(); this.stop(); } finally { this.busy = false; if (this.want.size && !this.error) void this.pump(); }
   }
   private flushed = false; private hold = 0; private dup = new Map<number, number>();
-  dispose(): void { this.cancel(() => false); this.stop(); }
+  dispose(): void { this.cancel(() => false, true); this.stop(); }
 }
 export const readerStats = () => ({ live: live.size });
 export type { Tick };

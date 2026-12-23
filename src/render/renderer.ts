@@ -90,8 +90,8 @@ export class Renderer {
   // ── 준비 ──
   collect(p: Project, q: Seq, T: Tick, W: number, H: number): Need[] { const g = this.g, m = this.memo, h = this.held; this.g = this.dry; this.memo = new Map(); this.held = []; this.needs = new Map(); this.bank.dry = true; try { this.dry.scope(() => { this.draw(p, q, T, W, H); return null; }); } finally { this.g = g; this.memo = m; this.held = h; this.bank.dry = false; } return [...this.needs.values()]; }
   missingOf(ns: Need[]): Need[] { return ns.filter(n => (n.k === 'frame' ? !this.store.peek(n.a, n.i) : n.k === 'data' ? !this.bank.has(n.id) : !this.flows?.has(n.a, n.i, n.j, n.q))); }
-  async prepare(p: Project, q: Seq, T: Tick, W: number, H: number): Promise<void> {
-    for (let k = 0; k < 8; k++) { const ns = this.collect(p, q, T, W, H); this.store.pin(ns.filter(n => n.k === 'frame').map(n => [n.a, n.i] as const)); const ms = this.missingOf(ns); if (!ms.length) return; await Promise.all(ms.filter(n => n.k === 'data').map(n => this.bank.ensure(n.id))); await this.store.ensure(ms.filter(n => n.k === 'frame').map(n => [n.a, n.i] as const)); for (const n of ms) if (n.k === 'flow') await this.flows!.ensure(n.a, n.i, n.j, n.q); }
+  async prepare(p: Project, q: Seq, T: Tick, W: number, H: number, firm = true): Promise<void> {
+    for (let k = 0; k < 8; k++) { const ns = this.collect(p, q, T, W, H); this.store.pin(ns.filter(n => n.k === 'frame').map(n => [n.a, n.i] as const)); const ms = this.missingOf(ns); if (!ms.length) return; await Promise.all(ms.filter(n => n.k === 'data').map(n => this.bank.ensure(n.id))); await this.store.ensure(ms.filter(n => n.k === 'frame').map(n => [n.a, n.i] as const), firm); for (const n of ms) if (n.k === 'flow') await this.flows!.ensure(n.a, n.i, n.j, n.q); }
     throw new Error('장면 준비가 끝나지 않습니다');
   }
   /** 준비된 자료로 한 장을 그린다. 결과는 호출한 쪽이 release()해야 한다. */
