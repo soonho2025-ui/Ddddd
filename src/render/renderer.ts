@@ -12,6 +12,8 @@ import type { Bank, Datum } from './bank.ts';
 import type { FlowBank } from './flow.ts';
 import { FX, GN, MK, type Param, TR } from './types.ts';
 import { beatOf, countAt, seqGrid } from '../core/tempo.ts';
+import { transWin } from '../core/trans.ts';
+export { transWin };
 
 export const BLENDS: Blend[] = ['normal', 'add', 'screen', 'multiply', 'overlay', 'soft', 'hard', 'darken', 'lighten', 'difference', 'exclusion', 'dodge', 'burn', 'subtract', 'luma', 'color'];
 /** 그리지 않고 흐름만 따라가는 장치. 필요한 프레임·자료를 모을 때 쓴다. */
@@ -72,7 +74,6 @@ export class GenCtx extends Ctx {
 
 /** 이 시각에 트랙에서 보이는 클립과 전환 */
 export interface Pick { a: Clip | null; b: Clip | null; tr: Trans | null; p: number }
-export const transWin = (tr: Trans, cut: Tick): [Tick, Tick] => { const pre = tr.align === 'center' ? Math.round(tr.dur / 2) : tr.align === 'end' ? tr.dur : 0; return [cut - pre, cut - pre + tr.dur]; };
 export function pickTrack(clips: readonly Clip[], T: Tick): Pick | null {
   let lo = 0, hi = clips.length; while (lo < hi) { const m = (lo + hi) >> 1; if (clips[m]!.start <= T) lo = m + 1; else hi = m; } const i = lo - 1, c = clips[i], n = clips[i + 1]; const inside = !!c && T < endOf(c); const prev = c && clips[i - 1] && endOf(clips[i - 1]!) === c.start ? clips[i - 1]! : null;
   const test = (tr: Trans | undefined, cut: Tick, a: Clip | null, b: Clip | null): Pick | null => { if (!tr || tr.dur <= 0) return null; const [x, y] = a && b ? transWin(tr, cut) : a ? [cut - tr.dur, cut] : [cut, cut + tr.dur]; return T >= x && T < y ? { a, b, tr, p: (T - x) / tr.dur } : null; };

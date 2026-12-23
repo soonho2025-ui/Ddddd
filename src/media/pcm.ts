@@ -27,19 +27,20 @@ export class MemPcm implements PcmSource { n: number; ch = 2; d: Stereo; constru
 
 /** 여러 음원의 덩어리를 용량 한도 안에서 보관한다. */
 export class PcmBank {
+  /** 이름만으로 만들 수 있는 음원(분리·늘이기·중첩 시퀀스)을 그때 만든다. */ resolver: ((id: Id) => PcmSource | null) | null = null; private find(id: Id): PcmSource | undefined { let s = this.src.get(id); if (!s && this.resolver) { s = this.resolver(id) ?? undefined; if (s) this.src.set(id, s); } return s; }
   private src = new Map<string, PcmSource>(); private cache = new Map<string, Stereo>(); private load = new Map<string, Promise<void>>(); budget = 1.6e8; bytes = 0;
   add(id: Id, s: PcmSource): void { this.remove(id); this.src.set(id, s); }
-  remove(id: Id): void { this.src.delete(id); for (const [k, v] of this.cache) if (k.startsWith(id + '#')) { this.cache.delete(k); this.bytes -= v[0].byteLength * 2; } }
+  remove(id: Id): void { this.src.delete(id); for (const k of this.src.keys()) if (k.startsWith(id + '~')) this.src.delete(k); for (const [k, v] of this.cache) if (k.startsWith(id + '#') || k.startsWith(id + '~')) { this.cache.delete(k); this.bytes -= v[0].byteLength * 2; } }
   has(id: Id): boolean { return this.src.has(id); }
-  len(id: Id): number { return this.src.get(id)?.n ?? 0; }
-  source(id: Id): PcmSource | undefined { return this.src.get(id); }
+  len(id: Id): number { return this.find(id)?.n ?? 0; }
+  source(id: Id): PcmSource | undefined { return this.find(id); }
   async prepare(id: Id, a: number, n: number): Promise<void> {
-    const s = this.src.get(id); if (!s) return; const j: Promise<void>[] = []; for (let i = Math.max(0, Math.floor(a / CHUNK)); i * CHUNK < Math.min(a + n, s.n); i++) { const k = `${id}#${i}`; const c = this.cache.get(k); if (c) { this.cache.delete(k); this.cache.set(k, c); continue; } let p = this.load.get(k); if (!p) { p = Promise.resolve(s.chunk(i)).then(v => { this.cache.set(k, v); this.bytes += v[0].byteLength * 2; this.trim(); }).finally(() => this.load.delete(k)); this.load.set(k, p); } j.push(p); } if (j.length) await Promise.all(j);
+    const s = this.find(id); if (!s) return; const j: Promise<void>[] = []; for (let i = Math.max(0, Math.floor(a / CHUNK)); i * CHUNK < Math.min(a + n, s.n); i++) { const k = `${id}#${i}`; const c = this.cache.get(k); if (c) { this.cache.delete(k); this.cache.set(k, c); continue; } let p = this.load.get(k); if (!p) { p = Promise.resolve(s.chunk(i)).then(v => { this.cache.set(k, v); this.bytes += v[0].byteLength * 2; this.trim(); }).finally(() => this.load.delete(k)); this.load.set(k, p); } j.push(p); } if (j.length) await Promise.all(j);
   }
   private trim(): void { for (const [k, v] of this.cache) { if (this.bytes <= this.budget) return; this.cache.delete(k); this.bytes -= v[0].byteLength * 2; } }
   /** [a, a+n)을 dst의 at 위치에 채운다. 범위 밖은 0이다. 준비되지 않은 구간이 있으면 false. */
   read(id: Id, a: number, n: number, dst: Stereo, at = 0): boolean {
-    const s = this.src.get(id); if (!s) return true; let ok = true; let x = Math.max(a, 0); const e = Math.min(a + n, s.n); while (x < e) { const i = Math.floor(x / CHUNK), o = x - i * CHUNK, m = Math.min(CHUNK - o, e - x), c = this.cache.get(`${id}#${i}`); if (c) { dst[0].set(c[0].subarray(o, o + m), at + x - a); dst[1].set(c[1].subarray(o, o + m), at + x - a); } else ok = false; x += m; } return ok;
+    const s = this.src.get(id); if (!s) return !(id.includes('~') || id.startsWith('seq:')); let ok = true; let x = Math.max(a, 0); const e = Math.min(a + n, s.n); while (x < e) { const i = Math.floor(x / CHUNK), o = x - i * CHUNK, m = Math.min(CHUNK - o, e - x), c = this.cache.get(`${id}#${i}`); if (c) { dst[0].set(c[0].subarray(o, o + m), at + x - a); dst[1].set(c[1].subarray(o, o + m), at + x - a); } else ok = false; x += m; } return ok;
   }
   async whole(id: Id, a = 0, n = this.len(id) - a): Promise<Stereo> { const d: Stereo = [new Float32Array(n), new Float32Array(n)]; for (let x = 0; x < n; x += CHUNK) { const m = Math.min(CHUNK, n - x); await this.prepare(id, a + x, m); this.read(id, a + x, m, d, x); } return d; }
 }

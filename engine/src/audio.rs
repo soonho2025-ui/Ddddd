@@ -16,10 +16,18 @@ impl Sinc {
         let mut o = 0f32; if s >= 0 && s as usize + w <= x.len() { let y = &x[s as usize..][..w]; for k in 0..w { o += y[k] * (a[k] + (b[k] - a[k]) * m); } } else { for k in 0..w { let j = s + k as isize; if j >= 0 && (j as usize) < x.len() { o += x[j as usize] * (a[k] + (b[k] - a[k]) * m); } } } o
     }
 }
+thread_local! { static TABS: std::cell::RefCell<Vec<(u32, std::rc::Rc<Sinc>)>> = const { std::cell::RefCell::new(vec![]) }; }
+/// 속도에 맞는 계수표. 한 번 만든 표는 다시 쓴다.
+fn table(step: f64) -> std::rc::Rc<Sinc> { let c = if step.abs() > 1.0 { 0.97 / step.abs() } else { 0.97 }; let q = ((c * 256.0) as u32).max(6); TABS.with(|t| { let mut t = t.borrow_mut(); if let Some(e) = t.iter().find(|e| e.0 == q) { return e.1.clone(); } let s = std::rc::Rc::new(Sinc::new(32, 512, q as f64 / 256.0)); if t.len() > 40 { t.remove(0); } t.push((q, s.clone())); s }) }
 /// 입력 위치 start+i*step에서 읽어 n개를 만든다(변속·표본율 변환 공용).
 #[no_mangle]
 pub unsafe extern "C" fn resample(x: *const f32, nx: usize, start: f64, step: f64, y: *mut f32, ny: usize) {
-    let s = Sinc::new(32, 512, if step > 1.0 { 0.97 / step } else { 0.97 }.min(0.97)); let (x, y) = (sl(x, nx), slm(y, ny)); for i in 0..ny { y[i] = s.at(x, start + i as f64 * step); }
+    let s = table(step); let (x, y) = (sl(x, nx), slm(y, ny)); for i in 0..ny { y[i] = s.at(x, start + i as f64 * step); }
+}
+/// 매듭(sub 표본마다)으로 준 입력 위치를 따라 읽는다. 속도가 계속 바뀌는 구간과 역재생에 쓴다.
+#[no_mangle]
+pub unsafe extern "C" fn vari(x: *const f32, nx: usize, ch: usize, pos: *const f64, sub: usize, y: *mut f32, ny: usize) {
+    let np = ny.div_ceil(sub) + 1; let (x, pos, y) = (sl(x, nx * ch), sl(pos, np), slm(y, ny * ch)); for k in 0..np - 1 { let st = (pos[k + 1] - pos[k]) / sub as f64; let s = table(st); for c in 0..ch { let v = &x[c * nx..(c + 1) * nx]; for i in k * sub..((k + 1) * sub).min(ny) { y[c * ny + i] = s.at(v, pos[k] + (i - k * sub) as f64 * st); } } }
 }
 /// 구간별 최소·최대·실효값 파형 요약(화면 표시용)
 #[no_mangle]
@@ -71,6 +79,7 @@ pub unsafe extern "C" fn conv_free(c: *mut Conv) { drop(Box::from_raw(c)); }
 
 #[cfg(test)]
 mod t {
+    #[test] fn vari_plays_reverse_and_ramp() { let x: Vec<f32> = (0..9600).map(|i| (2.0 * PI * 500.0 * i as f64 / 48000.0).sin() as f32).collect(); let pos: Vec<f64> = (0..=50).map(|k| 9000.0 - k as f64 * 64.0).collect(); let mut y = vec![0f32; 3200]; unsafe { super::vari(x.as_ptr(), 9600, 1, pos.as_ptr(), 64, y.as_mut_ptr(), 3200) }; for i in 0..3200 { assert!((y[i] - x[9000 - i]).abs() < 2e-3, "{i}"); } }
     use super::*;
     fn sine(f: f64, n: usize) -> Vec<f32> { (0..n).map(|i| (2.0 * PI * f * i as f64 / 48000.0).sin() as f32 * 0.5).collect() }
     pub fn freq(x: &[f32]) -> f64 { let mut z = vec![]; for i in 1..x.len() { if x[i - 1] < 0.0 && x[i] >= 0.0 { z.push(i as f64 - 1.0 + (-x[i - 1] / (x[i] - x[i - 1])) as f64); } } 48000.0 * (z.len() - 1) as f64 / (z[z.len() - 1] - z[0]) }

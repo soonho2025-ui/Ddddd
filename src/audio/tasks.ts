@@ -1,0 +1,18 @@
+/** 음향 작업 목록(작업자에서 실행) */
+import { out } from '../core/kernel.ts';
+import { TASKS } from '../vision/tasks.ts';
+/** 음높이를 지키는 시간 늘이기. pos는 출력 hop마다의 원본 위치, r은 음높이 배율이다. */
+TASKS.stretch = (k, x) => { const { n, pos, hop, r, ny } = x as { x: Float32Array; n: number; pos: Float64Array; hop: number; r: number; ny: number }; if (r === 1) { const y = new Float32Array(ny * 2); k.call('stretch', x.x, n, 2, pos, pos.length, hop, out(y), ny); return { out: y, move: [y.buffer] }; } const nz = Math.ceil(ny * r) + 128, z = new Float32Array(nz * 2), y = new Float32Array(ny * 2); k.call('stretch', x.x, n, 2, pos, pos.length, hop, out(z), nz); for (const c of [0, 1]) { const o = new Float32Array(ny); k.call('resample', z.slice(c * nz, (c + 1) * nz), nz, 0, r, out(o), ny); y.set(o, c * ny); } return { out: y, move: [y.buffer] }; };
+TASKS.stems = (k, x) => { const o = new Float32Array(x.n * 8); k.call('stems', x.x, x.n, 2, out(o)); return { out: o, move: [o.buffer] }; };
+TASKS.voice = (k, x) => { const o = new Float32Array(x.n * 4); k.call('voice', x.x, x.n, 2, x.amount, out(o)); return { out: o, move: [o.buffer] }; };
+TASKS.nr = (k, x) => { const o = new Float32Array(x.n * 2); k.call('denoise', x.x, x.n, 2, x.prof, x.red, x.sens, out(o)); return { out: o, move: [o.buffer] }; };
+TASKS.dry = (k, x) => { const o = new Float32Array(x.n * 2); k.call('dereverb', x.x, x.n, 2, x.t60, x.amount, out(o)); return { out: o, move: [o.buffer] }; };
+TASKS.profile = (k, x) => { const p = new Float32Array(1025); k.call('noise_profile', x.x, x.n, x.a, x.b, out(p)); return { out: p }; };
+TASKS.t60 = (k, x) => ({ out: k.call('estimate_t60', x.x, x.n) });
+/** 파형 요약: hop 표본마다 [최소, 최대, 실효값] */
+TASKS.peaks = (k, x) => { const m = Math.ceil(x.n / x.hop), o = new Float32Array(m * 3); k.call('peaks', x.x, x.n, x.hop, out(o)); return { out: o, move: [o.buffer] }; };
+TASKS.loud = (k, x) => { const r = new Float64Array(8), m = new Float32Array(Math.ceil(x.n / 4800) + 8); const c = k.call('loudness', x.x, x.n, x.ch ?? 2, out(r), out(m)); return { out: { lufs: r[0], range: r[1], tp: r[2], peak: r[3], mom: r[4], short: r[5], curve: m.slice(0, c) } }; };
+export interface BeatInfo { beats: Float64Array; bpm: number; conf: number; meter: number; bar0: number; phrase0: number; barConf: number; nov: Float32Array; sections: { beat: number; kind: number; db: number; group: number }[]; onsets: Float64Array }
+/** 박자·마디·구절·구조·타격을 한 번에 분석한다. x는 48kHz 모노, 시각은 초 */
+TASKS.beats = (k, x) => { const m = x.x as Float32Array, n = m.length, feat = new Float32Array(Math.floor(n / 240) * 4), t = k.call('beat_feat', m, n, out(feat)), ch = new Float32Array(Math.floor(n / 4800) * 20), ct = k.call('chroma_feat', m, n, out(ch)); const cap = Math.ceil(n / 48000) * 6 + 16, b = new Float64Array(cap), info = new Float64Array(2), nb = k.call('beat_track', feat, t, x.lo ?? 60, x.hi ?? 200, out(b), cap, out(info)), beats = b.slice(0, nb); const bp = new Float64Array(4), nov = new Float32Array(Math.max(1, nb)); k.call('bar_phase', feat, t, ch, ct, beats, nb, out(bp), out(nov)); const sc = new Float64Array(64 * 4), ns = nb > 16 ? k.call('sections', ch, ct, beats, nb, bp[2]!, bp[0]! * 2, out(sc), 64) : 0; const on = new Float64Array(cap * 9), no = k.call('onsets', m, n, feat, t, x.sens ?? 1, out(on), cap * 3); const r: BeatInfo = { beats, bpm: info[0]!, conf: info[1]!, meter: bp[0]!, bar0: bp[1]!, phrase0: bp[2]!, barConf: bp[3]!, nov, sections: Array.from({ length: ns }, (_, i) => ({ beat: sc[i * 4]!, group: sc[i * 4 + 1]!, db: sc[i * 4 + 2]!, kind: sc[i * 4 + 3]! })), onsets: on.slice(0, no * 3) }; return { out: r }; };
+TASKS.sync = (k, x) => { const o = new Float64Array(7); k.call('sync_audio', x.a, x.a.length, x.b, x.b.length, out(o)); return { out: Array.from(o) }; };
