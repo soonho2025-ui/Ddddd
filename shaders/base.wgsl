@@ -12,14 +12,14 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let q = mat2x2f(u.rot.xy, u.rot.zw) * (
 @@ show | src | bg:vec3f dither:f32 trc:f32 seed:f32 prim:mat3x3f
 fn main(uv: vec2f, px: vec2f) -> vec4f { let c = s_src(uv); let l = u.prim * (c.rgb + u.bg * (1.0 - c.a)); let e = encode_trc(l, i32(u.trc)); return vec4f(e + (hash1(px + u.seed) - 0.5) * u.dither / 255.0, 1.0); }
 @@ yuv_out | src | size:vec2f stride:f32 m:mat3x3f off:vec3f trc:f32 prim:mat3x3f dither:f32 seed:f32 bg:vec3f
-// 선형 → I420 평면을 RGBA8에 네 화소씩 채운다. 위쪽 h행은 Y, 아래 h/2행은 왼쪽 절반 U·오른쪽 절반 V.
+// 선형 → I420 평면을 RGBA8에 네 화소씩 채운다. 위쪽 h행은 Y, 그 아래에 U 전체와 V 전체가 절반 간격으로 이어진다(한 줄에 두 행).
 fn code(p: vec2f) -> vec3f { let c = l_src(p); return encode_trc(u.prim * (c.rgb + u.bg * (1.0 - c.a)), i32(u.trc)); }
 fn yy(p: vec2f) -> f32 { let r = clamp(code(p), vec3f(0.0), vec3f(1.0)); let v = dot(vec3f(u.m[0].x, u.m[1].x, u.m[2].x), r) + u.off.x; return v + (hash1(p + u.seed) - 0.5) * u.dither / 255.0; }
 fn cc(q: vec2f, k: i32) -> f32 { let p = q * 2.0; var s = vec3f(0.0); for (var y = 0; y < 2; y++) { for (var x = -1; x < 2; x++) { let w = select(0.25, 0.5, x == 0) * 0.5; s += w * clamp(code(p + vec2f(f32(x), f32(y))), vec3f(0.0), vec3f(1.0)); } }
   if (k == 1) { return dot(vec3f(u.m[0].y, u.m[1].y, u.m[2].y), s) + u.off.y; } return dot(vec3f(u.m[0].z, u.m[1].z, u.m[2].z), s) + u.off.z; }
 fn main(uv: vec2f, px: vec2f) -> vec4f {
   let x = px.x * 4.0; if (px.y < u.size.y) { return vec4f(yy(vec2f(x, px.y)), yy(vec2f(x + 1.0, px.y)), yy(vec2f(x + 2.0, px.y)), yy(vec2f(x + 3.0, px.y))); }
-  let y = px.y - u.size.y; let h = u.stride * 0.5; let k = select(1, 2, x >= h); let b = select(x, x - h, x >= h);
+  let hc = ceil(ceil(u.size.y * 0.5) * 0.5); let h = u.stride * 0.5; let r = px.y - u.size.y; let k = select(1, 2, r >= hc); let y = (r - select(0.0, hc, r >= hc)) * 2.0 + select(0.0, 1.0, x >= h); let b = select(x, x - h, x >= h);
   return vec4f(cc(vec2f(b, y), k), cc(vec2f(b + 1.0, y), k), cc(vec2f(b + 2.0, y), k), cc(vec2f(b + 3.0, y), k));
 }
 @@ yuv10_out | src | size:vec2f m:mat3x3f off:vec3f trc:f32 prim:mat3x3f plane:f32 sub:vec2f
@@ -28,6 +28,13 @@ fn code(p: vec2f) -> vec3f { let c = l_src(p); return clamp(encode_trc(u.prim * 
 fn val(q: vec2f) -> f32 { let k = i32(u.plane); let row = vec3f(u.m[0][k], u.m[1][k], u.m[2][k]); if (k == 0) { return dot(row, code(q)) + u.off.x; }
   let p = q * u.sub; var s = vec3f(0.0); let ny = i32(u.sub.y); for (var y = 0; y < ny; y++) { for (var x = -1; x < 2; x++) { s += select(0.25, 0.5, x == 0) / u.sub.y * code(p + vec2f(f32(x), f32(y))); } } return dot(row, s) + select(u.off.y, u.off.z, k == 2); }
 fn main(uv: vec2f, px: vec2f) -> vec4f { let x = px.x * 4.0; return vec4f(val(vec2f(x, px.y)), val(vec2f(x + 1.0, px.y)), val(vec2f(x + 2.0, px.y)), val(vec2f(x + 3.0, px.y))); }
+@@ pad | src | off:vec2f bg:vec4f
+fn main(uv: vec2f, px: vec2f) -> vec4f { let q = px - u.off; let d = d_src(); if (q.x < 0.0 || q.y < 0.0 || q.x >= d.x || q.y >= d.y) { return u.bg; } return l_src(q); }
+@@ resample | src | r:f32 dir:vec2f wide:f32 kind:f32
+// 한 방향 재표본. r = 원본 화소 ÷ 출력 화소, wide = 필터 폭 배율, kind 0 상자(면적 평균) 1 삼각 2 란초스3 3 쌍삼차
+fn wt(x0: f32, k: i32) -> f32 { let x = abs(x0); if (k == 1) { return max(0.0, 1.0 - x); } if (k == 2) { if (x < 1e-4) { return 1.0; } if (x >= 3.0) { return 0.0; } let q = 3.14159265 * x; return 3.0 * sin(q) * sin(q / 3.0) / (q * q); } if (x < 1.0) { return (1.5 * x - 2.5) * x * x + 1.0; } if (x < 2.0) { return ((-0.5 * x + 2.5) * x - 4.0) * x + 2.0; } return 0.0; }
+fn main(uv: vec2f, px: vec2f) -> vec4f { let k = i32(u.kind); let c = (dot(px, u.dir) + 0.5) * u.r; let base = px * (1.0 - u.dir); var s = vec4f(0.0); var w = 0.0; let sc = max(u.r, 1.0) * u.wide; let rad = select(select(2.0, 3.0, k == 2), select(1.0, 0.5, k == 0), k < 2) * select(sc, u.r * u.wide, k == 0); let a = c - rad; let b = c + rad; let j0 = floor(a);
+  for (var i = 0; i < 128; i++) { let j = j0 + f32(i); if (j >= b) { break; } var g = 0.0; if (k == 0) { g = min(j + 1.0, b) - max(j, a); } else { g = wt((j + 0.5 - c) / sc, k); } if (g != 0.0) { s += l_src(base + u.dir * j) * g; w += g; } } return s / w; }
 @@ place | src | inv:mat3x3f op:f32 crop:vec4f edge:f32 aa:f32 mir:f32 kernel:f32
 // 출력 화소 → 원본 uv 역변환으로 배치한다. 축소 배율(aa)이 1보다 크면 상자 평균으로 앨리어싱을 막는다.
 fn cub(x: f32) -> f32 { let a = abs(x); if (a < 1.0) { return (1.5 * a - 2.5) * a * a + 1.0; } if (a < 2.0) { return ((-0.5 * a + 2.5) * a - 4.0) * a + 2.0; } return 0.0; }

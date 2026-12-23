@@ -1,0 +1,26 @@
+/** 편집 문서를 소리와 화면으로 바꾸는 데 필요한 부품 묶음. 미리보기·음향 작업자·내보내기 작업자가 함께 쓴다. */
+import '../audio/tasks.ts'; import '../fx/index.ts';
+import type { Kernel } from '../core/kernel.ts';
+import type { Asset, Id, Project, Seq } from '../core/model.ts';
+import { Deriver } from '../audio/derive.ts'; import { genPcm } from '../audio/gen.ts'; import { Mixer } from '../audio/mixer.ts';
+import { MemPcm, PcmBank, type Stereo } from '../media/pcm.ts'; import { openMedia, openSound } from '../media/open.ts';
+import type { Lab } from '../vision/lab.ts'; import { GL2, type Gpu, WGPU } from '../gpu/gpu.ts'; import { Gfx } from '../gpu/gfx.ts';
+import { FrameStore } from '../media/store.ts'; import { Bank } from '../render/bank.ts'; import { Flows } from '../render/flow.ts'; import { Renderer } from '../render/renderer.ts';
+/** 원본을 여는 재료. 파일이거나 이미 풀어 둔 소리다. */
+export interface Source { blob?: Blob; pcm?: Stereo; name?: string }
+export class Sound {
+  readonly bank = new PcmBank(); readonly derive: Deriver; readonly mixer: Mixer; readonly k: Kernel; readonly lab: Lab;
+  constructor(k: Kernel, lab: Lab) { this.k = k; this.lab = lab; this.derive = new Deriver(this.bank, lab, k); this.mixer = new Mixer(this.bank, k); }
+  async attach(a: Asset, s: Source): Promise<boolean> { if (s.pcm) { this.bank.add(a.id, new MemPcm(s.pcm[0], s.pcm[1])); return true; } const g = genPcm(a); if (g) { this.bank.add(a.id, g); return true; } if (!s.blob || a.kind === 'image' || !a.audio) return false; const p = await openSound(s.blob, this.k); if (p) this.bank.add(a.id, p); return !!p; }
+  detach(id: Id): void { this.bank.remove(id); }
+  set(p: Project, q: Seq): void { this.derive.set(p); this.mixer.set(p, q); }
+}
+export type Backend = 'auto' | 'webgpu' | 'webgl2';
+export async function openGpu(c: HTMLCanvasElement | OffscreenCanvas, b: Backend = 'auto', make?: () => HTMLCanvasElement | OffscreenCanvas): Promise<Gpu> { if (b !== 'webgl2') { try { const g = await WGPU.create(c); if (g) return g; } catch { /* 아래에서 WebGL2로 */ } if (b === 'webgpu') throw new Error('이 기기에서 WebGPU를 쓸 수 없습니다'); } try { return new GL2(c); } catch (e) { if (make) return new GL2(make()); throw e; } }
+export class Host {
+  readonly gpu: Gpu; readonly g: Gfx; readonly store: FrameStore; readonly bank: Bank; readonly flows: Flows; readonly r: Renderer; readonly k: Kernel; readonly lab: Lab;
+  constructor(gpu: Gpu, k: Kernel, lab: Lab, o: { maxSide?: number; precise?: boolean; budget?: number; flow?: number } = {}) { this.gpu = gpu; this.k = k; this.lab = lab; this.g = new Gfx(gpu); this.store = new FrameStore(this.g, o); this.bank = new Bank(this.g); this.flows = new Flows(this.store, lab, o.flow ?? 640); this.r = new Renderer(this.g, this.store, this.bank, this.flows); }
+  /** 원본을 연결한다. 이미 아는 원본이면 프레임 표만 새로 읽는다. */
+  async attach(a: Asset, s: Source, progress?: (t: string) => void): Promise<string[]> { if (a.kind === 'audio' || !s.blob) return []; const m = await openMedia(s.blob, s.name ?? a.name, this.k, a, progress); this.store.add(a, { ...(m.reader ? { reader: m.reader } : {}), ...(m.bitmap ? { bitmap: m.bitmap } : {}) }); return m.warn; }
+  detach(id: Id): void { this.store.remove(id); this.flows.clear(id); }
+}

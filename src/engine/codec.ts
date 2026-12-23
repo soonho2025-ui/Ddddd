@@ -1,0 +1,23 @@
+/** 부호화 설정 고르기: 해상도와 속도에 맞는 규격 이름을 만들고 이 기기가 되는지 확인한다. */
+export type VCodec = 'avc' | 'hevc' | 'av1' | 'vp9' | 'vp8' | 'prores';
+export type Look = 'bt709' | 'bt601' | 'p3' | 'hlg' | 'pq';
+export const LOOKS: Record<Look, { prim: string; trc: string; mat: string; cs: VideoColorSpaceInit; code: [number, number, number]; name: string }> = {
+  bt709: { prim: 'bt709', trc: 'bt709', mat: 'bt709', cs: { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709' }, code: [1, 1, 1], name: 'Rec.709 (SDR)' }, bt601: { prim: 'smpte170m', trc: 'bt709', mat: 'smpte170m', cs: { primaries: 'smpte170m', transfer: 'smpte170m', matrix: 'smpte170m' }, code: [6, 6, 6], name: 'Rec.601 (SDR)' }, p3: { prim: 'p3', trc: 'srgb', mat: 'bt709', cs: { primaries: 'smpte432' as VideoColorPrimaries, transfer: 'iec61966-2-1', matrix: 'bt709' }, code: [12, 13, 1], name: 'Display P3' },
+  hlg: { prim: 'bt2020', trc: 'hlg', mat: 'bt2020-ncl', cs: { primaries: 'bt2020' as VideoColorPrimaries, transfer: 'hlg' as VideoTransferCharacteristics, matrix: 'bt2020-ncl' as VideoMatrixCoefficients }, code: [9, 18, 9], name: 'HDR HLG' }, pq: { prim: 'bt2020', trc: 'pq', mat: 'bt2020-ncl', cs: { primaries: 'bt2020' as VideoColorPrimaries, transfer: 'pq' as VideoTransferCharacteristics, matrix: 'bt2020-ncl' as VideoMatrixCoefficients }, code: [9, 16, 9], name: 'HDR PQ' },
+};
+const hx = (n: number) => n.toString(16).padStart(2, '0');
+const pick = (t: readonly (readonly [number, number, number])[], rate: number, size: number): number => (t.find(([r, s]) => rate <= r && size <= s) ?? t[t.length - 1]!)[2];
+const AVC = [[40500, 1620, 30], [108000, 3600, 31], [216000, 5120, 32], [245760, 8192, 40], [522240, 8704, 42], [589824, 22080, 50], [983040, 36864, 51], [2073600, 36864, 52], [4177920, 139264, 60]] as const;
+const HEV = [[16588800, 552960, 90], [33177600, 983040, 93], [66846720, 2228224, 120], [133693440, 2228224, 123], [267386880, 8912896, 150], [534773760, 8912896, 153], [1069547520, 8912896, 156], [1069547520, 35651584, 180]] as const;
+const AV1 = [[7778880, 665856, 4], [23592960, 2228224, 8], [47185920, 2228224, 9], [70778880, 8912896, 12], [155713536, 8912896, 13], [311427072, 8912896, 14], [622854144, 35651584, 16]] as const;
+const VP9 = [[20736000, 552960, 30], [36864000, 983040, 31], [83558400, 2228224, 40], [160432128, 2228224, 41], [311951360, 8912896, 50], [588251136, 8912896, 51], [1176502272, 8912896, 52]] as const;
+export function codecStrings(c: VCodec, w: number, h: number, fps: number, bits: number, look: Look): string[] {
+  const px = w * h, mb = Math.ceil(w / 16) * Math.ceil(h / 16), d = String(bits).padStart(2, '0'), [p, t, m] = LOOKS[look].code.map(x => String(x).padStart(2, '0')); if (c === 'avc') { const l = hx(pick(AVC, mb * fps, mb)); return ['6400', '4d00', '42e0'].map(x => `avc1.${x}${l}`); } if (c === 'hevc') { const l = pick(HEV, px * fps, px); return bits > 8 ? [`hvc1.2.4.L${l}.B0`] : [`hvc1.1.6.L${l}.B0`]; } if (c === 'av1') { const l = String(pick(AV1, px * fps, px)).padStart(2, '0'); return bits > 8 ? [`av01.0.${l}M.${d}.0.110.${p}.${t}.${m}.0`, `av01.0.${l}M.${d}`] : [`av01.0.${l}M.08`]; } if (c === 'vp9') { const l = pick(VP9, px * fps, px); return bits > 8 ? [`vp09.02.${l}.${d}.01.${p}.${t}.${m}.00`, `vp09.02.${l}.${d}`] : [`vp09.00.${l}.08.01.${p}.${t}.${m}.00`, `vp09.00.${l}.08`]; } return ['vp8'];
+}
+export interface EncAsk { codec: VCodec; w: number; h: number; fps: number; bps: number; bits: number; look: Look; mode?: 'constant' | 'variable'; hw?: HardwareAcceleration }
+/** 이 기기에서 되는 첫 설정. 없으면 null */
+export async function encoderFor(a: EncAsk): Promise<VideoEncoderConfig | null> {
+  if (typeof VideoEncoder === 'undefined') return null; for (const hw of a.hw && a.hw !== 'no-preference' ? [a.hw, 'no-preference' as const] : ['no-preference' as const]) for (const codec of codecStrings(a.codec, a.w, a.h, a.fps, a.bits, a.look)) { const c: VideoEncoderConfig = { codec, width: a.w, height: a.h, bitrate: a.bps, framerate: a.fps, bitrateMode: a.mode ?? 'variable', latencyMode: 'quality', ...(hw === 'no-preference' ? {} : { hardwareAcceleration: hw }), ...(a.codec === 'avc' ? { avc: { format: 'avc' as const } } : a.codec === 'hevc' ? ({ hevc: { format: 'hevc' } } as any) : {}) }; try { const r = await VideoEncoder.isConfigSupported(c); if (r.supported) return c; } catch { /* 다음 후보 */ } } return null;
+}
+/** 화질 기준 비트레이트(1080p30 H.264 기준 12Mbps)에서 크기·속도·코덱에 맞춰 환산한다. */
+export const bitrateFor = (c: VCodec, w: number, h: number, fps: number, q: 'small' | 'std' | 'high' | 'max' = 'high'): number => Math.round(({ small: 4.5e6, std: 8e6, high: 12e6, max: 24e6 }[q] * ((w * h) / 2073600) ** 0.78 * (fps / 30) ** 0.7 * { avc: 1, hevc: 0.65, av1: 0.55, vp9: 0.68, vp8: 1.1, prores: 18 }[c]) / 1e5) * 1e5;
