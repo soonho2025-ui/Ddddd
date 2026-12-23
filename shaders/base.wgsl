@@ -2,17 +2,13 @@
 fn main(uv: vec2f, px: vec2f) -> vec4f { return s_src(uv) * u.k; }
 @@ fill | | color:vec4f
 fn main(uv: vec2f, px: vec2f) -> vec4f { return u.color; }
-@@ yuv_in | ty tu tv | m:mat3x3f prim:mat3x3f off:vec3f trc:f32 scale:vec3f site:vec2f nv:f32 size:vec2f gain:f32
-// 8/10비트 평면 YUV → 선형 Rec.709. site는 색차 표본의 위치 보정(휘도 화소 단위)이다.
-fn main(uv: vec2f, px: vec2f) -> vec4f {
-  let c = uv + u.site / u.size;
-  let y = s_ty(uv).r; var uvc = s_tu(c).rg; if (u.nv < 0.5) { uvc.y = s_tv(c).r; }
-  let rgb = u.m * (vec3f(y, uvc) * u.scale - u.off);
-  var l = decode_trc(rgb, i32(u.trc)); l = u.prim * l;
-  return vec4f(l * u.gain, 1.0);
-}
-@@ rgb_in | src | trc:f32 prim:mat3x3f premul:f32
-fn main(uv: vec2f, px: vec2f) -> vec4f { let c = s_src(uv); var r = c.rgb; if (u.premul > 0.5) { r = unpre(c); } return pre(u.prim * decode_trc(r, i32(u.trc)), c.a); }
+@@ yuv_in | ty tu tv | m:mat3x3f prim:mat3x3f off:vec3f trc:f32 scale:vec3f nv:f32 site:vec2f size:vec2f rot:vec4f aa:f32 gain:f32
+// 8/10비트 평면 YUV → 선형 Rec.709. site는 색차 표본 위치 보정(휘도 화소), rot는 화면 방향→저장 방향 회전, aa는 축소 배율이다.
+fn one(uv: vec2f) -> vec3f { let c = uv + u.site / u.size; let y = s_ty(uv).r; var k = s_tu(c).rg; if (u.nv < 0.5) { k.y = s_tv(c).r; } return u.prim * decode_trc(u.m * (vec3f(y, k) * u.scale - u.off), i32(u.trc)); }
+fn main(uv: vec2f, px: vec2f) -> vec4f { let q = mat2x2f(u.rot.xy, u.rot.zw) * (uv - 0.5) + 0.5; let n = i32(clamp(ceil(u.aa - 0.05), 1.0, 6.0)); if (n == 1) { return vec4f(one(q) * u.gain, 1.0); } var s = vec3f(0.0); for (var j = 0; j < n; j++) { for (var i = 0; i < n; i++) { s += one(q + ((vec2f(f32(i), f32(j)) + 0.5) / f32(n) - 0.5) * u.aa / u.size); } } return vec4f(s / f32(n * n) * u.gain, 1.0); }
+@@ rgb_in | src | trc:f32 prim:mat3x3f premul:f32 rot:vec4f aa:f32 gain:f32
+fn one(p: vec2f) -> vec4f { let c = s_src(p); var r = c.rgb; if (u.premul > 0.5) { r = unpre(c); } return pre(u.prim * decode_trc(r, i32(u.trc)), c.a); }
+fn main(uv: vec2f, px: vec2f) -> vec4f { let q = mat2x2f(u.rot.xy, u.rot.zw) * (uv - 0.5) + 0.5; let n = i32(clamp(ceil(u.aa - 0.05), 1.0, 6.0)); if (n == 1) { return one(q) * vec4f(vec3f(u.gain), 1.0); } var s = vec4f(0.0); let d = d_src(); for (var j = 0; j < n; j++) { for (var i = 0; i < n; i++) { s += one(q + ((vec2f(f32(i), f32(j)) + 0.5) / f32(n) - 0.5) * u.aa / d); } } return s / f32(n * n) * vec4f(vec3f(u.gain), 1.0); }
 @@ show | src | bg:vec3f dither:f32 trc:f32 seed:f32 prim:mat3x3f
 fn main(uv: vec2f, px: vec2f) -> vec4f { let c = s_src(uv); let l = u.prim * (c.rgb + u.bg * (1.0 - c.a)); let e = encode_trc(l, i32(u.trc)); return vec4f(e + (hash1(px + u.seed) - 0.5) * u.dither / 255.0, 1.0); }
 @@ yuv_out | src | size:vec2f stride:f32 m:mat3x3f off:vec3f trc:f32 prim:mat3x3f dither:f32 seed:f32 bg:vec3f

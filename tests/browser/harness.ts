@@ -33,7 +33,7 @@ export async function main(): Promise<void> {
   let gpu: Gpu | null = null; const results: any[] = [];
   const open = async () => { const c = new OffscreenCanvas(64, 64); gpu = back === 'webgpu' ? await WGPU.create(c) : new GL2(c); if (!gpu) throw new Error('WebGPU 어댑터 없음'); };
   for (const t of all) {
-    if (filter && !filter.split(',').some(k => t.name.includes(k))) continue; if (!t.gpu && !first) continue; const t0 = performance.now(); const logs: string[] = [], note: Record<string, unknown> = {};
+    if (filter && !filter.split(',').some(k => t.name.includes(k))) continue; if (!t.gpu && !first) continue; await w.__begin(t.name); const t0 = performance.now(); const logs: string[] = [], note: Record<string, unknown> = {};
     try {
       if (!gpu || (gpu as Gpu).lost) await open(); const G = gpu!; const g = new Gfx(G); (g as any).stack.push(new Set());
       const base = G.work; const ctx: Ctx = { gpu: G, g, note, log: (...a) => logs.push(a.map(x => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')), precise: on => { G.work = on ? 'rgba32f' : 'rgba16f'; }, file: async p => { const r = await fetch(p); if (!r.ok) throw new Error(`${p} ${r.status}`); return r.arrayBuffer(); }, sh: (c, a) => w.__sh(c, a), save: async (n, d) => { const u = d instanceof Blob ? new Uint8Array(await d.arrayBuffer()) : d instanceof ArrayBuffer ? new Uint8Array(d) : d; const N = 6e6; for (let i = 0; i === 0 || i < u.length; i += N) await w.__save(n, b64(u.subarray(i, i + N)), i === 0); return n; } };

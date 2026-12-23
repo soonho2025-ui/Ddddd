@@ -1,12 +1,12 @@
 /** WebGPU·WebGL2 공용 그래픽 장치. 모든 텍스처는 0행이 화면 위쪽이며 색은 선형·미리 곱한 알파다. */
 import { SHADERS, type ShaderDef } from './shaders.gen.ts';
 
-export type Fmt = 'rgba16f' | 'rgba32f' | 'rgba8' | 'r8' | 'rg8' | 'r16f' | 'r32f';
+export type Fmt = 'rgba16f' | 'rgba32f' | 'rgba8' | 'srgb8' | 'r8' | 'rg8' | 'r16f' | 'r32f';
 export interface Tex { readonly id: number; readonly w: number; readonly h: number; readonly d: number; readonly fmt: Fmt; readonly n: any; readonly bytes: number }
 export type Uni = Record<string, number | readonly number[] | Float32Array>;
 export interface PassOpt { rect?: [number, number, number, number]; keep?: boolean; blend?: 'over' | 'add' | 'none' }
 export interface TriOpt extends PassOpt { depth?: boolean }
-export const BPP: Record<Fmt, number> = { rgba16f: 8, rgba32f: 16, rgba8: 4, r8: 1, rg8: 2, r16f: 2, r32f: 4 };
+export const BPP: Record<Fmt, number> = { rgba16f: 8, rgba32f: 16, rgba8: 4, srgb8: 4, r8: 1, rg8: 2, r16f: 2, r32f: 4 };
 export const VERT = 10; // x y z w · u v · r g b a
 
 const fb = new Float32Array(1), ib = new Uint32Array(fb.buffer);
@@ -42,6 +42,8 @@ export abstract class Gpu {
   abstract put(t: Tex, data: ArrayBufferView, o?: { x?: number; y?: number; w?: number; h?: number }): void;
   /** 영상 프레임·비트맵·캔버스를 rgba8 텍스처에 올린다. 색 변환은 하지 않는다. */
   abstract putImage(t: Tex, src: any): void;
+  /** 영상 프레임을 가장 빠른 경로로 올린 임시 텍스처(다음 호출 때 덮어쓴다). */
+  abstract video(src: any, w: number, h: number): Tex;
   abstract run(name: string, out: Tex | null, tex: Tex[], uni: Uni, o?: PassOpt): void;
   abstract tris(name: string, out: Tex, verts: Float32Array, count: number, tex: Tex[], uni: Uni, o?: TriOpt): void;
   abstract read(t: Tex, x?: number, y?: number, w?: number, h?: number): Promise<Float32Array | Uint8Array>;
@@ -81,7 +83,7 @@ export class GL2 extends Gpu {
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.disable(gl.DITHER);
     (canvas as any).addEventListener?.('webglcontextlost', (e: Event) => { e.preventDefault(); this.lost = true; this.onlost?.(); });
   }
-  private f(fmt: Fmt): [number, number, number] { const g = this.gl; return ({ rgba16f: [g.RGBA16F, g.RGBA, g.HALF_FLOAT], rgba32f: [g.RGBA32F, g.RGBA, g.FLOAT], rgba8: [g.RGBA8, g.RGBA, g.UNSIGNED_BYTE], r8: [g.R8, g.RED, g.UNSIGNED_BYTE], rg8: [g.RG8, g.RG, g.UNSIGNED_BYTE], r16f: [g.R16F, g.RED, g.HALF_FLOAT], r32f: [g.R32F, g.RED, g.FLOAT] } as Record<Fmt, [number, number, number]>)[fmt]; }
+  private f(fmt: Fmt): [number, number, number] { const g = this.gl; return ({ rgba16f: [g.RGBA16F, g.RGBA, g.HALF_FLOAT], rgba32f: [g.RGBA32F, g.RGBA, g.FLOAT], rgba8: [g.RGBA8, g.RGBA, g.UNSIGNED_BYTE], srgb8: [g.SRGB8_ALPHA8, g.RGBA, g.UNSIGNED_BYTE], r8: [g.R8, g.RED, g.UNSIGNED_BYTE], rg8: [g.RG8, g.RG, g.UNSIGNED_BYTE], r16f: [g.R16F, g.RED, g.HALF_FLOAT], r32f: [g.R32F, g.RED, g.FLOAT] } as Record<Fmt, [number, number, number]>)[fmt]; }
   protected create(w: number, h: number, fmt: Fmt, d: number): Tex {
     const g = this.gl, t = g.createTexture()!, T = d ? g.TEXTURE_3D : g.TEXTURE_2D; g.activeTexture(g.TEXTURE0); g.bindTexture(T, t); const i = this.f(fmt)[0]; if (d) g.texStorage3D(T, 1, i, w, h, d); else g.texStorage2D(T, 1, i, w, h);
     const lin = fmt === 'rgba32f' || fmt === 'r32f' ? (this.canPrecise ? g.LINEAR : g.NEAREST) : g.LINEAR; g.texParameteri(T, g.TEXTURE_MIN_FILTER, lin); g.texParameteri(T, g.TEXTURE_MAG_FILTER, lin); for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T, g.TEXTURE_WRAP_R]) if (d || k !== g.TEXTURE_WRAP_R) g.texParameteri(T, k, g.CLAMP_TO_EDGE);
@@ -92,6 +94,8 @@ export class GL2 extends Gpu {
     const g = this.gl; let [, F, Y] = this.f(t.fmt); if (data instanceof Float32Array) Y = g.FLOAT; else if (data instanceof Uint8ClampedArray) data = new Uint8Array(data.buffer, data.byteOffset, data.byteLength); g.activeTexture(g.TEXTURE0); if (t.d) { g.bindTexture(g.TEXTURE_3D, t.n.t); g.texSubImage3D(g.TEXTURE_3D, 0, 0, 0, 0, t.w, t.h, t.d, F, Y, data as any); } else { g.bindTexture(g.TEXTURE_2D, t.n.t); g.texSubImage2D(g.TEXTURE_2D, 0, o.x ?? 0, o.y ?? 0, o.w ?? t.w, o.h ?? t.h, F, Y, data as any); }
   }
   putImage(t: Tex, src: any): void { const g = this.gl; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, t.n.t); g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, g.RGBA, g.UNSIGNED_BYTE, src); }
+  private up: Tex | null = null;
+  video(src: any, w: number, h: number): Tex { const g = this.gl; g.activeTexture(g.TEXTURE0); if (!this.up || this.up.w !== w || this.up.h !== h) { if (this.up) g.deleteTexture(this.up.n.t); const t = g.createTexture()!; g.bindTexture(g.TEXTURE_2D, t); for (const k of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, k, g.LINEAR); for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE); this.up = { id: this.nextId++, w, h, d: 0, fmt: 'rgba8', n: { t, f: null }, bytes: w * h * 4 }; } g.bindTexture(g.TEXTURE_2D, this.up.n.t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, src); return this.up; }
   private sh(type: number, src: string): WebGLShader { const g = this.gl, s = g.createShader(type)!; g.shaderSource(s, src); g.compileShader(s); return s; }
   private begin(name: string) {
     let e = this.progs.get(name); if (e) return e; const g = this.gl, d = SHADERS[name]; if (!d) throw new Error(`없는 셰이더 ${name}`); const vs = d.tri ? (this.vs.tri ??= this.sh(g.VERTEX_SHADER, VS_TRI)) : (this.vs.full ??= this.sh(g.VERTEX_SHADER, VS_FULL)); const fs = this.sh(g.FRAGMENT_SHADER, d.glsl), p = g.createProgram()!; g.attachShader(p, vs); g.attachShader(p, fs); g.linkProgram(p); g.deleteShader(fs); e = { p, flip: null, ok: false }; this.progs.set(name, e); return e;
@@ -118,7 +122,7 @@ export class GL2 extends Gpu {
     if (count) { g.bindVertexArray(this.tvao); g.bindBuffer(g.ARRAY_BUFFER, this.vbo); g.bufferData(g.ARRAY_BUFFER, v.subarray(0, count * VERT), g.STREAM_DRAW); g.drawArrays(g.TRIANGLES, 0, count); } if (o.depth) g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, null);
   }
   async read(t: Tex, x = 0, y = 0, w = t.w, h = t.h): Promise<Float32Array | Uint8Array> {
-    const g = this.gl; let fl = t.fmt !== 'rgba8' && t.fmt !== 'r8' && t.fmt !== 'rg8'; let src = t, tmp: Tex | null = null; if (t.fmt !== 'rgba16f' && t.fmt !== 'rgba32f' && t.fmt !== 'rgba8') { tmp = this.make(t.w, t.h, fl ? 'rgba16f' : 'rgba8'); this.run('copy', tmp, [t], { k: 1 }); src = tmp; }
+    const g = this.gl; const fl = t.fmt !== 'rgba8' && t.fmt !== 'r8' && t.fmt !== 'rg8'; let src = t, tmp: Tex | null = null; if (t.fmt !== 'rgba16f' && t.fmt !== 'rgba32f' && t.fmt !== 'rgba8') { tmp = this.make(t.w, t.h, fl ? 'rgba16f' : 'rgba8'); this.run('copy', tmp, [t], { k: 1 }); src = tmp; }
     if (!src.n.f) { src.n.f = g.createFramebuffer()!; g.bindFramebuffer(g.FRAMEBUFFER, src.n.f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, src.n.t, 0); } else g.bindFramebuffer(g.FRAMEBUFFER, src.n.f);
     const n = w * h * 4, b = g.createBuffer()!; g.bindBuffer(g.PIXEL_PACK_BUFFER, b); g.bufferData(g.PIXEL_PACK_BUFFER, n * (fl ? 4 : 1), g.STREAM_READ); g.readPixels(x, y, w, h, g.RGBA, fl ? g.FLOAT : g.UNSIGNED_BYTE, 0); g.bindBuffer(g.PIXEL_PACK_BUFFER, null); if (tmp) this.free(tmp);
     await this.fence(); const o = fl ? new Float32Array(n) : new Uint8Array(n); g.bindBuffer(g.PIXEL_PACK_BUFFER, b); g.getBufferSubData(g.PIXEL_PACK_BUFFER, 0, o); g.bindBuffer(g.PIXEL_PACK_BUFFER, null); g.deleteBuffer(b); return o;
@@ -144,7 +148,7 @@ export class WGPU extends Gpu {
   static async create(canvas: HTMLCanvasElement | OffscreenCanvas | null): Promise<WGPU | null> {
     const g = (globalThis.navigator as any)?.gpu as GPU | undefined; if (!g) return null; const a = await g.requestAdapter({ powerPreference: 'high-performance' }); if (!a) return null; const f32 = a.features.has('float32-filterable'); const d = await a.requestDevice({ requiredFeatures: f32 ? ['float32-filterable'] : [], requiredLimits: { maxTextureDimension2D: a.limits.maxTextureDimension2D } }); const i = (a as any).info ?? {}; return new WGPU(d, canvas, f32, `WebGPU · ${[i.vendor, i.architecture, i.description].filter(Boolean).join(' ') || '어댑터'}`);
   }
-  private gf(f: Fmt): GPUTextureFormat { return ({ rgba16f: 'rgba16float', rgba32f: 'rgba32float', rgba8: 'rgba8unorm', r8: 'r8unorm', rg8: 'rg8unorm', r16f: 'r16float', r32f: 'r32float' } as const)[f]; }
+  private gf(f: Fmt): GPUTextureFormat { return ({ rgba16f: 'rgba16float', rgba32f: 'rgba32float', rgba8: 'rgba8unorm', srgb8: 'rgba8unorm-srgb', r8: 'r8unorm', rg8: 'rg8unorm', r16f: 'r16float', r32f: 'r32float' } as const)[f]; }
   protected create(w: number, h: number, fmt: Fmt, d: number): Tex { const t = this.dev.createTexture({ size: [w, h, Math.max(1, d)], dimension: d ? '3d' : '2d', format: this.gf(fmt), usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC | (d ? 0 : GPUTextureUsage.RENDER_ATTACHMENT) }); return { id: this.nextId++, w, h, d, fmt, n: { t, v: t.createView() }, bytes: w * h * Math.max(1, d) * BPP[fmt] }; }
   protected destroy(t: Tex): void { this.dying.push(t.n.t); if (!this.enc) this.reap(); }
   private reap() { for (const t of this.dying) t.destroy(); this.dying = []; }
@@ -152,6 +156,8 @@ export class WGPU extends Gpu {
     if (this.enc) this.flush(); if (data instanceof Float32Array && (t.fmt === 'rgba16f' || t.fmt === 'r16f')) data = halves(data); const w = o.w ?? t.w, h = o.h ?? t.h; this.dev.queue.writeTexture({ texture: t.n.t, origin: [o.x ?? 0, o.y ?? 0, 0] }, data as any, { bytesPerRow: w * BPP[t.fmt], rowsPerImage: h }, [w, h, Math.max(1, t.d)]);
   }
   putImage(t: Tex, src: any): void { if (this.enc) this.flush(); this.dev.queue.copyExternalImageToTexture({ source: src }, { texture: t.n.t }, [t.w, t.h]); }
+  private up: Tex | null = null;
+  video(src: any, w: number, h: number): Tex { if (!this.up || this.up.w !== w || this.up.h !== h) { this.kill(this.up); this.up = this.create(w, h, 'rgba8', 0); this.bytes += this.up.bytes; } this.putImage(this.up, src); return this.up; }
   private layoutOf(d: ShaderDef): GPUBindGroupLayout {
     const u = Object.keys(d.at).length > 0, k = `${u ? 1 : 0},${d.tex.length},${d.dim3}`; let l = this.bgl.get(k); if (!l) { const e: GPUBindGroupLayoutEntry[] = []; if (u) e.push({ binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'uniform', hasDynamicOffset: true } }); if (d.tex.length) e.push({ binding: 1, visibility: GPUShaderStage.FRAGMENT, sampler: { type: 'filtering' } }); d.tex.forEach((_, i) => e.push({ binding: i + 2, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float', viewDimension: d.dim3 & (1 << i) ? '3d' : '2d' } })); l = this.dev.createBindGroupLayout({ entries: e }); this.bgl.set(k, l); } return l;
   }
@@ -173,7 +179,7 @@ export class WGPU extends Gpu {
   tris(name: string, out: Tex, v: Float32Array, count: number, tex: Tex[], uni: Uni, o: TriOpt = {}): void { this.draw(name, out, tex, uni, o, v, count); }
   flush(): void { if (!this.enc) return; if (this.at) this.dev.queue.writeBuffer(this.ring, 0, this.ringData, 0, this.at / 4); this.dev.queue.submit([this.enc.finish()]); this.enc = null; this.at = 0; for (const b of this.vb) b.destroy(); this.vb = []; this.reap(); }
   async read(t: Tex, x = 0, y = 0, w = t.w, h = t.h): Promise<Float32Array | Uint8Array> {
-    if (t.fmt === 'r8' || t.fmt === 'rg8' || t.fmt === 'r16f' || t.fmt === 'r32f') { const q = this.make(t.w, t.h, t.fmt === 'r8' || t.fmt === 'rg8' ? 'rgba8' : 'rgba16f'); this.run('copy', q, [t], { k: 1 }); const r = await this.read(q, x, y, w, h); this.free(q); return r; }
+    if (t.fmt === 'srgb8' || t.fmt === 'r8' || t.fmt === 'rg8' || t.fmt === 'r16f' || t.fmt === 'r32f') { const q = this.make(t.w, t.h, t.fmt === 'r8' || t.fmt === 'rg8' ? 'rgba8' : 'rgba16f'); this.run('copy', q, [t], { k: 1 }); const r = await this.read(q, x, y, w, h); this.free(q); return r; }
     const enc = (this.enc ??= this.dev.createCommandEncoder()), bp = BPP[t.fmt], row = Math.ceil((w * bp) / 256) * 256, b = this.dev.createBuffer({ size: row * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); enc.copyTextureToBuffer({ texture: t.n.t, origin: [x, y, 0] }, { buffer: b, bytesPerRow: row }, [w, h, 1]); this.flush(); await b.mapAsync(GPUMapMode.READ); const m = b.getMappedRange(); let o: Float32Array | Uint8Array;
     if (t.fmt === 'rgba8') { o = new Uint8Array(w * h * 4); const s = new Uint8Array(m); for (let j = 0; j < h; j++) o.set(s.subarray(j * row, j * row + w * 4), j * w * 4); } else { o = new Float32Array(w * h * 4); if (t.fmt === 'rgba32f') { const s = new Float32Array(m); for (let j = 0; j < h; j++) o.set(s.subarray((j * row) / 4, (j * row) / 4 + w * 4), j * w * 4); } else { const s = new Uint16Array(m), T = halfTable(); for (let j = 0; j < h; j++) for (let i = 0; i < w * 4; i++) o[j * w * 4 + i] = T[s[(j * row) / 2 + i]!]!; } } b.unmap(); b.destroy(); return o;
   }
