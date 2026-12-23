@@ -10,7 +10,8 @@ import { type Fmt, Gpu, type Tex } from '../gpu/gpu.ts';
 import type { FrameStore } from '../media/store.ts';
 import type { Bank, Datum } from './bank.ts';
 import type { FlowBank } from './flow.ts';
-import { FX, MK, type Param, TR } from './types.ts';
+import { FX, GN, MK, type Param, TR } from './types.ts';
+import { beatOf, countAt, seqGrid } from '../core/tempo.ts';
 
 export const BLENDS: Blend[] = ['normal', 'add', 'screen', 'multiply', 'overlay', 'soft', 'hard', 'darken', 'lighten', 'difference', 'exclusion', 'dodge', 'burn', 'subtract', 'luma', 'color'];
 /** 그리지 않고 흐름만 따라가는 장치. 필요한 프레임·자료를 모을 때 쓴다. */
@@ -61,6 +62,14 @@ export class FxCtx extends Ctx {
 export class MaskCtx extends Ctx { constructor(r: Renderer, v: View, clip: Clip, u: Tick, readonly m: Mask, readonly w: number, readonly h: number, readonly k: number) { super(r, v, clip, u, m.p, MK.get(m.type)!.p); } get feather(): number { return valueAt(this.m.feather ?? 0, this.u) * this.k; } get grow(): number { return valueAt(this.m.grow ?? 0, this.u) * this.k; } src(): Tex { return this.r.srcTex(this.v, this.clip, this.u, 0, true); } /** 스스로 부드러운 경계를 처리했으면 참으로 둔다 */ done = false }
 export class TransCtx extends Ctx { constructor(r: Renderer, v: View, readonly a: Clip | null, readonly b: Clip | null, readonly tr: Trans, u: Tick, readonly k: number) { super(r, v, (b ?? a)!, u, tr.p, TR.get(tr.type)!.p); } get w(): number { return this.v.W; } get h(): number { return this.v.H; } px(k: string): number { return this.num(k) * this.k; } mask(side: 'a' | 'b', id: Id): Tex | null { const c = side === 'a' ? this.a : this.b; return c ? this.r.maskFor(this.v, c, id, this.T - c.start, true) : null; } }
 
+/** 생성 클립: 시퀀스 크기의 투명한 화면에 그린다. k는 시퀀스 화소 → 지금 화소 배율 */
+export class GenCtx extends Ctx {
+  constructor(r: Renderer, v: View, clip: Clip, u: Tick, readonly w: number, readonly h: number, readonly k: number) { super(r, v, clip, u, clip.gen!.p, GN.get(clip.gen!.type)!.p); }
+  px(k: string): number { return this.num(k) * this.k; } get dur(): Tick { return durOf(this.clip); }
+  /** 박자 위치(소수). 박자가 없으면 초당 2박으로 본다. */ get beat(): number { const g = this.r.gridOf(this.v); return g && g.beats.length > 1 ? beatOf(g, this.v.T) : (this.v.T / TPS) * 2; }
+  get count(): ReturnType<typeof countAt> | null { const g = this.r.gridOf(this.v); return g && g.beats.length > 1 ? countAt(g, this.v.T) : null; }
+}
+
 /** 이 시각에 트랙에서 보이는 클립과 전환 */
 export interface Pick { a: Clip | null; b: Clip | null; tr: Trans | null; p: number }
 export const transWin = (tr: Trans, cut: Tick): [Tick, Tick] => { const pre = tr.align === 'center' ? Math.round(tr.dur / 2) : tr.align === 'end' ? tr.dur : 0; return [cut - pre, cut - pre + tr.dur]; };
@@ -98,6 +107,7 @@ export class Renderer {
   datum<X extends Datum>(id: Id): X | null { this.need({ k: 'data', id }); return this.bank.get<X>(id); }
   flowTex(a: Asset, i: number, j: number, q = 'std'): Tex | null { this.need({ k: 'flow', a: a.id, i, j, q }); if (this.isDry) { this.frameTex(a, i); this.frameTex(a, j); return { id: 0, w: 64, h: 36, d: 0, fmt: 'rgba16f', n: null, bytes: 0 }; } const t = this.flows?.get(a.id, i, j, q) ?? null; if (!t) this.missing++; return t; }
 
+  private grids = new WeakMap<Seq, ReturnType<typeof seqGrid>>(); gridOf(v: View): ReturnType<typeof seqGrid> { let g = this.grids.get(v.q); if (g === undefined) { g = seqGrid(v.p, v.q); this.grids.set(v.q, g); } return g; }
   clipOf(v: View, id: Id): Clip | null { return findClip(v.q, id)?.clip ?? null; }
   inv(m: M3): M3 { return minv(m); }
 
@@ -107,7 +117,7 @@ export class Renderer {
   private raw(v: View, c: Clip, u: Tick): Tex {
     if (c.kind === 'seq') { const q = v.p.seqs.find(s => s.id === c.seq); if (!q || v.depth > 6) return this.none(); const s = srcAt(c.map, u), m = Math.min(1, Math.max(v.W / v.q.w, 0.1)); return this.composite({ p: v.p, q, T: Math.max(0, s.t), W: Math.round(q.w * m), H: Math.round(q.h * m), s: m, depth: v.depth + 1 }, true); }
     if (c.kind === 'solid') return this.g.fill(8, 8, hexLin((c.gen?.p.color as string) ?? '#000000'));
-    if (c.kind === 'text' || c.kind === 'shape' || (c.kind === 'gen' && c.gen)) { const d = GENS.get(c.gen!.type); return d ? d(this, v, c, u) : this.none(); }
+    if (c.kind === 'text' || c.kind === 'shape' || (c.kind === 'gen' && c.gen)) { if (!GN.has(c.gen!.type)) return this.none(); const z = Math.min(3, Math.max(1, Math.ceil(Math.max(Math.abs(valueAt(c.tf.sx, u)), Math.abs(valueAt(c.tf.sy, u))) * 2) / 2)), w = Math.min(this.real.gpu.maxTex, Math.round(v.q.w * v.s * z)), h = Math.min(this.real.gpu.maxTex, Math.round(v.q.h * v.s * z)); return this.g.scope(() => GN.get(c.gen!.type)!.run(new GenCtx(this, v, c, u, w, h, w / v.q.w))); }
     const a = assetOf(v.p, c.asset); if (!a) return this.none(); if (a.kind === 'image') return this.frameTex(a, 0); const w = this.where(v, c, u); if (!w) { this.missing++; return this.none(); }
     const mode = c.sample ?? 'near', x = w.x - w.i; if (mode === 'near' || x < 1e-6 || w.i + 1 >= w.f.pts.length) { const i = pickFrame(w.f, w.t, w.rev); return this.frameTex(a, i); }
     const A = this.frameTex(a, w.i), B = this.frameTex(a, w.i + 1); if (mode === 'blend' || !this.flows) return this.g.pass('mixab', [A, B], { w: x });
@@ -173,6 +183,4 @@ export class Renderer {
     } return o;
   }
 }
-/** 글자·도형 등 생성 클립 그리기 함수 */
-export const GENS = new Map<string, (r: Renderer, v: View, c: Clip, u: Tick) => Tex>();
 export { durOf };

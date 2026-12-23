@@ -1,7 +1,7 @@
 /** 효과·전환·마스크 정의 형식 */
 import { type Tex } from '../gpu/gpu.ts';
 import type { M3 } from '../core/mat.ts';
-import type { FxCtx, MaskCtx, TransCtx } from './renderer.ts';
+import type { FxCtx, GenCtx, MaskCtx, TransCtx } from './renderer.ts';
 export type PType = 'num' | 'pct' | 'px' | 'deg' | 'ms' | 'beat' | 'color' | 'bool' | 'enum' | 'point' | 'points' | 'path' | 'curve' | 'lut' | 'data' | 'mask' | 'clip' | 'text' | 'seed' | 'rect' | 'strokes';
 export interface Param { k: string; n: string; t: PType; d: any; min?: number; max?: number; step?: number; u?: string; o?: readonly (readonly [string, string])[]; still?: boolean; tip?: string; kind?: string }
 interface Base { id: string; tech: string[]; name: string; p: Param[]; tip?: string }
@@ -12,6 +12,11 @@ export interface FxDef extends Base {
 }
 export interface TransDef extends Base { cat: string; run(c: TransCtx, a: Tex, b: Tex, p: number): Tex; /** 소리 처리 방식 */ aud?: 'cross' | 'dip' | 'cut' }
 export interface MaskDef extends Base { run(c: MaskCtx): Tex }
+/** 글자·도형 등 스스로 그리는 클립 */
+export interface GenDef extends Base { cat: string; kind: 'text' | 'shape' | 'gen'; run(c: GenCtx): Tex }
+export const GN = new Map<string, GenDef>();
+export const gen = (id: string, tech: string | string[], name: string, cat: string, kind: GenDef['kind'], p: Param[], run: GenDef['run'], o: Partial<GenDef> = {}): void => { if (GN.has(id)) throw new Error(`생성기 이름 중복 ${id}`); GN.set(id, { id, tech: [tech].flat(), name, cat, kind, p, run, ...o }); };
+export const text = (k: string, n: string, d: string): Param => ({ k, n, t: 'text', d });
 export const FX = new Map<string, FxDef>(), TR = new Map<string, TransDef>(), MK = new Map<string, MaskDef>();
 export const num = (k: string, n: string, d: number, min: number, max: number, step = 0.01, u = ''): Param => ({ k, n, t: 'num', d, min, max, step, u });
 export const pct = (k: string, n: string, d: number, max = 1, min = 0): Param => ({ k, n, t: 'pct', d, min, max, step: 0.01, u: '%' });

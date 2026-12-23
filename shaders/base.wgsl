@@ -88,3 +88,15 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_src(); let o = (px + 0.
 @@ up | src | s:vec2f
 // 정수배로 줄였던 화면을 3차 B-스플라인으로 어긋남 없이 되돌린다.
 fn main(uv: vec2f, px: vec2f) -> vec4f { let d = d_src(); let p = uv * u.s * d - 0.5; let i = floor(p); let f = p - i; let g = 1.0 - f; let w0 = g * g * g / 6.0; let w1 = (4.0 + 3.0 * f * f * f - 6.0 * f * f) / 6.0; let w2 = (4.0 + 3.0 * g * g * g - 6.0 * g * g) / 6.0; let w3 = f * f * f / 6.0; let a = w0 + w1; let b = w2 + w3; let x = (i - 0.5 + w1 / a) / d; let y = (i + 1.5 + w3 / b) / d; return (s_src(x) * a.x + s_src(vec2f(y.x, x.y)) * b.x) * a.y + (s_src(vec2f(x.x, y.y)) * a.x + s_src(y) * b.x) * b.y; }
+@@tri glyph | src | k:f32
+// 글자 알파에 정점 색을 입힌다.
+fn main(uv: vec2f, px: vec2f, col: vec4f) -> vec4f { return col * s_src(uv).a * u.k; }
+@@tri emoji | src | k:f32
+// 색 글자(그림 문자)는 제 색을 그대로 쓴다.
+fn main(uv: vec2f, px: vec2f, col: vec4f) -> vec4f { let c = s_src(uv); return vec4f(from_srgb(c.rgb) * c.a, c.a) * col.a * u.k; }
+@@tri disc | | k:f32
+// 가장자리가 또렷한 원. uv는 -1..1
+fn main(uv: vec2f, px: vec2f, col: vec4f) -> vec4f { let r = length(uv); let w = fwidth(r); return col * clamp((1.0 - r) / max(w, 1e-4), 0.0, 1.0) * u.k; }
+@@ c_shade | src | col:vec3f k:f32
+// 모양(알파)만 남기고 한 색으로 칠한다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let a = s_src(uv).a * u.k; return vec4f(u.col * a, a); }
