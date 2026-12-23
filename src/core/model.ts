@@ -29,7 +29,7 @@ export interface Asset {
   audio?: { sr: number; ch: number; codec?: string };
   color?: { prim: string; trc: string; mat: string; full: boolean; bits?: number; guessed?: boolean };
   codec?: string; bitrate?: number; size?: number; hash?: string; startTc?: string; captured?: string; interlaced?: 'tff' | 'bff' | '';
-  grid?: Grid; onsets?: { t: Tick; db: number }[]; words?: Word[];
+  grid?: Grid; onsets?: { t: Tick; db: number }[]; words?: Word[]; /** 파일에 적혀 있던 장 */ chapters?: { t: Tick; name: string }[];
   /** 원본 바이트를 찾는 열쇠(보관소 키·데모 경로). 문서에는 원본 자체를 넣지 않는다. */
   src: { store?: string; url?: string; gen?: string; p?: Record<string, unknown> };
   tags?: string[]; rating?: number; note?: string;

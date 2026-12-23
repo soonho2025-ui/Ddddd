@@ -1,4 +1,5 @@
 /** 파일을 열어 원본 정보와 읽기 도구를 만든다. */
+import { readChapters, readTimecode } from './chapters.ts';
 import { ALL_FORMATS, BlobSource, EncodedPacketSink, Input } from 'mediabunny';
 import { type Asset, uid } from '../core/model.ts';
 import { SR, fromSample } from '../core/time.ts';
@@ -26,7 +27,7 @@ export async function openMedia(blob: Blob, name: string, k: Kernel, prev?: Asse
       const br = await v.getAverageBitrate().catch(() => null); if (br) asset.bitrate = br; if (asset.vfr) warn.push('프레임 간격이 일정하지 않은 영상입니다. 원래 시각표를 그대로 사용합니다.');
     }
     if (au) { if (await au.canDecode().catch(() => false)) { pcm = new TrackPcm(au, k, zero); await pcm.open(); asset.audio = { sr: pcm.sr, ch: pcm.ch, codec: (await au.getCodec()) ?? '' }; if (!v) asset.dur = fromSample(pcm.n); } else warn.push(`소리 형식(${await au.getCodec()})을 해독할 수 없어 영상만 가져옵니다.`); }
-    const tags = await input.getMetadataTags().catch(() => ({}) as any); if (tags.date) asset.captured = new Date(tags.date).toISOString(); for (const [key, val] of Object.entries(tags.raw ?? {})) if (/timecode/i.test(key) && typeof val === 'string' && TC.test(val)) asset.startTc = val;
+    const tags = await input.getMetadataTags().catch(() => ({}) as any); if (tags.date) asset.captured = new Date(tags.date).toISOString(); for (const [key, val] of Object.entries(tags.raw ?? {})) if (/timecode/i.test(key) && typeof val === 'string' && TC.test(val)) asset.startTc = val; if (/mp4|quicktime|m4v/i.test(blob.type) || /\.(mp4|mov|m4v|m4a)$/i.test(name)) { if (!asset.startTc) { const tc = await readTimecode(blob).catch(() => null); if (tc) asset.startTc = tc; } const ch = await readChapters(blob).catch(() => []); if (ch.length) asset.chapters = ch.map(c => ({ t: Math.round(c.t * 254016000000), name: c.name })); }
     asset = { ...asset, ...keep(prev) }; return { asset, ...(reader ? { reader } : {}), ...(pcm ? { pcm } : {}), warn, dispose: () => { reader?.dispose(); input.dispose(); } };
   } catch (e) { input.dispose(); throw e; }
 }
