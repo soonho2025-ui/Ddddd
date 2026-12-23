@@ -8,9 +8,18 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { var s = vec4f(0.0); var w = 0.0; let n 
 fn main(uv: vec2f, px: vec2f) -> vec4f { var s = vec4f(0.0); let n = i32(u.n); let j = hash1(px) - 0.5; for (var i = 0; i < n; i++) { let t = (f32(i) + 0.5 + j * 0.0) / u.n - 0.5; s += s_src(u.c + (uv - u.c) * (1.0 + u.k * t)); } return s / u.n; }
 @@ b_spin | src | c:vec2f a:f32 n:f32 asp:f32
 fn main(uv: vec2f, px: vec2f) -> vec4f { var s = vec4f(0.0); let n = i32(u.n); let q = (uv - u.c) * vec2f(u.asp, 1.0); for (var i = 0; i < n; i++) { let t = (f32(i) + 0.5) / u.n - 0.5; s += s_src(u.c + rot2(q, u.a * t) / vec2f(u.asp, 1.0)); } return s / u.n; }
-@@ b_vec | src flow | k:f32 n:f32
-// 화소마다 움직임 벡터를 따라 번진다(피사체 모션 블러).
-fn main(uv: vec2f, px: vec2f) -> vec4f { let f = s_flow(uv).xy * u.k; let n = i32(u.n); var s = vec4f(0.0); for (var i = 0; i < n; i++) { s += s_src(uv + f * ((f32(i) + 0.5) / u.n - 0.5)); } return s / u.n; }
+@@ b_tile | flow | n:f32
+// 칸마다 가장 큰 움직임 벡터
+fn main(uv: vec2f, px: vec2f) -> vec4f { var b = vec2f(0.0); var m = -1.0; let n = i32(u.n); let d = d_flow(); for (var j = 0; j < n; j++) { for (var i = 0; i < n; i++) { let v = l_flow(px * u.n + vec2f(f32(i), f32(j))).xy; let l = length(v * d); if (l > m) { m = l; b = v; } } } return vec4f(b, 0.0, 1.0); }
+@@ b_vec | src flow tile | k:f32 n:f32
+// 움직이는 피사체가 멈춘 배경 위로 번지도록, 이웃의 가장 큰 움직임을 따라 모으고 각 표본이 닿는 거리로 무게를 정한다.
+fn cone(d: f32, l: f32) -> f32 { return clamp(1.0 - d / max(l, 1e-3), 0.0, 1.0); }
+fn main(uv: vec2f, px: vec2f) -> vec4f {
+  let d = d_src(); let td = d_tile(); let t0 = floor(uv * td); var vn = vec2f(0.0); var m = 0.0; for (var j = -1; j < 2; j++) { for (var i = -1; i < 2; i++) { let v = l_tile(t0 + vec2f(f32(i), f32(j))).xy * u.k; let l = length(v * d); if (l > m) { m = l; vn = v; } } }
+  let c = s_src(uv); if (m < 0.5) { return c; } let lx = max(length(s_flow(uv).xy * u.k * d) * 0.5, 0.5); var w = 1.0 / lx; var s = c * w; let n = i32(u.n); let j0 = hash1(px) - 0.5;
+  for (var i = 0; i < n; i++) { let t = (f32(i) + 0.5 + j0 * 0.9) / u.n - 0.5; let q = uv + vn * t; let r = abs(t) * m; let ly = max(length(s_flow(q).xy * u.k * d) * 0.5, 0.5); let g = (cone(r, ly) + cone(r, lx) * step(0.75, lx)) / ly * (m / u.n); s += s_src(q) * g; w += g; }
+  return s / w;
+}
 @@ e_split | src | r:vec2f g:vec2f b:vec2f
 fn main(uv: vec2f, px: vec2f) -> vec4f { let a = s_src(uv - u.r); let c = s_src(uv - u.g); let d = s_src(uv - u.b); return vec4f(a.r, c.g, d.b, max(a.a, max(c.a, d.a))); }
 @@ e_glitch | src | seed:f32 prob:f32 amt:f32 rows:f32 rgb:f32 block:f32

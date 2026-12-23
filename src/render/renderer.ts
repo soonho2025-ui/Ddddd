@@ -72,7 +72,7 @@ export function pickTrack(clips: readonly Clip[], T: Tick): Pick | null {
 
 export interface Opts { lenient?: boolean; hq?: boolean; only?: Id[]; upto?: Id; raw?: boolean }
 export class Renderer {
-  g: Gfx; private real: Gfx; private dry: Gfx; private memo = new Map<string, Tex>(); private held: Tex[] = []; private needs = new Map<string, Need>(); missing = 0; opt: Opts = {}; private blank: Tex | null = null;
+  g: Gfx; private real: Gfx; private dry: Gfx; private memo = new Map<string, Tex>(); private held: Tex[] = []; private needs = new Map<string, Need>(); missing = 0; opt: Opts = {}; /** 학습한 합성 가중치(없으면 규칙으로 고른다) */ neural: Tex | null = null; private blank: Tex | null = null;
   constructor(g: Gfx, readonly store: FrameStore, readonly bank: Bank, readonly flows: FlowBank | null = null) { this.g = this.real = g; this.dry = new Gfx(new NullGpu()); }
   get isDry(): boolean { return this.g === this.dry; }
   need(n: Need): void { this.needs.set(n.k === 'frame' ? `f${n.a}:${n.i}` : n.k === 'data' ? `d${n.id}` : `w${n.a}:${n.i}:${n.j}:${n.q}`, n); }
@@ -164,7 +164,7 @@ export class Renderer {
     const only = v.depth === 0 ? this.opt.only : undefined; let o = this.g.fill(v.W, v.H, alpha ? [0, 0, 0, 0] : hexLin(v.q.bg)); const solo = v.q.tracks.some(t => t.kind === 'video' && t.solo);
     for (const t of v.q.tracks) {
       if (t.kind !== 'video' || !t.on || (solo && !t.solo)) continue; const k = pickTrack(t.clips, v.T); if (!k) continue; const a = k.a, b = k.b, c = (b && (!a || k.p >= 0.5) ? b : a)!; const hid = (x: Clip | null) => !x || !x.on || (only && !only.includes(x.id)); if (hid(a) && hid(b)) continue;
-      const op = (x: Clip) => valueAt(x.tf.op, v.T - x.start) * valueAt(t.gain ?? 0, v.T) || valueAt(x.tf.op, v.T - x.start);
+      const op = (x: Clip) => valueAt(x.tf.op, v.T - x.start);
       const n = this.g.scope(() => { let l: Tex, w = 1; if (k.tr && TR.has(k.tr.type)) { const e = () => this.g.fill(v.W, v.H, [0, 0, 0, 0]); const side = (x: Clip | null) => { if (hid(x)) return e(); const y = this.layer(v, x!, v.T, o), q = op(x!); return q < 1 ? this.g.pass('mixab', [e(), y], { w: q }) : y; }; const A = side(a), B = side(b); l = TR.get(k.tr.type)!.run(new TransCtx(this, v, a, b, k.tr, v.T - c.start, v.s), A, B, k.p); } else { l = this.layer(v, c, v.T, o); w = op(c); } if (l === o && w >= 1) return o; return this.g.pass('over', [o, l], { mode: c.kind === 'adjust' ? 0 : BLENDS.indexOf(c.blend), op: w }); });
       if (n !== o) { this.g.drop(o); o = n; }
     } return o;
