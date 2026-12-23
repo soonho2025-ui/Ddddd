@@ -358,7 +358,10 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
     for rf in os.listdir(res_dir):
         if rf.endswith(".jsonl"):
             for line in open(os.path.join(res_dir, rf)):
-                j = json.loads(line)
+                try:
+                    j = json.loads(line)
+                except ValueError:      # (215) a line cut short when the disk filled: no event in it
+                    continue
                 if j.get("kind") == "transitive":
                     for k in j["entered"]:
                         trans.setdefault(tuple(k), j["via"])
@@ -397,7 +400,10 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
     for rf in os.listdir(res_dir):
         if rf.endswith(".jsonl"):
             for line in open(os.path.join(res_dir, rf)):
-                j = json.loads(line)
+                try:
+                    j = json.loads(line)
+                except ValueError:      # (215) a line cut short when the disk filled: no event in it
+                    continue
                 if j.get("kind") == "transitive_none":
                     for k in j["entered"]:
                         tnone.setdefault(tuple(k), j["via"])
@@ -422,7 +428,10 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
     for rf in os.listdir(res_dir):
         if rf.endswith(".jsonl"):
             for line in open(os.path.join(res_dir, rf)):
-                j = json.loads(line)
+                try:
+                    j = json.loads(line)
+                except ValueError:      # (215) a line cut short when the disk filled: no event in it
+                    continue
                 if j.get("kind") == "external":
                     for f in j.get("source_files", []):
                         ran_files.setdefault(f, j["via"])
@@ -1316,16 +1325,29 @@ def _last_begun(rf):
     return last
 
 
+DISK_CUT_REASON = ("disk space: the record line was cut short when the disk filled while this function ran "
+                   "(environment limit, not a result of the function)")
+
+
 def _read_results(rf):
     got = {}
+    cut = []
     if os.path.exists(rf):
-        for line in open(rf):
+        for line in open(rf, errors="replace"):
             try:
                 j = json.loads(line)
             except ValueError:
+                # (215) a record line cut short when the disk filled (12-23): the function is a disk-space stop, to
+                # be evaluated again, unless a complete record for it follows
+                import re as _re
+                m = _re.search(r'"technology_id": *"([^"]+)"', line)
+                if m:
+                    cut.append(m.group(1))
                 continue
             if "technology_id" in j:
                 got[j["technology_id"]] = j
+    for t in cut:
+        got.setdefault(t, {"technology_id": t, "status": "BLOCKED", "how": "none", "reason": DISK_CUT_REASON})
     return got
 
 
