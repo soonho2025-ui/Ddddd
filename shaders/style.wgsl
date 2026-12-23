@@ -65,3 +65,6 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let q = (uv - u.c) * vec2f(u.asp, 1.0);
 fn main(uv: vec2f, px: vec2f) -> vec4f { return s_src(mirror(uv + vec2f(sin(uv.y * u.frq.y + u.ph) * u.amp.x, sin(uv.x * u.frq.x + u.ph * 1.3) * u.amp.y))); }
 @@ d_bulge | src | c:vec2f r:f32 k:f32 asp:f32
 fn main(uv: vec2f, px: vec2f) -> vec4f { let q = (uv - u.c) * vec2f(u.asp, 1.0); let d = length(q) / u.r; if (d >= 1.0) { return s_src(uv); } let s = pow(d, u.k); return s_src(u.c + q / max(d, 1e-5) * s / vec2f(u.asp, 1.0)); }
+@@ e_flash | src | col:vec3f k:f32 inv:f32
+// 번쩍임: 정한 색으로 덮거나 색을 뒤집는다. 투명한 곳은 그대로 둔다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let t = s_src(uv); let w = mix(u.col * t.a, vec3f(t.a) - t.rgb, u.inv); return vec4f(mix(t.rgb, w, u.k), t.a); }

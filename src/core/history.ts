@@ -21,6 +21,10 @@ export class History {
   redo(): Node | null { const r = this.next(); if (r === undefined) return null; this.cur = r; this.onchange?.(); return this.node(); }
   /** 다른 가지의 어느 시점으로든 이동한다. */
   goto(id: number): void { if (!this.nodes.some(n => n.id === id)) return; let n = this.node(id); this.cur = id; while (n.parent >= 0) { this.redoOf.set(n.parent, n.id); n = this.node(n.parent); } this.onchange?.(); }
+  /** base 뒤에 이어서 한 일들을 하나로 묶는다. 한 번 되돌리면 모두 되돌아간다. */
+  squash(base: number, label: string): boolean {
+    const mid: Node[] = []; let n: Node | undefined = this.node(); while (n && n.id !== base) { mid.push(n); n = this.nodes.find(x => x.id === n!.parent); } if (!n || mid.length < 1) return false; const top = mid[0]!; if (mid.length > 1) { const drop = new Set(mid.slice(1).filter(x => !x.name && this.children(x.id).every(c => mid.includes(c))).map(x => x.id)); if (drop.size === mid.length - 1) { top.parent = base; this.redoOf.set(base, top.id); for (const d of drop) this.redoOf.delete(d); this.nodes = this.nodes.filter(x => !drop.has(x.id)); } } top.label = label; delete top.key; this.onchange?.(); return true;
+  }
   /** 이름 있는 버전으로 고정한다(정리 대상에서 제외). */
   tag(name: string, id = this.cur): void { const n = this.node(id); n.name = name; delete n.key; this.onchange?.(); }
   get versions(): Node[] { return this.nodes.filter(n => n.name); }

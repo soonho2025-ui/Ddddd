@@ -1,0 +1,129 @@
+# 두 번째로 떼어 둔 문장(a·b를 고친 뒤 새로 썼다)
+영상 좀 이쁘게 편집해줄 수 있어? → auto.direct
+그냥 네가 알아서 만들어줘 → auto.direct
+느긋한 분위기로 편집해줄래 → auto.direct {"mood":"calm"}
+60초로 요약해줘 → auto.highlight {"s":60}
+잘 춘 부분만 20초 골라줘 → auto.highlight {"s":20}
+틱톡 영상 만들어줘 → auto.shorts {"s":30}
+가운데 사람 위주로 쇼츠 만들어줘 → auto.shorts {"who":"center"}
+이 뮤비 스타일을 따라 해줘 → auto.like
+첫 장면에 하이라이트 넣어줘 → out.hook
+폰 화면에 꽉 차게 세로로 해줘 → out.vertical
+인스타 피드용으로 바꿔줘 → out.vertical {"h":1350}
+박자 좀 잡아줘 → beat.find
+지금이 첫 박이야 → beat.one
+여덟 박마다 끊어줘 → cut.beat {"every":8}
+두 마디마다 잘라줄래 → cut.beat {"every":8}
+음악에 맞춰서 컷 편집해줘 → cut.beat {"every":4}
+박자마다 장면 바뀌게 해줘 → cut.beat {"every":4}
+후렴 갈수록 컷이 점점 빨라지게 해줘 → cut.tight
+구절 바뀔 때마다 잘라줘 → beat.phrase
+동작이 제일 클 때 컷 바꿔줘 → cut.peak
+전체 모습도 중간에 한 번 보여줘 → cut.wide
+끊지 말고 길게 보여줘 → cut.long
+비슷한 동작끼리 자연스럽게 이어줘 → cut.match
+노래랑 춤이 조금 어긋난 것 같아 → sync.fit
+영상들 싱크 좀 맞춰줘 → angle.sync
+세 배로 빨리 돌려줘 → speed.set {"v":3}
+아주 느리게 보여줘 → speed.set {"v":0.3}
+속도를 50퍼센트로 줄여줘 → speed.set {"v":0.5}
+원래대로 정상 속도로 해줘 → speed.set {"v":1}
+턴 돌 때 빨라졌다 느려졌다 하게 → speed.ramp
+점점 느려지게 만들어줘 → speed.ramp {"shape":3}
+되감기 효과 넣어줘 → speed.reverse
+마지막 포즈에서 3초 정지화면 → speed.freeze {"s":3}
+네 번 되풀이해줘 → speed.loop {"n":4}
+드르륵 반복되는 효과 → speed.stutter
+슬로우모션이 뚝뚝 끊기지 않게 부드럽게 해줘 → speed.sample {"mode":"flow"}
+오른쪽 사람 얼굴 크게 잡아줘 → cam.follow {"kind":"face","who":"right"}
+3번 멤버만 따라다녀줘 → cam.follow {"who":3}
+다리만 나오게 확대해줘 → cam.follow {"kind":"feet"}
+손동작 잘 보이게 당겨줘 → cam.follow {"kind":"hands"}
+온몸이 잘리지 않게 해줘 → cam.follow {"kind":"full"}
+우리 팀 다 같이 나오게 잡아줘 → cam.follow {"kind":"group"}
+조금씩 가까이 다가가줘 → cam.zoom {"a":1}
+뒤로 빠지면서 전체가 보이게 → cam.zoom {"b":1}
+박자에 맞춰 확 확대됐다 돌아오게 → fx.beat {"type":"punch"}
+왼쪽에서 오른쪽으로 천천히 이동해줘 → cam.pan {"dir":1}
+카메라를 살짝 삐딱하게 → cam.dutch
+사람이 가운데 오게 맞춰줘 → cam.center
+화면이 너무 흔들려서 어지러워 → fix.steady
+바닥 선이 비뚤어졌는데 똑바로 해줘 → fx:level
+영상이 흐릿해요 → fx:deblur
+좀 더 또렷했으면 좋겠어요 → fx:sharpen
+화면에 노이즈가 많아 → fx:tdenoise
+뒷배경을 흐릿하게 처리해줘 → people.bg {"kind":"blur"}
+배경 제거해주세요 → mk:person
+초록색 배경으로 바꿔주세요 → people.bg {"kind":"color"}
+배경은 어둡게 하고 사람만 밝게 → people.bg {"kind":"dim"}
+사람만 컬러로 남기고 다 흑백으로 → people.color
+옆에 지나가는 사람 없애줘 → people.gone
+얼굴 나온 사람들 블러 처리해줘 → people.mosaic
+센터한테 스포트라이트 → people.spot {"who":"center"}
+몸 테두리가 파랗게 빛나게 → people.rim
+손 움직임 따라 빛 꼬리 그려줘 → people.trail
+똑같은 사람 여러 명처럼 보이게 → people.twin
+발 어디 디뎠는지 표시해줘 → people.steps
+어디로 움직였는지 이동 경로 보여줘 → people.path
+관절 선으로 보여줘 → people.bones
+대형 그림으로 보여줘 → people.plan
+제목 "2026 정기공연" 크게 띄워줘 → text.put {"text":"2026 정기공연"}
+화이팅이라고 써줘 → text.put {"text":"화이팅"}
+글자가 사람 뒤로 가게 해줘 → text.behind
+원 투 쓰리 포 숫자 세줘 → text.count
+노래 가사 자막으로 달아줘 → text.lyrics
+자막이 좀 늦게 나와 → text.timing
+손글씨로 이름 써지는 효과 → text.write
+비트에 맞춰 글자 튀어나오게 → text.kinetic
+시작하기 전에 카운트 네 박 넣어줘 → prac.countin {"n":4}
+드럼 칠 때마다 화면 번쩍이게 → fx.beat {"type":"flash"}
+화면이 둠칫둠칫하게 → fx.beat {"type":"bounce"}
+지지직거리는 효과 → fx:glitch
+옛날 캠코더 느낌 → fx:vhs
+움직일 때 잔상 많이 → fx:echo {"n":6}
+별 반짝이 뿌려줘 → fx:particles
+무대 조명 켜줘 → fx:beams
+부드럽게 겹치면서 넘어가게 → tr:dissolve
+컷 사이에 줌 전환 → tr:zoom
+글리치 전환으로 해줘 → tr:glitch
+첫 부분 서서히 밝아지게 → tr.fade {"o":0}
+화면이 너무 어두워 → color.bright
+색이 너무 밋밋해 더 생생하게 → color.sat
+옛날 필카 느낌 색으로 → color.look {"id":"vintage"}
+카메라마다 색이 다른데 비슷하게 맞춰줘 → color.match
+얼굴 쪽만 좀 밝게 → light.part {"where":"spot"}
+대비 좀 강하게 → color.contrast
+신발 끄는 소리 스텝 소리 추가해줘 → sfx.steps
+함성 소리 깔아줘 → sfx.put {"id":"crowd"}
+동작 꽂힐 때마다 효과음 → sfx.hits
+노래 소리 3db 낮춰줘 → sound.gain {"db":-3}
+울림이 심해 소리가 웅웅거려 → sound.clean
+베이스 더 빵빵하게 → ax:eq
+마이크 목소리 잘 들리게 해줘 → sound.voice
+음악 끝날 때 자연스럽게 작아지게 → sound.fade
+이 노래 조금 더 빠르게 해줘 → song.tempo
+케이팝 스타일 120bpm으로 노래 하나 만들어줘 → song.new {"style":"kpop","bpm":120}
+발만 보이는 작은 창 띄워줘 → prac.window
+후렴 부분만 무한 반복해서 연습할래 → prac.loop
+천천히 따라 하게 0.6배속으로 → prac.slow {"v":0.6}
+내가 추는 거 카메라로 비교해줘 → prac.cam
+화면 네 개로 나눠줘 → layout.split {"n":4}
+힘 있어 보이게 해줘 → auto.recipe {"id":"E03"}
+리듬감 있게 해줘 → auto.recipe {"id":"E05"}
+영상이 너무 밋밋해 → auto.recipe {"id":"R04"}
+처음 5초 날려줘 → edit.range @{"from":"start","s":5}
+12초에서 15초 삭제 → edit.range @{"a":12,"b":15}
+여기 앞은 다 잘라줘 → edit.trim {"side":"head"}
+하나 더 복사해줘 → edit.dup
+되돌리기 → hist.undo
+영상 저장해줘 → out.now {"id":"sns"}
+카톡으로 보낼 수 있게 만들어줘 → out.now {"id":"chat"}
+썸네일 만들어줘 → out.cover
+소리만 따로 뽑아줘 → out.now {"id":"sound"}
+다 됐으면 문제없는지 확인해줘 → out.check
+후렴에서만 속도 느리게 → speed.set @{"sec":"후렴"}
+브레이크 부분은 흑백으로 → fx.all {"type":"bw"} @{"sec":"브레이크"}
+3초부터 6초까지 느리게 해줘 → speed.set @{"a":3,"b":6}
+자막 넣고 색 보정하고 내보내줘 → text.put + color.auto + out.now
+배경 지우고 네온 배경 깔고 테두리에 빛 넣어줘 → mk:person + people.bg {"kind":"drop"} + people.rim
+왼쪽 사람 따라가면서 배경은 흐리게 → cam.follow {"who":"left"} + people.bg {"kind":"blur"}

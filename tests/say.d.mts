@@ -1,0 +1,1 @@
+export function load(f: string): { s: string; want: { act: string; args: Record<string, unknown>; range: unknown }[] }[]; export function judge(x: { s: string; want: { act: string; args: Record<string, unknown>; range: unknown }[] }): { s: string; got: { act: string }[]; ok: boolean };

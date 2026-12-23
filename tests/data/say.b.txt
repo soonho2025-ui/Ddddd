@@ -1,0 +1,79 @@
+# 따로 떼어 둔 문장(규칙을 고치기 전에 한 번 잰다)
+춤 영상 멋있게 자동 편집 부탁해 → auto.direct
+빡세게 편집 가자 → auto.direct {"mood":"fast"}
+인스타에 올릴 거니까 세로로 해줄래 → out.vertical
+45초짜리 쇼츠로 뽑아줄래 → auto.shorts {"s":45}
+베스트 장면만 모아줘 → auto.highlight
+네 박마다 화면 바꿔줘 → cut.beat {"every":4}
+킥 소리에 맞춰 컷 나눠주라 → cut.accent
+너무 정신없으니까 컷 좀 합쳐줘 → auto.reset
+이 부분 0.7배로 느리게 재생해줘 → speed.set {"v":0.7}
+여기 1.5배속 → speed.set {"v":1.5}
+공중에 떴을 때 느려지게 → speed.peak
+첫 박마다 느려지게 해줘 → speed.beat
+갔다가 다시 돌아오는 영상 만들어줘 → speed.pingpong
+화면 1초만 얼려줘 → speed.freeze {"s":1}
+제일 오른쪽 멤버 따라다니게 해줘 → cam.follow {"who":"right"}
+센터만 계속 쫓아가줘 → cam.follow {"who":"center"}
+풋워크 잘 보이게 확대해줘 → cam.follow {"kind":"feet"}
+상체만 보이게 잡아줘 → cam.follow {"kind":"bust"}
+멤버들 모두 화면에 들어오게 해줘 → cam.follow {"kind":"group"}
+2번 사람 직캠으로 → cam.follow {"who":2}
+훅 하고 다가가는 줌 넣어줘 → cam.snap
+화면 가운데에 사람을 맞춰줘 → cam.center
+핸드폰으로 찍어서 많이 흔들렸어 → fix.steady
+형광등 깜빡이는 거 없애줘 → fx:deflicker
+카톡으로 받은 영상이라 화질이 깨져 → fx:deblock
+뒤에 배경 날려줘 → people.bg {"kind":"blur"}
+배경만 흑백으로 해줘 → people.color
+배경을 없애고 싶어 → mk:person
+지나가는 사람들 얼굴 다 모자이크해줘 → people.mosaic
+왼쪽 사람 없애줘 → people.gone {"who":"left"}
+오른쪽 댄서만 색깔 있게 해줘 → people.color {"who":"right"}
+발끝에 빛줄기 따라오게 → people.trail
+나를 네 명으로 복제해줘 → people.twin {"n":4}
+스텝 순서 번호로 보여줘 → people.steps
+위에서 본 대형 보여줘 → people.plan
+민지라고 이름표 붙여줘 → people.name {"text":"민지"}
+"결승전" 이라고 크게 써줘 → text.put {"text":"결승전"}
+파이브 식스 세븐 에잇 넣어줘 → prac.countin
+노래방처럼 가사 나오게 해줘 → text.lyrics
+화살표로 발 가리켜줘 → text.callout {"part":"footL"}
+음악에 반응하는 막대 띄워줘 → text.bars
+쿵 할 때마다 화면 흔들리게 → fx.beat {"type":"shake"}
+드럼에 맞춰 줌 팡팡 → fx.beat {"type":"punch"}
+레트로 감성으로 → fx:vhs
+꽃가루 뿌려줘 → fx:particles
+바닥에 그림자 넣어줘 → fx:shadow
+빛 번지는 뽀샤시한 느낌 → fx:glow
+디졸브로 넘어가게 해줘 → tr:dissolve
+모든 컷에 줌 전환 넣어줘 → tr:zoom {"all":true}
+끝에 페이드아웃 → tr.fade {"i":0}
+밤거리 느낌으로 색 바꿔줘 → color.look {"id":"night"}
+너무 누렇게 나왔어 → color.auto
+옷 색이 더 쨍했으면 좋겠어 → color.sat
+시원한 느낌으로 → color.temp {"v":-0.25}
+박수 소리 넣어줘 → sfx.put {"id":"applause"}
+동작마다 효과음 넣어줘 → sfx.hits
+노래 볼륨 좀 키워줘 → sound.gain
+에어컨 소리 좀 없애줘 → sound.clean
+보컬 빼고 반주만 → sound.stem {"k":"back"}
+소리가 뚝뚝 끊겨 → sound.cross
+유튜브 기준으로 음량 맞춰줘 → sound.loud
+댄스 연습실처럼 거울로 보여줘 → prac.mirror
+이 구간만 계속 돌려줘 → prac.loop
+느리게 연습하게 70퍼센트로 → prac.slow {"v":0.7}
+스텝 카드로 정리해줘 → prac.cards
+바둑판처럼 아홉 개로 → layout.wall {"n":3}
+화면 위아래로 나눠줘 → layout.split {"dir":"v"}
+묵직하게 만들어줘 → auto.recipe {"id":"E13"}
+춤선이 예쁘게 보이게 → auto.recipe {"id":"E12"}
+여기 뒤로는 다 지워줘 → edit.trim {"side":"tail"}
+10초에서 20초 사이만 남겨줘 → edit.keep @{"a":10,"b":20}
+빈 구간 없애줘 → edit.close
+완성본 파일로 저장 → out.now
+움짤로 만들어줘 → out.gif
+벌스에서는 느리게 하고 후렴에서는 번쩍이게 해줘 → speed.set @{"sec":"벌스"} + fx.pulse @{"sec":"후렴"}
+음악 줄이고 목소리 또렷하게 해줘 → sound.gain + sound.voice
+색 따뜻하게, 밝기 조금 올려줘 → color.temp + color.bright
+가운데 사람만 남기고 배경은 까맣게 해줘 → people.only {"who":"center"} + people.bg {"kind":"dim"}

@@ -1,0 +1,140 @@
+# 시키는 말 → 기대하는 동작 [값 일부]. 값은 JSON, 구간은 @ 뒤에 적는다.
+알아서 편집 좀 해줘 → auto.direct {"mood":"normal"}
+신나게 편집해줘 → auto.direct {"mood":"fast"}
+잔잔하게 편집해줘 → auto.direct {"mood":"calm"}
+15초 하이라이트 뽑아줘 → auto.highlight {"s":15}
+제일 멋진 부분만 30초로 만들어줘 → auto.highlight {"s":30}
+1분짜리로 줄여줘 → auto.highlight {"s":60}
+릴스 하나 만들어줘 → auto.shorts {"s":30}
+이 영상처럼 편집해줘 → auto.like
+가장 멋진 장면을 맨 앞에 넣어줘 → out.hook
+세로 영상으로 만들어줘 → out.vertical {"here":true}
+정사각형으로 바꿔줘 → out.vertical {"w":1080,"h":1080}
+유튜브용 가로 화면으로 → out.vertical {"w":1920}
+박자 찾아줘 → beat.find
+이 노래 bpm 몇이야 → beat.find
+박자에 맞춰 잘라줘 → cut.beat {"every":4}
+두 박마다 잘라줘 → cut.beat {"every":2}
+8박자마다 컷 나눠줘 → cut.beat {"every":8}
+마디마다 컷 → cut.beat {"every":4}
+엇박에 컷 넣어줘 → cut.beat {"off":0.5}
+스네어 칠 때마다 잘라줘 → cut.accent
+컷을 점점 짧게 해줘 → cut.tight
+카메라 번갈아 보여줘 → cut.multi
+다음 카메라로 바꿔줘 → angle.next
+카메라 세 대 소리로 맞춰줘 → angle.sync
+춤이 노래랑 안 맞아 → sync.fit
+싱크 맞춰줘 → sync.fit
+영상이 음악보다 밀려 → sync.fit
+느리게 해줘 → speed.set {"v":0.5}
+살짝 느리게 → speed.set {"v":0.75}
+0.3배속으로 해줘 → speed.set {"v":0.3}
+두 배 빠르게 → speed.set {"v":2}
+절반 속도로 느리게 해줘 → speed.set {"v":0.5}
+원래 속도로 돌려줘 → speed.set {"v":1}
+점프하는 순간만 슬로우로 → speed.peak
+빨라졌다가 느려지게 해줘 → speed.ramp
+거꾸로 재생해줘 → speed.reverse
+부메랑처럼 만들어줘 → speed.pingpong
+2초 동안 멈춰줘 → speed.freeze {"s":2}
+이 동작 세 번 반복해줘 → speed.loop {"n":3}
+꽂히는 순간에 딱 멈칫하게 해줘 → speed.hit
+방금 장면 느리게 한 번 더 보여줘 → speed.replay
+가운데 사람 따라가줘 → cam.follow {"who":"center"}
+왼쪽 사람만 크게 보여줘 → cam.follow {"who":"left"}
+발만 크게 보여줘 → cam.follow {"kind":"feet"}
+얼굴 클로즈업 해줘 → cam.follow {"kind":"face"}
+머리부터 발끝까지 다 보이게 해줘 → cam.follow {"kind":"full"}
+다섯 명이 전부 나오게 해줘 → cam.follow {"kind":"group"}
+센터 직캠 만들어줘 → cam.follow {"who":"center"}
+천천히 줌인 해줘 → cam.zoom {"a":1}
+천천히 멀어지게 해줘 → cam.zoom {"b":1}
+확 줌 당겨줘 → cam.snap
+화면을 옆으로 훑어줘 → cam.pan
+화면 좌우 뒤집어줘 → cam.flip
+흔들림 잡아줘 → fix.steady
+손떨림이 너무 심해 → fix.steady
+영상이 덜덜 떨려 → fix.steady
+화면이 기울었어 바로 세워줘 → fx:level
+화질 좀 좋게 해줘 → auto.recipe {"id":"R11"}
+더 선명하게 → fx:sharpen
+초점이 나갔어 → fx:deblur
+어두워서 지글거려 → fx:tdenoise
+배경 흐리게 해줘 → people.bg {"kind":"blur"}
+배경 지워줘 → mk:person
+배경을 파란색으로 바꿔줘 → people.bg {"kind":"color"}
+배경 네온으로 바꿔줘 → people.bg {"kind":"drop"}
+누끼 따줘 → mk:person
+얼굴 가려줘 → people.mosaic
+오른쪽 사람만 남겨줘 → people.only {"who":"right"}
+사람 지워줘 → people.gone
+나만 컬러로 하고 나머지는 흑백으로 → people.color
+손끝에 네온 선 그려줘 → people.trail
+테두리에 빛나는 효과 넣어줘 → people.rim
+가운데 사람한테 조명 비춰줘 → people.spot {"who":"center"}
+분신 세 명 만들어줘 → people.twin {"n":3}
+발자국 표시해줘 → people.steps
+동선 그려줘 → people.path
+뼈대 보여줘 → people.bones
+이름표 달아줘 "민지" → people.name {"text":"민지"}
+제목으로 '우리의 여름' 넣어줘 → text.put {"text":"우리의 여름"}
+사람 뒤에 "DANCE" 글자 넣어줘 → text.behind {"text":"DANCE"}
+카운트 숫자 띄워줘 → text.count
+가사 넣어줘 → text.lyrics
+자막을 0.3초 뒤로 밀어줘 → text.timing {"ms":300}
+진행 막대 넣어줘 → text.progress
+박자마다 줌 들어가게 해줘 → fx.beat {"type":"punch"}
+박자마다 번쩍번쩍 → fx.beat {"type":"flash"}
+비트에 맞춰 화면 흔들어줘 → fx.beat {"type":"shake"}
+글리치 효과 넣어줘 → fx:glitch
+옛날 비디오처럼 해줘 → fx:vhs
+잔상 남게 해줘 → fx:echo
+불꽃 튀게 해줘 → fx:particles
+전환 효과 넣어줘 → tr:whip
+컷마다 휙 넘어가게 해줘 → tr:whip {"all":true}
+시작이랑 끝을 서서히 어두워지게 → tr.fade
+전환 다 빼줘 → tr.off
+더 밝게 해줘 → color.bright
+조금만 어둡게 → color.bright {"ev":-0.25}
+따뜻한 느낌으로 → color.temp
+흑백으로 바꿔줘 → fx.all {"type":"bw"}
+영화 같은 색감으로 → color.look {"id":"film"}
+색 더 진하게 → color.sat
+컷마다 색 맞춰줘 → color.match
+색보정 알아서 해줘 → color.auto
+발소리 넣어줘 → sfx.steps
+음악 소리 줄여줘 → sound.gain
+현장 소리 꺼줘 → sound.mute {"what":"cam"}
+녹음된 음악을 원곡으로 바꿔줘 → song.replace
+목소리만 크게 들리게 해줘 → sound.voice
+잡음 없애줘 → sound.clean
+드럼만 들려줘 → sound.stem {"k":"drums"}
+힙합 비트 만들어줘 → song.new {"style":"hiphop"}
+음악 길이를 영상에 맞춰줘 → song.fit
+마지막에 음악 서서히 줄여줘 → sound.fade
+거울 모드로 보여줘 → prac.mirror
+0.5배속으로 연습하고 싶어 → prac.slow {"v":0.5}
+8박씩 반복해줘 → prac.loop {"len":8}
+점점 빠르게 연습하게 해줘 → prac.ladder
+내 춤 점수 매겨줘 → prac.cam
+앞모습이랑 뒷모습 나란히 비교해줘 → prac.side
+화면 둘로 나눠줘 → layout.split {"n":2}
+작은 화면으로 구석에 띄워줘 → layout.pip
+타격감 있게 해줘 → auto.recipe {"id":"E03"}
+그루브 살려줘 → auto.recipe {"id":"E06"}
+앞에 3초 잘라줘 → edit.range @{"from":"start","s":3}
+5초부터 8초까지 지워줘 → edit.range @{"a":5,"b":8}
+마지막 2초 없애줘 → edit.range @{"from":"end","s":2}
+이거 지워줘 → edit.del
+여기서 잘라줘 → split
+방금 거 취소해줘 → hist.undo
+내보내줘 → out.now {"id":"sns"}
+4K로 저장해줘 → out.now {"id":"4k"}
+10메가로 맞춰서 저장해줘 → out.bitrate {"mb":10}
+이 장면 사진으로 저장해줘 → out.still
+처음으로 가줘 → play.to {"at":"start"}
+후렴에서 화면 흔들어줘 → fx.hit {"type":"shake"} @{"sec":"후렴"}
+배경 흐리게 하고 색은 따뜻하게 해줘 → people.bg {"kind":"blur"} + color.temp
+박자 찾고 4박마다 잘라줘 → beat.find + cut.beat {"every":4}
+흔들림 잡고 세로로 바꾼 다음 자막 넣어줘 → fix.steady + out.vertical + text.put
+발소리 넣고 음악은 줄여줘 → sfx.steps + sound.gain

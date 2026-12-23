@@ -1,0 +1,122 @@
+# 세 번째로 떼어 둔 문장(a·b·c를 고친 뒤 새로 썼다)
+오늘 연습한 영상인데 알아서 편집해주라 → auto.direct
+빠른 템포로 편집해줘 → auto.direct {"mood":"fast"}
+감성적으로 편집하고 싶어 → auto.direct {"mood":"calm"}
+제일 잘 나온 10초만 뽑아줄래? → auto.highlight {"s":10}
+영상이 너무 길어 1분 안으로 줄여줘 → auto.highlight {"s":60}
+유튜브 쇼츠로 올릴 거야 → auto.shorts
+15초짜리 릴스 만들어 줄 수 있어? → auto.shorts {"s":15}
+세로 버전도 필요해 → out.vertical
+비트 분석해줘 → beat.find
+4카운트마다 잘라줘 → cut.beat {"every":4}
+한 마디에 한 번씩 컷 나눠줘 → cut.beat {"every":4}
+노래 비트에 맞게 편집해줘 → cut.beat {"every":4}
+반박자에 잘라줘 → cut.beat {"off":0.5}
+베이스 터질 때 컷 넘어가게 해줘 → cut.accent
+컷 너무 많아 다 합쳐줘 → auto.reset
+카메라 두 개를 싱크 맞춰줘 → angle.sync
+다른 앵글로 바꿔줘 → angle.next
+네 박마다 카메라 번갈아 나오게 → cut.multi {"beats":4}
+입이랑 소리가 안 맞는 것처럼 춤이 밀려 보여 → sync.fit
+0.25배속 슬로모션 → speed.set {"v":0.25}
+1.2배로 빠르게 해줘 → speed.set {"v":1.2}
+뛰어오를 때 슬로우 걸어줘 → speed.peak
+리버스로 돌려줘 → speed.reverse
+갔다 왔다 반복되게 해줘 → speed.pingpong
+여기서 잠깐 멈췄다 가게 해줘 → speed.freeze
+임팩트 순간에 살짝 멈추는 효과 → speed.hit
+중간 프레임 만들어서 부드럽게 → speed.sample {"mode":"flow"}
+이 부분 두 번 더 보여줘 → speed.loop {"n":2}
+가운데 있는 친구 중심으로 따라가줘 → cam.follow {"who":"center"}
+얼굴 표정 보이게 확대 → cam.follow {"kind":"face"}
+발끝까지 다 나오게 잡아줘 → cam.follow {"kind":"full"}
+허리 위로만 보이게 → cam.follow {"kind":"bust"}
+단체로 다 보이게 넓게 잡아줘 → cam.follow {"kind":"group"}
+서서히 줌아웃 → cam.zoom {"b":1}
+갑자기 확 가까워지게 해줘 → cam.snap
+아래에서 위로 훑어줘 → cam.tilt
+화면 한 바퀴 돌려줘 → cam.spin
+거울모드로 뒤집어줘 → prac.mirror
+손으로 들고 찍어서 떨려 → fix.steady
+수평이 안 맞아 → fx:level
+조명이 계속 깜빡거려 → fx:deflicker
+포커스가 안 맞았어 → fx:deblur
+윤곽을 또렷하게 해줘 → fx:sharpen
+작게 찍혔는데 화질 살려줘 → auto.recipe {"id":"R11"}
+뒤에 사람들 안 보이게 배경 뿌옇게 해줘 → people.bg {"kind":"blur"}
+사람만 오려줘 → mk:person
+배경을 까만색으로 해줘 → people.bg {"kind":"color"}
+우주 배경으로 합성해줘 → people.bg {"kind":"drop"}
+1번 사람만 남기고 싶어 → people.only {"who":1}
+뒤에 있는 사람 지워줄래 → people.gone
+모르는 사람 얼굴은 가려주세요 → people.mosaic
+주인공한테 조명 비춰줘 → people.spot
+옷 테두리 따라 네온 빛 → people.rim
+발에서 불빛이 따라오게 → people.trail
+복제 인간처럼 세 명으로 → people.twin {"n":3}
+스텝 밟는 자리 표시해줘 → people.steps
+멤버들이 움직인 길을 선으로 그려줘 → people.path
+스켈레톤 띄워줘 → people.bones
+지민이라고 이름 붙여줘 → people.name {"text":"지민"}
+맨 처음에 '봄의 무대'라고 제목 넣어줘 → text.put {"text":"봄의 무대"}
+"let's go" 글자를 사람 뒤에 숨겨줘 → text.behind
+박자 숫자 표시 → text.count
+자막 타이밍을 0.5초 앞으로 → text.timing {"ms":-500}
+단어가 박자마다 하나씩 나오게 → text.kinetic
+소리에 반응하는 그래프 넣어줘 → text.bars
+얼마나 남았는지 막대로 보여줘 → text.progress
+여기 발을 화살표로 짚어줘 → text.callout
+비트 칠 때마다 줌 → fx.beat {"type":"punch"}
+박자 타면서 화면이 들썩들썩하게 → fx.beat {"type":"bounce"}
+화면 마구 흔들어줘 → fx.hit {"type":"shake"}
+화면 깨지는 효과 → fx:glitch
+90년대 비디오 느낌으로 → fx:vhs
+움직임에 잔상 붙여줘 → fx:echo
+색종이 팡 터지게 → fx:particles
+바닥에 비치는 것처럼 → fx:reflect
+만화책처럼 해줘 → fx:halftone
+레이저 조명 나오게 → fx:beams
+빠르게 휙 넘기는 전환 → tr:whip
+스르륵 바뀌게 해줘 → tr:dissolve
+마지막은 까맣게 사라지게 → tr.fade {"i":0}
+전환 효과 전부 없애줘 → tr.off
+좀 더 환하게 해주세요 → color.bright {"ev":0.45}
+노을 지는 느낌 → color.look {"id":"gold"}
+차가운 톤으로 → color.temp {"v":-0.25}
+채도 낮춰줘 → color.sat
+컬러 자동으로 맞춰줘 → color.auto
+흑백 영상으로 → fx.all {"type":"bw"}
+발 구르는 소리 넣어줘 → sfx.steps
+쾅 하는 효과음 넣어줘 → sfx.put {"id":"impact"}
+관객 환호성 넣어줘 → sfx.put {"id":"crowd"}
+주변 소음 줄여줘 → sound.clean
+음악은 조금 작게 → sound.gain
+현장음 빼고 음악만 나오게 → sound.mute {"what":"cam"}
+가수 목소리 지워줘 → sound.stem {"k":"back"}
+끝에서 노래가 점점 작아지게 → sound.fade
+노래가 짧아서 영상 길이에 맞게 늘려줘 → song.fit
+원곡으로 음악 갈아끼워줘 → song.replace
+락킹용 음악 만들어줘 → song.new {"style":"locking"}
+좌우 반전해서 연습용으로 → prac.mirror
+8카운트씩 돌려줘 → prac.loop {"len":8}
+처음엔 느리게 갈수록 빠르게 연습 → prac.ladder
+정면이랑 측면 영상 나란히 보여줘 → prac.side
+내 동작이 맞는지 채점해줘 → prac.cam
+화면 세 칸으로 나눠줘 → layout.split {"n":3}
+다이내믹하게 만들어줘 → auto.recipe {"id":"E14"}
+묵직한 느낌 살려줘 → auto.recipe {"id":"E13"}
+뒤에 4초 잘라내줘 → edit.range @{"from":"end","s":4}
+20초부터 25초까지만 남겨줘 → edit.keep @{"a":20,"b":25}
+이 클립 삭제 → edit.del
+방금 한 거 되돌려줘 → hist.undo
+처음부터 틀어줘 → play.go
+후렴으로 가줘 → play.to {"sec":"후렴"}
+갤러리에 저장해줘 → out.now {"id":"sns"}
+4k 화질로 뽑아줘 → out.now {"id":"4k"}
+용량 20메가 이하로 → out.bitrate {"mb":20}
+지금 화면 캡처해줘 → out.still
+인트로만 천천히 재생되게 → speed.set @{"sec":"도입"}
+후렴에서 박자마다 번쩍이고 화면도 흔들어줘 → fx.beat {"type":"flash"} @{"sec":"후렴"} + fx.hit {"type":"shake"} @{"sec":"후렴"}
+얼굴 가리고 배경도 흐리게 해줘 → people.mosaic + people.bg {"kind":"blur"}
+4박마다 자르고 컷마다 휙 넘어가게 해줘 → cut.beat {"every":4} + tr:whip {"all":true}
+흔들림 보정하고 밝게 한 다음 저장해줘 → fix.steady + color.bright + out.now
