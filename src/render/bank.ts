@@ -13,7 +13,7 @@ export interface Series { kind: 'series'; n: number; dim: number; v: Float32Arra
 export interface Plate { kind: 'plate'; w: number; h: number; px: Uint8Array }
 export interface Lut { kind: 'lut'; size: number; dim: 1 | 3; rgb: Float32Array; min: number[]; max: number[]; name?: string }
 export interface FaceTrack { kind: 'face'; n: number; people: { id: number; box: Float32Array }[] }
-export interface Camera { kind: 'camera'; n: number; f: number; /** 프레임마다 R(9)·t(3) */ rt: Float64Array; pts: Float32Array }
+export interface Camera { kind: 'camera'; n: number; /** 초점거리(화면 폭 = 1) */ f: number; /** 프레임마다 R(9)·t(3): 카메라 좌표 = R·세계 + t (오른쪽, 아래, 앞) */ rt: Float64Array; /** 고정된 점들의 세계 자리 xyz */ pts: Float32Array; /** 제자리에서 돌리기만 한 카메라(깊이를 모른다) */ rot?: boolean; info?: { rms: number; used: number } }
 export type Datum = PointTrack | PoseTrack | MatTrack | Matte | DepthMap | Series | Plate | Lut | FaceTrack | Camera;
 export interface Spill { load(id: Id): Promise<Datum | null>; save(id: Id, d: Datum): Promise<void> }
 

@@ -1,6 +1,6 @@
 //! 8COUNT 엔진 핵심 연산. 브라우저에서는 C 규약의 내보내기 함수로, 시험에서는 일반 러스트 함수로 쓴다.
 #![allow(clippy::missing_safety_doc, clippy::too_many_arguments, clippy::needless_range_loop)]
-pub mod audio; mod flow; mod track;
+pub mod audio; mod flow; pub mod solve; mod track;
 pub mod beat;
 pub mod fft;
 pub mod gif;

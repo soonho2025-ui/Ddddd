@@ -1,6 +1,6 @@
 /** 원본을 차례로 읽으며 추적 자료를 만드는 절차. 원본 좌표는 모두 0..1로 정규화한다. */
 import type { Id } from '../core/model.ts';
-import type { MatTrack, PointTrack, Series } from '../render/bank.ts';
+import type { Camera, MatTrack, PointTrack, Series } from '../render/bank.ts';
 import type { Lab } from './lab.ts';
 import { type Grab, grabSize, walk } from './grab.ts';
 export interface Run { side?: number; from?: number; to?: number; progress?: (p: number) => void; stop?: () => boolean; /** 빼고 볼 영역(사람 등): 255=사용 */ mask?: (i: number, w: number, h: number) => Uint8Array | null }
@@ -28,5 +28,12 @@ export async function trackPoints(g: Grab, lab: Lab, id: Id, pts: [number, numbe
   const { n, a, b, w, h } = span(g, id, o); const out = pts.map(() => ({ kind: 'point' as const, n, pts: new Float32Array(n * 2), ok: new Uint8Array(n) })); let done = 0; const put = (i: number, p: number[], ok: number[]) => out.forEach((t, k) => { t.pts[i * 2] = p[k * 2]! / w; t.pts[i * 2 + 1] = p[k * 2 + 1]! / h; t.ok[i] = ok[k]!; });
   for (const d of [1, -1]) { const L = lab.pinned(); try { const f0 = await g.luma(id, at, w, h); const s = await L.run('points', { f: f0, w, h, r: o.r ?? 12, set: pts.flatMap(p => [p[0] * w, p[1] * h]) }); put(at, s.p, s.ok); for await (const [i, f] of walk(g, id, at + d, d > 0 ? b : a - 1, w, h, 'luma', d)) { const r = await L.run('points', { f, w, h, r: o.r ?? 12 }); put(i, r.p, r.ok); tick(o, ++done, b - a); } } finally { if (L !== lab) L.close(); } }
   for (const t of out) { for (let i = 0; i < a; i++) { t.pts[i * 2] = t.pts[a * 2]!; t.pts[i * 2 + 1] = t.pts[a * 2 + 1]!; } for (let i = b; i < n; i++) { t.pts[i * 2] = t.pts[b * 2 - 2]!; t.pts[i * 2 + 1] = t.pts[b * 2 - 1]!; } } return out;
+}
+/** 영상 전체에서 카메라가 지나온 길을 3D로 푼다(D06-04). 풀 수 없으면 까닭을 알린다. */
+export async function solveCamera(g: Grab, lab: Lab, id: Id, o: Run & { hint?: number } = {}): Promise<Camera> {
+  const { n, a, b, w, h } = span(g, id, { side: 800, ...o }), L = lab.pinned(), obs: number[] = []; let np = 0; const go = (p: number): void => tick(o, p, 1);
+  try { for await (const [i, f] of walk(g, id, a, b, w, h)) { const r = await L.run<{ id: Uint32Array; xy: Float32Array }>('tracks', { f, w, h, m: o.mask?.(i, w, h) ?? null, first: i === a }); for (let k = 0; k < r.id.length; k++) { obs.push(i - a, r.id[k]!, r.xy[k * 2]! + 0.5 - w / 2, r.xy[k * 2 + 1]! + 0.5 - h / 2); np = Math.max(np, r.id[k]! + 1); } go(((i - a + 1) / (b - a)) * 0.8); }
+    const nf = b - a, s = await L.run<{ rt: Float64Array; pts: Float64Array; f: number; rms: number; rot: boolean; used: number } | null>('solve3d', { obs: Float64Array.from(obs), nf, np, wide: w, hint: o.hint ?? 0 }); if (!s) throw new Error('고정된 무늬가 모자라 카메라 길을 풀지 못했습니다. 배경이 더 보이는 구간을 골라 주세요'); if (s.rms > 2.2 * (w / 640)) throw new Error('배경이 흔들려 카메라 길을 믿을 수 없습니다. 다른 구간을 골라 주세요');
+    const rt = new Float64Array(n * 12); for (let i = 0; i < n; i++) { const k = Math.max(0, Math.min(nf - 1, i - a)); rt.set(s.rt.subarray(k * 12, k * 12 + 12), i * 12); } const pts: number[] = []; for (let i = 0; i < np; i++) if (s.pts[i * 4 + 3]) pts.push(s.pts[i * 4]!, s.pts[i * 4 + 1]!, s.pts[i * 4 + 2]!); go(1); return { kind: 'camera', n, f: s.f / w, rt, pts: Float32Array.from(pts), ...(s.rot ? { rot: true } : {}), info: { rms: s.rms / w, used: s.used } }; } finally { if (L !== lab) L.close(); }
 }
 export async function brightness(g: Grab, lab: Lab, id: Id, rows = 1, o: Run = {}): Promise<Series> { const { n, a, b, w, h } = span(g, id, { side: 160, ...o }); const v = new Float32Array(n * rows).fill(0.18); for await (const [i, f] of walk(g, id, a, b, w, h)) { v.set(await lab.run<Float32Array>('bright', { f, w, h, rows }), i * rows); tick(o, i - a + 1, b - a); } return { kind: 'series', n, dim: rows, v, rate: 0 }; }
