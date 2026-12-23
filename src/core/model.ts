@@ -40,7 +40,7 @@ export interface Fx { id: Id; type: string; on: boolean; p: Record<string, any>;
 export interface Trans { type: string; dur: Tick; align: 'center' | 'start' | 'end'; p: Record<string, any> }
 
 export type Blend = 'normal' | 'add' | 'screen' | 'multiply' | 'overlay' | 'soft' | 'hard' | 'darken' | 'lighten' | 'difference' | 'exclusion' | 'dodge' | 'burn' | 'subtract' | 'luma' | 'color';
-export interface Xform { x: Anim; y: Anim; sx: Anim; sy: Anim; rot: Anim; ax: Anim; ay: Anim; op: Anim; fit: 'contain' | 'cover' | 'none' | 'stretch'; crop?: [number, number, number, number]; flip?: boolean }
+export interface Xform { x: Anim; y: Anim; sx: Anim; sy: Anim; rot: Anim; ax: Anim; ay: Anim; op: Anim; fit: 'contain' | 'cover' | 'none' | 'stretch'; crop?: [number, number, number, number]; flip?: boolean; /** 분할 칸: 캔버스 화소 [x, y, 폭, 높이]. 이 칸을 기준으로 맞추고 잘라 낸다. */ pane?: Anim<[number, number, number, number]>; round?: Anim }
 
 export interface ClipAudio { on: boolean; gain: Anim; pan: Anim; lead: Tick; tail: Tick; fi: Tick; fo: Tick; curve: 'lin' | 'pow' | 'exp'; pitch: 'keep' | 'shift'; role?: string; stem?: string }
 export type ClipKind = 'media' | 'text' | 'shape' | 'solid' | 'adjust' | 'seq' | 'gen';
@@ -48,11 +48,11 @@ export interface Clip {
   id: Id; kind: ClipKind; name?: string; start: Tick; map: Seg[]; asset?: Id; seq?: Id;
   on: boolean; lock?: boolean; group?: Id; set?: Id; section?: string; tag?: string; color?: string;
   /** 원본 프레임 추출 방식 */ sample?: 'near' | 'blend' | 'flow' | 'neural'; hold?: number;
-  tf: Xform; blend: Blend; fx: Fx[]; masks?: Mask[]; matte?: { clip: Id; mode: 'alpha' | 'luma'; inv?: boolean };
+  tf: Xform; blend: Blend; fx: Fx[]; masks?: Mask[]; matte?: { clip: Id; mode: 'alpha' | 'luma' | 'mask'; mask?: Id; inv?: boolean };
   aud?: ClipAudio; tin?: Trans; tout?: Trans; gen?: { type: string; p: Record<string, any> };
 }
 export type MaskOp = 'add' | 'sub' | 'int' | 'max';
-export interface Mask { id: Id; type: string; on: boolean; op: MaskOp; inv?: boolean; feather?: Anim; grow?: Anim; op_?: Anim; p: Record<string, any> }
+export interface Mask { id: Id; type: string; on: boolean; op: MaskOp; inv?: boolean; feather?: Anim; grow?: Anim; op_?: Anim; p: Record<string, any>; /** cut: 클립을 잘라 냄(기본), fx: 효과 범위로만 사용 */ use?: 'cut' | 'fx' }
 
 export type TrackKind = 'video' | 'audio';
 export interface Track { id: Id; kind: TrackKind; name: string; clips: Clip[]; on: boolean; lock?: boolean; solo?: boolean; gain: Anim; pan: Anim; fx: Fx[]; role?: 'program' | 'overlay' | 'text' | 'music' | 'voice' | 'fx' | 'live' }

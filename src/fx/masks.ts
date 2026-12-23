@@ -1,0 +1,43 @@
+/** 마스크 종류 (D06): 모두 원본 좌표계에서 빨강 채널 알파를 만든다. */
+import { type MaskCtx, canvas2d } from '../render/renderer.ts';
+import { type Tex } from '../gpu/gpu.ts';
+import { type DepthMap, type Matte, type PointTrack, type PoseTrack, jointAt, matAt, type MatTrack, pointAt } from '../render/bank.ts';
+import { mapP } from '../core/mat.ts';
+import { any, bool, color, data, deg, maskT, num, pct, pt, px, sel } from '../render/types.ts';
+
+/** 추적 자료가 있으면 기준 프레임에서의 위치 차이만큼 도형을 옮긴다. */
+function follow(c: MaskCtx, x: number, y: number): [number, number] {
+  const f = c.frame, tr = c.data<any>('track'); if (!tr) return [x, y]; const r = c.num('ref');
+  if (tr.kind === 'point') { const p = pointAt(tr as PointTrack, f), q = pointAt(tr as PointTrack, r); return r < 0 ? [p[0], p[1]] : [x + p[0] - q[0], y + p[1] - q[1]]; }
+  if (tr.kind === 'mat') return mapP(matAt(tr as MatTrack, f), x, y);
+  if (tr.kind === 'pose') { const j = c.num('joint'), p = jointAt(tr as PoseTrack, c.num('person'), j, f); if (!p) return [-9, -9]; return [p[0], p[1]]; }
+  return [x, y];
+}
+const TRK = [data('track', '따라갈 추적', 'track'), { ...num('ref', '기준 프레임', 0, -1, 1e7, 1), still: true }, { ...num('person', '사람', 0, 0, 99, 1), still: true }, { ...num('joint', '관절', 0, 0, 32, 1), still: true }];
+const KIND: Record<string, number> = { ellipse: 0, rect: 1, linear: 2, diamond: 3 };
+for (const [id, name] of [['ellipse', '타원'], ['rect', '사각형'], ['linear', '직선 경계'], ['diamond', '마름모']] as const)
+  maskT(id, id === 'linear' ? ['D06-08', 'D06-14'] : 'D06-08', name, [pt('c', '중심'), px('rx', '가로 반지름', 200, 0, 4000), px('ry', '세로 반지름', 200, 0, 4000), deg('rot', '회전'), px('round', '모서리 둥글기', 0, 0, 500), ...TRK], c => {
+    const [x, y] = follow(c, ...c.pt('c')), a = (c.num('rot') * Math.PI) / 180; c.done = true; return c.g.pass('m_shape', [], { kind: KIND[id]!, c: [x * c.w, y * c.h], r: [Math.max(c.num('rx') * c.k, 1e-3), Math.max(c.num('ry') * c.k, 1e-3)], rot: [Math.cos(a), Math.sin(a)], round: c.num('round') * c.k, grow: c.grow, feather: c.feather }, c.w, c.h);
+  });
+/** 캔버스에 그린 그림을 마스크로 올린다. */
+const paint = (c: MaskCtx, f: (x: any) => void, key?: string): Tex => { const mk = () => { const t = c.g.tmp(c.w, c.h, 'rgba8'); if (!c.r.isDry) { const { canvas, ctx } = canvas2d(c.w, c.h); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.w, c.h); ctx.fillStyle = ctx.strokeStyle = '#fff'; f(ctx); c.g.gpu.putImage(t, canvas); } return t; }; return key && !c.r.isDry ? c.r.bank.texture(key, mk) : mk(); };
+export type PenPt = [x: number, y: number, ix: number, iy: number, ox: number, oy: number];
+/** 펜 경로: 점마다 [x, y, 들어오는 손잡이, 나가는 손잡이(상대값)] */
+export function tracePath(ctx: any, p: PenPt[], w: number, h: number, closed = true, m: (x: number, y: number) => [number, number] = (x, y) => [x, y]): void { if (!p.length) return; const P = (x: number, y: number) => { const q = m(x, y); return [q[0] * w, q[1] * h] as const; }; ctx.beginPath(); ctx.moveTo(...P(p[0]![0], p[0]![1])); for (let i = 1; i <= p.length - (closed ? 0 : 1); i++) { const a = p[i - 1]!, b = p[i % p.length]!; ctx.bezierCurveTo(...P(a[0] + a[4], a[1] + a[5]), ...P(b[0] + b[2], b[1] + b[3]), ...P(b[0], b[1])); } if (closed) ctx.closePath(); }
+/** 모양을 바꾸지 않고 경로 i번째 선분의 t 위치에 점을 넣는다(드카스텔조 분할). */
+export function insertPoint(p: PenPt[], i: number, t: number): PenPt[] { const a = p[i]!, b = p[(i + 1) % p.length]!; const L = (x: number[], y: number[]) => x.map((v, k) => v + (y[k]! - v) * t); const p0 = [a[0], a[1]], p1 = [a[0] + a[4], a[1] + a[5]], p2 = [b[0] + b[2], b[1] + b[3]], p3 = [b[0], b[1]]; const q0 = L(p0, p1), q1 = L(p1, p2), q2 = L(p2, p3), r0 = L(q0, q1), r1 = L(q1, q2), s = L(r0, r1); const o = p.map(x => [...x] as PenPt); o[i]![4] = q0[0]! - a[0]; o[i]![5] = q0[1]! - a[1]; const j = (i + 1) % p.length; o[j]![2] = q2[0]! - b[0]; o[j]![3] = q2[1]! - b[1]; o.splice(i + 1, 0, [s[0]!, s[1]!, r0[0]! - s[0]!, r0[1]! - s[1]!, r1[0]! - s[0]!, r1[1]! - s[1]!]); return o; }
+export const corner = (...p: [number, number][]): PenPt[] => p.map(([x, y]) => [x, y, 0, 0, 0, 0]);
+maskT('pen', ['D06-09', 'D06-10'], '펜 경로', [any('path', '경로', 'path', []), ...TRK], c => { const p = c.val<PenPt[]>('path') ?? [], mv = c.data<any>('track'); const M = mv?.kind === 'mat' ? matAt(mv as MatTrack, c.frame) : null; const d = mv && !M ? follow(c, 0, 0) : [0, 0]; const key = `pen|${c.w}x${c.h}|${JSON.stringify(p)}|${M ?? d}`; return paint(c, x => { tracePath(x, p, c.w, c.h, true, (a, b) => (M ? mapP(M, a, b) : [a + d[0]!, b + d[1]!])); x.fill(); }, key.length < 6000 ? key : undefined); });
+maskT('brush', ['D06-10', 'D06-16'], '붓', [any('strokes', '획', 'strokes', []), ...TRK], c => { const s = c.val<{ p: [number, number, number][]; r: number; e?: boolean }[]>('strokes') ?? []; const d = c.p_track ? follow(c, 0, 0) : [0, 0]; return paint(c, x => { x.lineCap = x.lineJoin = 'round'; for (const k of s) { x.globalCompositeOperation = 'source-over'; x.strokeStyle = x.fillStyle = k.e ? '#000' : '#fff'; if (k.p.length === 1) { x.beginPath(); x.arc((k.p[0]![0] + d[0]!) * c.w, (k.p[0]![1] + d[1]!) * c.h, k.r * c.k, 0, 7); x.fill(); continue; } x.lineWidth = k.r * 2 * c.k; x.beginPath(); k.p.forEach((q, i) => (i ? x.lineTo : x.moveTo).call(x, (q[0] + d[0]!) * c.w, (q[1] + d[1]!) * c.h)); x.stroke(); } }); });
+/** 프레임별 작은 알파를 원본 윤곽에 맞춰 키운다. */
+export function matteTex(c: MaskCtx, d: Matte | DepthMap, key: string, i: number, refine: boolean, sharp = 1.6): Tex {
+  const f = d.frames[Math.max(0, Math.min(d.n - 1, i))]; if (!f) return c.g.fill(c.w, c.h, [0, 0, 0, 1]); const t = c.r.bank.texture(`${key}|${i}`, () => { const x = c.g.tmp(d.w, d.h, 'r8'); c.g.gpu.put(x, f); return x; }); if (!refine) return c.g.copy(t, c.w, c.h);
+  return c.g.scope(() => { const s = c.g.copy(c.src(), d.w, d.h); const ab = c.g.pass('m_guide', [t, s], { r: 2, eps: 4e-4 }), b2 = c.g.pass('m_box2', [ab], { r: 2 }); return c.g.pass('m_up', [b2, c.src()], { k: sharp }, c.w, c.h); });
+}
+maskT('person', ['D06-11', 'D13-03', 'D08-07'], '인물', [data('matte', '분리 결과', 'matte'), bool('refine', '윤곽 다듬기', true), num('sharp', '경계 선명도', 1.6, 1, 6, 0.1)], c => { const d = c.data<Matte>('matte'); if (!d) return c.g.fill(c.w, c.h, [0, 0, 0, 1]); const w = c.at, i = w?.i ?? 0, id = String(c.p_matte); if (w && w.x - w.i > 0.01 && c.clip.sample && c.clip.sample !== 'near') return c.g.pass('mixab', [matteTex(c, d, id, i, c.bool('refine'), c.num('sharp')), matteTex(c, d, id, i + 1, c.bool('refine'), c.num('sharp'))], { w: w.x - w.i }); return matteTex(c, d, id, i, c.bool('refine'), c.num('sharp')); });
+maskT('depth', 'D06-19', '깊이', [data('map', '깊이 자료', 'depth'), pct('lo', '가까운 쪽', 0), pct('hi', '먼 쪽', 0.5), pct('soft', '경계 폭', 0.05), bool('refine', '윤곽 다듬기', true)], c => { const d = c.data<DepthMap>('map'); if (!d) return c.g.fill(c.w, c.h, [0, 0, 0, 1]); const t = matteTex(c, d, String(c.p_map), c.at?.i ?? 0, false); const m = c.g.pass('m_range', [t], { lo: c.num('lo'), hi: c.num('hi'), soft: c.num('soft') }); if (!c.bool('refine')) return m; return c.g.scope(() => { const s = c.g.copy(c.src(), d.w, d.h), q = c.g.copy(m, d.w, d.h); return c.g.pass('m_up', [c.g.pass('m_box2', [c.g.pass('m_guide', [q, s], { r: 2, eps: 4e-4 })], { r: 2 }), c.src()], { k: 1.6 }, c.w, c.h); }); });
+maskT('luma', 'D06-18', '밝기', [pct('lo', '하한', 0.4), pct('hi', '상한', 1), pct('soft', '경계 폭', 0.05), bool('disp', '화면 밝기 기준')], c => c.g.pass('m_luma', [c.src()], { lo: c.num('lo'), hi: c.num('hi'), soft: c.num('soft'), disp: c.bool('disp') ? 1 : 0 }));
+maskT('chroma', 'D06-17', '배경색 지우기', [color('key', '지울 색', '#00b140'), num('lo', '지우는 범위', 0.18, 0, 1), num('hi', '남기는 경계', 0.55, 0, 1.5), pct('lum', '그림자 정리', 0.6), pct('clean', '잔색 정리', 0.04, 0.3), any('protect', '보호 영역', 'mask', null)], c => { const t = c.g.pass('m_key', [c.src()], { key: c.col('key').slice(0, 3), lo: c.num('lo'), hi: c.num('hi'), lum: c.num('lum'), clean: c.num('clean') }); const pr = c.val<string | null>('protect'); const m = pr && pr !== c.m.id ? c.r.maskFor(c.v, c.clip, pr, c.u, false) : null; return m ? c.g.pass('m_op', [t, m], { mode: 3 }) : t; });
+maskT('hue', ['D10-07', 'D10-08'], '색상 범위', [deg('h', '색상', 0, 0, 360), deg('w', '반폭', 10, 0, 180), deg('soft', '경계 폭', 5, 0, 90), pct('s0', '최소 채도', 0.08), pct('s1', '최대 채도', 1), pct('l0', '최소 밝기', 0.02), pct('l1', '최대 밝기', 1)], c => c.g.pass('m_hsl', [c.src()], { c: [c.num('h'), 0], w: [c.num('w'), 0], soft: c.num('soft'), sat: [c.num('s0'), c.num('s1')], lum: [c.num('l0'), c.num('l1')] }));
+maskT('gradient', ['D06-14', 'D10-14'], '그라데이션', [pt('a', '시작', [0.5, 0]), pt('b', '끝', [0.5, 1])], c => { const a = c.pt('a'), b = c.pt('b'); return c.g.pass('m_grad', [c.g.fill(4, 4, [0, 0, 0, 1])], { a: [a[0] * c.w, a[1] * c.h], b: [b[0] * c.w, b[1] * c.h] }, c.w, c.h); });
+void sel;
