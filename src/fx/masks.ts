@@ -1,5 +1,5 @@
 /** 마스크 종류 (D06): 모두 원본 좌표계에서 빨강 채널 알파를 만든다. */
-import { type MaskCtx, canvas2d } from '../render/renderer.ts';
+import { type FxCtx, type MaskCtx, canvas2d } from '../render/renderer.ts';
 import { type Tex } from '../gpu/gpu.ts';
 import { type DepthMap, type Matte, type PointTrack, type PoseTrack, jointAt, matAt, type MatTrack, pointAt } from '../render/bank.ts';
 import { mapP } from '../core/mat.ts';
@@ -34,6 +34,8 @@ export function matteTex(c: MaskCtx, d: Matte | DepthMap, key: string, i: number
   const f = d.frames[Math.max(0, Math.min(d.n - 1, i))]; if (!f) return c.g.fill(c.w, c.h, [0, 0, 0, 1]); const t = c.r.bank.texture(`${key}|${i}`, () => { const x = c.g.tmp(d.w, d.h, 'r8'); c.g.gpu.put(x, f); return x; }); if (!refine) return c.g.copy(t, c.w, c.h);
   return c.g.scope(() => { const s = c.g.copy(c.src(), d.w, d.h); const ab = c.g.pass('m_guide', [t, s], { r: 2, eps: 4e-4 }), b2 = c.g.pass('m_box2', [ab], { r: 2 }); return c.g.pass('m_up', [b2, c.src()], { k: sharp }, c.w, c.h); });
 }
+/** 효과 안에서 쓰는 사람·깊이 자료(원본 좌표) */
+export function srcMatte(c: FxCtx, d: Matte | DepthMap, key: string, refine = true, sharp = 1.6): Tex { const s = c.r.srcTex(c.v, c.clip, c.u, 0, true); return matteTex({ g: c.g, r: c.r, w: s.w, h: s.h, src: () => s } as any, d, key, c.at?.i ?? 0, refine, sharp); }
 maskT('person', ['D06-11', 'D13-03', 'D08-07'], '인물', [data('matte', '분리 결과', 'matte'), bool('refine', '윤곽 다듬기', true), num('sharp', '경계 선명도', 1.6, 1, 6, 0.1)], c => { const d = c.data<Matte>('matte'); if (!d) return c.g.fill(c.w, c.h, [0, 0, 0, 1]); const w = c.at, i = w?.i ?? 0, id = String(c.p_matte); if (w && w.x - w.i > 0.01 && c.clip.sample && c.clip.sample !== 'near') return c.g.pass('mixab', [matteTex(c, d, id, i, c.bool('refine'), c.num('sharp')), matteTex(c, d, id, i + 1, c.bool('refine'), c.num('sharp'))], { w: w.x - w.i }); return matteTex(c, d, id, i, c.bool('refine'), c.num('sharp')); });
 maskT('depth', 'D06-19', '깊이', [data('map', '깊이 자료', 'depth'), pct('lo', '가까운 쪽', 0), pct('hi', '먼 쪽', 0.5), pct('soft', '경계 폭', 0.05), bool('refine', '윤곽 다듬기', true)], c => { const d = c.data<DepthMap>('map'); if (!d) return c.g.fill(c.w, c.h, [0, 0, 0, 1]); const t = matteTex(c, d, String(c.p_map), c.at?.i ?? 0, false); const m = c.g.pass('m_range', [t], { lo: c.num('lo'), hi: c.num('hi'), soft: c.num('soft') }); if (!c.bool('refine')) return m; return c.g.scope(() => { const s = c.g.copy(c.src(), d.w, d.h), q = c.g.copy(m, d.w, d.h); return c.g.pass('m_up', [c.g.pass('m_box2', [c.g.pass('m_guide', [q, s], { r: 2, eps: 4e-4 })], { r: 2 }), c.src()], { k: 1.6 }, c.w, c.h); }); });
 maskT('luma', 'D06-18', '밝기', [pct('lo', '하한', 0.4), pct('hi', '상한', 1), pct('soft', '경계 폭', 0.05), bool('disp', '화면 밝기 기준')], c => c.g.pass('m_luma', [c.src()], { lo: c.num('lo'), hi: c.num('hi'), soft: c.num('soft'), disp: c.bool('disp') ? 1 : 0 }));

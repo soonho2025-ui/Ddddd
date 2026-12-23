@@ -98,6 +98,9 @@ export class Renderer {
   datum<X extends Datum>(id: Id): X | null { this.need({ k: 'data', id }); return this.bank.get<X>(id); }
   flowTex(a: Asset, i: number, j: number, q = 'std'): Tex | null { this.need({ k: 'flow', a: a.id, i, j, q }); if (this.isDry) { this.frameTex(a, i); this.frameTex(a, j); return { id: 0, w: 64, h: 36, d: 0, fmt: 'rgba16f', n: null, bytes: 0 }; } const t = this.flows?.get(a.id, i, j, q) ?? null; if (!t) this.missing++; return t; }
 
+  clipOf(v: View, id: Id): Clip | null { return findClip(v.q, id)?.clip ?? null; }
+  inv(m: M3): M3 { return minv(m); }
+
   // ── 원본 표본 ──
   where(v: View, c: Clip, u: Tick): At | null { const a = assetOf(v.p, c.asset); if (!a || (a.kind !== 'video' && a.kind !== 'gen')) return null; const f = this.store.frames(a.id); if (!f || !f.pts.length) return null; if (c.hold) u = floorFrame(u, rate(Math.round(c.hold * 1000), 1000)); const s = srcAt(c.map, u); const t = Math.max(0, Math.min(f.end - 1, s.t)); const b = between(f, t, s.rev); return { asset: a, f, t, rev: s.rev, v: s.v, i: b.a, x: b.a + b.w }; }
   srcSize(v: View, c: Clip): [number, number] { if (c.kind === 'seq') { const q = v.p.seqs.find(s => s.id === c.seq); return q ? [q.w, q.h] : [v.q.w, v.q.h]; } const a = assetOf(v.p, c.asset); return a?.w ? [a.w, a.h!] : [v.q.w, v.q.h]; }
@@ -131,7 +134,7 @@ export class Renderer {
   }
   place(v: View, c: Clip, u: Tick, s: Tex, o: { op?: number; add?: Tex } = {}): Tex {
     const [w, h] = this.srcSize(v, c), { m, mirror } = this.matrix(v, c, u); const full = mmul(scaleM(v.s), m, scaleM(w, h)), inv = minv(full); const mid = mapP(inv, v.W / 2, v.H / 2), z = Math.max(zoomAt(mmul(scaleM(s.w, s.h), inv), v.W / 2, v.H / 2), 0.01); void mid; const cr = c.tf.crop ?? [0, 0, 0, 0];
-    const uni = { inv, op: o.op ?? 1, crop: [cr[0], cr[1], 1 - cr[2], 1 - cr[3]], edge: 1, aa: z > 1.05 ? z : 1, mir: mirror ? 1 : 0, kernel: this.opt.hq && z < 0.98 ? 1 : 0 }; if (o.add) { this.g.into('place', o.add, [s], uni, { blend: 'add', keep: true }); return o.add; } return this.g.pass('place', [s], uni, v.W, v.H);
+    const uni = { inv, op: o.op ?? 1, crop: [cr[0], cr[1], 1 - cr[2], 1 - cr[3]], edge: z, aa: z > 1.05 ? z : 1, mir: mirror ? 1 : 0, kernel: this.opt.hq && z < 0.98 ? 1 : 0 }; if (o.add) { this.g.into('place', o.add, [s], uni, { blend: 'add', keep: true }); return o.add; } return this.g.pass('place', [s], uni, v.W, v.H);
   }
   /** 배치하고 캔버스 단계 효과 n개까지 적용한 화면 */
   canvasTex(v: View, c: Clip, u: Tick, n = Infinity, back: Tex | null = null, hold = false): Tex {
