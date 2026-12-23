@@ -16,7 +16,7 @@ export type Datum = PointTrack | PoseTrack | MatTrack | Matte | DepthMap | Serie
 export interface Spill { load(id: Id): Promise<Datum | null>; save(id: Id, d: Datum): Promise<void> }
 
 export class Bank {
-  private m = new Map<Id, Datum>(); private tex = new Map<string, { t: Tex; use: number }>(); private tick = 0; spill: Spill | null = null;
+  private m = new Map<Id, Datum>(); private tex = new Map<string, { t: Tex; use: number }>(); private tick = 0; spill: Spill | null = null; dry = false;
   readonly g: Gfx; constructor(g: Gfx) { this.g = g; }
   set(id: Id, d: Datum): void { this.m.set(id, d); this.drop(id); }
   get<T extends Datum = Datum>(id: Id | null | undefined): T | null { return id ? ((this.m.get(id) as T) ?? null) : null; }
@@ -26,7 +26,7 @@ export class Bank {
   clear(): void { for (const v of this.tex.values()) this.g.gpu.free(v.t); this.tex.clear(); this.m.clear(); }
   async ensure(id: Id): Promise<void> { if (this.m.has(id)) return; const d = await this.spill?.load(id); if (d) this.m.set(id, d); else throw new Error('분석 자료를 찾지 못했습니다. 다시 분석해 주세요'); }
   /** 자료 일부를 텍스처로 올려 재사용한다. make가 만든 텍스처는 보관함이 갖는다. */
-  texture(key: string, make: () => Tex, max = 48): Tex { const e = this.tex.get(key); this.tick++; if (e) { e.use = this.tick; return e.t; } const t = this.g.detach(make()); this.tex.set(key, { t, use: this.tick }); if (this.tex.size > max) { let old = '', u = Infinity; for (const [k, v] of this.tex) if (v.use < u && v.use < this.tick - 24) { u = v.use; old = k; } if (old) { this.g.gpu.free(this.tex.get(old)!.t); this.tex.delete(old); } } return t; }
+  texture(key: string, make: () => Tex, max = 48): Tex { if (this.dry) return make(); const e = this.tex.get(key); this.tick++; if (e) { e.use = this.tick; return e.t; } const t = this.g.detach(make()); this.tex.set(key, { t, use: this.tick }); if (this.tex.size > max) { let old = '', u = Infinity; for (const [k, v] of this.tex) if (v.use < u && v.use < this.tick - 24) { u = v.use; old = k; } if (old) { this.g.gpu.free(this.tex.get(old)!.t); this.tex.delete(old); } } return t; }
 }
 /** 원본 프레임 위치(소수 가능)에서 점 자료 읽기 */
 export function pointAt(d: PointTrack, i: number): [number, number, number] { const n = d.n, a = Math.max(0, Math.min(n - 1, Math.floor(i))), b = Math.min(n - 1, a + 1), w = Math.min(1, Math.max(0, i - a)); const g = (k: number): [number, number] => d.lock?.[k] ?? [d.pts[k * 2]!, d.pts[k * 2 + 1]!]; const p = g(a), q = g(b); return [p[0] + (q[0] - p[0]) * w, p[1] + (q[1] - p[1]) * w, d.ok[a]! && d.ok[b]! ? 1 : 0]; }

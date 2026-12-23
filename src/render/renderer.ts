@@ -53,6 +53,7 @@ export class FxCtx extends Ctx {
   srcFrame(d: number): Tex { const a = this.at; return a ? this.r.frameTex(a.asset, Math.max(0, Math.min(a.f.pts.length - 1, a.i + d))) : this.r.srcTex(this.v, this.clip, this.u, 0, true); }
   flow(d: number): Tex | null { const a = this.at; if (!a) return null; const j = a.i + d; return j < 0 || j >= a.f.pts.length || !d ? null : this.r.flowTex(a.asset, a.i, j); }
   mask(id: Id | null | undefined, u = this.u): Tex | null { return id ? this.r.maskFor(this.v, this.clip, id, u, this.stage === 'canvas') : null; }
+  /** 효과에 걸린 마스크. 없으면 undefined, 마스크가 사라졌으면 null */ own(): { t: Tex; inv: number } | null | undefined { const id = this.fx.mask; if (!id) return undefined; const t = this.mask(id.replace(/^!/, '')); return t ? { t, inv: id[0] === '!' ? 1 : 0 } : null; }
   /** 대상 영역(p.mask) 또는 사람 자료(p.matte)에서 알파를 얻는다. */ region(k = 'mask'): Tex | null { return this.mask(this.p[k] as Id); }
   /** 정규화 원본 좌표 → 캔버스 화소 */
   toCanvas(x: number, y: number, u = this.u): [number, number] { const [w, h] = this.r.srcSize(this.v, this.clip); return mapP(this.r.matrix(this.v, this.clip, u).m, x * w, y * h); }
@@ -77,7 +78,7 @@ export class Renderer {
   need(n: Need): void { this.needs.set(n.k === 'frame' ? `f${n.a}:${n.i}` : n.k === 'data' ? `d${n.id}` : `w${n.a}:${n.i}:${n.j}:${n.q}`, n); }
 
   // ── 준비 ──
-  collect(p: Project, q: Seq, T: Tick, W: number, H: number): Need[] { const g = this.g, m = this.memo, h = this.held; this.g = this.dry; this.memo = new Map(); this.held = []; this.needs = new Map(); try { this.dry.scope(() => { this.draw(p, q, T, W, H); return null; }); } finally { this.g = g; this.memo = m; this.held = h; } return [...this.needs.values()]; }
+  collect(p: Project, q: Seq, T: Tick, W: number, H: number): Need[] { const g = this.g, m = this.memo, h = this.held; this.g = this.dry; this.memo = new Map(); this.held = []; this.needs = new Map(); this.bank.dry = true; try { this.dry.scope(() => { this.draw(p, q, T, W, H); return null; }); } finally { this.g = g; this.memo = m; this.held = h; this.bank.dry = false; } return [...this.needs.values()]; }
   missingOf(ns: Need[]): Need[] { return ns.filter(n => (n.k === 'frame' ? !this.store.peek(n.a, n.i) : n.k === 'data' ? !this.bank.has(n.id) : !this.flows?.has(n.a, n.i, n.j, n.q))); }
   async prepare(p: Project, q: Seq, T: Tick, W: number, H: number): Promise<void> {
     for (let k = 0; k < 8; k++) { const ns = this.collect(p, q, T, W, H); this.store.pin(ns.filter(n => n.k === 'frame').map(n => [n.a, n.i] as const)); const ms = this.missingOf(ns); if (!ms.length) return; await Promise.all(ms.filter(n => n.k === 'data').map(n => this.bank.ensure(n.id))); await this.store.ensure(ms.filter(n => n.k === 'frame').map(n => [n.a, n.i] as const)); for (const n of ms) if (n.k === 'flow') await this.flows!.ensure(n.a, n.i, n.j, n.q); }
@@ -115,7 +116,7 @@ export class Renderer {
   }
   private apply(v: View, c: Clip, u: Tick, f: Fx, n: number, stage: 'src' | 'canvas', s: Tex, back: Tex | null): Tex {
     const d = FX.get(f.type)!; const k = stage === 'canvas' ? v.s : s.w / this.srcSize(v, c)[0]; const x = new FxCtx(this, v, c, u, f, n, stage, k, back); const mix = valueAt(f.mix ?? 1, u); if (mix <= 0 || d.off?.(x)) return s;
-    return this.g.scope(() => { const o = d.run!(x, s); if (o === s) return s; const id = f.mask ?? null; const m = id ? this.maskFor(v, c, id.replace(/^!/, ''), u, stage === 'canvas') : null; if (id && !m) return s; return m ? this.g.pass('mixmask', [s, o, m], { w: mix, inv: id![0] === '!' ? 1 : 0, ch: 0 }) : mix < 1 ? this.g.pass('mixab', [s, o], { w: mix }) : o; });
+    return this.g.scope(() => { const o = d.run!(x, s); if (o === s) return s; const id = d.selfMask ? null : (f.mask ?? null); const m = id ? this.maskFor(v, c, id.replace(/^!/, ''), u, stage === 'canvas') : null; if (id && !m) return s; return m ? this.g.pass('mixmask', [s, o, m], { w: mix, inv: id![0] === '!' ? 1 : 0, ch: 0 }) : mix < 1 ? this.g.pass('mixab', [s, o], { w: mix }) : o; });
   }
 
   // ── 배치 ──

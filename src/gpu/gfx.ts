@@ -21,9 +21,9 @@ export class Gfx {
   blur(t: Tex, sigma: number, sigmaY = sigma): Tex {
     if (sigma <= 0.01 && sigmaY <= 0.01) return t;
     return this.scope(() => {
-      let s = t, k = 1; while (Math.min(sigma, sigmaY) / k > 6 && s.w > 32 && s.h > 32) { s = this.pass('box', [s], { n: [2, 2] }, Math.ceil(s.w / 2), Math.ceil(s.h / 2)); k *= 2; }
-      const one = (x: Tex, sg: number, dx: number, dy: number) => (sg < 0.05 ? x : this.pass('gauss', [x], { dir: [dx / x.w, dy / x.h], sigma: sg, rad: Math.min(48, Math.ceil(sg * 3)) }));
-      const r = one(one(s, sigma / k, 1, 0), sigmaY / k, 0, 1); return k > 1 ? this.copy(r, t.w, t.h) : r;
+      let s = t, k = 1, v = 0; while (Math.min(sigma, sigmaY) / k > 6 && s.w > 32 && s.h > 32) { s = this.pass('half', [s], { k: 1 }, Math.ceil(s.w / 2), Math.ceil(s.h / 2)); v += 0.75 * k * k; k *= 2; } if (k > 1) v += (k * k) / 3;
+      const rest = (g: number) => Math.sqrt(Math.max(g * g - v, 0)) / k; const one = (x: Tex, sg: number, dx: number, dy: number) => (sg < 0.05 ? x : this.pass('gauss', [x], { dir: [dx / x.w, dy / x.h], sigma: sg, rad: Math.min(48, Math.ceil(sg * 3)) }));
+      const r = one(one(s, rest(sigma), 1, 0), rest(sigmaY), 0, 1); return k > 1 ? this.pass('up', [r], { s: [t.w / (k * s.w), t.h / (k * s.h)] }, t.w, t.h) : r;
     });
   }
   /** 텍스처를 살려 두고 싶을 때(캐시) 범위에서 떼어 낸다. */

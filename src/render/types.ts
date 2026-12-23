@@ -8,7 +8,7 @@ interface Base { id: string; tech: string[]; name: string; p: Param[]; tip?: str
 export interface FxDef extends Base {
   cat: string;
   /** src: 원본 화면, canvas: 배치 뒤 화면, mat: 배치 행렬, smat: 원본 쪽 행렬 */ stage: 'src' | 'canvas' | 'mat' | 'smat';
-  run?: (c: FxCtx, s: Tex) => Tex; mat?: (c: FxCtx) => M3 | { m: M3; mirror?: boolean } | null; /** 아무 일도 하지 않는 설정이면 참 */ off?: (c: FxCtx) => boolean;
+  run?: (c: FxCtx, s: Tex) => Tex; mat?: (c: FxCtx) => M3 | { m: M3; mirror?: boolean } | null; /** 아무 일도 하지 않는 설정이면 참 */ off?: (c: FxCtx) => boolean; /** 마스크를 효과가 직접 계산에 쓴다 */ selfMask?: boolean;
 }
 export interface TransDef extends Base { cat: string; run(c: TransCtx, a: Tex, b: Tex, p: number): Tex; /** 소리 처리 방식 */ aud?: 'cross' | 'dip' | 'cut' }
 export interface MaskDef extends Base { run(c: MaskCtx): Tex }
@@ -25,6 +25,8 @@ export const pt = (k: string, n: string, d: [number, number] = [0.5, 0.5]): Para
 export const data = (k: string, n: string, kind: string): Param => ({ k, n, t: 'data', d: null, kind, still: true });
 export const seed = (d = 1): Param => ({ k: 'seed', n: '무늬 번호', t: 'seed', d, min: 0, max: 9999, step: 1, still: true });
 export const any = (k: string, n: string, t: PType, d: any): Param => ({ k, n, t, d });
-export const fx = (id: string, tech: string | string[], name: string, cat: string, stage: FxDef['stage'], p: Param[], f: FxDef['run'] | FxDef['mat'], o: Partial<FxDef> = {}): void => { if (FX.has(id)) throw new Error(`효과 이름 중복 ${id}`); FX.set(id, { id, tech: [tech].flat(), name, cat, stage, p, ...(stage === 'mat' || stage === 'smat' ? { mat: f as any } : { run: f as any }), ...o }); };
+export const fx = (id: string, tech: string | string[], name: string, cat: string, stage: FxDef['stage'], p: Param[], run: NonNullable<FxDef['run']>, o: Partial<FxDef> = {}): void => { if (FX.has(id)) throw new Error(`효과 이름 중복 ${id}`); FX.set(id, { id, tech: [tech].flat(), name, cat, stage, p, run, ...o }); };
+/** 배치 행렬형 효과 */
+export const mx = (id: string, tech: string | string[], name: string, cat: string, stage: 'mat' | 'smat', p: Param[], mat: NonNullable<FxDef['mat']>, o: Partial<FxDef> = {}): void => { if (FX.has(id)) throw new Error(`효과 이름 중복 ${id}`); FX.set(id, { id, tech: [tech].flat(), name, cat, stage, p, mat, ...o }); };
 export const trans = (id: string, tech: string | string[], name: string, cat: string, p: Param[], run: TransDef['run'], o: Partial<TransDef> = {}): void => { TR.set(id, { id, tech: [tech].flat(), name, cat, p, run, ...o }); };
 export const maskT = (id: string, tech: string | string[], name: string, p: Param[], run: MaskDef['run'], o: Partial<MaskDef> = {}): void => { MK.set(id, { id, tech: [tech].flat(), name, p, run, ...o }); };

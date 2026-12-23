@@ -80,3 +80,11 @@ fn main(uv: vec2f, px: vec2f, col: vec4f) -> vec4f { let r = dot(uv, uv); if (r 
 fn main(uv: vec2f, px: vec2f, col: vec4f) -> vec4f { let a = clamp((1.0 - abs(uv.x)) * uv.y + 0.5, 0.0, 1.0); return col * a * u.k; }
 @@tri textured | src | k:f32
 fn main(uv: vec2f, px: vec2f, col: vec4f) -> vec4f { return s_src(uv) * col * u.k; }
+@@ g_move | src | o:vec2f
+fn main(uv: vec2f, px: vec2f) -> vec4f { let q = uv - u.o; return s_src(q) * inside(q); }
+@@ half | src | k:f32
+// [1 3 3 1] 축소: 어느 위치의 화소든 무게중심이 그대로 남는다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_src(); let o = (px + 0.5) * 2.0 * d; let e = d * 0.75 * u.k; return (s_src(o + vec2f(e.x, e.y)) + s_src(o + vec2f(-e.x, e.y)) + s_src(o + vec2f(e.x, -e.y)) + s_src(o - e)) * 0.25; }
+@@ up | src | s:vec2f
+// 정수배로 줄였던 화면을 3차 B-스플라인으로 어긋남 없이 되돌린다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let d = d_src(); let p = uv * u.s * d - 0.5; let i = floor(p); let f = p - i; let g = 1.0 - f; let w0 = g * g * g / 6.0; let w1 = (4.0 + 3.0 * f * f * f - 6.0 * f * f) / 6.0; let w2 = (4.0 + 3.0 * g * g * g - 6.0 * g * g) / 6.0; let w3 = f * f * f / 6.0; let a = w0 + w1; let b = w2 + w3; let x = (i - 0.5 + w1 / a) / d; let y = (i + 1.5 + w3 / b) / d; return (s_src(x) * a.x + s_src(vec2f(y.x, x.y)) * b.x) * a.y + (s_src(vec2f(x.x, y.y)) * a.x + s_src(y) * b.x) * b.y; }
