@@ -1,0 +1,4 @@
+import { type Job, doJob } from './render.job.ts';
+let stop = false, hold: Promise<void> | null = null, go: (() => void) | null = null; const me = self as any;
+self.onmessage = async (e: MessageEvent) => { const m = e.data; if (m.t === 'stop') { stop = true; go?.(); } else if (m.t === 'pause') hold ??= new Promise(z => { go = z; }); else if (m.t === 'resume') { go?.(); go = null; hold = null; } else if (m.t === 'run') { let last = 0; try { const d = await doJob(m.j as Job, { stop: () => stop, wait: () => hold, progress: (p, t) => { const n = performance.now(); if (n - last > 80 || p >= 1) { last = n; me.postMessage({ t: 'p', p, w: t }); } } }, new OffscreenCanvas(16, 16)); me.postMessage({ t: 'done', d }); } catch (x) { me.postMessage({ t: 'err', e: String((x as Error).message ?? x), stopped: stop }); } } };
+me.postMessage({ t: 'up' });

@@ -107,3 +107,15 @@ fn main(uv: vec2f, px: vec2f, col: vec4f) -> vec4f { let r = length(uv); let w =
 @@ c_shade | src | col:vec3f k:f32
 // 모양(알파)만 남기고 한 색으로 칠한다.
 fn main(uv: vec2f, px: vec2f) -> vec4f { let a = s_src(uv).a * u.k; return vec4f(u.col * a, a); }
+@@ view | a b | bg:vec3f split:f32 mode:f32 lo:f32 hi:f32 k:f32
+// 모니터 표시. mode 0 그대로, 1 과다 노출 줄무늬, 2 노출 색 지도, 3 초점 가장자리, 4 색 채널 차이. split 오른쪽에는 b를 보인다.
+fn heat(v: f32) -> vec3f { if (v < 0.02) { return vec3f(0.35, 0.0, 0.55); } if (v < 0.1) { return vec3f(0.05, 0.2, 0.85); } if (v < 0.38) { return vec3f(v); } if (v < 0.44) { return vec3f(0.1, 0.65, 0.2); } if (v < 0.52) { return vec3f(v); } if (v < 0.58) { return vec3f(0.95, 0.55, 0.65); } if (v < 0.9) { return vec3f(v); } if (v < 0.98) { return vec3f(0.95, 0.85, 0.1); } return vec3f(0.95, 0.1, 0.1); }
+fn main(uv: vec2f, px: vec2f) -> vec4f {
+  let other = uv.x >= u.split; let c = select(s_a(uv), s_b(uv), other); let l = c.rgb + u.bg * (1.0 - c.a); var e = encode_trc(l, 1); let y = dot(l, vec3f(0.2126, 0.7152, 0.0722)); let v = encode_trc(vec3f(y), 1).x; let m = i32(u.mode);
+  if (m == 1) { let st = fract((px.x + px.y) / 9.0) < 0.5; if (v >= u.hi && st) { e = vec3f(0.95, 0.15, 0.1); } if (v <= u.lo && st) { e = vec3f(0.1, 0.35, 0.95); } }
+  if (m == 2) { e = heat(v); }
+  if (m == 3) { let d = 1.0 / d_a(); let gx = dot(s_a(uv + vec2f(d.x, 0.0)).rgb - s_a(uv - vec2f(d.x, 0.0)).rgb, vec3f(0.33)); let gy = dot(s_a(uv + vec2f(0.0, d.y)).rgb - s_a(uv - vec2f(0.0, d.y)).rgb, vec3f(0.33)); let g = length(vec2f(gx, gy)) / (y + 0.05); e = mix(vec3f(v * 0.6), vec3f(1.0, 0.35, 0.2), smoothstep(0.25, 0.6, g)); }
+  if (m == 4) { let o = s_b(uv); let q = encode_trc(o.rgb + u.bg * (1.0 - o.a), 1); let z = encode_trc(s_a(uv).rgb + u.bg * (1.0 - s_a(uv).a), 1); e = clamp(abs(z - q) * u.k, vec3f(0.0), vec3f(1.0)); }
+  if (u.split > 0.0 && u.split < 1.0 && abs(uv.x - u.split) * d_a().x < 1.0) { e = vec3f(1.0); }
+  return vec4f(e, 1.0);
+}

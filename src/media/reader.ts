@@ -30,6 +30,7 @@ export class VideoReader {
   }
   private raw!: Float64Array;
   get count(): number { return this.raw.length; }
+  /** 파일 안에서 0초로 삼은 시각(초) */ get origin(): number { return this.zero; }
   get pending(): number { return this.want.size; }
   /** 프레임 idx가 onFrame으로 전달되면 끝난다. */
   need(idx: number): Promise<void> {

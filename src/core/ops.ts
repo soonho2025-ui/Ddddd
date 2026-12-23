@@ -100,7 +100,7 @@ export function setMap(q: Seq, id: Id, m: Seg[], rip = true, follow = true): Seq
   const nx = t.clips.find(x => x.start >= endOf(c)); if (d > 0 && nx && c.start + mapDur(m) > nx.start) m = sliceMap(m, 0, nx.start - c.start); return withClip(q, { ...c, map: m });
 }
 export const setSpeed = (q: Seq, id: Id, f: number, rip = true): Seq => { const { clip: c } = get(q, id); return setMap(q, id, speedMap(c.map, f, t => snapLen(t, q.rate)), rip); };
-const snapLen = (t: Tick, r: Rate): Tick => { const L = frameLen(r); return Math.max(1, Math.round(t / L)) >= 1 ? frameStart(Math.max(1, Math.round(t / L)), r) : t; };
+export const snapLen = (t: Tick, r: Rate): Tick => { const L = frameLen(r); return Math.max(1, Math.round(t / L)) >= 1 ? frameStart(Math.max(1, Math.round(t / L)), r) : t; };
 export const reverse = (q: Seq, id: Id): Seq => { const { clip: c } = get(q, id); return withClip(q, { ...c, map: reverseMap(c.map) }); };
 export const freeze = (q: Seq, id: Id, at: Tick, d: Tick, rip = true, fr?: Frames): Seq => { const { clip: c } = get(q, id); const u = at - c.start; if (u < 0 || u >= durOf(c)) throw new EditError('재생 위치가 클립 밖입니다'); const p = srcAt(c.map, u); return setMap(q, id, freezeMap(c.map, u, d, fr ? fr.pts[pickFrame(fr, p.t, p.rev)] : undefined), rip); };
 /** 순간 정지 + 길이 보상: 멈춘 만큼 뒤 구간을 빠르게 해 다음 강박 위치를 지킨다. */

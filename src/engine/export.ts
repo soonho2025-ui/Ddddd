@@ -3,7 +3,7 @@ import { AudioSample, AudioSampleSource, EncodedPacket, EncodedVideoPacketSource
 import { type Kernel, out } from '../core/kernel.ts'; import { type Id, type Project, type Seq } from '../core/model.ts';
 import { type Rate, type Tick, SR, TICKS_PER_SAMPLE as TS, fps, frameStart } from '../core/time.ts';
 import type { Tex } from '../gpu/gpu.ts'; import type { Gfx } from '../gpu/gfx.ts'; import { I3, hexLin, primMat, TRC, yuvOut } from '../gpu/color.ts';
-import { type Renderer } from '../render/renderer.ts'; import type { Lab } from '../vision/lab.ts'; import { TASKS } from '../vision/tasks.ts';
+import { type Renderer } from '../render/renderer.ts'; import type { Lab } from '../vision/lab.ts'; import './export.tasks.ts';
 import type { Sound } from './host.ts'; import { BLOCK, type St } from '../audio/fx.ts'; import { Loud } from '../audio/loud.ts';
 import { avgRate, frameCount, peakRate, planFrames } from './plan.ts';
 import { LOOKS, type Look, type VCodec, encoderFor } from './codec.ts'; import { type Sink, diskSink, memorySink } from './sink.ts';
@@ -37,7 +37,6 @@ export class Painter {
   /** 화면 표시용 RGBA8 */
   async rgba(t: Tex, dither = 0): Promise<Uint8Array> { const G = this.o.g.gpu, o = G.make(t.w, t.h, 'rgba8'); try { G.run('show', o, [t], { bg: hexLin(this.q.bg).slice(0, 3), dither, trc: 1, seed: 1, prim: I3 }); return (await G.read(o)) as Uint8Array; } finally { G.free(o); } }
 }
-TASKS.prores = (k, x) => { const cap = x.w * x.h * 4 + 65536, o = new Uint8Array(cap); const n = k.call('prores_enc', x.y, x.u, x.v, x.w, x.h, 0, x.c[0], x.c[1], x.c[2], x.bpm, out(o), cap); if (n < 0) throw new Error('ProRes 부호화에 실패했습니다'); const r = o.slice(0, n); return { out: r, move: [r.buffer] }; };
 /** 구간의 소리를 표본 단위로 차례대로 꺼낸다. */
 export class Puller { private t: St = [new Float32Array(BLOCK), new Float32Array(BLOCK)]; private at: number; private have = 0; private ahead = 0; private s: Sound; constructor(s: Sound, n0: number) { this.s = s; this.at = n0; }
   async start(): Promise<void> { const a = Math.floor(this.at / BLOCK) * BLOCK; await this.s.mixer.seek(a); this.ahead = a; this.have = a; }
