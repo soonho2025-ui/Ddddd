@@ -2,7 +2,7 @@ node_modules/
 engine/target/
 stage/target/
 build/
-models/
+/models/
 tmp/
 *.log
 .DS_Store

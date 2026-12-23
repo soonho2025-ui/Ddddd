@@ -1,0 +1,5 @@
+parts.tflite
+  Selfie multiclass segmentation (256x256), MediaPipe, Copyright The MediaPipe Authors. Licensed under the Apache License, Version 2.0.
+  https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite
+  Changed: weights were converted from float32 to float16 with tools/half.py. Nothing else was changed.
+detect.tflite, pose.task, vision_wasm_internal.js/.wasm are downloaded by tools/models.mjs or copied from @mediapipe/tasks-vision (Apache-2.0).
