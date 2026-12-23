@@ -4,7 +4,7 @@ pub mod audio; mod flow; mod track;
 pub mod beat;
 pub mod fft;
 pub mod gif;
-pub mod loud;
+pub mod loud; pub mod matte;
 pub mod prores;
 pub mod stft;
 pub mod sync;
