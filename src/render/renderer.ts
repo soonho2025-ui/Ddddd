@@ -46,6 +46,7 @@ class Ctx {
   get frame(): number { return this.at?.x ?? Math.floor((this.u / TPS) * fps(this.v.q.rate)); }
   /** 출력 프레임 길이 */ get fl(): number { return frameLen(this.v.q.rate); }
   /** 시퀀스 시각 기준 초 */ get sec(): number { return this.u / TPS; }
+  /** 박자 위치(소수). 박자가 없으면 초당 2박으로 본다. */ get beat(): number { const g = this.r.gridOf(this.v); return g && g.beats.length > 1 ? beatOf(g, this.v.T) : (this.v.T / TPS) * 2; }
 }
 export class FxCtx extends Ctx {
   constructor(r: Renderer, v: View, clip: Clip, u: Tick, readonly fx: Fx, readonly n: number, readonly stage: 'src' | 'canvas' | 'mat', readonly k: number, readonly back: Tex | null) { super(r, v, clip, u, fx.p, FX.get(fx.type)!.p); }
@@ -68,7 +69,6 @@ export class TransCtx extends Ctx { constructor(r: Renderer, v: View, readonly a
 export class GenCtx extends Ctx {
   constructor(r: Renderer, v: View, clip: Clip, u: Tick, readonly w: number, readonly h: number, readonly k: number) { super(r, v, clip, u, clip.gen!.p, GN.get(clip.gen!.type)!.p); }
   px(k: string): number { return this.num(k) * this.k; } get dur(): Tick { return durOf(this.clip); }
-  /** 박자 위치(소수). 박자가 없으면 초당 2박으로 본다. */ get beat(): number { const g = this.r.gridOf(this.v); return g && g.beats.length > 1 ? beatOf(g, this.v.T) : (this.v.T / TPS) * 2; }
   get count(): ReturnType<typeof countAt> | null { const g = this.r.gridOf(this.v); return g && g.beats.length > 1 ? countAt(g, this.v.T) : null; }
 }
 
@@ -110,6 +110,8 @@ export class Renderer {
 
   private grids = new WeakMap<Seq, ReturnType<typeof seqGrid>>(); gridOf(v: View): ReturnType<typeof seqGrid> { let g = this.grids.get(v.q); if (g === undefined) { g = seqGrid(v.p, v.q); this.grids.set(v.q, g); } return g; }
   clipOf(v: View, id: Id): Clip | null { return findClip(v.q, id)?.clip ?? null; }
+  /** 이 순간에 보이는 그 클립. 컷으로 나뉘었으면 같은 트랙에서 같은 원본을 쓰는 클립으로 이어 간다. */
+  liveOf(v: View, id: Id, T: Tick): Clip | null { const f = findClip(v.q, id); if (!f) return null; if (T >= f.clip.start && T < endOf(f.clip)) return f.clip; return f.track.clips.find(c => c.asset === f.clip.asset && !!c.asset && T >= c.start && T < endOf(c)) ?? f.clip; }
   /** 가림의 주인 클립. 컷으로 나뉘었으면 같은 트랙에서 지금 보이는, 같은 마스크를 가진 조각을 쓴다. */
   private host(v: View, id: Id, T: Tick, mask?: Id): Clip | null { const f = findClip(v.q, id); if (f && T >= f.clip.start && T < endOf(f.clip)) return f.clip; if (mask) for (const t of v.q.tracks) for (const c of t.clips) if (T >= c.start && T < endOf(c) && c.masks?.some(m => m.id === mask)) return c; return f?.clip ?? null; }
   inv(m: M3): M3 { return minv(m); }

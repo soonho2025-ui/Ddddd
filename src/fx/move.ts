@@ -3,7 +3,7 @@ import { type M3, about, homography, mapP, mmul, scaleM, shift } from '../core/m
 import { type MatTrack, type PoseTrack, matAt } from '../render/bank.ts';
 import { PARTS, anchorAt, heightAt } from '../render/anchor.ts';
 import type { FxCtx } from '../render/renderer.ts';
-import { any, data, mx, num, pct, px, sel, type Param } from '../render/types.ts';
+import { any, bool, data, mx, num, pct, px, sel, type Param } from '../render/types.ts';
 const M = 'move'; export const partSel: Param = sel('part', '기준 부위', 'torso', PARTS.map(p => [p[0], p[1]] as const));
 export const who: Param[] = [data('track', '추적 자료', 'track'), { ...num('person', '사람', 0, 0, 99, 1), still: true }, partSel];
 /** 부위의 캔버스 위치(배치 전 기본 행렬 기준) */
@@ -16,13 +16,13 @@ export const dollyScale = (h: number, ref: number, k = 1): number => 1 + (ref / 
 mx('dollyzoom', 'D05-18', '돌리 줌', M, 'mat', [data('track', '포즈 자료', 'pose'), { ...num('person', '사람', 0, 0, 99, 1), still: true }, px('h', '맞출 키(0=가장 큰 순간)', 0, 0, 4000), pct('k', '세기', 1), num('win', '부드럽게(장)', 6, 0, 60, 1)], c => {
   const t = c.data<PoseTrack>('track'); if (!t) return null; const id = Math.round(c.num('person')), [, H] = c.r.srcSize(c.v, c.clip), bm = c.r.baseMatrix(c.v, c.clip, c.u), z = Math.hypot(bm[3]!, bm[4]!); const n = Math.round(c.num('win')); let h = 0, w = 0; for (let d = -n; d <= n; d++) { const g = Math.exp((-d * d) / (2 * (n / 2 + 0.3) ** 2)); h += heightAt(t, id, c.frame + d) * H * z * g; w += g; } h /= w; let ref = c.num('h'); if (!ref) { const p = t.people.find(x => x.id === id) ?? t.people[0]; if (p) for (let i = p.a; i <= p.b; i += 3) ref = Math.max(ref, heightAt(t, id, i) * H * z); } if (!ref || h < 4) return null; const f = anchorAt(t, c.frame, id, 'torso'); if (!f) return null; const [W2, H2] = c.r.srcSize(c.v, c.clip), q = mapP(bm, f[0] * W2, f[1] * H2); return about(q[0], q[1], scaleM(dollyScale(h, ref, c.num('k'))));
 });
-mx('corner', ['D08-09', 'D13-04'], '화면 교체(네 모서리)', M, 'mat', [any('q', '네 모서리(왼위·오른위·오른아래·왼아래)', 'points', [[0.25, 0.25], [0.75, 0.25], [0.75, 0.75], [0.25, 0.75]]), data('track', '평면 추적 자료', 'mat'), num('ref', '모서리를 정한 프레임', 0, 0, 1e7, 1), any('host', '추적한 클립', 'clip', null)], c => {
-  // 모서리는 캔버스 비율로 적고, 추적 자료가 있으면 그 화면의 움직임을 그대로 따라간다.
-  const q = c.val<[number, number][]>('q'), { w, h } = c.v.q; let pts = q.map(p => [p[0] * w, p[1] * h] as [number, number]); const m = hostMove(c); if (m) pts = pts.map(p => mapP(m, p[0], p[1])); const [sw, sh] = c.r.srcSize(c.v, c.clip), cr = c.clip.tf.crop ?? [0, 0, 0, 0]; const src: [number, number][] = [[cr[0] * sw, cr[1] * sh], [(1 - cr[2]) * sw, cr[1] * sh], [(1 - cr[2]) * sw, (1 - cr[3]) * sh], [cr[0] * sw, (1 - cr[3]) * sh]]; const B = c.r.baseMatrix(c.v, c.clip, c.u); return homography(src.map(p => mapP(B, p[0], p[1])), pts);
+mx('corner', ['D08-09', 'D13-04'], '화면 교체(네 모서리)', M, 'mat', [any('q', '네 모서리(왼위·오른위·오른아래·왼아래)', 'points', [[0.25, 0.25], [0.75, 0.25], [0.75, 0.75], [0.25, 0.75]]), data('track', '평면 추적 자료', 'mat'), num('ref', '모서리를 정한 프레임', 0, 0, 1e7, 1), any('host', '추적한 클립', 'clip', null), { ...bool('src', '모서리를 추적한 영상 기준으로 적음', false), still: true }], c => {
+  // 모서리는 캔버스 비율(또는 추적한 영상 비율)로 적고, 추적 자료가 있으면 그 화면의 움직임을 그대로 따라간다.
+  const q = c.val<[number, number][]>('q'), { w, h } = c.v.q; let pts = q.map(p => [p[0] * w, p[1] * h] as [number, number]); const m = hostMove(c, c.bool('src')); if (m) pts = (c.bool('src') ? q.map(p => [p[0], p[1]] as [number, number]) : pts).map(p => mapP(m, p[0], p[1])); const [sw, sh] = c.r.srcSize(c.v, c.clip), cr = c.clip.tf.crop ?? [0, 0, 0, 0]; const src: [number, number][] = [[cr[0] * sw, cr[1] * sh], [(1 - cr[2]) * sw, cr[1] * sh], [(1 - cr[2]) * sw, (1 - cr[3]) * sh], [cr[0] * sw, (1 - cr[3]) * sh]]; const B = c.r.baseMatrix(c.v, c.clip, c.u); return homography(src.map(p => mapP(B, p[0], p[1])), pts);
 });
-/** 다른 클립(host)의 추적 자료에 따른 캔버스 위의 움직임: 기준 프레임 → 지금 */
-export function hostMove(c: FxCtx): M3 | null {
-  const t = c.data<MatTrack>('track'); if (!t || t.kind !== 'mat') return null; const id = c.val<string | null>('host'); const o = id ? c.r.clipOf(c.v, id) : null, host = o ?? c.clip; const u = c.T - host.start; const w = c.r.where(c.v, host, u); if (!w) return null; const [sw, sh] = c.r.srcSize(c.v, host); const n = (i: number): M3 => { const r = matAt(t, i); return mmul(scaleM(sw, sh), [r[0]!, r[3]!, r[6]!, r[1]!, r[4]!, r[7]!, r[2]!, r[5]!, r[8]!], scaleM(1 / sw, 1 / sh)); }; const inv = (m: M3) => c.r.inv(m); const B = c.r.matrix(c.v, host, u).m; return mmul(B, n(w.x), inv(n(c.num('ref'))), inv(B));
+/** 다른 클립(host)의 추적 자료에 따른 캔버스 위의 움직임: 기준 프레임 → 지금. src면 기준 프레임의 원본 비율 → 지금 캔버스 */
+export function hostMove(c: FxCtx, src = false): M3 | null {
+  const t = c.data<MatTrack>('track'); if (!t || t.kind !== 'mat') return null; const id = c.val<string | null>('host'); const o = id ? c.r.liveOf(c.v, id, c.T) : null, host = o ?? c.clip; const u = c.T - host.start; const w = c.r.where(c.v, host, u); if (!w) return null; const [sw, sh] = c.r.srcSize(c.v, host); const n = (i: number): M3 => { const r = matAt(t, i); return mmul(scaleM(sw, sh), [r[0]!, r[3]!, r[6]!, r[1]!, r[4]!, r[7]!, r[2]!, r[5]!, r[8]!], scaleM(1 / sw, 1 / sh)); }; const inv = (m: M3) => c.r.inv(m); const B = c.r.matrix(c.v, host, u).m; return src ? mmul(B, n(w.x), inv(n(c.num('ref'))), scaleM(sw, sh)) : mmul(B, n(w.x), inv(n(c.num('ref'))), inv(B));
 }
 /** 시차: 초점거리 f(화소), 카메라 이동 d(m), 깊이 z(m) → 화면 이동(화소) */
 export const parallaxPx = (f: number, d: number, z: number): number => (f * d) / z;

@@ -23,7 +23,7 @@ export function cloneTakes(q: Seq, base: Clip, takes: readonly { clip: Clip; mat
 // ── 화면에 그리기 ──
 const T = (_: FxCtx, s: Tex) => new Tri(s.w, s.h);
 const pm = (c: readonly number[], a: number): [number, number, number, number] => { const k = (c[3] ?? 1) * a; return [c[0]! * k, c[1]! * k, c[2]! * k, k]; };
-const matteOf = (c: FxCtx, k = 'matte'): Tex | null => { const d = c.data<Matte>(k); if (!d) return null; const t = srcMatte(c, d, String(c.val(k))); return c.stage === 'canvas' ? c.r.place(c.v, c.clip, c.u, t) : t; };
+export const matteOf = (c: FxCtx, k = 'matte'): Tex | null => { const d = c.data<Matte>(k); if (!d) return null; const t = srcMatte(c, d, String(c.val(k))); return c.stage === 'canvas' ? c.r.place(c.v, c.clip, c.u, t) : t; };
 fx('plate', 'D08-08', '클린 플레이트 합성', C, 'src', [data('plate', '빈 무대 화면', 'plate'), any('mask', '지울 영역', 'mask', null), any('keep', '보호할 영역(댄서)', 'mask', null), pct('k', '적용률', 1)], (c, s) => { const d = c.data<Plate>('plate'), m = c.region('mask'); if (!d || !m) return s; const p = c.r.bank.texture(`${c.val('plate')}|px`, () => { const t = c.g.tmp(d.w, d.h, 'srgb8'); c.g.gpu.put(t, d.px); return t; }); const k = c.region('keep'); return c.g.pass('k_plate', [s, p, k ? c.g.pass('m_op', [m, k], { mode: 1 }) : m], { k: c.num('k') }); });
 /** 발 높이(바닥에서 떨어진 거리)와 빛의 고도로 그림자까지의 거리를 구한다. */
 export const shadowGap = (height: number, elev: number): number => height / Math.tan((Math.max(1, elev) * Math.PI) / 180);
