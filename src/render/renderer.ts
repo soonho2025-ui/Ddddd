@@ -110,6 +110,8 @@ export class Renderer {
 
   private grids = new WeakMap<Seq, ReturnType<typeof seqGrid>>(); gridOf(v: View): ReturnType<typeof seqGrid> { let g = this.grids.get(v.q); if (g === undefined) { g = seqGrid(v.p, v.q); this.grids.set(v.q, g); } return g; }
   clipOf(v: View, id: Id): Clip | null { return findClip(v.q, id)?.clip ?? null; }
+  /** 가림의 주인 클립. 컷으로 나뉘었으면 같은 트랙에서 지금 보이는, 같은 마스크를 가진 조각을 쓴다. */
+  private host(v: View, id: Id, T: Tick, mask?: Id): Clip | null { const f = findClip(v.q, id); if (f && T >= f.clip.start && T < endOf(f.clip)) return f.clip; if (mask) for (const t of v.q.tracks) for (const c of t.clips) if (T >= c.start && T < endOf(c) && c.masks?.some(m => m.id === mask)) return c; return f?.clip ?? null; }
   inv(m: M3): M3 { return minv(m); }
 
   // ── 원본 표본 ──
@@ -171,7 +173,7 @@ export class Renderer {
   // ── 합성 ──
   /** 클립 한 개의 완성된 층(불투명도·섞기 전) */
   layer(v: View, c: Clip, T: Tick, back: Tex | null): Tex {
-    return this.g.scope(() => { let t = this.canvasTex(v, c, T - c.start, Infinity, back); if (c.kind === 'adjust') { const m = this.cut(v, c, T - c.start); if (m) t = this.g.pass('cutmask', [t, m], { inv: 0, k: 1 }); } if (c.matte) { const o = findClip(v.q, c.matte.clip)?.clip; if (o) { if (c.matte.mode === 'mask') { const m = c.matte.mask ? this.maskFor(v, o, c.matte.mask, T - o.start, true) : null; if (m) t = this.g.pass('cutmask', [t, m], { inv: c.matte.inv ? 1 : 0, k: 1 }); } else if (o.id !== c.id) { const l = this.keep(`${v.depth}|${o.id}|L|${T}`, () => this.canvasTex(v, o, T - o.start, Infinity, null)); t = this.g.pass('matte', [t, l], { luma: c.matte.mode === 'luma' ? 1 : 0, inv: c.matte.inv ? 1 : 0 }); } } } return t; });
+    return this.g.scope(() => { let t = this.canvasTex(v, c, T - c.start, Infinity, back); if (c.kind === 'adjust') { const m = this.cut(v, c, T - c.start); if (m) t = this.g.pass('cutmask', [t, m], { inv: 0, k: 1 }); } if (c.matte) { const o = this.host(v, c.matte.clip, T, c.matte.mask); if (o) { if (c.matte.mode === 'mask') { const m = c.matte.mask ? this.maskFor(v, o, c.matte.mask, T - o.start, true) : null; if (m) t = this.g.pass('cutmask', [t, m], { inv: c.matte.inv ? 1 : 0, k: 1 }); } else if (o.id !== c.id) { const l = this.keep(`${v.depth}|${o.id}|L|${T}`, () => this.canvasTex(v, o, T - o.start, Infinity, null)); t = this.g.pass('matte', [t, l], { luma: c.matte.mode === 'luma' ? 1 : 0, inv: c.matte.inv ? 1 : 0 }); } } } return t; });
   }
   private draw(p: Project, q: Seq, T: Tick, W: number, H: number): Tex { return this.composite({ p, q, T, W: Math.round(W), H: Math.round(H), s: W / q.w, depth: 0 }, false); }
   composite(v: View, alpha: boolean): Tex {

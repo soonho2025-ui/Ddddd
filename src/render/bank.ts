@@ -17,14 +17,14 @@ export interface Camera { kind: 'camera'; n: number; f: number; /** 프레임마
 export type Datum = PointTrack | PoseTrack | MatTrack | Matte | DepthMap | Series | Plate | Lut | FaceTrack | Camera;
 export interface Spill { load(id: Id): Promise<Datum | null>; save(id: Id, d: Datum): Promise<void> }
 
-/** 꼬리표(#사람)를 떼고 자료 번호만 */
+/** 꼬리표(#사람, 그 사람만 빼려면 #-사람)를 떼고 자료 번호만 */
 export const bare = (id: Id): Id => { const k = id.indexOf('#'); return k < 0 ? id : id.slice(0, k); };
 export const personOf = (id: string): number => { const k = id.indexOf('#'); return k < 0 ? 0 : Number(id.slice(k + 1)) || 0; };
 const nearest = (f: (Uint8Array | null)[], i: number, n: number, step = 1): number => { i = Math.max(0, Math.min(n - 1, i)); for (let d = 0; d <= Math.max(1, step); d++) { if (f[i - d]) return i - d; if (f[i + d]) return i + d; } return -1; };
 /** 자료의 i번째 그림(w×h 바이트)과 실제로 쓴 프레임 번호. 없으면 null */
 export function mapAt(d: Matte | DepthMap, i: number, who = 0): { k: number; px: () => Uint8Array } | null {
   const N = d.w * d.h, raw = (f: Uint8Array): Uint8Array => (f.length === N ? f : unpack8(f, N)); if (d.kind === 'depth' && d.base) { const k = nearest(d.cut ?? [], i, d.n, d.step); return { k, px: () => { const o = d.base!.slice(); if (k < 0) return o; const a = raw(d.cut![k]!), w = d.who?.[k] ? raw(d.who[k]!) : null; for (let q = 0; q < N; q++) { const v = a[q]!; if (v < 24) continue; const z = d.z?.[w ? w[q]! : 0]?.[k]; if (z !== undefined) o[q] = v > 110 ? z : o[q]; } return o; } }; }
-  const k = nearest(d.frames, i, d.n, d.step); if (k < 0) return null; return { k, px: () => { const a = raw(d.frames[k]!); if (!who || d.kind !== 'matte' || !d.who?.[k]) return a; const w = raw(d.who[k]!), o = new Uint8Array(N); for (let q = 0; q < N; q++) if (w[q] === who) o[q] = a[q]!; return o; } };
+  const k = nearest(d.frames, i, d.n, d.step); if (k < 0) return null; return { k, px: () => { const a = raw(d.frames[k]!); if (!who || d.kind !== 'matte' || !d.who?.[k]) return a; const w = raw(d.who[k]!), o = new Uint8Array(N); for (let q = 0; q < N; q++) if (who > 0 ? w[q] === who : w[q] !== -who) o[q] = a[q]!; return o; } };
 }
 export class Bank {
   private m = new Map<Id, Datum>(); private tex = new Map<string, { t: Tex; use: number }>(); private tick = 0; spill: Spill | null = null; dry = false;

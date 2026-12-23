@@ -66,3 +66,7 @@ export function bezierByLength(p: number[][], s: number, n = 256): number[] {
   const want = s * L[n]!; let i = 1; while (i < n && L[i]! < want) i++;
   const f = (want - L[i - 1]!) / (L[i]! - L[i - 1]! || 1); return pts[i - 1]!.map((v, j) => v + (pts[i]![j]! - v) * f);
 }
+/** 여러 값이 함께 움직이는 표본에서 꼭 필요한 순번만 남긴다. tol은 값마다 허용하는 어긋남 */
+export function thin(t: readonly number[], vs: readonly (readonly number[])[], tol: readonly number[]): number[] { const n = t.length; if (n < 3) return [...Array(n).keys()]; const keep = new Set<number>([0, n - 1]), st: [number, number][] = [[0, n - 1]]; while (st.length) { const [a, b] = st.pop()!; if (b - a < 2) continue; let m = 1, k = -1; for (let i = a + 1; i < b; i++) { const u = (t[i]! - t[a]!) / (t[b]! - t[a]!); for (let c = 0; c < vs.length; c++) { const e = Math.abs(vs[c]![a]! + (vs[c]![b]! - vs[c]![a]!) * u - vs[c]![i]!) / tol[c]!; if (e > m) { m = e; k = i; } } } if (k >= 0) { keep.add(k); st.push([a, k], [k, b]); } } return [...keep].sort((a, b) => a - b); }
+/** 남긴 순번으로 곡선을 만든다. 변하지 않으면 값 하나로 */
+export const keyed = (t: readonly number[], v: readonly number[], idx: readonly number[], round = 100): Anim => { const r = (x: number) => Math.round(x * round) / round; return idx.every(i => Math.abs(v[i]! - v[idx[0]!]!) < 1 / round) ? r(v[idx[0]!]!) : { k: idx.map(i => ({ t: t[i]!, v: r(v[i]!) })) }; };

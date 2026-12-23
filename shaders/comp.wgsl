@@ -30,3 +30,6 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let d = d_s(); let m0 = u.f * u.d / u.l
 fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_m(); var a = 0.0; for (var i = 0; i < 16; i++) { let t = f32(i) * 0.3926991; a = max(a, s_m(uv + vec2f(cos(t), sin(t)) * u.r * d).r); a = max(a, s_m(uv + vec2f(cos(t), sin(t)) * u.r * 0.5 * d).r); } return vec4f(max(a, s_m(uv).r)); }
 @@ k_alpha | s | k:f32
 fn main(uv: vec2f, px: vec2f) -> vec4f { let a = s_s(uv).a; return vec4f(a, a, a, 1.0); }
+@@ k_rim | s sd | w:f32 g:f32 col:vec4f k:f32 inner:f32
+// 사람 윤곽에서의 거리로 테두리 선과 번지는 빛을 만든다. 안쪽은 inner만큼만 물든다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let d = s_sd(uv).r; let line = clamp(0.5 - (abs(d + u.w * 0.5) - u.w * 0.5), 0.0, 1.0); let o = select(exp(d / max(u.g, 0.5)), exp(-d / max(u.g * 0.6, 0.5)) * u.inner, d > 0.0) * step(0.01, u.g); let c = u.col.rgb * (line + o * 0.9) * u.col.a * u.k; let a = clamp(line * u.col.a * u.k, 0.0, 1.0); return vec4f(s.rgb * (1.0 - a * 0.85) + c, max(s.a, clamp(line + o, 0.0, 1.0) * u.col.a)); }

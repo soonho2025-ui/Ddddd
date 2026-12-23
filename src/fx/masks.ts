@@ -1,7 +1,7 @@
 /** 마스크 종류 (D06): 모두 원본 좌표계에서 빨강 채널 알파를 만든다. */
 import { type FxCtx, type MaskCtx, canvas2d } from '../render/renderer.ts';
 import { type Tex } from '../gpu/gpu.ts';
-import { type DepthMap, type Matte, type PointTrack, type PoseTrack, jointAt, mapAt, matAt, type MatTrack, personOf, pointAt } from '../render/bank.ts';
+import { type DepthMap, type FaceTrack, type Matte, type PointTrack, type PoseTrack, jointAt, mapAt, matAt, type MatTrack, personOf, pointAt } from '../render/bank.ts';
 import { mapP } from '../core/mat.ts';
 import { coverage, flatten } from '../core/raster.ts';
 import { any, bool, color, data, deg, maskT, num, pct, pt, px, sel } from '../render/types.ts';
@@ -45,4 +45,5 @@ maskT('luma', 'D06-18', '밝기', [pct('lo', '하한', 0.4), pct('hi', '상한',
 maskT('chroma', 'D06-17', '배경색 지우기', [color('key', '지울 색', '#00b140'), num('lo', '지우는 범위', 0.18, 0, 1), num('hi', '남기는 경계', 0.55, 0, 1.5), pct('lum', '그림자 정리', 0.6), pct('clean', '잔색 정리', 0.04, 0.3), any('protect', '보호 영역', 'mask', null)], c => { const t = c.g.pass('m_key', [c.src()], { key: c.col('key').slice(0, 3), lo: c.num('lo'), hi: c.num('hi'), lum: c.num('lum'), clean: c.num('clean') }); const pr = c.val<string | null>('protect'); const m = pr && pr !== c.m.id ? c.r.maskFor(c.v, c.clip, pr, c.u, false) : null; return m ? c.g.pass('m_op', [t, m], { mode: 3 }) : t; });
 maskT('hue', ['D10-07', 'D10-08'], '색상 범위', [deg('h', '색상', 0, 0, 360), deg('w', '반폭', 10, 0, 180), deg('soft', '경계 폭', 5, 0, 90), pct('s0', '최소 채도', 0.08), pct('s1', '최대 채도', 1), pct('l0', '최소 밝기', 0.02), pct('l1', '최대 밝기', 1)], c => c.g.pass('m_hsl', [c.src()], { c: [c.num('h'), 0], w: [c.num('w'), 0], soft: c.num('soft'), sat: [c.num('s0'), c.num('s1')], lum: [c.num('l0'), c.num('l1')] }));
 maskT('gradient', ['D06-14', 'D10-14'], '그라데이션', [pt('a', '시작', [0.5, 0]), pt('b', '끝', [0.5, 1])], c => { const a = c.pt('a'), b = c.pt('b'); return c.g.pass('m_grad', [c.g.fill(4, 4, [0, 0, 0, 1])], { a: [a[0] * c.w, a[1] * c.h], b: [b[0] * c.w, b[1] * c.h] }, c.w, c.h); });
+maskT('face', ['D06-05', 'D06-08'], '얼굴', [data('track', '얼굴 자료', 'face'), { ...num('person', '사람(0=모두)', 0, 0, 99, 1), still: true }, pct('k', '크기', 1.25, 4)], c => { const d = c.data<FaceTrack>('track'); if (!d) return c.g.fill(c.w, c.h, [0, 0, 0, 1]); const who = Math.round(c.num('person')), f = c.frame, a = Math.max(0, Math.min(d.n - 1, Math.floor(f))), b = Math.min(d.n - 1, a + 1), w = f - a, k = c.num('k') / 2; return paint(c, x => { for (const p of d.people) { if (who && p.id !== who) continue; const g = (i: number) => p.box.subarray(i * 4, i * 4 + 4); const A = g(a), B = g(b)[2]! > 0 ? g(b) : A; if (!(A[2]! > 0)) continue; const v = [0, 1, 2, 3].map(i => A[i]! + (B[i]! - A[i]!) * w); x.beginPath(); x.ellipse((v[0]! + v[2]! / 2) * c.w, (v[1]! + v[3]! / 2) * c.h, v[2]! * k * c.w, v[3]! * k * c.h, 0, 0, 7); x.fill(); } }); });
 void sel;

@@ -3,9 +3,9 @@ import { type Clip, type Grid, type Id, type Marker, type Mask, type Project, ty
 import { type Body, contacts, pt } from './pose.ts'; import type { Spot } from './formation.ts';
 // ── 거울 (D14-01) ──
 /** 폭 w인 화면에서 열 x가 거울에서 가는 열 */ export const mirrorCol = (x: number, w: number): number => w - 1 - x;
-const neg = (v: any): any => (isCurve(v) ? { k: (v.k as any[]).map(k => ({ ...k, v: -k.v })) } : -v || 0), flipAx = (v: any): any => (isCurve(v) ? { k: (v.k as any[]).map(k => ({ ...k, v: 1 - k.v })) } : 1 - v);
+const neg = (v: any): any => (isCurve(v) ? { k: (v.k as any[]).map(k => ({ ...k, v: -k.v })) } : -v || 0);
 /** 화면 전체를 좌우로 뒤집는다. 영상만 뒤집고 글자와 도형은 바로 보인다. */
-export function mirror(q: Seq, on = !isMirrored(q)): Seq { return { ...q, mode: on ? 'mirror' : undefined, tracks: q.tracks.map(t => (t.kind !== 'video' || t.role === 'text' ? t : { ...t, clips: t.clips.map(c => (c.kind !== 'media' && c.kind !== 'seq') || !!c.tf.flip === on ? c : { ...c, tf: { ...c.tf, flip: on, x: neg(c.tf.x), rot: neg(c.tf.rot), ax: flipAx(c.tf.ax) } }) })) }; }
+export function mirror(q: Seq, on = !isMirrored(q)): Seq { return { ...q, mode: on ? 'mirror' : undefined, tracks: q.tracks.map(t => (t.kind !== 'video' || t.role === 'text' ? t : { ...t, clips: t.clips.map(c => (c.kind !== 'media' && c.kind !== 'seq') || !!c.tf.flip === on ? c : { ...c, tf: { ...c.tf, flip: on, x: neg(c.tf.x), rot: neg(c.tf.rot), ax: neg(c.tf.ax) } }) })) }; }
 export const isMirrored = (q: Seq): boolean => q.mode === 'mirror';
 // ── 박자 이름 (D14-03) ──
 /** 이 시각에 입으로 세는 말: 정박은 숫자, 반 박은 &, 네 등분은 e·&·a */
