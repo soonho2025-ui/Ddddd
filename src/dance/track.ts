@@ -35,6 +35,8 @@ export class Tracker {
     cs.forEach((c, i) => { if (out[i] >= 0 || c.score < 0.4) return; const s: Seen = { f, j: c.j, score: c.score, ...(c.w ? { w: c.w } : {}) }; const t: Live = { id: this.next++, seen: [s], look: c.look, n: 1, v: new Float32Array(66), last: s, hit: 1 }; this.live.push(t); out[i] = t.id; });
     this.live = this.live.filter(t => { if (f - t.last.f <= this.fps * (t.hit > 4 ? 0.3 : 0.12) + 1) return true; this.end(t); return false; }); return out;
   }
+  /** 장면이 바뀌었다: 움직임은 잇지 않고 빛깔로만 다시 만난다. */
+  cut(): void { for (const t of this.live) this.end(t); this.live = []; }
   private end(t: Live): void { this.done.push({ id: t.id, seen: t.seen, look: t.look, n: t.seen.length }); }
   /** 조각을 사람으로 엮는다. */
   finish(o: { min?: number } = {}): Person[] {
