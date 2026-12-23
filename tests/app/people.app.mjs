@@ -1,0 +1,8 @@
+// 인물 분석을 앱 안에서 끝까지 돌린다(가상 무대 영상).
+import { join } from 'node:path'; import { existsSync } from 'node:fs'; import { root } from './drive.mjs';
+const clip = n => join(root, 'build/stage', `${n}.v.mp4`); const has = existsSync(clip('cross_cam'));
+if (has) app('[N30][N31] 두 사람이 엇갈리는 영상에서 자세·인물·빈 배경·깊이를 만든다', { gpu: 'webgl2', limit: 400000, solo: true }, async a => {
+  await a.files([clip('cross_cam')]); await a.until(() => window.__eight.screen.value === 'edit' && window.__eight.doc.value.assets.length === 1); await a.idle();
+  const r = await a.ev(async () => { const s = window.__eight, c = s.seq.value.tracks.find(t => t.clips.length).clips[0]; s.sel.value = [c.id]; s.trimTo?.('end', 0); const t0 = performance.now(); const m = await window.__people.analyzePeople(s, c, { matte: true, care: 'fast', from: 84, to: 136 }); const b = s.player.host.bank, d = Object.fromEntries(Object.entries(m).map(([k, id]) => [k, b.get(id)])); const cnt = {}; for (const w of d.matte.who) if (w) { const u = window.__people.unpack8(w, d.matte.w * d.matte.h); for (const v of u) if (v) cnt[v] = (cnt[v] ?? 0) + 1; } return { ms: performance.now() - t0, kinds: Object.keys(m), n: d.pose.people.map(p => [p.id, p.a, p.b]), who: cnt, frames: d.matte.frames.filter(Boolean).length, bytes: d.matte.frames.reduce((x, y) => x + (y?.length ?? 0), 0), z: Object.keys(d.depth.z), near: d.depth.near, far: d.depth.far, info: s.doc.value.data[m.depth].info.room, plate: d.plate?.w }; });
+  a.log(JSON.stringify(r).slice(0, 700)); a.eq(r.n.map(x => x[0]), [1, 2]); a.ok(r.kinds.includes('plate'), '빈 배경'); a.ok(Object.keys(r.who).every(k => k === '1' || k === '2'), '번호'); a.ok(r.bytes / r.frames < 26000, '크기');
+});

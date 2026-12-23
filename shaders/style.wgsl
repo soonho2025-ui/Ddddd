@@ -1,3 +1,7 @@
+@@ g_puff | a b1 b2 b3 | k:f32
+// 인물 영역을 부풀린 높이로 보고 법선을 만든다. 사람 밖은 0이라 빛을 받지 않는다.
+fn ht(p: vec2f) -> f32 { let h = s_b1(p).r * 0.25 + s_b2(p).r * 0.45 + s_b3(p).r * 0.8; return sqrt(clamp((h - 0.55) * 1.1, 0.0, 1.2)) * s_a(p).r; }
+fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_a(); let x = ht(uv + vec2f(d.x, 0.0)) - ht(uv - vec2f(d.x, 0.0)); let y = ht(uv + vec2f(0.0, d.y)) - ht(uv - vec2f(0.0, d.y)); let a = s_a(uv).r; return vec4f(normalize(vec3f(-x * u.k, -y * u.k, 1.0)) * a, a); }
 @@ g_normal | z | k:f32
 // 깊이(밝을수록 가까움)의 기울기를 법선으로 바꾼다.
 fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_z(); let x = s_z(uv + vec2f(d.x, 0.0)).r - s_z(uv - vec2f(d.x, 0.0)).r; let y = s_z(uv + vec2f(0.0, d.y)).r - s_z(uv - vec2f(0.0, d.y)).r; return vec4f(normalize(vec3f(-x * u.k, -y * u.k, 1.0)), s_z(uv).r); }

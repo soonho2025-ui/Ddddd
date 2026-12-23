@@ -1,5 +1,5 @@
 /** 작업자·글꼴·계산 모듈을 불러오는 곳. 여러 파일로 나눈 판과 한 파일로 묶은 판이 같은 이름으로 부른다. */
-export type WorkerName = 'audio' | 'lab' | 'export';
+export type WorkerName = 'audio' | 'lab' | 'export' | 'vision';
 export interface Files { wasm(): Promise<ArrayBuffer>; worker(n: WorkerName): Worker; /** AudioWorklet 모듈 주소 */ worklet(): string; blob(path: string): Promise<Blob>; url(path: string): string; packed: boolean }
 declare global { interface Window { __pack?: Record<string, string> } }
 const b64 = (s: string): Uint8Array<ArrayBuffer> => { const b = atob(s), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; };

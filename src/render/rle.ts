@@ -1,0 +1,5 @@
+/** 인물 영역처럼 같은 값이 길게 이어지는 8비트 그림을 작게 담는다. 0..127은 뒤따르는 값 n+1개, 128..255는 다음 값 하나를 (n−126)번 */
+export function pack8(a: Uint8Array): Uint8Array { const o = new Uint8Array(Math.ceil(a.length * 1.01) + 16); let n = 0, i = 0; const N = a.length; while (i < N) { let r = 1; while (i + r < N && r < 129 && a[i + r] === a[i]) r++; if (r > 1) { o[n++] = r + 126; o[n++] = a[i]!; i += r; continue; } const s = i; while (i < N && i - s < 128 && !(i + 2 < N && a[i] === a[i + 1] && a[i] === a[i + 2])) i++; if (i === s) i++; o[n++] = i - s - 1; o.set(a.subarray(s, i), n); n += i - s; } return o.slice(0, n); }
+export function unpack8(p: Uint8Array, len: number): Uint8Array { const o = new Uint8Array(len); let i = 0, k = 0; while (i < p.length && k < len) { const c = p[i++]!; if (c > 127) { o.fill(p[i++]!, k, (k += c - 126)); } else { o.set(p.subarray(i, i + c + 1), k); i += c + 1; k += c + 1; } } return o; }
+/** 거의 0이나 거의 255인 값을 붙여 길게 이어지게 한다. */
+export const settle8 = (a: Uint8Array): Uint8Array => { for (let i = 0; i < a.length; i++) { const v = a[i]!; if (v < 7) a[i] = 0; else if (v > 248) a[i] = 255; } return a; };

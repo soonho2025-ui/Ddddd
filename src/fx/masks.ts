@@ -1,7 +1,7 @@
 /** 마스크 종류 (D06): 모두 원본 좌표계에서 빨강 채널 알파를 만든다. */
 import { type FxCtx, type MaskCtx, canvas2d } from '../render/renderer.ts';
 import { type Tex } from '../gpu/gpu.ts';
-import { type DepthMap, type Matte, type PointTrack, type PoseTrack, jointAt, matAt, type MatTrack, pointAt } from '../render/bank.ts';
+import { type DepthMap, type Matte, type PointTrack, type PoseTrack, jointAt, mapAt, matAt, type MatTrack, personOf, pointAt } from '../render/bank.ts';
 import { mapP } from '../core/mat.ts';
 import { coverage, flatten } from '../core/raster.ts';
 import { any, bool, color, data, deg, maskT, num, pct, pt, px, sel } from '../render/types.ts';
@@ -34,7 +34,7 @@ maskT('pen', ['D06-09', 'D06-10'], '펜 경로', [any('path', '경로', 'path', 
 maskT('brush', ['D06-10', 'D06-16'], '붓', [any('strokes', '획', 'strokes', []), ...TRK], c => { const s = c.val<{ p: [number, number, number][]; r: number; e?: boolean }[]>('strokes') ?? []; const d = c.p_track ? follow(c, 0, 0) : [0, 0]; return paint(c, x => { x.lineCap = x.lineJoin = 'round'; for (const k of s) { x.globalCompositeOperation = 'source-over'; x.strokeStyle = x.fillStyle = k.e ? '#000' : '#fff'; if (k.p.length === 1) { x.beginPath(); x.arc((k.p[0]![0] + d[0]!) * c.w, (k.p[0]![1] + d[1]!) * c.h, k.r * c.k, 0, 7); x.fill(); continue; } x.lineWidth = k.r * 2 * c.k; x.beginPath(); k.p.forEach((q, i) => (i ? x.lineTo : x.moveTo).call(x, (q[0] + d[0]!) * c.w, (q[1] + d[1]!) * c.h)); x.stroke(); } }); });
 /** 프레임별 작은 알파를 원본 윤곽에 맞춰 키운다. */
 export function matteTex(c: MaskCtx, d: Matte | DepthMap, key: string, i: number, refine: boolean, sharp = 1.6): Tex {
-  const f = d.frames[Math.max(0, Math.min(d.n - 1, i))]; if (!f) return c.g.fill(c.w, c.h, [0, 0, 0, 1]); const t = c.r.bank.texture(`${key}|${i}`, () => { const x = c.g.tmp(d.w, d.h, 'r8'); c.g.gpu.put(x, f); return x; }); if (!refine) return c.g.copy(t, c.w, c.h);
+  const f = mapAt(d, i, personOf(key)); if (!f) return c.g.fill(c.w, c.h, [0, 0, 0, 1]); const t = c.r.bank.texture(`${key}|${f.k}`, () => { const x = c.g.tmp(d.w, d.h, 'r8'); c.g.gpu.put(x, f.px()); return x; }); if (!refine) return c.g.copy(t, c.w, c.h);
   return c.g.scope(() => { const s = c.g.copy(c.src(), d.w, d.h); const ab = c.g.pass('m_guide', [t, s], { r: 2, eps: 4e-4 }), b2 = c.g.pass('m_box2', [ab], { r: 2 }); return c.g.pass('m_up', [b2, c.src()], { k: sharp }, c.w, c.h); });
 }
 /** 효과 안에서 쓰는 사람·깊이 자료(원본 좌표) */
