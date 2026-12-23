@@ -7,7 +7,7 @@ import { I3, primMat, rotMat, TRC, yuvIn } from '../gpu/color.ts';
 import type { VideoReader } from './reader.ts';
 
 export type Synth = (g: Gfx, idx: number, w: number, h: number) => Tex;
-interface Entry { asset: Asset; frames: Frames; w: number; h: number; reader?: VideoReader; bitmap?: ImageBitmap; synth?: Synth }
+interface Entry { asset: Asset; frames: Frames; w: number; h: number; reader?: VideoReader; bitmap?: ImageBitmap; synth?: Synth; /** 곁 보관소가 따온 원래 항목 */ of?: Entry }
 /** 영상 프레임을 바로 올리지 못하는 장치(평면 복사로 대신한다) */
 const noDirect = new WeakSet<object>();
 export const STILL: Frames = { pts: [0], end: Number.MAX_SAFE_INTEGER, tol: 0 };
@@ -22,12 +22,15 @@ export class FrameStore {
     this.remove(asset.id); const e: Entry = { asset, frames: s.frames ?? s.reader?.frames ?? STILL, w: asset.w ?? 1, h: asset.h ?? 1, ...(s.reader ? { reader: s.reader } : {}), ...(s.bitmap ? { bitmap: s.bitmap } : {}), ...(s.synth ? { synth: s.synth } : {}) }; this.src.set(asset.id, e); if (s.reader) { s.reader.onFrame = (i, f) => this.ingest(e, i, f); s.reader.onExtra = (i, f) => (!this.precise && !this.cache.has(`${asset.id}:${i}`) ? this.ingest(e, i, f) : undefined); }
   }
   remove(id: Id): void { const e = this.src.get(id); if (!e) return; e.reader?.dispose(); this.src.delete(id); this.drop(id); }
-  has(id: Id): boolean { return this.src.has(id); }
-  entry(id: Id): Entry | undefined { return this.src.get(id); }
-  frames(id: Id): Frames | undefined { return this.src.get(id)?.frames; }
+  has(id: Id): boolean { return !!this.entry(id); }
+  entry(id: Id): Entry | undefined { const e = this.src.get(id); if (!this.main) return e; const m = this.main.src.get(id); if (e && e.of === m) { e.frames = m!.frames; return e; } if (e) this.remove(id); if (!m) return undefined; this.add(m.asset, { frames: m.frames, ...(m.reader ? { reader: m.reader.twin() } : {}), ...(m.bitmap ? { bitmap: m.bitmap } : {}), ...(m.synth ? { synth: m.synth } : {}) }); const n = this.src.get(id)!; n.of = m; return n; }
+  private main: FrameStore | null = null;
+  /** 같은 원본을 따로 읽는 곁 보관소. 화면을 훑어도 분석이 끊기지 않고, 분석이 미리보기를 늦추지 않는다. */
+  lane(o: { maxSide?: number; precise?: boolean; budget?: number } = {}): FrameStore { const s = new FrameStore(this.g, { maxSide: 1280, budget: 8e7, ...o }); s.main = this.main ?? this; return s; }
+  frames(id: Id): Frames | undefined { return this.entry(id)?.frames; }
   /** 프레임 표를 바꾼다(프레임 속도 재해석). */
   setFrames(id: Id, f: Frames): void { const e = this.src.get(id); if (e) e.frames = f; }
-  size(id: Id): [number, number] { const e = this.src.get(id)!; const k = Math.min(1, this.maxSide / Math.max(e.w, e.h)); return k >= 1 ? [e.w, e.h] : [Math.max(2, Math.round(e.w * k)), Math.max(2, Math.round(e.h * k))]; }
+  size(id: Id): [number, number] { const e = this.entry(id)!; const k = Math.min(1, this.maxSide / Math.max(e.w, e.h)); return k >= 1 ? [e.w, e.h] : [Math.max(2, Math.round(e.w * k)), Math.max(2, Math.round(e.h * k))]; }
   setQuality(maxSide: number): void { if (maxSide === this.maxSide) return; this.maxSide = maxSide; this.clear(); }
   clear(): void { for (const t of this.cache.values()) this.g.gpu.free(t); this.cache.clear(); this.bytes = 0; this.pins.clear(); }
   drop(id: Id): void { for (const [k, t] of this.cache) if (k.startsWith(id + ':')) { this.cache.delete(k); this.bytes -= t.bytes; this.g.gpu.free(t); } }
@@ -39,7 +42,7 @@ export class FrameStore {
   pin(list: readonly (readonly [Id, number])[]): void { this.pins = new Set(list.map(([a, i]) => `${a}:${i}`)); }
   async ensure(list: readonly (readonly [Id, number])[]): Promise<void> { const jobs: Promise<void>[] = []; for (const [id, i] of list) { if (this.cache.has(`${id}:${i}`)) continue; const p = this.load(id, i); if (p) jobs.push(p); } if (jobs.length) await Promise.all(jobs); }
   private load(id: Id, i: number): Promise<void> | null {
-    const e = this.src.get(id); if (!e) return Promise.reject(new Error('원본 파일이 연결되지 않았습니다')); const [w, h] = this.size(id);
+    const e = this.entry(id); if (!e) return Promise.reject(new Error('원본 파일이 연결되지 않았습니다')); const [w, h] = this.size(id);
     if (e.synth) { const t = this.g.scope(() => this.g.detach(e.synth!(this.g, i, w, h))); this.put(id, i, t); return null; }
     if (e.bitmap) { const s = this.g.gpu.make(e.bitmap.width, e.bitmap.height, 'rgba8'); this.g.gpu.putImage(s, e.bitmap); const t = this.g.gpu.make(w, h, 'srgb8'); this.g.gpu.run('rgb_in', t, [s], { trc: 1, prim: I3, premul: 0, rot: rotMat(e.asset.rot ?? 0), aa: e.w / w, gain: 1 }); this.g.gpu.free(s); this.put(id, i, t); return null; }
     return e.reader ? e.reader.need(i) : Promise.reject(new Error('원본을 읽을 수 없습니다'));

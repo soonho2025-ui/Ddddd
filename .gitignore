@@ -8,4 +8,6 @@ tmp/
 .DS_Store
 dist/
 dist-single/
-assets/models/
+assets/models/*
+!assets/models/parts.tflite
+!assets/models/NOTICE.txt

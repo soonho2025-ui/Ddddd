@@ -29,6 +29,8 @@ export class VideoReader {
     this.keys = new Int32Array(o.length); let k = 0; o.forEach((i, n) => { if (ky[i]) k = n; this.keys[n] = k; this.byUs.set(us(i), n); }); this.raw = Float64Array.from(o, i => ts[i]!);
   }
   private raw!: Float64Array;
+  /** 같은 프레임 표를 나눠 쓰는 다른 해독기: 분석이 미리보기의 해독 순서를 흔들지 않는다. */
+  twin(): VideoReader { const r = new VideoReader(this.track, this.zero); r.frames = this.frames; r.rate = this.rate; r.keys = this.keys; r.config = this.config; r.raw = this.raw; r.byUs = this.byUs; r.dup = this.dup; return r; }
   get count(): number { return this.raw.length; }
   /** 파일 안에서 0초로 삼은 시각(초) */ get origin(): number { return this.zero; }
   get pending(): number { return this.want.size; }

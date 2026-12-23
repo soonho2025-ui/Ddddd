@@ -1,6 +1,6 @@
 // 8COUNT 묶기: node build.mjs [--dev] [--single] [--out dir]
 import { build } from 'esbuild'; import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'; import { dirname, join, relative } from 'node:path'; import { fileURLToPath } from 'node:url'; import { execFileSync } from 'node:child_process';
-import { build as shaders } from './tools/shaders.mjs';
+import { build as shaders } from './tools/shaders.mjs'; import { carry } from './src/io/carry.ts'; import { unzip } from './src/io/zip.ts';
 const root = dirname(fileURLToPath(import.meta.url)), arg = n => process.argv.includes(n), out = join(root, process.argv[process.argv.indexOf('--out') + 1] && arg('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'dist'), dev = arg('--dev');
 export const walk = (d, b = d) => (existsSync(d) ? readdirSync(d).flatMap(f => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p, b) : [relative(b, p)]; }) : []);
 const t0 = Date.now(); execFileSync(process.execPath, [join(root, 'tools/engine.mjs')], { stdio: 'inherit' }); shaders(); rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
@@ -9,7 +9,10 @@ const [app] = await Promise.all([
   build({ ...base, entryPoints: { app: join(root, 'src/ui/main.tsx') }, format: 'iife', outdir: out }),
   ...[['audio.worker', 'audio.entry.ts'], ['lab.worker', 'lab.worker.ts'], ['export.worker', 'export.worker.ts'], ['vision.worker', 'vision.worker.ts'], ['worklet', 'worklet.ts']].map(([n, f]) => build({ ...base, entryPoints: { [n]: join(root, 'src/engine', f) }, format: 'iife', outdir: out })),
 ]);
-cpSync(join(root, 'src/wasm/engine.wasm'), join(out, 'engine.wasm')); cpSync(join(root, 'assets/fonts'), join(out, 'fonts'), { recursive: true }); for (const d of ['demo', 'models', 'icons']) if (existsSync(join(root, 'assets', d))) cpSync(join(root, 'assets', d), join(out, d), { recursive: true });
+cpSync(join(root, 'src/wasm/engine.wasm'), join(out, 'engine.wasm')); cpSync(join(root, 'assets/fonts'), join(out, 'fonts'), { recursive: true }); for (const d of ['demo', 'icons']) if (existsSync(join(root, 'assets', d))) cpSync(join(root, 'assets', d), join(out, d), { recursive: true });
+{ // 인물 분석 모델은 어디서나 알아보는 WASM 모듈의 자료 칸에 담는다. 묶음 모델(.task)은 안의 모델을 따로 담고 앱이 다시 묶는다.
+  const m = join(root, 'assets/models'), o = join(out, 'models'), has = f => existsSync(join(m, f)), u = f => new Uint8Array(readFileSync(join(m, f))); mkdirSync(o, { recursive: true }); for (const f of ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']) if (has(f)) cpSync(join(m, f), join(o, f)); for (const f of ['detect.tflite', 'parts.tflite']) if (has(f)) writeFileSync(join(o, f.replace('.tflite', '.wasm')), carry([{ name: f, data: u(f) }]));
+  if (has('pose.task')) writeFileSync(join(o, 'pose.wasm'), carry(await Promise.all([...(await unzip(new Blob([u('pose.task')])))].map(async ([name, e]) => ({ name, data: await e.bytes() }))))); }
 const html = readFileSync(join(root, 'src/ui/index.html'), 'utf8'); writeFileSync(join(out, 'index.html'), html); for (const f of ['manifest.webmanifest', 'sw.js']) if (existsSync(join(root, 'src/ui', f))) cpSync(join(root, 'src/ui', f), join(out, f));
 if (arg('--single')) { // 한 파일 판: 모든 부품을 글자로 바꿔 넣는다
   const files = walk(out).filter(f => !/^(index\.html|app\.(js|css)|manifest|sw\.js|.*\.txt$)/.test(f) && !(arg('--lite') && /^(models|demo)\//.test(f))); const esc = s => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--'); const pack = `window.__pack={${files.map(f => `${JSON.stringify(f.replaceAll('\\', '/'))}:"${readFileSync(join(out, f)).toString('base64')}"`).join(',\n')}};`;

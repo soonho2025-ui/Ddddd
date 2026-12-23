@@ -6,7 +6,7 @@ export async function analyzeFor(s: Studio, kind: string, clip: Clip | null): Pr
   const c = clip ?? s.target()?.clip ?? null, a = assetOf(s.doc.peek(), c?.asset); if (!c || !a || a.kind !== 'video') { s.say('영상 클립을 먼저 골라 주세요'); return null; } s.player.pause(); const r = usedRange(s, c);
   if (kind === 'mat') return s.task('카메라 움직임 분석', async t => { const d = await cameraPath(s.grab, s.lab, a.id, { ...r, progress: t.p, stop: t.stopped }); const id = uid('d'); s.setData(id, d, { kind: 'mat', asset: a.id, info: { name: `카메라 움직임 ${a.name.slice(0, 10)}`, ...d.info } }); if ((d.info?.conf ?? 1) < 0.4) s.say('배경 무늬가 적어 정확도가 낮을 수 있습니다'); return id; });
   if (kind === 'series') { const m = s.doc.peek().assets.find(x => x.audio && x.kind === 'audio') ?? a; const { bandsOf } = await import('./listen.ts'); return bandsOf(s, m); }
-  if (kind === 'bright') return s.task('밝기 흐름 분석', async t => { const d = await brightness(s.grab, s.lab, a.id, 1, { ...r, progress: t.p, stop: t.stopped }); const id = uid('d'); s.setData(id, d, { kind: 'series', asset: a.id, info: { name: '밝기 흐름' } }); return id; });
+  if (kind === 'bright') return s.task('밝기 흐름 분석', async t => { const d = await brightness(s.grab, s.lab, a.id, 1, { ...r, progress: t.p, stop: t.stopped }); const id = uid('d'); s.setData(id, d, { kind: 'bright', asset: a.id, info: { name: '밝기 흐름' } }); return id; });
   if (kind === 'point') return pickAndTrack(s, c);
   const { people } = await import('./people.ts'); return people(s, kind, c);
 }

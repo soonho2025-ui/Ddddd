@@ -8,7 +8,7 @@ export interface MatTrack { kind: 'mat'; n: number; /** 프레임마다 3×3(정
 /** 프레임은 w×h 바이트 그대로이거나 줄여 담은 것(rle.ts). 이름 뒤에 #번호를 붙이면 그 사람만(예: d12#2) */
 export interface Matte { kind: 'matte'; n: number; w: number; h: number; ch: 1; frames: (Uint8Array | null)[]; /** 화소마다 사람 번호 */ who?: (Uint8Array | null)[]; /** 분석한 간격(프레임). 사이 프레임은 가까운 것을 쓴다 */ step?: number }
 /** 0 가까움 … 255 멂(near~far 미터를 고르게). 무대와 사람을 나눠 담으면 frames 대신 base·cut·who·z를 쓴다. */
-export interface DepthMap { kind: 'depth'; n: number; w: number; h: number; frames: (Uint8Array | null)[]; near?: number; far?: number; base?: Uint8Array; cut?: (Uint8Array | null)[]; who?: (Uint8Array | null)[]; /** 사람 번호 → 프레임마다의 거리값 0..255 */ z?: Record<number, Uint8Array>; step?: number }
+export interface DepthMap { kind: 'depth'; n: number; w: number; h: number; frames: (Uint8Array | null)[]; near?: number; far?: number; base?: Uint8Array; cut?: (Uint8Array | null)[]; who?: (Uint8Array | null)[]; /** 사람 번호 → 프레임마다의 거리값 0..255 */ z?: Record<number, Uint8Array>; step?: number; /** 사람 영역(cut·who)을 빌려 온 인물 자료. 저장할 때는 겹쳐 담지 않는다. */ of?: string }
 export interface Series { kind: 'series'; n: number; dim: number; v: Float32Array; /** 초당 표본(프레임 기준이면 0) */ rate: number }
 export interface Plate { kind: 'plate'; w: number; h: number; px: Uint8Array }
 export interface Lut { kind: 'lut'; size: number; dim: 1 | 3; rgb: Float32Array; min: number[]; max: number[]; name?: string }

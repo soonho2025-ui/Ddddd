@@ -3,6 +3,7 @@ import type { Id } from '../core/model.ts'; import type { Datum, Spill } from '.
 export type Store = 'files' | 'docs' | 'data' | 'segs' | 'kv';
 const STORES: Store[] = ['files', 'docs', 'data', 'segs', 'kv']; const wrap = <T>(r: IDBRequest<T>): Promise<T> => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error ?? new Error('보관소 오류')); });
 export interface Kept { blob: Blob; name: string; hash?: string; at: number }
+/** 다른 자료에서 빌려 온 부분을 뺀 저장용 모습 */ export const slim = (d: Datum): Datum => { if (d.kind !== 'depth' || !d.of) return d; const { cut: _c, who: _w, ...r } = d; return r; };
 export class Vault implements Spill {
   private mem = new Map<string, any>(); private db: IDBDatabase | null; constructor(db: IDBDatabase | null) { this.db = db; }
   /** 앱을 닫아도 남는가 */ get lasting(): boolean { return !!this.db; }
@@ -13,8 +14,9 @@ export class Vault implements Spill {
   async del(s: Store, k: string): Promise<void> { if (!this.db) { this.mem.delete(`${s}/${k}`); return; } await wrap(this.os(s, 'readwrite').delete(k)); }
   async keys(s: Store, prefix = ''): Promise<string[]> { const l = this.db ? ((await wrap(this.os(s, 'readonly').getAllKeys(prefix ? IDBKeyRange.bound(prefix, prefix + '\uffff') : undefined))) as string[]) : [...this.mem.keys()].filter(k => k.startsWith(`${s}/`)).map(k => k.slice(s.length + 1)); return l.filter(k => k.startsWith(prefix)); }
   async wipe(s: Store, prefix = ''): Promise<void> { for (const k of await this.keys(s, prefix)) await this.del(s, k); }
-  async load(id: Id): Promise<Datum | null> { return (await this.get<Datum>('data', id)) ?? null; }
-  async save(id: Id, d: Datum): Promise<void> { await this.put('data', id, d); }
+  /** 이미 읽어 둔 자료는 같은 것을 돌려주고, 깊이 자료는 빌려 온 사람 영역을 다시 이어 붙인다. */ private near = new Map<Id, WeakRef<object>>();
+  async load(id: Id): Promise<Datum | null> { const h = this.near.get(id)?.deref() as Datum | undefined; if (h) return h; let d = (await this.get<Datum>('data', id)) ?? null; if (d?.kind === 'depth' && d.of && !d.cut) { const m = await this.load(d.of); if (m?.kind === 'matte') d = { ...d, cut: m.frames, ...(m.who ? { who: m.who } : {}) }; } if (d) this.near.set(id, new WeakRef(d)); return d; }
+  async save(id: Id, d: Datum): Promise<void> { this.near.delete(id); await this.put('data', id, slim(d)); }
   /** 남은 공간(바이트). 모르면 null */
   async room(): Promise<{ used: number; quota: number } | null> { try { const e = await navigator.storage.estimate(); return e.quota ? { used: e.usage ?? 0, quota: e.quota } : null; } catch { return null; } }
   async keepFile(id: Id, b: Blob, name: string, hash?: string): Promise<boolean> { if (!this.db) { this.mem.set(`files/${id}`, { blob: b, name, hash, at: Date.now() }); return false; } const r = await this.room(); if (r && r.quota - r.used < b.size * 1.05 + 5e7) return false; try { await this.put('files', id, { blob: b, name, ...(hash ? { hash } : {}), at: Date.now() } satisfies Kept); return true; } catch { return false; } }

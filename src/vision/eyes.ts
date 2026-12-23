@@ -1,5 +1,5 @@
 /** 인물 분석 모델(MediaPipe)을 한 번만 열어 두고 화면 조각마다 돌린다. 작업자와 화면 어느 쪽에서도 쓴다. */
-import { ImageSegmenter, ObjectDetector, PoseLandmarker } from '@mediapipe/tasks-vision';
+import { ImageSegmenter, ObjectDetector, PoseLandmarker } from '@mediapipe/tasks-vision'; import { unload } from '../io/carry.ts'; import { zip } from '../io/zip.ts';
 /** 정규화 좌표 [왼쪽, 위, 폭, 높이] */ export type Roi = [number, number, number, number];
 export interface Found { box: Roi; score: number }
 export interface Pose1 { /** 33 × (x, y, z, 신뢰도) 화면 정규화 */ j: Float32Array; /** 33 × (x, y, z) 몸 기준 미터 */ w: Float32Array; score: number; /** 조각 안의 인물 확률 */ m?: { roi: Roi; w: number; h: number; p: Uint8Array } }
@@ -14,7 +14,7 @@ export class Eyes {
   private urls: Record<string, string>; private mode: Mode; private t = new Map<string, Slot>(); private cv: OffscreenCanvas; private cx: OffscreenCanvasRenderingContext2D; private bytes = new Map<string, Promise<Uint8Array>>(); ms: Record<string, [number, number]> = {};
   /** 'auto'면 몇 장을 두 방식으로 돌려 보고, 결과가 같으면서 빠른 쪽을 고른다. */
   constructor(urls: Record<string, string>, mode: Mode = 'CPU') { this.urls = urls; this.mode = mode; this.cv = new OffscreenCanvas(256, 256); this.cx = this.cv.getContext('2d', { willReadFrequently: true })!; }
-  private load(f: string): Promise<Uint8Array> { let p = this.bytes.get(f); if (!p) { p = fetch(this.urls[f]!).then(async r => { if (!r.ok) throw new Error(`분석 모델 ${f}을 불러오지 못했습니다`); return new Uint8Array(await r.arrayBuffer()); }); p.catch(() => this.bytes.delete(f)); this.bytes.set(f, p); } return p; }
+  private load(f: string): Promise<Uint8Array> { let p = this.bytes.get(f); if (!p) { p = fetch(this.urls[f]!).then(async r => { if (!r.ok) throw new Error(`분석 모델 ${f}을 불러오지 못했습니다`); const b = new Uint8Array(await r.arrayBuffer()), m = unload(b); if (!m) return b; if (m.size === 1) return [...m.values()][0]!; return new Uint8Array(await (await zip([...m].map(([name, data]) => ({ name, data, pack: false, align: 16 })))).arrayBuffer()); }); p.catch(() => this.bytes.delete(f)); this.bytes.set(f, p); } return p; }
   private slot(k: string, f: string, C: any, o: Record<string, unknown>): Slot { let s = this.t.get(k); if (!s) { s = { n: 0, tc: [], tg: [], bad: false, make: async d => C.createFromOptions({ wasmLoaderPath: this.urls['vision_wasm_internal.js'], wasmBinaryPath: this.urls['vision_wasm_internal.wasm'] }, { baseOptions: { modelAssetBuffer: (await this.load(f)).slice(), delegate: d }, runningMode: 'IMAGE', ...o }) }; if (this.mode !== 'auto') s.pick = this.mode === 'GPU' ? 'gpu' : 'cpu'; this.t.set(k, s); } return s; }
   private async run<T, R>(k: string, f: string, C: any, o: Record<string, unknown>, go: (d: T) => R, same: (a: R, b: R) => boolean): Promise<R> {
     const s = this.slot(k, f, C, o), kind = k.replace(/[^a-z].*/, ''), t0 = performance.now(), lap = () => { const m = (this.ms[kind] ??= [0, 0]); m[0] += performance.now() - t0; m[1]++; }; if (s.pick === 'gpu') try { const r = go(await (s.gpu ??= s.make('GPU'))); lap(); return r; } catch (e) { if (this.mode === 'GPU') throw e; s.pick = 'cpu'; }
