@@ -1,13 +1,13 @@
 /** 앱의 상태와 동작을 한곳에 모은다. 화면 부품은 여기의 신호를 읽고 동작을 부른다. */
 import { batch, computed, signal } from '@preact/signals';
-import '../fx/index.ts'; import { Kernel } from '../core/kernel.ts'; import { History } from '../core/history.ts';
+import '../fx/index.ts'; import type { Mine, MyRecipe } from '../sdk/recipe.ts'; import { Kernel } from '../core/kernel.ts'; import { History } from '../core/history.ts';
 import { type Asset, type Clip, type Fx, type Id, type Marker, type Project, type Seq, type Track, activeSeq, assetOf, durOf, endOf, findClip, marker, mediaClip, newFx, newProject, newSeq, newTrack, seqEnd, uid, validate, withClip, withSeq, withTrack } from '../core/model.ts';
 import * as O from '../core/ops.ts'; import { type Rate, type Tick, SR, TICKS_PER_SAMPLE as TS, TPS, clock, floorFrame, fps, frameAt, frameLen, frameStart, rate, sec, snapFrame } from '../core/time.ts'; import { seqGrid, nearestBeat, withMeter } from '../core/tempo.ts';
 import { type Files, openFiles } from '../engine/files.ts'; import { Player, type Meters } from '../engine/player.ts'; import { Vault, type Kept } from '../engine/vault.ts'; import { PoolLab } from '../vision/lab.ts'; import { Grab } from '../vision/grab.ts'; import { loadFonts, FONTS, forgetLayouts } from '../text/engine.ts'; import { openMedia } from '../media/open.ts'; import type { Backend } from '../engine/host.ts'; import type { BeatInfo } from '../audio/tasks.ts'; import type { Datum } from '../render/bank.ts';
 import { FX, MK, TR } from '../render/types.ts'; import { type M3, mapP, minv } from '../core/mat.ts'; import { isCurve, setKey } from '../core/anim.ts'; import { AX } from '../audio/fx.ts'; import type { Param } from '../core/params.ts';
 export interface Task { id: string; name: string; p: number; note?: string; stop?: () => void; state: 'run' | 'done' | 'err' }
 export interface Toast { id: number; text: string; kind: 'ok' | 'bad' | 'info'; act?: { name: string; run: () => void } }
-export interface Prefs { backend: Backend; quality: 'auto' | 'high' | 'low'; lag: number; snap: boolean; beatSnap: boolean; ripple: boolean; haptic: boolean; theme: 'dark' | 'light' | 'system'; guides: string; follow: boolean; count: 8 | 4 | 3 | 6; big: boolean; calm: boolean; tour: boolean }
+export interface Prefs { backend: Backend; quality: 'auto' | 'high' | 'low'; lag: number; snap: boolean; beatSnap: boolean; ripple: boolean; haptic: boolean; theme: 'dark' | 'light' | 'system'; guides: string; follow: boolean; count: 8 | 4 | 3 | 6; big: boolean; calm: boolean; tour: boolean; /** 내가 쓴 효과와 레시피 */ mine?: Mine[]; recipes?: MyRecipe[] }
 export const PREFS: Prefs = { backend: 'auto', quality: 'auto', lag: 0, snap: true, beatSnap: true, ripple: true, haptic: true, theme: 'dark', guides: 'none', follow: true, count: 8, big: false, calm: false, tour: true };
 export type Screen = 'boot' | 'home' | 'edit'; export interface Shelf { id: Id; name: string; at: number; dur: number; w: number; h: number; thumb?: string; clips: number }
 const mem = (globalThis.navigator as any)?.deviceMemory ?? 4;
