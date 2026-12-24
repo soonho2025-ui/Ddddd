@@ -23,7 +23,7 @@ export function ease(e: Ease | undefined, t: number): number {
     case 'hold': return 0;
     case 'in': return t * t * t;
     case 'out': return 1 - (1 - t) ** 3;
-    case 'inout': return t * t * (3 - 2 * t);
+    case 'inout': case 'smooth': return t * t * (3 - 2 * t);
     case 'snap': return 1 - 2 ** (-10 * t) * (1 - t);
     case 'back': { const c = 1.70158, u = t - 1; return 1 + (c + 1) * u ** 3 + c * u * u; }
     case 'bounce': { const n = 7.5625, d = 2.75; let u = t; if (u < 1 / d) return n * u * u; if (u < 2 / d) return n * (u -= 1.5 / d) * u + 0.75; if (u < 2.5 / d) return n * (u -= 2.25 / d) * u + 0.9375; return n * (u -= 2.625 / d) * u + 0.984375; }
@@ -33,12 +33,17 @@ export function ease(e: Ease | undefined, t: number): number {
 }
 const mix = (a: any, b: any, u: number): any => (typeof a === 'number' ? a + (b - a) * u : Array.isArray(a) ? a.map((v, i) => mix(v, b[i] ?? v, u)) : u < 1 ? a : b);
 
+/** 이어 흐르는 곡선의 기울기. 이웃 키보다 지나치지 않게(단조) 고르고, 흐름이 시작되고 끝나는 키에서는 멈춘다. */
+function slope(k: readonly Key<any>[], i: number, d: number): number {
+  const a = k[i - 1], b = k[i]!, c = k[i + 1]; if (!a || !c || a.e !== 'smooth' || b.e !== 'smooth') return 0; const g = (z: Key<any>): number => (d < 0 ? z.v : z.v[d]); const h0 = b.t - a.t, h1 = c.t - b.t, s0 = (g(b) - g(a)) / h0, s1 = (g(c) - g(b)) / h1; if (!(s0 * s1 > 0)) return 0; const w0 = 2 * h1 + h0, w1 = h1 + 2 * h0; return (w0 + w1) / (w0 / s0 + w1 / s1);
+}
 export function valueAt<T>(a: Anim<T>, t: number): T {
   if (!isCurve(a)) return a as T;
   const k = a.k as Key<T>[]; if (!k.length) return 0 as T;
   if (t <= k[0]!.t) return k[0]!.v; const last = k[k.length - 1]!; if (t >= last.t) return last.v;
   let lo = 0, hi = k.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (k[m]!.t <= t) lo = m; else hi = m; }
   const p = k[lo]!, q = k[hi]!;
+  if (p.e === 'smooth' && (typeof p.v === 'number' || Array.isArray(p.v))) { const h = q.t - p.t, u = (t - p.t) / h, u2 = u * u, u3 = u2 * u, f = (x: number, y: number, d: number): number => (2 * u3 - 3 * u2 + 1) * x + (u3 - 2 * u2 + u) * h * slope(k, lo, d) + (3 * u2 - 2 * u3) * y + (u3 - u2) * h * slope(k, hi, d); return (typeof p.v === 'number' ? f(p.v, q.v as number, -1) : (p.v as unknown[]).map((v, i) => (typeof v === 'number' ? f(v, (q.v as any)[i] ?? v, i) : v))) as T; }
   return mix(p.v, q.v, ease(p.e, (t - p.t) / (q.t - p.t)));
 }
 export const curve = <T>(...k: [t: number, v: T, e?: Ease][]): Curve<T> => ({ k: k.map(([t, v, e]) => (e === undefined ? { t, v } : { t, v, e })).sort((a, b) => a.t - b.t) });

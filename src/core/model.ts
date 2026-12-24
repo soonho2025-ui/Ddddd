@@ -3,7 +3,7 @@ import { type Rate, type Tick, TPS, rate } from './time.ts';
 
 export type Id = string;
 export type Vec2 = [number, number];
-export type Ease = 'linear' | 'hold' | 'in' | 'out' | 'inout' | 'snap' | 'back' | 'bounce' | 'spring' | readonly [number, number, number, number];
+export type Ease = 'linear' | 'hold' | 'in' | 'out' | 'inout' | /** 키마다 멈추지 않고 이어 흐른다 */ 'smooth' | 'snap' | 'back' | 'bounce' | 'spring' | readonly [number, number, number, number];
 export interface Key<T = number> { t: Tick; v: T; e?: Ease }
 export interface Curve<T = number> { k: Key<T>[] }
 export type Anim<T = number> = T | Curve<T>;

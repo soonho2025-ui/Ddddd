@@ -4,18 +4,18 @@ import { TPS, ms } from '../core/time.ts';
 import type { MatTrack, Series } from '../render/bank.ts';
 import type { FxCtx } from '../render/renderer.ts';
 import { bool, data, deg, fx, msec, mx, num, pct, px, sel, seed, type Param } from '../render/types.ts';
-import { type Kind, type StabOpt, coverZoom, fillScale, stabilize, toRow } from '../vision/stab.ts';
+import { type Kind, type StabOpt, coverZoom, cropM, fillScale, stabilize, toRow } from '../vision/stab.ts';
 const R = 'restore'; const memo = new WeakMap<MatTrack, Map<string, ReturnType<typeof stabilize>>>();
 const path = (t: MatTrack, o: StabOpt) => { let m = memo.get(t); if (!m) memo.set(t, (m = new Map())); const k = JSON.stringify(o); let r = m.get(k); if (!r) { r = stabilize(t, o); if (m.size > 8) m.clear(); m.set(k, r); } return r; };
 /** 정규화 행렬을 원본 화소 행렬로 */
 const lift = (m: M3, w: number, h: number): M3 => mmul(scaleM(w, h), m, scaleM(1 / w, 1 / h));
-const stab = (c: FxCtx, kind: Kind, win: number): M3 | null => { const t = c.data<MatTrack>('track'), a = c.at; if (!t || !a) return null; const [w, h] = c.r.srcSize(c.v, c.clip); const r = path(t, { kind, win, ref: Math.round(c.num('ref')), k: c.num('k'), asp: w / h, border: 'fill', cover: c.bool('fill') }); const i = Math.max(0, Math.min(r.m.length - 1, a.i)); return mmul(about(w / 2, h / 2, scaleM(r.zoom)), lift(r.m[i]!, w, h)); };
-const base = (win: number): Param[] => [data('track', '카메라 움직임 자료', 'mat'), num('win', '부드럽게 할 폭(장)', win, 0, 240, 1), num('ref', '기준 프레임', 0, 0, 1e6, 1), pct('k', '세기', 1), bool('fill', '빈 모서리 자동 채우기', true)];
+const stab = (c: FxCtx, kind: Kind, win: number): M3 | null => { const t = c.data<MatTrack>('track'), a = c.at; if (!t || !a) return null; const [w, h] = c.r.srcSize(c.v, c.clip); const r = path(t, { kind, win, ref: Math.round(c.num('ref')), k: c.num('k'), asp: w / h, border: 'fill', cover: c.bool('fill'), aim: [0.5, c.num('ay')] }); const i = Math.max(0, Math.min(r.m.length - 1, a.i)); return lift(mmul(cropM(r), r.m[i]!), w, h); };
+const ay = pct('ay', '자를 때 남길 쪽(위 0 · 아래 100)', 0.5); const base = (win: number): Param[] => [data('track', '카메라 움직임 자료', 'mat'), num('win', '부드럽게 할 폭(장)', win, 0, 240, 1), num('ref', '기준 프레임', 0, 0, 1e6, 1), pct('k', '세기', 1), bool('fill', '빈 모서리 자동 채우기', true), ay];
 mx('stab', 'D11-01', '위치 기반 안정화', R, 'smat', base(30), c => stab(c, 'shift', c.num('win')));
 mx('stabsim', 'D11-02', '회전·크기 보정 안정화', R, 'smat', base(30), c => stab(c, 'sim', c.num('win')));
 mx('stabpersp', 'D11-03', '원근 기반 안정화', R, 'smat', base(30), c => stab(c, 'persp', c.num('win')));
 mx('stabgyro', 'D11-04', '자이로 안정화', R, 'smat', base(30), c => stab(c, 'persp', c.num('win')));
-mx('camlock', 'D11-05', '카메라 고정 효과', R, 'smat', [data('track', '카메라 움직임 자료', 'mat'), num('ref', '기준 프레임', 0, 0, 1e6, 1), pct('k', '세기', 1), bool('fill', '빈 모서리 자동 채우기', true), sel('kind', '보정 종류', 'persp', [['shift', '위치'], ['sim', '회전·크기'], ['persp', '원근']])], c => stab(c, c.str('kind') as Kind, 0));
+mx('camlock', 'D11-05', '카메라 고정 효과', R, 'smat', [data('track', '카메라 움직임 자료', 'mat'), num('ref', '기준 프레임', 0, 0, 1e6, 1), pct('k', '세기', 1), bool('fill', '빈 모서리 자동 채우기', true), sel('kind', '보정 종류', 'persp', [['shift', '위치'], ['sim', '회전·크기'], ['persp', '원근']]), ay], c => stab(c, c.str('kind') as Kind, 0));
 mx('level', 'D11-06', '수평 보정', R, 'smat', [deg('a', '기울기', 0, -45, 45), bool('fill', '빈 모서리 자동 채우기', true)], c => { const [w, h] = c.r.srcSize(c.v, c.clip), a = c.num('a'); return about(w / 2, h / 2, mmul(scaleM(c.bool('fill') ? fillScale(a, w, h) : 1), rotM(a))); });
 fx('rolling', 'D11-07', '롤링 셔터 보정', R, 'src', [data('track', '카메라 움직임 자료', 'mat'), msec('read', '한 장 읽는 시간', 16, 0, 40), pct('k', '세기', 1), bool('up', '아래에서 위로 읽음')], (c, s) => {
   const t = c.data<MatTrack>('track'), a = c.at; if (!t || !a) return s; const f = a.f.pts, dur = ((f[Math.min(f.length - 1, a.i + 1)]! - f[Math.max(0, a.i - 1)]!) / Math.max(1, Math.min(f.length - 1, a.i + 1) - Math.max(0, a.i - 1))) || TPS / 30, rd = (ms(c.num('read')) / dur) * c.num('k') * (c.bool('up') ? -1 : 1);
