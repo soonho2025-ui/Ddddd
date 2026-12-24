@@ -11,6 +11,11 @@ interface Entry { asset: Asset; frames: Frames; w: number; h: number; reader?: V
 export interface LiteSrc { reader: VideoReader; side: number; color?: NonNullable<Asset['color']>; dispose(): void }
 /** 영상 프레임을 바로 올리지 못하는 장치(평면 복사로 대신한다) */
 const noDirect = new WeakSet<object>();
+/** 한 장을 그림 장치로 보내는 두 길에 든 시간. 0 그림 장치 안에서 옮기기, 1 앱에서 색을 푼 뒤 올리기. 해독이 그림 장치에서 끝난 영상은 0이, 앱에서 푼 영상은 1이 훨씬 빠르다. */
+interface Road { ms: [number[], number[]]; pick: 0 | 1 | -1; busy: boolean }
+const roads = new WeakMap<object, Map<string, Road>>();
+export const roadOf = (gpu: object, key: string): Road => { let m = roads.get(gpu); if (!m) roads.set(gpu, (m = new Map())); let r = m.get(key); if (!r) m.set(key, (r = { ms: [[], []], pick: -1, busy: false })); return r; };
+const canRaw = (f: VideoFrame): boolean => { try { const v = f.visibleRect; return !!v && f.allocationSize({ format: 'RGBA' } as any) === v.width * v.height * 4; } catch { return false; } };
 export const STILL: Frames = { pts: [0], end: Number.MAX_SAFE_INTEGER, tol: 0 };
 /** 색 정보: 파일에 표시가 없으면 크기로 추정한다. */
 export function colorOf(a: Asset): NonNullable<Asset['color']> { return a.color ?? { prim: 'bt709', trc: 'bt709', mat: (a.h ?? 720) >= 720 ? 'bt709' : 'smpte170m', full: false, guessed: true }; }
@@ -20,15 +25,16 @@ export class FrameStore {
   readonly g: Gfx; maxSide: number; precise: boolean; budget: number;
   constructor(g: Gfx, o: { maxSide?: number; precise?: boolean; budget?: number } = {}) { this.g = g; this.maxSide = o.maxSide ?? 1280; this.precise = o.precise ?? false; this.budget = o.budget ?? 5e8; }
   add(asset: Asset, s: { reader?: VideoReader; bitmap?: ImageBitmap; synth?: Synth; frames?: Frames }): void {
-    this.remove(asset.id); const e: Entry = { asset, frames: s.frames ?? s.reader?.frames ?? STILL, w: asset.w ?? 1, h: asset.h ?? 1, ...(s.reader ? { reader: s.reader } : {}), ...(s.bitmap ? { bitmap: s.bitmap } : {}), ...(s.synth ? { synth: s.synth } : {}) }; this.src.set(asset.id, e); if (s.reader) { s.reader.onFrame = (i, f) => this.ingest(e, i, f); s.reader.onExtra = (i, f) => (!this.precise && !this.cache.has(`${asset.id}:${i}`) ? this.ingest(e, i, f) : undefined); }
+    this.remove(asset.id); const e: Entry = { asset, frames: s.frames ?? s.reader?.frames ?? STILL, w: asset.w ?? 1, h: asset.h ?? 1, ...(s.reader ? { reader: s.reader } : {}), ...(s.bitmap ? { bitmap: s.bitmap } : {}), ...(s.synth ? { synth: s.synth } : {}) }; this.src.set(asset.id, e); if (s.reader) { s.reader.onFrame = (i, f) => this.ingest(e, i, f); s.reader.onExtra = (i, f) => (!this.thin && !this.precise && !this.cache.has(`${asset.id}:${i}`) ? this.ingest(e, i, f) : undefined); }
   }
   remove(id: Id): void { const e = this.src.get(id); if (!e) return; e.reader?.dispose(); e.lite?.dispose(); this.src.delete(id); this.drop(id); }
   /** 가벼운 사본을 잇거나(null이면) 뗀다. 이미 풀어 둔 화면은 그대로 쓴다. 곁 보관소와 정밀 보관소는 언제나 원본을 읽는다. */
-  lite(id: Id, l: LiteSrc | null): void { const e = this.src.get(id); if (!e) { l?.dispose(); return; } e.lite?.dispose(); if (!l) { delete e.lite; return; } e.lite = l; l.reader.onFrame = (i, f) => this.ingest(e, i, f, l); l.reader.onExtra = (i, f) => (this.cache.has(`${id}:${i}`) ? undefined : this.ingest(e, i, f, l)); }
+  lite(id: Id, l: LiteSrc | null): void { const e = this.src.get(id); if (!e) { l?.dispose(); return; } e.lite?.dispose(); if (!l) { delete e.lite; return; } e.lite = l; l.reader.onFrame = (i, f) => this.ingest(e, i, f, l); l.reader.onExtra = (i, f) => (this.thin || this.cache.has(`${id}:${i}`) ? undefined : this.ingest(e, i, f, l)); }
   /** 지금 이 원본을 읽는 해독기: 사본이 화면 크기에 모자라지 않으면 사본 */
   readerOf(id: Id): VideoReader | undefined { const e = this.entry(id); return e && this.light(e) ? e.lite!.reader : e?.reader; }
   private light(e: Entry): boolean { return !!e.lite && !this.precise && e.lite.side >= Math.min(this.maxSide, Math.max(e.w, e.h)) * 0.98; }
   /** 더 필요 없는 요청을 거둔다. */ keep(id: Id, ok: (i: number) => boolean): void { const e = this.entry(id); e?.reader?.cancel(ok); e?.lite?.reader.cancel(ok); }
+  /** 걸러 그리는 동안에는 청하지 않은 장을 올리지 않는다 */ thin = false; /** 재생 중: 가장 빠른 길로 올린다(멈춘 화면과 분석은 언제나 같은 길이라 값이 늘 같다) */ brisk = false;
   has(id: Id): boolean { return !!this.entry(id); }
   entry(id: Id): Entry | undefined { const e = this.src.get(id); if (!this.main) return e; const m = this.main.src.get(id); if (e && e.of === m) { e.frames = m!.frames; return e; } if (e) this.remove(id); if (!m) return undefined; this.add(m.asset, { frames: m.frames, ...(m.reader ? { reader: m.reader.twin() } : {}), ...(m.bitmap ? { bitmap: m.bitmap } : {}), ...(m.synth ? { synth: m.synth } : {}) }); const n = this.src.get(id)!; n.of = m; return n; }
   private main: FrameStore | null = null;
@@ -61,7 +67,18 @@ export class FrameStore {
   private ingest(e: Entry, i: number, f: VideoFrame, l?: LiteSrc): void | Promise<void> {
     const [w, h] = this.size(e.asset.id), c = l?.color ?? colorOf(e.asset), aa = Math.max(Math.max(f.displayWidth, f.displayHeight) / Math.max(w, h), 1), hdr = c.trc === 'smpte2084' || c.trc === 'pq' || c.trc === 'arib-std-b67' || c.trc === 'hlg', wide = hdr || (c.bits ?? 8) > 8; const planar = f.format && /^(I420|NV12|I422|I444|I420P10|I420P12|I422P10|I444P10)$/.test(f.format);
     if (planar && (this.precise || wide || noDirect.has(this.g.gpu))) return this.planes(e, i, f, w, h, wide, c, aa);
+    /* 같은 꼴의 영상이면 처음 네 장으로 두 길을 재어 보고 빠른 쪽으로 정한다 */ const G = this.g.gpu, r = this.brisk && planar && !this.precise && canRaw(f) ? roadOf(G, `${f.format}${f.codedWidth * f.codedHeight > 1.2e6 ? '+' : ''}`) : null, go = (k: 0 | 1): void | Promise<void> => (k ? this.raw(e, i, f, w, h, aa) : this.direct(e, i, f, w, h, wide, c, aa, !!planar));
+    if (!r) return go(0); if (r.pick >= 0) return go(r.pick as 0 | 1); if (r.busy) return go(r.ms[1].length ? 1 : 0); r.busy = true; const k = r.ms[0].length > r.ms[1].length ? 1 : 0;
+    return (async () => { try { await G.finish(); const t = performance.now(); await go(k); await G.finish(); r.ms[k].push(performance.now() - t); if (r.ms[1].length > 1) r.pick = Math.min(...r.ms[0]) <= Math.min(...r.ms[1]) * 1.2 ? 0 : 1; } finally { r.busy = false; } })();
+  }
+  private direct(e: Entry, i: number, f: VideoFrame, w: number, h: number, wide: boolean, c: NonNullable<Asset['color']>, aa: number, planar: boolean): void | Promise<void> {
     let s: Tex; try { s = this.g.gpu.video(f, f.displayWidth, f.displayHeight); } catch (er) { if (!planar) throw er; noDirect.add(this.g.gpu); return this.planes(e, i, f, w, h, wide, c, aa); } const t = this.g.gpu.make(w, h, this.precise ? undefined : 'srgb8'); this.g.gpu.run('rgb_in', t, [s], { trc: 1, prim: I3, premul: 0, rot: rotMat(e.asset.rot ?? 0), aa, gain: 1 }); this.put(e.asset.id, i, t);
+  }
+  private spare: Uint8Array<ArrayBuffer>[] = [];
+  /** 브라우저가 RGB로 풀어 준 화소를 그대로 올린다. 크기가 같으면 그림 장치가 따로 할 일이 없다. */
+  private async raw(e: Entry, i: number, f: VideoFrame, w: number, h: number, aa: number): Promise<void> {
+    const G = this.g.gpu, { width: W, height: H } = f.visibleRect!, n = W * H * 4, k = this.spare.findIndex(b => b.length === n), buf = k >= 0 ? this.spare.splice(k, 1)[0]! : new Uint8Array(n); await f.copyTo(buf, { format: 'RGBA' } as any); const t = G.make(w, h, 'srgb8');
+    if (W === w && H === h && !e.asset.rot) G.put(t, buf); else { const s = G.make(W, H, 'rgba8'); G.put(s, buf); G.run('rgb_in', t, [s], { trc: 1, prim: I3, premul: 0, rot: rotMat(e.asset.rot ?? 0), aa, gain: 1 }); G.free(s); } if (this.spare.length < 3) this.spare.push(buf); this.put(e.asset.id, i, t);
   }
   private async planes(e: Entry, i: number, f: VideoFrame, w: number, h: number, wide: boolean, c: NonNullable<Asset['color']>, aa: number): Promise<void> {
     const G = this.g.gpu, fm = f.format!, bits = /P10/.test(fm) ? 10 : /P12/.test(fm) ? 12 : 8, r = f.visibleRect ?? { width: f.codedWidth, height: f.codedHeight }; const W = r.width, H = r.height, nv = fm === 'NV12', sx = /422|420|NV12/.test(fm) ? 2 : 1, sy = /420|NV12/.test(fm) ? 2 : 1, bp = bits > 8 ? 2 : 1; const buf = new Uint8Array(f.allocationSize()); const lay = await f.copyTo(buf);
