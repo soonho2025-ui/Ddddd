@@ -1,5 +1,5 @@
 /** 순수 편집 연산. 입력 문서를 바꾸지 않고 새 시퀀스를 돌려준다. 잠긴 트랙·클립을 건드리면 오류를 던진다. */
-import { type Rate, type Tick, floorFrame, frameLen, frameStart, sameRate } from './time.ts';
+import { type Rate, type Tick, ceilFrame, floorFrame, frameLen, frameStart, sameRate } from './time.ts';
 import { type Asset, type Clip, type Id, type Project, type Seg, type Seq, type SyncSet, type Track, AUD, assetOf, durOf, endOf, findClip, mediaClip, seg, sortClips, uid, withClip, withTrack } from './model.ts';
 import { extendMap, freezeMap, frameDur, loopMap, mapDur, pickFrame, pingpongMap, reverseMap, segSpan, shiftMap, sliceMap, speedMap, srcAt, srcRange, stutterMap, type Frames } from './speed.ts';
 import { shiftAll } from './anim.ts';
@@ -137,7 +137,7 @@ export const perfAt = (set: SyncSet, c: Clip, at: Tick): Tick => { const m = nee
 /** at부터(또는 [at,to)만) 다른 앵글로 바꾼다. 같은 공연 시각을 이어 보여 준다. */
 export function switchAngle(p: Project, q: Seq, trackId: Id, at: Tick, asset: Id, to?: Tick): Seq {
   const t = track(q, trackId); const c = need(t.clips.find(x => x.start <= at && at < endOf(x)), '재생 위치에 클립이 없습니다'); const set = need(setOf(p, c.set), '여러 카메라 묶음이 아닙니다'); if (c.asset === asset && to === undefined) return q;
-  const end = Math.min(to ?? endOf(c), endOf(c)); const n = angleClip(p, set, asset, perfAt(set, c, at), end - at, at, sliceClip(c, at - c.start, end - c.start, true)); if (c.aud) n.aud = c.aud; const u = clearRange(t, at, end); return mergeAngles(withTrack(q, { ...u, clips: sortClips([...u.clips, n]) }), trackId);
+  /* 그 카메라가 찍지 않은 시각은 지금 화면을 그대로 둔다 */ const m = need(set.members.find(x => x.asset === asset), '묶음에 없는 앵글입니다'), len = assetOf(p, asset)?.dur, off = at - perfAt(set, c, at); let end = Math.min(to ?? endOf(c), endOf(c)); if (len) { const lo = toPerf(m, 0) + off, hi = toPerf(m, len) + off, e = frameLen(q.rate); if (lo > at + e / 2) at = ceilFrame(lo, q.rate); if (hi < end - e / 2) end = floorFrame(hi, q.rate); if (end - at < e / 2) throw new EditError(`이 시각에는 ${m.name || '그 카메라'}의 영상이 없습니다`); } if (c.asset === asset && end === endOf(c) && at === c.start) return q; const n = angleClip(p, set, asset, perfAt(set, c, at), end - at, at, sliceClip(c, at - c.start, end - c.start, true)); if (c.aud) n.aud = c.aud; const u = clearRange(t, at, end); return mergeAngles(withTrack(q, { ...u, clips: sortClips([...u.clips, n]) }), trackId);
 }
 /** 같은 원본이 이어지면 하나로 합친다. */
 export function mergeAngles(q: Seq, trackId: Id): Seq {
