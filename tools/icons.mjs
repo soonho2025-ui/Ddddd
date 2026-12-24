@@ -1,0 +1,6 @@
+// 앱 그림: assets/icons/icon.svg 하나로 크기별 PNG를 만든다 (node tools/icons.mjs)
+import { readFileSync, writeFileSync } from 'node:fs'; import { dirname, join } from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
+const dir = join(dirname(fileURLToPath(import.meta.url)), '../assets/icons'), svg = readFileSync(join(dir, 'icon.svg'), 'utf8'), need = createRequire(import.meta.url); let pw; try { pw = need('playwright'); } catch { pw = createRequire(join(process.env.NODE_PATH ?? '', 'x'))('playwright'); }
+/** 가득 찬 바탕(둥근 모서리 없이). fit: 그림이 차지하는 비율 — 가림 모양이 제멋대로인 안드로이드는 가운데 80%만 믿을 수 있다 */ const full = fit => svg.replace(/rx="[\d.]+"/, 'rx="0"').replace('<g>', `<g transform="translate(256 256) scale(${fit}) translate(-256 -256)">`);
+const list = [['icon-192.png', 192, svg], ['icon-512.png', 512, svg], ['mask-192.png', 192, full(0.86)], ['mask-512.png', 512, full(0.86)], ['apple-180.png', 180, full(1)]]; const b = await pw.chromium.launch(), p = await b.newPage();
+for (const [name, n, s] of list) { await p.setViewportSize({ width: n, height: n }); await p.setContent(`<style>*{margin:0;padding:0}svg{display:block}</style>${s.replace('<svg', `<svg width="${n}" height="${n}"`)}`); writeFileSync(join(dir, name), await p.screenshot({ omitBackground: true })); console.log(name); } await b.close();

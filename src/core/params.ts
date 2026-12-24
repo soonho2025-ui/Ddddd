@@ -1,6 +1,6 @@
 /** 조절값 정의. 화면·효과·소리가 함께 쓰며 그래픽 코드에 기대지 않는다. */
 export type PType = 'num' | 'pct' | 'px' | 'deg' | 'ms' | 'beat' | 'color' | 'bool' | 'enum' | 'point' | 'points' | 'path' | 'curve' | 'lut' | 'data' | 'mask' | 'clip' | 'text' | 'seed' | 'rect' | 'strokes' | 'bands' | 'key' | 'asset' | 'steps';
-export interface Param { k: string; n: string; t: PType; d: any; min?: number; max?: number; step?: number; u?: string; o?: readonly (readonly [string, string])[]; still?: boolean; tip?: string; kind?: string }
+export interface Param { k: string; n: string; t: PType; d: any; min?: number; max?: number; step?: number; u?: string; o?: readonly (readonly [string, string])[]; still?: boolean; tip?: string; kind?: string; /** 없어도 되는 자료(있으면 쓴다) */ opt?: boolean }
 export interface Base { id: string; tech: string[]; name: string; p: Param[]; tip?: string }
 export const text = (k: string, n: string, d: string): Param => ({ k, n, t: 'text', d });
 export const num = (k: string, n: string, d: number, min: number, max: number, step = 0.01, u = ''): Param => ({ k, n, t: 'num', d, min, max, step, u });

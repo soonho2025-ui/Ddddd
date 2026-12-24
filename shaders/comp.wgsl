@@ -26,6 +26,22 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let p = rot2((px + 0.5 - u.c), -u.a) / 
 fn zd(p: vec2f) -> f32 { return u.lo + s_z(clamp(p, vec2f(0.0), vec2f(1.0))).r * (u.hi - u.lo); }
 fn main(at: vec2f, px: vec2f) -> vec4f { let uv = (at - 0.5) / u.zoom + 0.5; let d = d_s(); let m0 = u.f * u.d / u.lo / d; let m1 = u.f * u.d / u.hi / d; var best = 1e9; var p = uv - m1; for (var i = 0; i < 24; i++) { let t = (f32(i) + 0.5) / 24.0; let q = uv - mix(m0, m1, t); let z = zd(q); let e = length((q + u.f * u.d / z / d - uv) * d); let c = e + z / u.hi * 0.4; if (e < 1.5 + length((m0 - m1) * d) / 24.0 && c < best) { best = c; p = q; } }
   if (best > 1e8) { let dv = (m0 - m1) * 1.15 / 16.0; let far = (u.lo + u.hi) * 0.5; for (var i = 1; i < 17; i++) { let a = uv - m1 + dv * f32(i); let b = uv - m1 - dv * f32(i); if (zd(b) > far) { return s_s(b); } if (zd(a) > far) { return s_s(a); } } return s_s(p) * inside(p); } for (var i = 0; i < 4; i++) { p = mix(p, uv - u.f * u.d / zd(p) / d, 0.6); } return s_s(p) * inside(p); }
+@@ k_keep | s m | k:f32
+// 사람(m)이 아닌 곳만 무게와 함께 남긴다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let w = clamp(1.0 - s_m(uv).r * u.k, 0.0, 1.0); return vec4f(s_s(uv).rgb * w, w); }
+@@ k_refill | s m pl a b | e:f32
+// 사람이 있던 자리를 빈 무대로 채운다. 둘레 밝기(a: 지금 화면, b: 빈 무대)를 견주어 조명 변화와 그림자를 맞춘다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let g = clamp((s_a(uv).rgb + u.e) / (s_b(uv).rgb + u.e), vec3f(0.2), vec3f(5.0)); return vec4f(mix(s.rgb, s_pl(uv).rgb * g, s_m(uv).r), 1.0); }
+@@ k_smear | s m a b c | k:f32
+// 빈 무대 화면이 없을 때: 가까운 둘레 색부터 차례로 채운다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let a = s_a(uv); let b = s_b(uv); let c = s_c(uv); var f = c.rgb / max(c.a, 1e-4); f = mix(f, b.rgb / max(b.a, 1e-4), smoothstep(0.01, 0.12, b.a)); f = mix(f, a.rgb / max(a.a, 1e-4), smoothstep(0.04, 0.3, a.a)); return vec4f(mix(s.rgb, f, s_m(uv).r * u.k), 1.0); }
+@@ k_lift | s bg z a w | f:f32 d:vec2f lo:f32 hi:f32 zoom:f32 n:f32 za:vec4f zb:vec4f b0:vec4f b1:vec4f b2:vec4f b3:vec4f b4:vec4f b5:vec4f b6:vec4f b7:vec4f
+// 무대는 거리대로 밀고, 사람은 저마다 한 장의 층으로 통째로 민다(먼 사람부터). 앞사람 뒤에 가려진 몸은 가장 가까운 화소로 잇는다. 걷어 낸 무대(bg)와 다른 것은 모두 사람과 함께 움직인다(머리카락, 빠른 손끝). b0~b7은 층마다 놓인 상자로, 닿지 않는 화소를 건너뛴다.
+fn zd(p: vec2f) -> f32 { return u.lo + s_z(clamp(p, vec2f(0.0), vec2f(1.0))).r * (u.hi - u.lo); }
+fn main(at: vec2f, px: vec2f) -> vec4f { let uv = (at - 0.5) / u.zoom + 0.5; let k = u.f * u.d / d_s(); var q = uv - k / u.hi; for (var i = 0; i < 6; i++) { q = uv - k / zd(q); } var o = s_bg(q) * inside(q); let ds = d_w(); var bb = array<vec4f, 8>(u.b0, u.b1, u.b2, u.b3, u.b4, u.b5, u.b6, u.b7);
+  for (var i = 0; i < 8; i++) { if (f32(i) >= u.n) { break; } let zz = select(u.zb, u.za, i < 4); let j = i % 4; let z = select(select(zz.w, zz.z, j == 2), select(zz.y, zz.x, j == 0), j < 2); let p = uv - k / z; let bx = bb[i]; if (p.x < bx.x || p.y < bx.y || p.x > bx.z || p.y > bx.w) { continue; } let g = p * ds - 0.5; let c = floor(g); let t = g - c; var own = 0.0; var und = 0.0; var off = vec2f(0.0); for (var v = 0; v < 4; v++) { let e = vec2f(f32(v % 2), f32(v / 2)); let m = l_w(c + e) * 255.0; let h = mix(1.0 - t.x, t.x, e.x) * mix(1.0 - t.y, t.y, e.y); if (abs(m.x - f32(i) - 1.0) < 0.5) { own += h; } else if (abs(m.y - f32(i) - 1.0) < 0.5) { und += h; off += h * (m.zw - 128.0); } }
+    if (own + und < 0.004) { continue; } let ok = inside(p); let y = s_s(p); let bk = s_bg(p).rgb; let df = abs(sqrt(max(y.rgb, vec3f(0.0))) - sqrt(max(bk, vec3f(0.0)))); let al = max(s_a(p).r, smoothstep(0.03, 0.1, max(df.x, max(df.y, df.z)))); let edge = max(y.rgb - bk * (1.0 - al), vec3f(0.0)); var col = vec4f(edge, al) * own; if (und > 0.004) { col += vec4f(s_s(p + off / und / ds * 1.15).rgb, 1.0) * und; } col *= ok; o = col + o * (1.0 - col.a); }
+  return o; }
 @@ k_dilate | m | r:f32
 fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_m(); var a = 0.0; for (var i = 0; i < 16; i++) { let t = f32(i) * 0.3926991; a = max(a, s_m(uv + vec2f(cos(t), sin(t)) * u.r * d).r); a = max(a, s_m(uv + vec2f(cos(t), sin(t)) * u.r * 0.5 * d).r); } return vec4f(max(a, s_m(uv).r)); }
 @@ k_alpha | s | k:f32

@@ -3,7 +3,7 @@
 //   @@ 이름 | 텍스처 이름들(:3d 가능) | 유니폼 이름:형식 …        (전체 화면 조각 셰이더)
 //   @@tri 이름 | …                                              (정점 색·uv를 받는 삼각형 셰이더)
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cpus, homedir } from 'node:os';
@@ -45,6 +45,7 @@ export function build() {
     }
   }
   mkdirSync(tmp, { recursive: true }); const naga = [join(homedir(), '.cargo/bin/naga'), 'naga'].find(p => p === 'naga' || existsSync(p));
+  /* 번역기(naga)가 없는 컴퓨터: 저장소에 든 번역본의 원본이 지금 셰이더와 똑같으면 그대로 쓴다 */ if (spawnSync(naga, ['--version']).status !== 0) { const old = existsSync(out) ? readFileSync(out, 'utf8') : ''; const lost = defs.filter(d => !old.includes(`wgsl: ${JSON.stringify(d.src)}, glsl: `)); if (lost.length) throw new Error(`셰이더 번역기 naga가 필요합니다(cargo install naga-cli). 바뀐 셰이더: ${lost.map(d => d.name).join(', ')}`); return defs.length; }
   for (const d of defs) {
     const h = createHash('sha1').update(d.src).digest('hex').slice(0, 16), a = join(tmp, `${d.name}.wgsl`), b = join(tmp, `${d.name}.${h}.frag`);
     if (!existsSync(b)) { writeFileSync(a, d.src); try { execFileSync(naga, ['--profile', 'es300', '--entry-point', 'fs', '--compact', a, b], { stdio: 'pipe' }); } catch (e) { console.error(`\n[셰이더 오류] ${d.file} · ${d.name}\n${e.stderr}`); process.exit(1); } }

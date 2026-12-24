@@ -1,3 +1,13 @@
+@@tri limb | | k:f32
+// 원통의 옆면: 가운데는 앞을, 가장자리는 옆을 본다. col = (뼈 방향 x·y, 둥근 정도). 면의 방향을 0~1로 옮겨 담는다.
+fn main(uv: vec2f, px: vec2f, col: vec4f) -> vec4f { let a = clamp(uv.x, -1.0, 1.0) * col.z; let al = clamp((1.0 - abs(uv.x)) * uv.y + 0.5, 0.0, 1.0); let n = vec2f(-col.y, col.x) * a; return vec4f(n * 0.5 + 0.5, sqrt(max(1.0 - a * a, 0.0)), 1.0) * al; }
+@@tri orb | | k:f32
+fn main(uv: vec2f, px: vec2f, col: vec4f) -> vec4f { let r = length(uv); let al = clamp((1.0 - r) * col.w + 0.5, 0.0, 1.0); let q = uv * min(1.0, 1.0 / max(r, 1e-4)); return vec4f(q * 0.5 + 0.5, sqrt(max(1.0 - dot(q, q), 0.0)), 1.0) * al; }
+@@ c_bodylight | s m lim puf | l:vec3f col:vec3f amb:f32 k:f32 wrap:f32 rim:f32 room:f32 pos:vec3f pointl:f32 rng:f32 asp:f32 knee:f32
+// 사람: 관절로 세운 둥근 몸과 부풀린 윤곽의 방향으로 빛을 받는다. 무대: 빛이 드는 쪽부터 옅게 밝아진다. 밝은 곳은 날아가지 않게 눌러 담는다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let m = smoothstep(0.3, 0.92, s_m(uv).r); var l = normalize(u.l); var at = 1.0; if (u.pointl > 0.5) { let d = u.pos - vec3f((uv - 0.5) * vec2f(u.asp, 1.0), 0.0); let r = length(d); l = d / max(r, 1e-4); at = 1.0 / (1.0 + (r / max(u.rng, 1e-3)) * (r / max(u.rng, 1e-3)) * 4.0); }
+  let a = s_lim(uv); let b = s_puf(uv); let nb = b.rgb / max(b.a, 0.02); let na = vec3f(a.rg / max(a.a, 0.02) * 2.0 - 1.0, a.b / max(a.a, 0.02)); let w = smoothstep(0.05, 0.7, a.a); let n = normalize(vec3f(0.0, 0.0, 1e-3) + nb * (1.0 - 0.72 * w) + na * 0.95 * w); let f = max((dot(n, l) + u.wrap) / (1.0 + u.wrap), 0.0); let side = max(dot(normalize(n.xy + vec2f(1e-5, 0.0)), normalize(l.xy + vec2f(1e-5, 0.0))), 0.0); let edge = pow(clamp(1.0 - n.z, 0.0, 1.0), 1.6) * side * u.rim;
+  let far = clamp(select(1.0 - uv.x, uv.x, l.x < 0.0), 0.0, 1.0); let wall = u.room * mix(max(l.z, 0.0), 1.15 * (1.0 - far) * (1.0 - far) + 0.1, clamp(abs(l.x) * 1.2, 0.0, 1.0)); let g = vec3f(u.amb) + u.col * (at * u.k * mix(wall, f + edge, m)); let o = s.rgb * g; let hi = max(o.r, max(o.g, o.b)); if (u.knee <= 0.0 || hi <= u.knee) { return vec4f(o, s.a); } let was = max(s.r, max(s.g, s.b)); let top = max(1.0, was); let c = u.knee + (top - u.knee) * (1.0 - exp(-(hi - u.knee) / max(top - u.knee, 1e-3))); return vec4f(o * (max(c, min(was, hi)) / hi), s.a); }
 @@ g_puff | a b1 b2 b3 | k:f32
 // 인물 영역을 부풀린 높이로 보고 법선을 만든다. 사람 밖은 0이라 빛을 받지 않는다.
 fn ht(p: vec2f) -> f32 { let h = s_b1(p).r * 0.25 + s_b2(p).r * 0.45 + s_b3(p).r * 0.8; return sqrt(clamp((h - 0.55) * 1.1, 0.0, 1.2)) * s_a(p).r; }
