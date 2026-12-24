@@ -46,7 +46,7 @@ export interface ClipAudio { on: boolean; gain: Anim; pan: Anim; lead: Tick; tai
 export type ClipKind = 'media' | 'text' | 'shape' | 'solid' | 'adjust' | 'seq' | 'gen';
 export interface Clip {
   id: Id; kind: ClipKind; name?: string; start: Tick; map: Seg[]; asset?: Id; seq?: Id;
-  on: boolean; lock?: boolean; group?: Id; /** 함께 움직일 표시(마커) */ link?: Id; set?: Id; section?: string; tag?: string; color?: string;
+  on: boolean; lock?: boolean; group?: Id; /** 함께 움직일 표시(마커) */ link?: Id; set?: Id; section?: string; tag?: string; color?: string; /** 이 클립에 한 처리의 기록(몇 장 멈추고 어떻게 따라잡았는지 등) */ note?: string;
   /** 원본 프레임 추출 방식 */ sample?: 'near' | 'blend' | 'flow' | 'neural'; hold?: number;
   tf: Xform; blend: Blend; fx: Fx[]; masks?: Mask[]; matte?: { clip: Id; mode: 'alpha' | 'luma' | 'mask'; mask?: Id; inv?: boolean };
   aud?: ClipAudio; tin?: Trans; tout?: Trans; gen?: { type: string; p: Record<string, any> };

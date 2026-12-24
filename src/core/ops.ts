@@ -140,9 +140,9 @@ export function switchAngle(p: Project, q: Seq, trackId: Id, at: Tick, asset: Id
   /* 그 카메라가 찍지 않은 시각은 지금 화면을 그대로 둔다 */ const m = need(set.members.find(x => x.asset === asset), '묶음에 없는 앵글입니다'), len = assetOf(p, asset)?.dur, off = at - perfAt(set, c, at); let end = Math.min(to ?? endOf(c), endOf(c)); if (len) { const lo = toPerf(m, 0) + off, hi = toPerf(m, len) + off, e = frameLen(q.rate); if (lo > at + e / 2) at = ceilFrame(lo, q.rate); if (hi < end - e / 2) end = floorFrame(hi, q.rate); if (end - at < e / 2) throw new EditError(`이 시각에는 ${m.name || '그 카메라'}의 영상이 없습니다`); } if (c.asset === asset && end === endOf(c) && at === c.start) return q; const n = angleClip(p, set, asset, perfAt(set, c, at), end - at, at, sliceClip(c, at - c.start, end - c.start, true)); if (c.aud) n.aud = c.aud; const u = clearRange(t, at, end); return mergeAngles(withTrack(q, { ...u, clips: sortClips([...u.clips, n]) }), trackId);
 }
 /** 같은 원본이 이어지면 하나로 합친다. */
-export function mergeAngles(q: Seq, trackId: Id): Seq {
+export function mergeAngles(q: Seq, trackId: Id, /** 이 사이의 이음매만 합친다 */ a = -Infinity, b = Infinity): Seq {
   const t = q.tracks.find(x => x.id === trackId)!; const o: Clip[] = [];
-  for (const c of t.clips) { const p = o[o.length - 1]; if (p && p.asset === c.asset && p.set && p.set === c.set && endOf(p) === c.start && !c.tin && !p.tout && p.map.length === 1 && c.map.length === 1 && p.map[0]!.v0 === c.map[0]!.v0 && Math.abs(srcAt(p.map, durOf(p)).t - c.map[0]!.s) <= 2 && JSON.stringify([p.fx, p.tf]) === JSON.stringify([c.fx, c.tf])) o[o.length - 1] = { ...p, map: [seg(durOf(p) + durOf(c), p.map[0]!.s, p.map[0]!.v0)] }; else o.push(c); }
+  for (const c of t.clips) { const p = o[o.length - 1]; if (p && c.start > a && c.start < b && p.asset === c.asset && p.set === c.set && endOf(p) === c.start && !c.tin && !p.tout && p.map.length === 1 && c.map.length === 1 && p.map[0]!.v0 === c.map[0]!.v0 && Math.abs(srcAt(p.map, durOf(p)).t - c.map[0]!.s) <= 2 && JSON.stringify([p.fx, p.tf]) === JSON.stringify([c.fx, c.tf])) o[o.length - 1] = { ...p, map: [seg(durOf(p) + durOf(c), p.map[0]!.s, p.map[0]!.v0)] }; else o.push(c); }
   return withTrack(q, { ...t, clips: o });
 }
 

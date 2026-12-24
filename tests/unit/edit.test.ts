@@ -4,7 +4,7 @@ import { RATES, frameAt, frameLen, frameStart, ms, rate, sec, toSec, toSample, p
 import * as M from '../../src/core/model.ts';
 import * as O from '../../src/core/ops.ts';
 import * as T from '../../src/core/tempo.ts';
-import { cfrFrames, pickFrame, srcAt, mapDur } from '../../src/core/speed.ts';
+import { bend, cfrFrames, pickFrame, srcAt, mapDur } from '../../src/core/speed.ts';
 
 M.seedIds('t');
 const R30 = RATES['30'], F = (n: number, r = R30) => frameStart(n, r);
@@ -63,3 +63,11 @@ test('무작위 편집 4,000회 뒤에도 문서 불변 조건을 지킨다', ()
   assert.ok(ok > 2500, String(ok)); assert.deepEqual(M.validate({ ...p, seqs: [q] }), []);
 });
 test('비표준 속도와 드리프트 매핑이 정수 눈금으로 유지', () => { const r = rate(24000, 1001); const m = [M.seg(F(48, r), 0, 1.001)]; assert.equal(mapDur(m), F(48, r)); assert.ok(Number.isInteger(srcAt(m, F(7, r)).t)); });
+
+// ── 재서 만드는 템포 맵 ──
+const jitter = (seed: number) => { let a = seed; return () => { a = (a * 1103515245 + 12345) & 0x7fffffff; return a / 0x7fffffff - 0.5; }; };
+test('[D01-03] 고른 음악은 한 조각이고, 흔들려 잰 박이 고르게 펴진다', () => { for (const bpm of [84.3, 96, 128, 174.6]) { const r = jitter(bpm * 10 | 0), L = 60 / bpm, b = Array.from({ length: 200 }, (_, i) => sec(0.31 + i * L + r() * 0.012)); const l = T.tempoParts(b); assert.equal(l.length, 1, `${bpm} → ${l.length}조각`); assert.ok(Math.abs(l[0]!.bpm - bpm) < 0.02, `${l[0]!.bpm}`); const e = T.evenBeats(l); assert.equal(e.length, 200); assert.ok(Math.max(...e.map((t, i) => Math.abs(t / sec(1) - 0.31 - i * L))) < 0.003); } });
+test('[D01-03] 중간에 두 번 바뀌는 빠르기를 한 박 안에서 찾고 ±0.3% 안으로 잰다', () => { const r = jitter(7), b: number[] = []; let t = 0.2; for (const [n, bpm] of [[48, 128], [40, 96], [64, 140]] as const) for (let k = 0; k < n; k++) { b.push(sec(t + r() * 0.01)); t += 60 / bpm; } const l = T.tempoParts(b); assert.deepEqual(l.length, 3, JSON.stringify(l.map(p => [p.i, p.bpm]))); assert.ok(Math.abs(l[1]!.i - 48) <= 1 && Math.abs(l[2]!.i - 88) <= 1, `${l.map(p => p.i)}`); [128, 96, 140].forEach((x, i) => assert.ok(Math.abs(l[i]!.bpm / x - 1) < 0.003, `${l[i]!.bpm}`)); });
+test('[D01-03] 서서히 느려지는 곡도 박마다 25ms 안으로 따라간다', () => { const r = jitter(3), b: number[] = [], w: number[] = []; let t = 0; for (let k = 0; k < 160; k++) { w.push(t); b.push(sec(t + r() * 0.008)); t += 60 / (132 - k * 0.12); } const e = T.evenBeats(T.tempoParts(b)); assert.equal(e.length, 160); assert.ok(Math.max(...e.map((x, i) => Math.abs(x / sec(1) - w[i]!))) < 0.025); });
+test('[D03-07] 처음·가운데·끝의 어긋남을 따로 읽는다', () => { const g = T.gridFromTempo([{ beats: 200, bpm: 120 }], 0, sec(60)), l: [number, number][] = []; for (let i = 2; i < 118; i += 3) l.push([sec(i * 0.5 + (i < 40 ? 0.03 : i < 80 ? -0.02 : 0.05)), 1]); const z = T.fitThirds(l, g.beats, sec(0.5), 0, sec(60)).map(x => Math.round(x! / sec(0.001))); [30, -20, 50].forEach((x, i) => assert.ok(Math.abs(z[i]! - x) <= 6, `${z}`)); });
+test('[D04-03][D04-04] 두 고정점 사이만 휘면 바깥과 양 끝은 한 틱도 움직이지 않는다', () => { const r = jitter(11); for (let k = 0; k < 300; k++) { const D = sec(4 + r() * 4 + 4), v = 0.5 + (r() + 0.5) * 1.5, m = [{ d: D, s: sec(1), v0: v, v1: v }], u0 = Math.round(D * (0.1 + (r() + 0.5) * 0.3)), u1 = Math.round(D * (0.6 + (r() + 0.5) * 0.35)), x = 0.35 + (r() + 0.5) * 0.3; const n = bend(m, u0, u1, [[0, 1], [x - 0.2, 1.35], [x - 0.07, 0.35, true], [x + 0.07, 0.35, true], [x + 0.2, 1.35], [1, 1]]); assert.equal(mapDur(n), D); for (const u of [0, u0 >> 1, u0, u1, (u1 + D) >> 1, D - 1]) assert.ok(Math.abs(srcAt(n, u).t - srcAt(m, u).t) < 40, `${k} ${u} ${srcAt(n, u).t - srcAt(m, u).t}`); let p = -1; for (let u = 0; u < D; u += sec(0.02)) { const s = srcAt(n, u).t; assert.ok(s > p, '뒤로 갔다'); p = s; } assert.ok(Math.min(...n.map(s => s.v0)) < v, '느린 곳이 있다'); assert.ok(Math.abs(n[0]!.v0 - v) < 1e-6); } });

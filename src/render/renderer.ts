@@ -11,7 +11,7 @@ import type { FrameStore } from '../media/store.ts';
 import type { Bank, Datum } from './bank.ts';
 import type { FlowBank } from './flow.ts';
 import { FX, GN, MK, type Param, TR } from './types.ts';
-import { beatOf, countAt, seqGrid } from '../core/tempo.ts';
+import { beatOf, timeOf, countAt, seqGrid } from '../core/tempo.ts';
 import { transWin } from '../core/trans.ts';
 export { transWin };
 
@@ -47,6 +47,7 @@ class Ctx {
   /** 출력 프레임 길이 */ get fl(): number { return frameLen(this.v.q.rate); }
   /** 시퀀스 시각 기준 초 */ get sec(): number { return this.u / TPS; }
   /** 박자 위치(소수). 박자가 없으면 초당 2박으로 본다. */ get beat(): number { const g = this.r.gridOf(this.v); return g && g.beats.length > 1 ? beatOf(g, this.v.T) : (this.v.T / TPS) * 2; }
+  /** 지금 구절(8박)이 시작된 뒤로 흐른 시간. 박자가 없으면 끝없이 이어진 것으로 본다. */ get fresh(): Tick { const g = this.r.gridOf(this.v); if (!g || g.beats.length < 2) return Infinity; const k = countAt(g, this.v.T + 1); return Math.max(0, this.v.T - timeOf(g, k.beat - (k.count - 1))); }
 }
 export class FxCtx extends Ctx {
   constructor(r: Renderer, v: View, clip: Clip, u: Tick, readonly fx: Fx, readonly n: number, readonly stage: 'src' | 'canvas' | 'mat', readonly k: number, readonly back: Tex | null) { super(r, v, clip, u, fx.p, FX.get(fx.type)!.p); }

@@ -105,6 +105,13 @@ export function speedCurve(pts: [u: Tick, v: number][], s0: Tick, len?: Tick): S
   for (let i = 1; i < p.length; i++) { const q: Seg = { d: p[i]![0] - p[i - 1]![0], s, v0: p[i - 1]![1] * k, v1: p[i]![1] * k }; if (i === p.length - 1 && len !== undefined) { const need = s0 + len - s; const got = segSpan(q); if (got !== need && q.d) { const f = need / got; q.v0 *= f; q.v1 *= f; } } o.push(q); s += segSpan(q); }
   return o.filter(x => x.d > 0);
 }
+/** 두 고정점 사이만 휜다. 구간 길이와 양 끝의 원본 시각, 구간 바깥은 그대로다. p는 [원본 위치 0..1, 지금 빠르기의 몇 배, 맞춤]이고, 맞춤이 참인 점들의 빠르기를 함께 늘이고 줄여 길이를 맞춘다. */
+export function bend(m: Seg[], u0: Tick, u1: Tick, p: readonly (readonly [number, number, boolean?])[]): Seg[] {
+  const D = mapDur(m), at = (u: Tick): Tick => { if (u < D) return srcAt(m, u).t; const z = m[m.length - 1]!; return z.s + segSpan(z); }; if (!(u0 >= 0 && u1 <= D && u1 - u0 > 1)) throw new RangeError('구간이 클립 밖입니다'); const a = at(u0), L = at(u1) - a; if (!(L > 0)) throw new RangeError('앞으로 가는 구간에서만 휠 수 있습니다');
+  const v = (k: number) => p.map(z => (z[2] ? z[1] * k : z[1])), area = (k: number): number => { const w = v(k); let s = 0; for (let i = 1; i < p.length; i++) s += (2 * (p[i]![0] - p[i - 1]![0])) / (w[i]! + w[i - 1]!); return s; };
+  let lo = 0.01, hi = 100; if (!(area(lo) >= 1 && area(hi) <= 1)) throw new RangeError('이 곡선으로는 구간 길이를 지킬 수 없습니다'); for (let i = 0; i < 80; i++) { const k = Math.sqrt(lo * hi); if (area(k) > 1) lo = k; else hi = k; } const w = v(Math.sqrt(lo * hi)), O = u1 - u0, V = L / O; let acc = 0; const q: [Tick, number][] = p.map((z, i) => { if (i) acc += (2 * (z[0] - p[i - 1]![0])) / (w[i]! + w[i - 1]!); return [i === p.length - 1 ? O : Math.round(acc * O), w[i]! * V]; });
+  return [...(u0 ? sliceMap(m, 0, u0) : []), ...speedCurve(q, a, L), ...(u1 < D ? sliceMap(m, u1, D) : [])];
+}
 /** 역재생: 표시 순서와 각 프레임의 표시 길이를 그대로 뒤집는다. */
 export const reverseMap = (m: Seg[]): Seg[] => merge([...m].reverse().map(s => (isFreeze(s) ? s : { d: s.d, s: s.s + adv(s, s.d), v0: -s.v1, v1: -s.v0 })));
 /** u 위치의 프레임을 d만큼 멈춘 뒤 이어서 재생한다. frame을 주면 그 프레임의 시작 시각에 고정한다. */

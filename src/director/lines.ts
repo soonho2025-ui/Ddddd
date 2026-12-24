@@ -118,7 +118,7 @@ export const LINES: Record<string, [string, Record<string, unknown>, Range?][]> 
  "sound.voice": [["목소리만 크게 들리게 해줘", {}]],
  "speed.beat": [["첫 박마다 느려지게 해줘", {}]],
  "speed.freeze": [["2초 동안 멈춰줘", {"s":2}], ["마지막 포즈에서 3초 정지화면", {"s":3}, {"from":"end","s":3}]],
- "speed.hit": [["꽂히는 순간에 딱 멈칫하게 해줘", {}]],
+ "speed.hit": [["꽂히는 순간에 딱 멈칫하게 해줘", {"at":"hit"}]],
  "speed.loop": [["네 번 되풀이해줘", {"n":4}]],
  "speed.peak": [["점프하는 순간만 슬로우로", {}]],
  "speed.pingpong": [["부메랑처럼 만들어줘", {}]],

@@ -21,6 +21,18 @@ export function withMeter(g: Grid, meter: number, firstBar = 0, phrase = 0): Gri
 }
 export const gridFromTaps = (taps: Tick[], latency = 0, meter = 4): Grid => withMeter({ beats: [...taps].map(t => t - latency).filter(t => t >= 0).sort((a, b) => a - b), bars: [], source: 'tap' }, meter);
 
+/** 빠르기가 고른 조각. off는 이 조각에서 잰 박 흔들림(ms) */
+export interface TempoPart { i: number; n: number; bpm: number; t0: number; per: number; off: number }
+/** 잰 박 목록을 빠르기가 고른 조각들로 나눈다. 조각마다 곧은 선을 대고, 조각이 늘어날수록 벌점을 주어 가장 알맞은 나눔을 고른다. */
+export function tempoParts(beats: readonly Tick[], min = 6): TempoPart[] {
+  const n = beats.length; if (n < 3) return []; const t = beats.map(b => b / TPS), d2: number[] = []; for (let i = 2; i < n; i++) d2.push(Math.abs(t[i]! - 2 * t[i - 1]! + t[i - 2]!)); d2.sort((a, b) => a - b); const sg = Math.max(0.004, d2[d2.length >> 1]! / 0.6745 / Math.sqrt(6)), m = Math.min(min, n);
+  const A = new Float64Array(n + 1), B = new Float64Array(n + 1), C = new Float64Array(n + 1); for (let i = 0; i < n; i++) { A[i + 1] = A[i]! + t[i]!; B[i + 1] = B[i]! + i * t[i]!; C[i + 1] = C[i]! + t[i]! * t[i]!; }
+  const fit = (a: number, b: number): [t0: number, per: number, sse: number] => { const k = b - a, st = A[b]! - A[a]!, sk = (k * (k - 1)) / 2, skk = ((k - 1) * k * (2 * k - 1)) / 6, skt = B[b]! - B[a]! - a * st, stt = C[b]! - C[a]!, D = k * skk - sk * sk, per = D ? (k * skt - sk * st) / D : 0, t0 = (st - per * sk) / k; return [t0, per, Math.max(0, stt - t0 * st - per * skt)]; };
+  const pen = 4.5 * Math.log(n) + 6, best = new Float64Array(n + 1).fill(Infinity), from = new Int32Array(n + 1); best[0] = 0; for (let j = m; j <= n; j++) for (let i = 0; i + m <= j; i++) { if (best[i] === Infinity) continue; const c = best[i]! + fit(i, j)[2] / (sg * sg) + pen; if (c < best[j]!) { best[j] = c; from[j] = i; } }
+  const o: TempoPart[] = []; for (let j = n; j > 0; ) { const i = from[j]!, [t0, per, e] = fit(i, j); o.unshift({ i, n: j - i, bpm: 60 / per, t0, per, off: Math.sqrt(e / (j - i)) * 1000 }); j = i; }
+  /* 이웃한 조각의 빠르기가 사실상 같으면(0.6% 안) 합친다 */ for (let k = 1; k < o.length; ) { const a = o[k - 1]!, b = o[k]!; if (Math.abs(a.per / b.per - 1) < 0.006) { const [t0, per, e] = fit(a.i, b.i + b.n); if (Math.sqrt(e / (a.n + b.n)) < Math.max(0.012, sg * 2.5)) { o.splice(k - 1, 2, { i: a.i, n: a.n + b.n, bpm: 60 / per, t0, per, off: Math.sqrt(e / (a.n + b.n)) * 1000 }); continue; } } k++; } return o;
+}
+/** 조각대로 고르게 펴 놓은 박 위치 */ export const evenBeats = (l: readonly TempoPart[]): Tick[] => l.flatMap(p => Array.from({ length: p.n }, (_, k) => Math.max(0, Math.round((p.t0 + p.per * k) * TPS)))).filter((t, i, a) => !i || t > a[i - 1]!);
 const lower = (a: number[], t: number): number => { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m]! <= t) lo = m + 1; else hi = m; } return lo - 1; };
 /** 시각 → 소수 박 번호(처음=0). 바깥은 가장자리 간격으로 이어 간다. */
 export function beatOf(g: Grid, t: Tick): number {
@@ -96,3 +108,5 @@ export function cleanCuts(cuts: Tick[], hs: Hold[], minGap: Tick, r: Rate): Tick
 export const gridFrames = (g: Grid, r: Rate): number[] => g.beats.map(b => frameAt(snapFrame(b, r), r));
 /** 강조점들이 박(반 박은 절반 무게)에 가장 잘 얹히는 밀림. +면 동작이 늦다. */
 export function fitBeats(l: [Tick, number][], beats: readonly Tick[], per: number): Tick { const half: [Tick, number][] = beats.flatMap((b, i) => [[b, 1], [i + 1 < beats.length ? (b + beats[i + 1]!) / 2 : b + per / 2, 0.45]] as [Tick, number][]); const sg = per * 0.07; let best = -1, at = 0; const sc = (d: number) => { let s = 0; for (const [t, p] of l) { let lo = 0, hi = half.length - 1; const x = t - d; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (half[m]![0] <= x) lo = m; else hi = m; } let v = 0; for (const k of [lo, hi]) { const e = (x - half[k]![0]) / sg; v = Math.max(v, half[k]![1] * Math.exp(-0.5 * e * e)); } s += p * v; } return s * (1 - 0.12 * Math.abs(d) / per); }; const st = per / 96; for (let d = -per * 0.48; d <= per * 0.48; d += st) { const v = sc(d); if (v > best) { best = v; at = d; } } return Math.round(at); }
+/** 처음·가운데·끝에서 동작이 박보다 늦은 만큼. 강조점이 네 개가 안 되거나 반 박 안에서 자리가 흩어져 있으면 재지 않는다(null). */
+export function fitThirds(l: [Tick, number][], beats: readonly Tick[], per: number, a: Tick, b: Tick): (Tick | null)[] { return [0, 1, 2].map(k => { const x = a + ((b - a) * k) / 3, y = a + ((b - a) * (k + 1)) / 3, z = l.filter(m => m[0] >= x && m[0] < y); if (z.length < 4) return null; let c = 0, s = 0, w = 0; for (const [t, p] of z) { const i = Math.max(0, lower(beats as number[], t)), f = ((t - (beats[i] ?? 0)) / per) * 4 * Math.PI; c += p * Math.cos(f); s += p * Math.sin(f); w += p; } return Math.hypot(c, s) / w < 0.55 ? null : fitBeats(z, beats, per); }); }
