@@ -1,5 +1,5 @@
 /** 바닥 위의 자리: 사람 키와 발 위치로 바닥의 기울기를 짐작해 대형을 위에서 본 그림으로 바꾼다. */
-import { type Body, conf, pt } from './pose.ts';
+import { type Body, conf, pt, torso } from './pose.ts';
 export interface Floor { /** 지평선 높이(화면 높이 단위) */ yh: number; /** 키 1.7 m가 화면에서 차지하는 비율: h = k·(y−yh) */ k: number; /** 초점거리(화면 높이 단위) */ f: number; aspect: number; /** 카메라 높이(m) */ cam: number; ok: boolean }
 const H = 1.68;
 /** 두 발 가운데의 바닥 자리(정규화 화면) */
@@ -12,8 +12,20 @@ export function fitFloor(bs: { b: Body; from: number }[], aspect: number, o: { f
   // 가운데값 기울기(이상치에 강함)로 h = k(y − yh)
   const sl: number[] = []; const st = Math.max(1, Math.floor(P.length / 180)); for (let i = 0; i < P.length; i += st) for (let j = i + st; j < P.length; j += st) { const d = P[j]![0] - P[i]![0]; if (Math.abs(d) > span * 0.3) sl.push((P[j]![1] - P[i]![1]) / d); } if (sl.length < 20) return flat(); sl.sort((a, b) => a - b); let k = sl[sl.length >> 1]!; /* 자리 오차 때문에 기울기는 늘 작게 나온다. 흔한 카메라 높이(1.45 m) 쪽으로 당긴다. */ const pull = Math.max(0.25, Math.min(0.75, 1 - span * 3)); k = Math.max(0.55, Math.min(2.6, k + (H / 1.45 - k) * pull)); const r = P.map(p => p[0] - p[1] / k).sort((a, b) => a - b), yh = r[r.length >> 1]!; return { yh, k, f, aspect, cam: H / k, ok: true };
 }
-/** 한 사람의 바닥 자리 흐름(m): 든 발은 빼고, 걸음마다 흔들리는 값을 0.3초로 다듬는다. */
-export function walk(c: Floor, b: Body): [number, number][] { const raw: [number, number][] = [], w: number[] = []; for (let i = 0; i < b.n; i++) { const hx = (pt(b, i, 23)[0] + pt(b, i, 24)[0]) / 2 / b.aspect, L = Math.max(pt(b, i, 29)[1], pt(b, i, 31)[1]), R = Math.max(pt(b, i, 30)[1], pt(b, i, 32)[1]), lo = Math.max(L, R), k = Math.min(1, Math.max(0, 1 - (lo - Math.min(L, R)) / 0.05)); const [fx, fy] = footAt(b, i); const y = lo * (1 - k) + fy * k, s = standing(b, i); raw.push(toFloor(c, fx * 0.6 + hx * 0.4, Math.min(1.2, y))); w.push((s ? 1 : 0.25) * Math.max(0.1, (conf(b, i, 31) + conf(b, i, 32)) / 2)); } const g = b.fps * 0.3, R = Math.ceil(g * 2.5); return raw.map((_, i) => { let x = 0, z = 0, t = 0; for (let q = -R; q <= R; q++) { const j = i + q; if (j < 0 || j >= raw.length) continue; const e = Math.exp((-0.5 * q * q) / (g * g)) * w[j]!; x += raw[j]![0] * e; z += raw[j]![1] * e; t += e; } return [x / t, z / t]; }); }
+const BONES: readonly (readonly [number, number])[] = [[11, 12], [23, 24], [11, 23], [12, 24], [23, 25], [24, 26], [25, 27], [26, 28], [11, 13], [12, 14], [13, 15], [14, 16]];
+/** 몸이 화면에 얼마나 크게 나왔나(1m가 화면 높이의 몇 배인가). 3차원 골격과 견주므로 몸을 숙이거나 옆으로 서도 흔들리지 않는다. 화면 밖으로 나간 뼈는 뺀다. */
+export function scaleOf(b: Body): Float32Array {
+  const n = b.n, o = new Float32Array(n).fill(NaN), t = torso(b); if (!b.w) return t.map(v => v / 0.5); for (let i = 0; i < n; i++) { let p = 0, q = 0; for (const [u, v] of BONES) { const a = pt(b, i, u), c = pt(b, i, v), m = Math.min(conf(b, i, u), conf(b, i, v)), W = (k: number, d: number): number => b.w![(i * 33 + k) * 3 + d]!; if (Math.max(a[1], c[1]) > 1.01 || Math.min(a[0], c[0]) < -0.02 * b.aspect || Math.max(a[0], c[0]) > 1.02 * b.aspect) continue; p += Math.hypot(a[0] - c[0], a[1] - c[1]) * m; q += Math.hypot(W(u, 0) - W(v, 0), W(u, 1) - W(v, 1)) * m; } if (q > 1.2) o[i] = p / q; }
+  /* 0.5초의 가운데값. 몸이 거의 안 보이는 동안은 앞뒤의 값을 잇는다 */ const R = Math.max(1, Math.round(b.fps / 4)), z = new Float32Array(n); for (let i = 0; i < n; i++) { const l: number[] = []; for (let k = Math.max(0, i - R); k <= Math.min(n - 1, i + R); k++) if (o[k]! > 0) l.push(o[k]!); l.sort((x, y) => x - y); z[i] = l.length ? l[l.length >> 1]! : NaN; } let last = -1; for (let i = 0; i <= n; i++) if (i === n || z[i]! > 0) { for (let k = last + 1; k < i; k++) z[k] = last < 0 ? (i < n ? z[i]! : t[k]! / 0.5) : i === n ? z[last]! : z[last]! + ((z[i]! - z[last]!) * (k - last)) / (i - last); last = i; } return z;
+}
+/** 한 사람의 바닥 자리 흐름(m). 거리는 디딘 발의 화면 높이로 재고, 뛰어올라 발이 뜨거나 발이 화면 밖일 때는 몸의 크기로 버틴다. 걸음마다 흔들리는 값은 0.3초로 다듬는다. */
+export function walk(c: Floor, b: Body): [number, number][] {
+  const n = b.n, S = scaleOf(b), zf = new Float32Array(n), X = new Float32Array(n), w = new Float32Array(n), good: number[] = [], some: number[] = [];
+  for (let i = 0; i < n; i++) { const hx = (pt(b, i, 23)[0] + pt(b, i, 24)[0]) / 2 / b.aspect, L = Math.max(pt(b, i, 29)[1], pt(b, i, 31)[1]), R = Math.max(pt(b, i, 30)[1], pt(b, i, 32)[1]), lo = Math.max(L, R), k = Math.min(1, Math.max(0, 1 - (lo - Math.min(L, R)) / 0.05)), [fx, fy] = footAt(b, i), s = standing(b, i), see = lo < 0.985; zf[i] = toFloor(c, 0.5, Math.min(1.2, lo * (1 - k) + fy * k))[1]; X[i] = see ? fx * 0.6 + hx * 0.4 : hx; if (!see) continue; w[i] = (s ? 1 : 0.25) * Math.max(0.1, (conf(b, i, 31) + conf(b, i, 32)) / 2); (s ? good : some).push(zf[i]! * S[i]!); }
+  /* 이 사람의 몸 크기와 거리의 관계: 곧게 서서 발이 보이는 장들에서. 발이 한 번도 안 보이면 보통 키로 친다. 뛴 장이 섞여 있으므로 가운데보다 조금 가까운 쪽을 고른다 */ const l = (good.length >= 5 ? good : [...good, ...some]).sort((x, y) => x - y), cp = l.length ? l[Math.floor(l.length * 0.4)]! : c.f * 1.1;
+  const raw: [number, number][] = [], W = new Float32Array(n); for (let i = 0; i < n; i++) { const zs = cp / S[i]!, r = zf[i]! / zs - 1, wf = w[i]! * (r > 0 ? Math.exp(-((r / 0.1) ** 2)) : 1), z = (zf[i]! * wf + zs * 0.05) / (wf + 0.05); raw.push([((X[i]! - 0.5) * c.aspect * z) / c.f, z]); W[i] = wf + 0.05; }
+  const g = b.fps * 0.3, R = Math.ceil(g * 2.5); return raw.map((_, i) => { let x = 0, z = 0, t = 0; for (let q = -R; q <= R; q++) { const j = i + q; if (j < 0 || j >= n) continue; const e = Math.exp((-0.5 * q * q) / (g * g)) * W[j]!; x += raw[j]![0] * e; z += raw[j]![1] * e; t += e; } return [x / t, z / t]; });
+}
 /** 화면의 바닥 점 → 바닥 좌표(m): x 오른쪽, z 카메라에서 멀어지는 쪽 */
 export function toFloor(c: Floor, x: number, y: number): [number, number] { const d = Math.max(0.02, y - c.yh), z = (c.f * c.cam) / d; return [((x - 0.5) * c.aspect * z) / c.f, z]; }
 export function fromFloor(c: Floor, X: number, Z: number): [number, number] { return [(X * c.f) / Z / c.aspect + 0.5, c.yh + (c.f * c.cam) / Z]; }

@@ -58,6 +58,8 @@ export class Player {
   private stopAt(T: Tick): void { this.playing = false; this.waiting = false; this.node?.port.postMessage({ stop: true, gen: this.heardGen }); this.aw.postMessage({ t: 'stop' }); this.T = Math.max(0, Math.min(T, Math.max(this.end, 0))); const f = frameAt(this.T, this.q.rate); this.T = frameStart(f, this.q.rate); this.dirty = true; this.ontime(this.T); this.onstate(); }
   setSpeed(v: number): void { this.speed = v; if (this.playing) this.launch(this.T); }
   setLoop(l: [Tick, Tick] | null): void { this.loop = l; if (this.playing) this.launch(this.T); }
+  /** 편집 시각 T의 소리를 장치로 내보낸 순간(소리 시계의 표본 번호). 아직 그 뒤로 나아가지 않았으면 null */
+  outAt(T: Tick): number | null { const r = this.rep, n = T / TS / this.speed; return r?.on && r.gen >= this.gen && r.n > n ? r.f - (r.n - n) : null; }
   /** 지금 스피커에서 나오는 소리의 시퀀스 시각. 아직 소리가 시작되지 않았으면 null */
   clock(now = performance.now()): Tick | null {
     if (this.mute || !this.ac || this.ac.state !== 'running') { if (!this.base.at) this.base = { T: this.T, at: now }; let t = this.base.T + ((now - this.base.at) / 1000) * this.speed * SR * TS; if (this.loop && t >= this.loop[1]) t = this.loop[0] + ((t - this.loop[0]) % (this.loop[1] - this.loop[0])); return t; }
