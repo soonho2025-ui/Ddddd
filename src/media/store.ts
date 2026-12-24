@@ -73,6 +73,7 @@ export class FrameStore {
   }
   private direct(e: Entry, i: number, f: VideoFrame, w: number, h: number, wide: boolean, c: NonNullable<Asset['color']>, aa: number, planar: boolean): void | Promise<void> {
     let s: Tex; try { s = this.g.gpu.video(f, f.displayWidth, f.displayHeight); } catch (er) { if (!planar) throw er; noDirect.add(this.g.gpu); return this.planes(e, i, f, w, h, wide, c, aa); } const t = this.g.gpu.make(w, h, this.precise ? undefined : 'srgb8'); this.g.gpu.run('rgb_in', t, [s], { trc: 1, prim: I3, premul: 0, rot: rotMat(e.asset.rot ?? 0), aa, gain: 1 }); this.put(e.asset.id, i, t);
+    /* 하드웨어 해독기는 그림판 몇 장을 돌려쓴다. 옮기는 일이 그림 장치에서 끝나기 전에 놓아주면 뒤의 장이 그 위에 덮여, 100번째 장이 107번째 그림으로 보이는 일이 생긴다(맥에서 확인) */ if (f.format !== 'I420') return this.g.gpu.finish();
   }
   private spare: Uint8Array<ArrayBuffer>[] = [];
   /** 브라우저가 RGB로 풀어 준 화소를 그대로 올린다. 크기가 같으면 그림 장치가 따로 할 일이 없다. */
