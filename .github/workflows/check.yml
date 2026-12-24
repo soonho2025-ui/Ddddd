@@ -1,4 +1,4 @@
-# 새로 올릴 때마다 리눅스와 애플 실리콘 맥(macos-14 = M1)에서 앱을 만들고 시험한다.
+# 새로 올릴 때마다 리눅스와 애플 실리콘 맥(macos-15 = 애플 실리콘)에서 앱을 만들고 시험한다.
 name: 검증
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-14]
+        os: [ubuntu-latest, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     env:
