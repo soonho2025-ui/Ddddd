@@ -121,6 +121,15 @@ export const editClip = (q: Seq, id: Id, f: (c: Clip) => Clip): Seq => withClip(
 /** 점프 컷: 출력 상대가 아니라 타임라인 [a,b)를 덜어 내고 붙인다. */
 export function cutOut(q: Seq, trackId: Id, a: Tick, b: Tick, follow = true): Seq { const t = clearRange(track(q, trackId), a, b); return ripple(withTrack(q, t), trackId, b, a - b, follow); }
 
+/** 작품의 a–b만 남기고 맨 앞으로 당긴다. 그림·소리·음악·글자를 모든 줄에서 같은 자리에서 자르므로 춤과 음악의 어긋남이 생기지 않는다. */
+export function crop(q: Seq, a: Tick, b: Tick): Seq {
+  if (b <= a) throw new EditError('남길 구간이 없습니다'); const out = q.tracks.find(t => (t.lock || t.clips.some(c => c.lock)) && t.clips.some(c => (t.lock || c.lock) && (a > 0 || endOf(c) > b))); if (out) throw new EditError(`‘${out.name}’ 줄이 잠겨 있습니다. 잠금을 푼 뒤에 다시 해 주세요`);
+  const mv = (t: Tick) => t - a, E = Number.MAX_SAFE_INTEGER; const o: Seq = { ...q, tracks: q.tracks.map(t => { const x = clearRange(clearRange(t, b, E), 0, a); return { ...x, clips: x.clips.map(c => ({ ...c, start: c.start - a })), gain: shiftAll(x.gain, -a), pan: shiftAll(x.pan, -a), fx: shiftAll(x.fx, -a), ...(x.afx ? { afx: shiftAll(x.afx, -a) } : {}) }; }), markers: q.markers.filter(m => m.t >= a && m.t <= b).map(m => ({ ...m, t: mv(m.t) })), holds: q.holds.flatMap(h => (h.b > a && h.a < b ? [{ ...h, a: Math.max(0, mv(h.a)), b: Math.min(b, h.b) - a }] : [])), ...(q.afx ? { afx: shiftAll(q.afx, -a) } : {}), ...(q.gain !== undefined ? { gain: shiftAll(q.gain, -a) } : {}) };
+  if (q.grid && a) o.grid = { ...q.grid, beats: q.grid.beats.map(mv) }; return o;
+}
+/** 그림이 끝나는 곳. 소리만 더 길면 그 뒤는 검은 화면이 된다. */
+export const picEnd = (q: Seq): Tick => q.tracks.reduce((m, t) => (t.kind === 'video' && t.on && t.role !== 'fx' ? t.clips.reduce((n, c) => (c.kind === 'adjust' ? n : Math.max(n, endOf(c))), m) : m), 0);
+
 /** 소리 선행·잔류(J/L 컷): 뒤 클립의 소리를 lead만큼 먼저, 앞 클립의 소리를 tail만큼 늦게 끝낸다. */
 export function jl(q: Seq, id: Id, lead?: Tick, tail?: Tick): Seq { return editClip(q, id, c => ({ ...c, aud: { ...(c.aud ?? AUD), ...(lead !== undefined ? { lead } : {}), ...(tail !== undefined ? { tail } : {}) } })); }
 

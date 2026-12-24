@@ -1,5 +1,5 @@
 /** 이어 붙인 자리: 앞 영상의 마지막 장 다음에 뒤 영상의 첫 장이 와도 한 동작처럼 보이는지 재고, 되풀이하기 좋은 구간을 찾는다 (D02-03 · D04-12) */
-import { type Feat, gap } from './move.ts'; import type { Contact } from './pose.ts';
+import { type Feat, gap } from './move.ts'; import type { Contact } from './feet.ts';
 export interface Side { id: number; /** 이 사람이 처음 보이는 원본 장 */ from: number; f: Feat; on: Contact; /** 장마다 골반 가운데 x·y와 몸통 길이(화면 높이 = 1) */ at: Float32Array }
 export interface Seam { /** 이어 붙인 티. 작을수록 매끄럽다(라디안쯤) */ d: number; /** 자세 차이(라디안) */ pose: number; /** 딛는 발이 달라진 사람의 비율 */ foot: number; /** 화면에서 튀는 거리(몸통 길이) */ jump: number }
 /** 앞의 fa장 다음에 뒤의 fb장이 올 때. 앞에서 원래 왔을 다음 장(fa+1)과 fb를 앞뒤 0.1초까지 함께 견주므로 자세만이 아니라 움직이던 방향도 맞아야 한다. */

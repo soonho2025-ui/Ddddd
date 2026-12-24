@@ -96,3 +96,25 @@
 배경 흐리게, 글자는 사람 뒤로 "BTS" → people.bg {"kind":"blur"} + text.behind {"text":"BTS"}
 음악 줄이고 발소리 키워줘 → sound.gain + sfx.steps
 박자 찾아서 네 박마다 자르고 박자마다 흔들어줘 → beat.find + cut.beat {"every":4} + fx.beat {"type":"shake"}
+여기서 끝내줘 → edit.end
+여기까지만 쓸래 → edit.end
+여기까지만 남겨줘 → edit.end
+음악도 여기서 같이 끝내줘 → edit.end
+여기서 서서히 끝나게 해줘 → edit.end {"fade":1.5}
+8초에서 끝내줘 → edit.end {"at":8}
+여기 뒤는 전부 버려줘 → edit.end
+여기서 마무리해줘 → edit.end
+여기부터 시작하게 해줘 → edit.begin
+3초부터 시작하게 해줘 → edit.begin {"at":3}
+여기서 시작 → edit.begin
+여기서 자연스럽게 끝내줘 → edit.end {"fade":1.5}
+노래는 여기서 끝내줘 → edit.end {"only":"music"}
+7초에서 잘라줘 → split
+0:07에서 나눠줘 → split
+5~8초 지워줘 → edit.range @{"a":5,"b":8}
+1분 20초부터 1분 30초까지 지워줘 → edit.range @{"a":80,"b":90}
+1:20부터 1:35까지 느리게 → speed.set {"v":0.5} @{"a":80,"b":95}
+8초부터는 흑백으로 → fx.all {"type":"bw"} @{"a":8}
+처음부터 8초까지 어둡게 → color.bright @{"a":0,"b":8}
+8초까지만 남겨줘 → edit.keep @{"a":0,"b":8}
+여기까지만 흑백으로 → fx.all {"type":"bw"} @{"to":"here"}

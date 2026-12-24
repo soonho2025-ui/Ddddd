@@ -1,6 +1,6 @@
 /** 무대의 깊이: 사람들의 키와 발 자리에서 바닥을, 빈 배경에서 벽이 시작되는 줄을 찾아 화면 전체의 거리를 만든다. */
 import type { DepthMap, FaceTrack, Matte, PoseTrack } from '../render/bank.ts'; import { type Floor, fitFloor, walk } from '../dance/formation.ts'; import { type Body, pt, torso } from '../dance/pose.ts';
-export const bodyOf = (p: PoseTrack['people'][number] & { w?: Float32Array }, fps: number, aspect: number): Body => ({ n: p.b - p.a + 1, fps, aspect, j: p.j, ...(p.w ? { w: p.w } : {}) });
+export const bodyOf = (p: PoseTrack['people'][number] & { w?: Float32Array }, fps: number, aspect: number): Body => ({ n: p.b - p.a + 1, fps, aspect, j: p.j, ...(p.w ? { w: p.w } : {}), ...(p.mo ? { mo: p.mo } : {}) });
 /** 벽과 바닥이 만나는 줄(화면 높이 비율). 뚜렷하지 않으면 null */
 export function wallLine(rgba: Uint8Array, w: number, h: number, lo: number, hi: number): { y: number; sure: number } | null {
   const y0 = Math.max(3, Math.round(lo * h)), y1 = Math.min(h - 4, Math.round(hi * h)); if (y1 - y0 < 3) return null; const L = (x: number, y: number) => { const i = (y * w + x) * 4; return rgba[i]! * 0.3 + rgba[i + 1]! * 0.59 + rgba[i + 2]! * 0.11; }; const C = (x: number, y: number, c: number) => rgba[(y * w + x) * 4 + c]!; let best = 0, at = -1; const all: number[] = [];

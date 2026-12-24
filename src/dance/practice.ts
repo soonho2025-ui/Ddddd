@@ -1,6 +1,6 @@
 /** 연습 도구의 계산: 거울, 구절 분해, 누적 반복, 배속 사다리, 나란히 보기, 자리 그림, 발 디딤 순서, 장 나누기 (D14) */
 import { type Clip, type Grid, type Id, type Marker, type Mask, type Project, type Seq, type Track, durOf, endOf, genClip, newMask, newSeq, newTrack, seqEnd, uid } from '../core/model.ts'; import { type Rate, type Tick, TPS, floorFrame, frameLen, frameStart, sec } from '../core/time.ts'; import { EditError, setOf, sliceClip, snapLen } from '../core/ops.ts'; import { isCurve } from '../core/anim.ts'; import { type Frames, pickFrame, srcAt } from '../core/speed.ts'; import { type M3, homography, mapP } from '../core/mat.ts'; import { beatOf, timeOf } from '../core/tempo.ts';
-import { type Body, contacts, pt } from './pose.ts'; import type { Spot } from './formation.ts';
+import { type Body, pt } from './pose.ts'; import { contacts } from './feet.ts'; import type { Spot } from './formation.ts';
 // ── 거울 (D14-01) ──
 /** 폭 w인 화면에서 열 x가 거울에서 가는 열 */ export const mirrorCol = (x: number, w: number): number => w - 1 - x;
 const neg = (v: any): any => (isCurve(v) ? { k: (v.k as any[]).map(k => ({ ...k, v: -k.v })) } : -v || 0);

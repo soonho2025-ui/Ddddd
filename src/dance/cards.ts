@@ -1,5 +1,5 @@
 /** 안무 카드(N52)와 대형 시트(N53): 여덟 박마다 무엇을 하는지 짧은 말로 적고, 대형이 멈추는 자리마다 한 장씩 만든다. */
-import { type Body, conf, contacts, pt, speedOf, torso } from './pose.ts'; import { type Spot, type Shape, changes } from './formation.ts'; import { type Arrow, arrows } from './practice.ts';
+import { type Body, conf, pt, speedOf, torso } from './pose.ts'; import { contacts } from './feet.ts'; import { type Spot, type Shape, changes } from './formation.ts'; import { type Arrow, arrows } from './practice.ts';
 export type Arm = 'down' | 'low' | 'side' | 'high' | 'up' | 'front' | 'fold'; export type Foot = 'L' | 'R' | 'both' | 'air';
 export interface Beat { /** 1..8 */ n: number; f: number; foot: Foot | null; arm: [Arm, Arm]; face: 'front' | 'left' | 'right' | 'back'; low: boolean; still: boolean; say: string[] }
 const ARM: Record<Arm, string> = { down: '아래로', low: '비스듬히 아래로', side: '옆으로', high: '비스듬히 위로', up: '위로', front: '앞으로', fold: '접기' }, FACE = { front: '정면', left: '왼쪽', right: '오른쪽', back: '뒤' };

@@ -3,7 +3,7 @@ import { unpack8 } from './rle.ts'; import type { Id } from '../core/model.ts';
 import type { Tex } from '../gpu/gpu.ts';
 import type { Gfx } from '../gpu/gfx.ts';
 export interface PointTrack { kind: 'point'; n: number; pts: Float32Array; ok: Uint8Array; /** 손으로 고정한 프레임 */ lock?: Record<number, [number, number]> }
-export interface PoseTrack { kind: 'pose'; n: number; /** 사람마다 프레임 × 33관절 × (x, y, z, 신뢰도) */ people: { id: number; name?: string; a: number; b: number; j: Float32Array }[] }
+export interface PoseTrack { kind: 'pose'; n: number; /** 사람마다 프레임 × 33관절 × (x, y, z, 신뢰도) */ people: { id: number; name?: string; a: number; b: number; j: Float32Array; /** 신발 둘레 화소의 움직임(dance/feet.ts) */ mo?: Uint8Array }[] }
 export interface MatTrack { kind: 'mat'; n: number; /** 프레임마다 3×3(정규화 좌표) */ m: Float64Array; info?: Record<string, any> }
 /** 프레임은 w×h 바이트 그대로이거나 줄여 담은 것(rle.ts). 이름 뒤에 #번호를 붙이면 그 사람만(예: d12#2) */
 export interface Matte { kind: 'matte'; n: number; w: number; h: number; ch: 1; frames: (Uint8Array | null)[]; /** 화소마다 사람 번호 */ who?: (Uint8Array | null)[]; /** 분석한 간격(프레임). 사이 프레임은 가까운 것을 쓴다 */ step?: number }

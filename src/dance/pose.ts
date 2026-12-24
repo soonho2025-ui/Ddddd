@@ -1,8 +1,8 @@
 /** 자세 흐름에서 춤을 읽는다: 관절 각도, 발 디딤, 강조 동작, 움직임 크기, 박자와의 어긋남, 구르기(그루브). 화면·작업자·노드 어디서나 돈다. */
 import type { Series1 } from './track.ts';
 /** 프레임 × 33 × 4 자료를 감싼다. aspect는 가로/세로, fps는 자료의 초당 장수 */
-export interface Body { n: number; fps: number; aspect: number; j: Float32Array; w?: Float32Array }
-export const toBody = (s: Series1, fps: number, aspect: number): Body => ({ n: s.b - s.a + 1, fps, aspect, j: s.j, w: s.w });
+export interface Body { n: number; fps: number; aspect: number; j: Float32Array; w?: Float32Array; /** 신발 둘레 화소의 움직임(feet.ts): 프레임마다 왼 발끝·왼 뒤꿈치·오른 발끝·오른 뒤꿈치 */ mo?: Uint8Array }
+export const toBody = (s: Series1 & { mo?: Uint8Array }, fps: number, aspect: number): Body => ({ n: s.b - s.a + 1, fps, aspect, j: s.j, w: s.w, ...(s.mo ? { mo: s.mo } : {}) });
 type V = [number, number];
 export const pt = (b: Body, i: number, k: number): V => { const o = (Math.max(0, Math.min(b.n - 1, i)) * 33 + k) * 4; return [b.j[o]! * b.aspect, b.j[o + 1]!]; };
 export const conf = (b: Body, i: number, k: number): number => b.j[(Math.max(0, Math.min(b.n - 1, i)) * 33 + k) * 4 + 3]!;
@@ -16,23 +16,6 @@ export function angles(b: Body, i: number): number[] { if (b.w) { const o = Math
 function gauss(v: Float32Array, s: number): Float32Array { if (s < 0.3) return v.slice(); const R = Math.ceil(s * 3), o = new Float32Array(v.length); for (let i = 0; i < v.length; i++) { let a = 0, w = 0; for (let q = -R; q <= R; q++) { const z = i + q; if (z < 0 || z >= v.length) continue; const e = Math.exp((-0.5 * q * q) / (s * s)); a += v[z]! * e; w += e; } o[i] = a / w; } return o; }
 /** 관절의 빠르기(몸통 길이/초) */
 export function speedOf(b: Body, k: number, t = torso(b)): Float32Array { const o = new Float32Array(b.n); for (let i = 0; i < b.n; i++) { const a = Math.max(0, i - 1), c = Math.min(b.n - 1, i + 1); o[i] = c > a ? (dist(pt(b, a, k), pt(b, c, k)) / t[i]! / (c - a)) * b.fps : 0; } return o; }
-export interface Contact { /** 프레임마다 1이면 딛고 있다 */ L: Uint8Array; R: Uint8Array; /** 딛는 순간·떼는 순간 */ on: { f: number; foot: 'L' | 'R' }[]; off: { f: number; foot: 'L' | 'R' }[] }
-/** 발 디딤 판정식의 무게(가상 무대의 정답으로 배웠다: tests/unit/dance.test.ts가 다시 잰다) */
-const CW = [2.556,-0.0445,0.0649,-4.3744,-0.2258,0.0658,-2.5478,-0.4262,-0.2378,-3.7639,-0.398,-0.1958,-4.427,-0.7032,-0.1326,-3.065,-0.2954,0.1776,1.7847,-0.121,0.1681,-1.6639,0.1611,0.1118,-0.1369,-2.1421,-0.0992,0.0169,-1.421];
-/** 발 디딤: 발끝·뒤꿈치 빠르기와 높이를 앞뒤 0.2초까지 함께 보고, 두 발의 상태를 이어서 고른다. */
-export function contacts(b: Body, o: { bias?: number; move?: number; none?: number } = {}): Contact {
-  const t = torso(b), at = (f: (i: number) => number, x: number): number => { x = Math.max(0, Math.min(b.n - 1, x)); const i = Math.floor(x), k = x - i; return f(i) * (1 - k) + (k ? f(i + 1) * k : 0); }; const z: Float32Array[] = [], R = Math.round(b.fps * 0.7);
-  for (const [heel, toe, knee, oh, ot] of [[29, 31, 25, 30, 32], [30, 32, 26, 29, 31]] as const) {
-    const vh = speedOf(b, heel, t), vt = speedOf(b, toe, t), vk = speedOf(b, knee, t), vo = speedOf(b, ot, t), W = (i: number, k: number) => (b.w ? b.w[Math.max(0, Math.min(b.n - 1, i)) * 99 + k * 3 + 1]! : pt(b, i, k)[1] / t[Math.max(0, Math.min(b.n - 1, i))]! / 2), h = (i: number) => Math.max(0, Math.max(W(i, oh), W(i, ot)) - Math.max(W(i, heel), W(i, toe)));
-    const low = Float32Array.from({ length: b.n }, (_, i) => Math.max(pt(b, i, heel)[1], pt(b, i, toe)[1])), fl = (i: number) => { let m = -9; for (let q = -R; q <= R; q++) m = Math.max(m, low[Math.max(0, Math.min(b.n - 1, i + q))]!); return Math.min(1, (m - low[i]!) / t[i]!); }, yv = (i: number, k: number) => ((pt(b, i + 1, k)[1] - pt(b, i - 1, k)[1]) / 2 / t[i]!) * b.fps, L = (v: Float32Array, x: number) => Math.log(0.1 + at(i => v[i]!, x)); const s = new Float32Array(b.n);
-    for (let i = 0; i < b.n; i++) { const f = [1]; for (const q of [-0.2, -0.1333, -0.0667, 0, 0.0667, 0.1333, 0.2]) { const x = i + q * b.fps; f.push(L(vt, x), L(vh, x), Math.min(0.6, at(h, x))); } const d = fl(i); f.push(L(vk, i), L(vo, i), d, Math.sqrt(Math.max(0, Math.min(1, d))), yv(i, toe), yv(i, heel), conf(b, i, toe)); s[i] = f.reduce((a, v, k) => a + v * CW[k]!, 0) + (o.bias ?? -0.5); } z.push(s);
-  }
-  // 상태 0 둘 다 뜸 · 1 왼발 · 2 오른발 · 3 두 발. 춤에서 두 발이 함께 뜨는 일은 드물다.
-  const PR = [o.none ?? -0.3, 0, 0, 0.1], move = o.move ?? 0.25, N = b.n, cost = new Float64Array(4), from: Uint8Array[] = []; const sc = (i: number, s: number) => (s & 1 ? z[0]![i]! : -z[0]![i]!) / 2 + (s & 2 ? z[1]![i]! : -z[1]![i]!) / 2 + PR[s]!; const k = 30 / b.fps; for (let s = 0; s < 4; s++) cost[s] = sc(0, s) * k; for (let i = 1; i < N; i++) { const c = cost.slice(), fr = new Uint8Array(4); for (let s = 0; s < 4; s++) { let m = -1e9; for (let q = 0; q < 4; q++) { const d = c[q]! - ((q ^ s) & 1 ? move : 0) - ((q ^ s) & 2 ? move : 0); if (d > m) { m = d; fr[s] = q; } } cost[s] = m + sc(i, s) * k; } from.push(fr); } const st = new Uint8Array(N); let s = 0; for (let q = 1; q < 4; q++) if (cost[q]! > cost[s]!) s = q; for (let i = N - 1; i >= 0; i--) { st[i] = s; if (i) s = from[i - 1]![s]!; }
-  const L = st.map(v => v & 1), Q = st.map(v => (v >> 1) & 1), on: Contact['on'] = [], off: Contact['off'] = []; for (let i = 1; i < N; i++) for (const [v, foot] of [[L, 'L'], [Q, 'R']] as const) if (v[i] !== v[i - 1]) (v[i] ? on : off).push({ f: i, foot }); return { L, R: Q, on, off };
-}
-/** 발 딛기의 정답(m 단위 관절 자리에서): 발볼이나 뒤꿈치가 느리고 제 바닥 높이에 있다. */
-export function planted(w: ArrayLike<number>[], joints: readonly number[], fps: number): Uint8Array { const N = w.length, o = new Uint8Array(N), R = Math.round(fps * 0.7); for (const k of joints) for (let i = 0; i < N; i++) { const a = w[Math.max(0, i - 1)]!, c = w[Math.min(N - 1, i + 1)]!, v = (Math.hypot(c[k]! - a[k]!, c[k + 1]! - a[k + 1]!, c[k + 2]! - a[k + 2]!) / (Math.min(N - 1, i + 1) - Math.max(0, i - 1))) * fps; let m = 9; for (let q = -R; q <= R; q++) m = Math.min(m, w[Math.max(0, Math.min(N - 1, i + q))]![k + 1]!); if (v < 0.6 && w[i]![k + 1]! - m < 0.04) o[i] = 1; } for (const v of [1, 0]) for (let i = 0; i < N; ) { let e = i; while (e < N && o[e] === o[i]) e++; if (o[i] !== v && e - i < 3 && i > 0 && e < N) o.fill(v, i, e); i = e; } return o; }
 /** 장마다의 일치(F1). 상태가 바뀌는 곳 앞뒤 tol장은 채점하지 않는다. */
 export function f1Frames(gt: ArrayLike<number>, pr: ArrayLike<number>, tol = 2): number { let tp = 0, fp = 0, fn = 0; const n = gt.length; for (let i = 0; i < n; i++) { let near = false; for (let q = -tol; q <= tol; q++) { const z = i + q; if (z > 0 && z < n && gt[z] !== gt[z - 1]) near = true; } if (near) continue; if (pr[i] && gt[i]) tp++; else if (pr[i]) fp++; else if (gt[i]) fn++; } return tp ? (2 * tp) / (2 * tp + fp + fn) : 0; }
 /** 온몸 움직임 크기(몸통 길이/초). 손발은 크게, 몸통 이동은 따로 뺄 수 있다. */
