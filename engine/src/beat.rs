@@ -81,6 +81,36 @@ pub unsafe extern "C" fn onsets(x: *const f32, n: usize, feat: *const f32, t: us
     let (x, ft, out) = (sl(x, n), sl(feat, t * 4), slm(out, cap * 3)); let raw: Vec<f32> = (0..t).map(|i| ft[i * 4]).collect(); let e = normalize(&raw); let mut c = 0; let mut last = 0usize;
     for i in 1..t.saturating_sub(1) { if c >= cap { break; } if e[i] < 1.2 / sens.max(0.1) || (i.saturating_sub(6)..(i + 7).min(t)).any(|j| raw[j] > raw[i]) || (last > 0 && i - last < 8) { continue; } last = i; let s = (i * HOP).saturating_sub(720); let en = (i * HOP + 1920).min(n); let pk = x[s..en].iter().fold(0f32, |a, v| a.max(v.abs())); let th = pk * 0.35; let at = (s..en).find(|q| x[*q].abs() > th).unwrap_or(i * HOP); let mut b = at; while b > s && x[b].abs() > pk * 0.06 { b -= 1; } out[c * 3] = b as f64 / 48000.0; out[c * 3 + 1] = 20.0 * (pk.max(1e-6) as f64).log10(); out[c * 3 + 2] = (ft[i * 4 + 1] / (raw[i] + 1e-6)) as f64; c += 1; } c
 }
+/// 1ms마다 "여기서 소리가 시작되는가": 뒤 10ms와 앞 10ms의 세기 차이(로그). 전체 소리와 높은 소리를 더한다.
+fn attack(x: &[f32]) -> Vec<f32> {
+    let h = 48usize; let t = x.len() / h; let w = 10usize; let mut o = vec![0f32; t]; if t < 3 * w { return o; }
+    for hi in [false, true] {
+        let mut e = vec![0f64; t + 1]; let mut last = 0f32; for q in 0..t { let mut s = 0f64; for &v in &x[q * h..(q + 1) * h] { let y = if hi { v - last } else { v }; last = v; s += (y * y) as f64; } e[q + 1] = e[q] + s; }
+        let mean = e[t] / t as f64 * w as f64; let fl = mean * 0.004 + 1e-9; if mean < 1e-9 { continue; }
+        for q in w..t - w { let (b, a) = (e[q] - e[q - w] + fl, e[q + w] - e[q] + fl); let r = (a / b).ln(); if r > 0.0 { o[q] += (r * (a / mean).min(1.0).sqrt()) as f32; } }
+    } o
+}
+/// 찾은 박을 타격이 시작되는 순간에 정밀하게 맞춘다(1ms 이하). 빠르기가 일정한 곡은 모든 박을 한 줄에 놓고 그 줄을 통째로 맞추고, 흔들리는 곡은 이웃한 박과 부드럽게 이어지도록 하나씩 맞춘다.
+/// info: [빠르기(일정하지 않으면 0), 옮긴 양의 중간값(초)]
+#[no_mangle]
+pub unsafe extern "C" fn beat_fine(x: *const f32, n: usize, beats: *const f64, nb: usize, out: *mut f64, info: *mut f64) {
+    let (x, b, o, inf) = (sl(x, n), sl(beats, nb), slm(out, nb), slm(info, 2)); o.copy_from_slice(b); inf.fill(0.0); if nb < 8 { return; } let a = attack(x); let t = a.len() as isize; const R: isize = 36;
+    // 박마다 가장 센 시작을 1로 맞춘 점수. 조용한 박은 덜 믿는다
+    let at = |p: f64| -> f32 { let q = p * 1000.0; let i = q.floor(); let u = (q - i) as f32; let i = i as isize; if i < 0 || i + 1 >= t { 0.0 } else { a[i as usize] * (1.0 - u) + a[i as usize + 1] * u } };
+    let top: Vec<f32> = b.iter().map(|&p| (-R..=R).map(|d| at(p + d as f64 / 1000.0)).fold(0f32, f32::max)).collect(); let mut st = top.clone(); st.sort_by(|a, b| a.total_cmp(b)); let floor = (st[nb * 3 / 4] * 0.35).max(0.15); let sc = |i: usize, p: f64| -> f32 { at(p) / top[i].max(floor) };
+    // 곧은 줄: 벗어난 박을 빼며 세 번 맞춘다
+    let mut keep = vec![true; nb]; let (mut al, mut be) = (0f64, 0f64); for _ in 0..4 { let (mut c, mut mx, mut my) = (0f64, 0f64, 0f64); for i in 0..nb { if keep[i] { c += 1.0; mx += i as f64; my += b[i]; } } if c < 6.0 { break; } mx /= c; my /= c; let (mut xy, mut xx) = (0f64, 0f64); for i in 0..nb { if keep[i] { xy += (i as f64 - mx) * (b[i] - my); xx += (i as f64 - mx) * (i as f64 - mx); } } be = xy / xx.max(1e-9); al = my - be * mx; for i in 0..nb { keep[i] = (b[i] - al - be * i as f64).abs() < 0.022; } }
+    let good = keep.iter().filter(|&&k| k).count(); let mut off: Vec<f64>;
+    if good * 100 >= nb * 90 && be > 0.0 {
+        let l = (nb - 1) as f64; let f = |d0: f64, d1: f64| -> f32 { let mut s = 0f32; for i in 0..nb { if keep[i] { s += sc(i, al + be * i as f64 + d0 + (d1 - d0) * i as f64 / l); } } s }; let (mut m, mut z) = (f32::NEG_INFINITY, (0f64, 0f64));
+        let mut d0 = -0.034; while d0 <= 0.0341 { let mut d1 = -0.034; while d1 <= 0.0341 { let v = f(d0, d1); if v > m { m = v; z = (d0, d1); } d1 += 0.002; } d0 += 0.002; } let mut h = 0.001; while h > 0.0002 { let c = z; for u in -2i32..=2 { for v in -2i32..=2 { let q = (c.0 + u as f64 * h, c.1 + v as f64 * h); let g = f(q.0, q.1); if g > m { m = g; z = q; } } } h *= 0.5; }
+        off = (0..nb).map(|i| al + be * i as f64 + z.0 + (z.1 - z.0) * i as f64 / l - b[i]).collect(); let shift = (z.0 + z.1) / 2.0; for i in 0..nb { if !keep[i] { off[i] = shift; } } inf[0] = 60.0 / (be + (z.1 - z.0) / l);
+    } else {
+        const K: usize = (2 * 28 + 1) as usize; let mut best = vec![0f32; nb * K]; let mut from = vec![0u8; nb * K]; for i in 0..nb { for k in 0..K { let e = sc(i, b[i] + (k as f64 - 28.0) / 1000.0); if i == 0 { best[k] = e; continue; } let (mut m, mut j0) = (f32::NEG_INFINITY, 0usize); for j in k.saturating_sub(9)..(k + 10).min(K) { let v = best[(i - 1) * K + j] - 0.03 * (j as f32 - k as f32).abs(); if v > m { m = v; j0 = j; } } best[i * K + k] = m + e; from[i * K + k] = j0 as u8; } }
+        off = vec![0f64; nb]; let mut k = (0..K).max_by(|&p, &q| best[(nb - 1) * K + p].total_cmp(&best[(nb - 1) * K + q])).unwrap_or(28); for i in (0..nb).rev() { off[i] = (k as f64 - 28.0) / 1000.0; k = from[i * K + k] as usize; }
+    }
+    for i in 0..nb { o[i] = (b[i] + off[i]).max(0.0); } for i in 1..nb { if o[i] <= o[i - 1] { o[i] = o[i - 1] + 0.001; } } off.sort_by(|a, b| a.total_cmp(b)); inf[1] = off[nb / 2];
+}
 #[cfg(test)]
 mod t {
     use super::*; use crate::Rng;
@@ -95,6 +125,9 @@ mod t {
         for i in 0..beats { let b = i as isize - pick as isize; let c = b.rem_euclid(8); let sec = (b.max(0) as usize / 32) % 2; let d = if i + 1 < beats { g[i + 1] - g[i] } else { 0.5 }; let l = if sec == 1 { 1.0 } else { 0.7 }; if c % 2 == 0 { hit(&mut x, g[i], 0, 0.75 * l); } else { hit(&mut x, g[i], 1, 0.6 * l); } hit(&mut x, g[i], 2, 0.3); hit(&mut x, g[i] + d * (0.5 + swing), 2, 0.25); if c == 5 { hit(&mut x, g[i] + d * (0.5 + swing), 0, 0.5 * l); }
             let bar = b.div_euclid(4).rem_euclid(4) as usize; let cd = ch[(bar + if sec == 1 { 2 } else { 0 }) % 4]; let o = (g[i] * 48000.0) as usize; let m = (d * 48000.0) as usize; for j in 0..m { if o + j < n { let u = (o + j) as f64 / 48000.0; let mut s = 0f64; for f in cd { s += (std::f64::consts::TAU * f * u).sin() + if sec == 1 { 0.5 * (std::f64::consts::TAU * f * 4.0 * u).sin() } else { 0.0 }; } x[o + j] += (s * 0.05) as f32 * if sec == 1 { 1.4 } else { 1.0 }; } } } (x, g)
     }
+    /// [N10] 정밀 맞춤: 타격이 시작되는 순간과의 차이가 중간 2ms, 90% 5ms 안
+    #[test] fn n10_fine() { let cases: Vec<(&str, Box<dyn Fn(usize) -> f64>, f64)> = vec![("고정 124", Box::new(|_| 124.0), 0.0), ("고정 119.3", Box::new(|_| 119.3), 0.0), ("스윙 96", Box::new(|_| 96.0), 0.14), ("느린 72", Box::new(|_| 72.0), 0.0), ("점점 빠르게", Box::new(|i| 100.0 + 0.12 * i as f64), 0.0), ("사람 흔들림", Box::new(|i| 118.0 + 3.0 * (i as f64 * 0.37).sin()), 0.05)];
+        for (nm, b, sw) in cases { let (x, g) = song(&*b, 160, sw, 0); let (o, _, _, _) = run(&x, 60.0, 200.0); let mut f = vec![0f64; o.len()]; let mut z = [0f64; 2]; unsafe { beat_fine(x.as_ptr(), x.len(), o.as_ptr(), o.len(), f.as_mut_ptr(), z.as_mut_ptr()); } let near = |v: &[f64]| { let mut d: Vec<f64> = v.iter().map(|p| g.iter().map(|q| (p - q).abs()).fold(1.0, f64::min)).filter(|d| *d < 0.07).collect(); d.sort_by(|a, b| a.total_cmp(b)); (d[d.len() / 2], d[d.len() * 9 / 10]) }; let (p, q) = (near(&o), near(&f)); println!("{nm}: 중간 {:.1} → {:.1}ms, 90% {:.1} → {:.1}ms, 빠르기 {:.2}", p.0 * 1e3, q.0 * 1e3, p.1 * 1e3, q.1 * 1e3, z[0]); assert!(q.0 <= 0.002 && q.1 <= 0.005, "{nm}"); } }
     /// [N10] 스윙·템포 변화·못갖춘마디가 있어도 F ≥ 0.95, 중앙 오차 ≤ 10ms, 온마디·8카운트 위상 일치
     #[test] fn n10_songs() { let cases: Vec<(&str, Box<dyn Fn(usize) -> f64>, f64, usize)> = vec![("고정 124", Box::new(|_| 124.0), 0.0, 0), ("스윙 96", Box::new(|_| 96.0), 0.14, 0), ("느린 72", Box::new(|_| 72.0), 0.0, 4), ("점점 빠르게", Box::new(|i| 100.0 + 0.12 * i as f64), 0.0, 0), ("사람 흔들림", Box::new(|i| 118.0 + 3.0 * (i as f64 * 0.37).sin()), 0.05, 2), ("빠른 174", Box::new(|_| 174.0), 0.0, 0)];
         for (nm, b, sw, pick) in cases { let (x, g) = song(&*b, 160, sw, pick); let (o, i, f, t) = run(&x, 60.0, 200.0); let (fm, md) = fmeas(&o, &g, 0.07); let mut c = vec![0f32; x.len() / 4800 * 20]; let mut z = [0f64; 4]; let ct = unsafe { chroma_feat(x.as_ptr(), x.len(), c.as_mut_ptr()) }; unsafe { bar_phase(f.as_ptr(), t, c.as_ptr(), ct, o.as_ptr(), o.len(), z.as_mut_ptr(), std::ptr::null_mut()); } let b0 = o[z[1] as usize]; let gi = g.iter().enumerate().min_by(|a, b| (a.1 - b0).abs().total_cmp(&(b.1 - b0).abs())).unwrap().0; let p0 = o[z[2] as usize]; let gp = g.iter().enumerate().min_by(|a, b| (a.1 - p0).abs().total_cmp(&(b.1 - p0).abs())).unwrap().0; println!("{nm}: F {fm:.3} 중앙오차 {:.1}ms BPM {:.1} 온마디 {} 8카운트 {} (확신 {:.2})", md * 1000.0, i[0], (gi as isize - pick as isize).rem_euclid(4), (gp as isize - pick as isize).rem_euclid(8), z[3]);

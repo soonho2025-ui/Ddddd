@@ -45,3 +45,24 @@ export function setTempo(c: Clip, from: number, to: number, r?: (t: Tick) => Tic
 export function sfxAtMarkers(q: Seq, a: Asset, hit: Tick, ms: readonly Marker[], gain = 0): Seq { let r = q; for (const m of ms) r = placeSfx(r, a, m.t, hit, m.id, gain).seq; return r; }
 export const sampleOf = (t: Tick): number => Math.round(t / TS); void uid; void fromSample; void beatOf; void timeOf;
 export type { Project };
+/** 춤의 박자표(편집 시각)에 다른 노래(박자표는 그 노래의 시각)를 입히는 방법 */
+export interface Worn { /** 새 노래의 빠르기 배율 */ v: number; /** 춤의 한 박이 새 노래의 몇 박인가 */ per: number; /** 맞댄 박 번호: 춤의 i0번 박 = 새 노래의 j0번 박 */ i0: number; j0: number; start: Tick; /** 새 노래의 어디를 어떤 빠르기로 들려주는가 */ map: Clip['map']; /** 모든 박에서 가장 크게 어긋난 정도 */ err: Tick; /** 노래가 end 전에 끝난다 */ short: boolean }
+const mid = (a: readonly number[]): number => { const d = a.slice(1).map((x, i) => x - a[i]!).sort((x, y) => x - y); return d[d.length >> 1] ?? 0; };
+/** 구절의 첫머리들. 구절을 모르면 여덟 박마다 */ const heads = (g: Grid): number[] => (g.phrases?.length ? g.phrases : g.beats.map((_, i) => i).filter(i => i >= (g.bars[0] ?? 0) && (i - (g.bars[0] ?? 0)) % 8 === 0));
+/**
+ * 춤은 그대로 두고 노래만 바꾼다: 빠르기를 춤의 박에 맞추고, 춤의 첫 구절에 새 노래의 구절 첫머리를 놓는다.
+ * 두 배나 절반 빠르기의 노래는 그대로 겹쳐 쓴다. 빠르기가 흔들리는 노래는 네 박마다 다시 맞춘다.
+ * like(j)는 새 노래의 j번 박에서 시작하면 춤의 세기와 얼마나 닮았는가(−1~1). 모르면 가장 앞의 구절부터 쓴다.
+ */
+export function wearSong(g: Grid, b: Grid, dur: Tick, end: Tick, like: (i0: number, j: number, per: number) => number = () => 0): Worn | null {
+  const P = mid(g.beats), N = mid(b.beats), G = g.beats, B = b.beats; if (!P || !N || G.length < 4 || B.length < 8) return null;
+  const per = ([1, 0.5, 2] as const).reduce((x, y) => (Math.abs(Math.log2((N * y) / P)) < Math.abs(Math.log2((N * x) / P)) - 1e-9 ? y : x)), v0 = (N * per) / P, i0 = heads(g).find(i => G[i]! >= 0) ?? 0;
+  /* 남은 길이가 넉넉한 구절 가운데 춤의 세기와 가장 닮은 곳, 비슷하면 앞쪽 */ const need = (end - G[i0]!) * v0, all = heads(b), ok = all.filter(j => B[j]! + need <= dur + TPS * 0.05), short = !ok.length, lead = G[i0]! * v0, score = (j: number, n: number) => like(i0, j, per) - 0.02 * n - (B[j]! + TPS * 0.02 < lead ? 0.15 : 0);
+  let j0 = all[0] ?? 0; if (!short) { let m = -Infinity; ok.forEach((j, n) => { const z = score(j, n); if (z > m + 1e-9) { m = z; j0 = j; } }); }
+  /* 짝지은 박들에 곧은 선을 맞춘다 */ const xs: number[] = [], ys: number[] = [], ks: number[] = []; for (let k = -i0; i0 + k < G.length; k++) { const j = j0 + k * per; if (j % 1 || j < 0 || j >= B.length || G[i0 + k]! > end) continue; xs.push(G[i0 + k]!); ys.push(B[j]!); ks.push(k); } if (xs.length < 4) return null;
+  const n = xs.length, mx = xs.reduce((s, x) => s + x, 0) / n, my = ys.reduce((s, x) => s + x, 0) / n; let sxy = 0, sxx = 0; xs.forEach((x, i) => { sxy += (x - mx) * (ys[i]! - my); sxx += (x - mx) ** 2; }); const v = sxy / sxx, a0 = my - v * mx, off = (x: number, y: number) => Math.abs(y - (a0 + v * x)) / v; let err = 0; xs.forEach((x, i) => (err = Math.max(err, off(x, ys[i]!))));
+  const S = (t: number) => Math.round(t / TS) * TS, one = err <= TPS * 0.012; let start = Math.max(0, Math.ceil(-a0 / v / TS) * TS); if (one) { const e = Math.min(end, S((dur - a0) / v) - TS); return e - start < TPS ? null : { v, per, i0, j0, start, map: [{ d: e - start, s: Math.max(0, Math.round(a0 + v * start)), v0: v, v1: v }], err, short }; }
+  const at = xs.map((_, i) => i).filter(i => ((ks[i]! % 4) + 4) % 4 === 0 || i === n - 1), X = at.map(i => S(xs[i]!)), Y = at.map(i => ys[i]!); if (X.length < 2) return null; const f = (Y[1]! - Y[0]!) / (X[1]! - X[0]!), l = (Y[Y.length - 1]! - Y[Y.length - 2]!) / (X[X.length - 1]! - X[X.length - 2]!);
+  start = Math.max(0, Math.ceil((X[0]! - Y[0]! / f) / TS) * TS); const e = Math.min(end, S(X[X.length - 1]! + (dur - Y[Y.length - 1]!) / l) - TS), T = [...(start < X[0]! ? [start] : []), ...X.filter(x => x >= start && x < e), e], src = (t: number) => { let i = 0; while (i < X.length - 2 && t >= X[i + 1]!) i++; const r = t < X[0]! ? f : t > X[X.length - 1]! ? l : (Y[i + 1]! - Y[i]!) / (X[i + 1]! - X[i]!), o = t > X[X.length - 1]! ? X.length - 1 : i; return Y[o]! + (t - X[o]!) * r; };
+  const map = T.slice(1).map((t, i) => { const d = t - T[i]!, q = src(T[i]!), r = (src(t) - q) / d; return { d, s: Math.max(0, Math.round(q)), v0: r, v1: r }; }).filter(m => m.d > 0); err = 0; xs.forEach((x, i) => { if (x >= start && x <= e) err = Math.max(err, Math.abs(src(x) - ys[i]!) / v); }); return { v, per, i0, j0, start, map, err, short };
+}

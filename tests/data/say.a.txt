@@ -106,6 +106,12 @@
 음악 소리 줄여줘 → sound.gain
 현장 소리 꺼줘 → sound.mute {"what":"cam"}
 녹음된 음악을 원곡으로 바꿔줘 → song.replace
+다른 노래로 바꿔 줘 → song.swap
+화면 잡음 줄여 줘 → fx:tdenoise
+장 간격 고르게 해 줘 → out.cfr
+휴대폰 영상 프레임이 들쭉날쭉한데 고르게 펴 줘 → out.cfr
+이 노래로 갈아 끼워 줘 → song.swap
+노래만 새 곡으로 바꿔 줘 → song.swap
 목소리만 크게 들리게 해줘 → sound.voice
 잡음 없애줘 → sound.clean
 드럼만 들려줘 → sound.stem {"k":"drums"}

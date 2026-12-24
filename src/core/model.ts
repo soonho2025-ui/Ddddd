@@ -125,6 +125,14 @@ export function withClip(q: Seq, c: Clip): Seq {
 }
 export const mapClips = (q: Seq, f: (c: Clip, t: Track) => Clip | null): Seq => ({ ...q, tracks: q.tracks.map(t => { let ch = false; const out: Clip[] = []; for (const c of t.clips) { const n = f(c, t); if (n !== c) ch = true; if (n) out.push(n); } return ch ? { ...t, clips: sortClips(out) } : t; }) });
 
+/** 시퀀스를 따로 떼어 베낀다. 안의 식별자를 모두 새로 붙이고, 서로를 가리키던 곳(매트·연결·효과 마스크·따라가는 상대)도 새 식별자로 옮긴다. 원본과 분석 자료를 가리키는 것은 그대로 둔다. */
+export function copySeq(q: Seq, name?: string): Seq {
+  const m = new Map<string, string>(), put = (x: string | undefined, k: string) => { if (x && !m.has(x)) m.set(x, uid(k)); };
+  put(q.id, 's'); for (const x of q.markers) put(x.id, 'k'); for (const f of q.afx ?? []) put(f.id, 'f');
+  for (const t of q.tracks) { put(t.id, 't'); for (const f of [...t.fx, ...(t.afx ?? [])]) put(f.id, 'f'); for (const c of t.clips) { put(c.id, 'c'); put(c.group, 'g'); put(c.link, 'k'); for (const f of [...c.fx, ...((c.aud as any)?.fx ?? [])]) put(f.id, 'f'); for (const k of c.masks ?? []) put(k.id, 'm'); } }
+  const go = (v: any): any => (typeof v === 'string' ? (m.get(v) ?? (v[0] === '!' && m.has(v.slice(1)) ? `!${m.get(v.slice(1))}` : v)) : Array.isArray(v) ? v.map(go) : v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, go(x)])) : v);
+  return { ...go(q), ...(name ? { name } : {}) };
+}
 /** 문서 불변 조건 검사. 어기는 항목의 설명 목록을 돌려준다(빈 배열이면 정상). */
 export function validate(p: Project): string[] {
   const e: string[] = []; const ids = new Set<string>();
