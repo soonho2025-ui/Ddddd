@@ -32,6 +32,13 @@ export function snapRate(f: number): Rate {
   return rate(Math.max(1, Math.round(f * 1000)), 1000);
 }
 
+/** 장 간격이 들쭉날쭉한 영상의 시각표(눈금)가 원래 몇 장짜리 시계에서 나왔는지. 장이 군데군데 빠진 영상은 평균을 내면 엉뚱한 값(30장에서 여섯째마다 빠지면 25)이 나오고, 그 간격으로 펴면 움직임이 덜컥거린다. 그래서 간격마다 '한 장의 몇 배인가'가 정수에 가까운 가장 성긴 표준을 고르고, 맞는 것이 없으면 가운데 간격으로 정한다. */
+export function clockRate(pts: ArrayLike<number>): Rate {
+  const d: number[] = []; for (let i = 1; i < pts.length; i++) { const x = (pts[i]! - pts[i - 1]!) / TPS; if (x > 1e-4 && x < 1) d.push(x); } if (!d.length) return rate(30); const near = (f: number, l: readonly Rate[]): Rate => l.reduce((a, b) => (Math.abs(fps(b) - f) < Math.abs(fps(a) - f) ? b : a)), twin: Record<number, Rate[]> = { 24: [rate(24), rate(24000, 1001)], 25: [rate(25)], 30: [rate(30), rate(30000, 1001)], 50: [rate(50)], 60: [rate(60), rate(60000, 1001)] };
+  for (const f of [24, 25, 30, 50, 60]) { let ok = 0, sum = 0, n = 0; for (const x of d) { const m = Math.round(x * f); if (m < 1 || Math.abs(x * f - m) > 0.1 + 0.02 * m) continue; ok++; sum += x; n += m; } if (ok >= d.length * 0.9 && Math.abs(n / sum / f - 1) < 0.015) return near(n / sum, twin[f]!); }
+  d.sort((a, b) => a - b); return near(1 / d[d.length >> 1]!, Object.values(twin).flat());
+}
+
 /** 한 프레임 길이(눈금). 정수가 아닐 수 있는 비표준 속도까지 frameStart가 처리한다. */
 export const frameLen = (r: Rate): number => (TPS * r.den) / r.num;
 
