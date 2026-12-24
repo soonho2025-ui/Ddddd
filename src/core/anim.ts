@@ -28,7 +28,7 @@ export function ease(e: Ease | undefined, t: number): number {
     case 'back': { const c = 1.70158, u = t - 1; return 1 + (c + 1) * u ** 3 + c * u * u; }
     case 'bounce': { const n = 7.5625, d = 2.75; let u = t; if (u < 1 / d) return n * u * u; if (u < 2 / d) return n * (u -= 1.5 / d) * u + 0.75; if (u < 2.5 / d) return n * (u -= 2.25 / d) * u + 0.9375; return n * (u -= 2.625 / d) * u + 0.984375; }
     case 'spring': return 1 - Math.exp(-6 * t) * Math.cos(9 * t) * (1 - t);
-    default: return bezierEase(e[0], e[1], e[2], e[3], t);
+    /* 이름을 잘못 적은 옛 파일이라도 값이 사라지지 않게 곧게 움직인다 */ default: return Array.isArray(e) && e.length === 4 ? bezierEase(e[0], e[1], e[2], e[3], t) : t;
   }
 }
 const mix = (a: any, b: any, u: number): any => (typeof a === 'number' ? a + (b - a) * u : Array.isArray(a) ? a.map((v, i) => mix(v, b[i] ?? v, u)) : u < 1 ? a : b);
@@ -54,6 +54,8 @@ export function setKey<T>(a: Anim<T>, t: number, v: T, e?: Ease): Curve<T> {
   return { k: [...k, key].sort((x, y) => x.t - y.t) };
 }
 export const removeKey = <T>(a: Anim<T>, t: number): Anim<T> => (isCurve(a) ? (a.k.length <= 1 ? (a.k[0] as Key<T>).v : { k: (a.k as Key<T>[]).filter(x => x.t !== t) }) : a);
+/** 값마다 같은 계산을 한다. 곧은 식(ax+b)이면 키 사이의 움직임도 그대로 따라온다. */
+export const mapAnim = <T, R>(a: Anim<T>, f: (v: T) => R): Anim<R> => (isCurve(a) ? { k: (a.k as Key<T>[]).map(x => ({ ...x, v: f(x.v) })) } as Curve<R> : f(a as T));
 export const shiftAnim = <T>(a: Anim<T>, d: number): Anim<T> => (isCurve(a) && d ? { k: (a.k as Key<T>[]).map(x => ({ ...x, t: x.t + d })) } : a);
 /** 객체 안의 모든 곡선 시각을 d만큼 옮긴다(클립 앞을 잘랐을 때 화면상 위치 유지). */
 export function shiftAll<T>(o: T, d: number): T {

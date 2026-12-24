@@ -61,16 +61,17 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let q = (uv - u.c) * vec2f(u.asp, 1.0);
 @@ e_edge | src | thr:f32 wid:f32 col:vec4f bg:f32 k:f32
 fn g(p: vec2f) -> f32 { return to_srgb1(luma(max(s_src(p).rgb, vec3f(0.0)))); }
 fn main(uv: vec2f, px: vec2f) -> vec4f { let d = u.wid / d_src(); let a = g(uv + vec2f(-d.x, -d.y)); let b = g(uv + vec2f(0.0, -d.y)); let c = g(uv + vec2f(d.x, -d.y)); let e = g(uv + vec2f(-d.x, 0.0)); let f = g(uv + vec2f(d.x, 0.0)); let h = g(uv + vec2f(-d.x, d.y)); let i = g(uv + vec2f(0.0, d.y)); let j = g(uv + vec2f(d.x, d.y)); let gx = c + 2.0 * f + j - a - 2.0 * e - h; let gy = h + 2.0 * i + j - a - 2.0 * b - c; let m = length(vec2f(gx, gy)) * 0.25; let k = smoothstep(u.thr, u.thr * 1.6 + 0.02, m) * u.k; let s = s_src(uv); let base = vec4f(s.rgb * u.bg, mix(k * u.col.a, s.a, step(1e-4, u.bg))); return vec4f(mix(base.rgb, u.col.rgb, k * u.col.a), max(base.a, k * u.col.a)); }
-@@ e_poster | src | n:f32 disp:f32 k:f32
-fn main(uv: vec2f, px: vec2f) -> vec4f { let c = s_src(uv); let p = unpre(c); var e = p; if (u.disp > 0.5) { e = to_srgb(max(p, vec3f(0.0))); } let m = u.n - 1.0; e = clamp(floor(e * m + 0.5) / m, vec3f(0.0), vec3f(1.0)); if (u.disp > 0.5) { e = from_srgb(e); } return pre(mix(p, e, u.k), c.a); }
+@@ e_poster | src | n:f32 disp:f32 k:f32 hue:f32
+// hue=1: 밝기만 단계로 나누고 색감은 지킨다. 어두운 옷이나 방이 통째로 잿빛이 되지 않는다. 무채색은 두 방식의 결과가 같다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let c = s_src(uv); let p = unpre(c); var e = p; if (u.disp > 0.5) { e = to_srgb(max(p, vec3f(0.0))); } let m = u.n - 1.0; let q = clamp(floor(e * m + 0.5) / m, vec3f(0.0), vec3f(1.0)); let y = dot(e, vec3f(0.2126, 0.7152, 0.0722)); let t = clamp(floor(y * m + 0.5) / m, 0.0, 1.0); let d = e - y; let f = m * 3.0; let r = clamp(t + floor(d * f + 0.5) / f * mix(1.0, 1.35, smoothstep(0.02, 0.2, max(abs(d.r), max(abs(d.g), abs(d.b))))), vec3f(0.0), vec3f(1.0)); e = mix(q, r, u.hue); if (u.disp > 0.5) { e = from_srgb(e); } return pre(mix(p, e, u.k), c.a); }
 @@ e_half | src | cell:f32 ang:f32 paper:vec3f ink:vec3f colr:f32
 fn dotk(uv: vec2f, px: vec2f, a: f32) -> vec4f { let d = d_src(); let r = rot2(px + 0.5, -a) / u.cell; let g = floor(r) + 0.5; let ctr = rot2(g * u.cell, a); let c = s_src(clamp(ctr / d, vec2f(0.0), vec2f(1.0))); let y = to_srgb1(luma(unpre(c))); let rad = sqrt(max(1.0 - y, 0.0)) * 0.72; let q = length(r - g); let aa = 0.7 / u.cell; return vec4f(unpre(c), smoothstep(rad + aa, rad - aa, q) * step(0.004, 1.0 - y)); }
 fn main(uv: vec2f, px: vec2f) -> vec4f { let k = dotk(uv, px, u.ang); let a = s_src(uv).a; let i = mix(u.ink, k.rgb, u.colr); return pre(mix(u.paper, i, k.a), a); }
 @@ e_pixel | src | n:vec2f
 fn main(uv: vec2f, px: vec2f) -> vec4f { return s_src((floor(uv * u.n) + 0.5) / u.n); }
-@@ d_wave | src | c:vec2f r:f32 w:f32 amt:f32 asp:f32 ca:f32 lit:f32
-// 반지름 r의 고리에서만 밀려나는 충격파
-fn main(uv: vec2f, px: vec2f) -> vec4f { let q = (uv - u.c) * vec2f(u.asp, 1.0); let d = length(q); let x = (d - u.r) / max(u.w, 1e-5); if (abs(x) >= 1.0 || u.amt == 0.0) { return s_src(uv); } let k = cos(x * PI * 0.5); let f = k * k * x * 2.0; let n = q / max(d, 1e-5) / vec2f(u.asp, 1.0); let o = n * f * u.amt; let a = s_src(uv - o * (1.0 + u.ca)); let b = s_src(uv - o); let c = s_src(uv - o * (1.0 - u.ca)); return vec4f(vec3f(a.r, b.g, c.b) + b.a * u.lit * k * k * max(-x, 0.0), b.a); }
+@@ d_wave | src | c:vec2f r:f32 w:f32 amt:f32 asp:f32 ca:f32 lit:f32 sq:f32 col:vec3f
+// 반지름 r의 고리에서만 밀려나는 충격파. sq: 세로 비율(1이면 둥근 고리, 0.3쯤이면 바닥에 깔린 고리)
+fn main(uv: vec2f, px: vec2f) -> vec4f { let g = vec2f(u.asp, 1.0 / max(u.sq, 0.02)); let q = (uv - u.c) * g; let d = length(q); let x = (d - u.r) / max(u.w, 1e-5); if (abs(x) >= 1.0 || (u.amt == 0.0 && u.lit == 0.0)) { return s_src(uv); } let k = cos(x * PI * 0.5); let f = k * k * x * 2.0; let n = q / max(d, 1e-5) / g; let o = n * f * u.amt; let a = s_src(uv - o * (1.0 + u.ca)); let b = s_src(uv - o); let c = s_src(uv - o * (1.0 - u.ca)); let e = smoothstep(1.0, 0.55, abs(x + 0.25)) * smoothstep(-1.0, 0.2, x); return vec4f(vec3f(a.r, b.g, c.b) + u.col * (b.a * u.lit * (k * k * 0.35 + e * e * 0.9)), b.a); }
 @@ d_ripple | src | amp:vec2f frq:vec2f ph:f32
 fn main(uv: vec2f, px: vec2f) -> vec4f { return s_src(mirror(uv + vec2f(sin(uv.y * u.frq.y + u.ph) * u.amp.x, sin(uv.x * u.frq.x + u.ph * 1.3) * u.amp.y))); }
 @@ d_bulge | src | c:vec2f r:f32 k:f32 asp:f32

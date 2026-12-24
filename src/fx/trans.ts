@@ -2,7 +2,7 @@
 import type { TransCtx } from '../render/renderer.ts';
 import type { Tex } from '../gpu/gpu.ts';
 import { ease } from '../core/anim.ts';
-import { any, bool, color, deg, num, pct, pt, px, seed, sel, trans } from '../render/types.ts';
+import { any, bool, color, deg, num, pct, pt, px, seed, sel, trans, on } from '../render/types.ts';
 const DIR: Record<string, [number, number]> = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 const dirs = sel('dir', '방향', 'left', [['left', '왼쪽으로'], ['right', '오른쪽으로'], ['up', '위로'], ['down', '아래로']]);
 const eas = sel('ease', '속도 흐름', 'linear', [['linear', '일정하게'], ['inout', '부드럽게'], ['in', '점점 빠르게'], ['out', '점점 느리게']]);
@@ -28,7 +28,7 @@ trans('zoom', 'D07-06', '줌', '카메라', [num('z', '배율', 2, 1.05, 8, 0.05
 trans('spin', 'D07-07', '회전', '카메라', [deg('angle', '회전', 90, -720, 720), pct('blur', '번짐', 0.25), pct('cross', '겹침 구간', 0.15), eas], (c, a, b, p) => { const g = (c.num('angle') * Math.PI) / 180, e = E(c, p); const [aa, ab] = spinPose(e, g); const x = Math.max(c.num('cross'), 1e-4), k = 1 - Math.abs(p * 2 - 1), bl = c.num('blur') * k * Math.abs(g) * 0.5; return c.g.pass('t_spin', [a, b], { a0: aa, a1: ab, asp: c.w / c.h, blur: bl, n: bl > 0.002 ? 16 : 1, w: Math.min(1, Math.max(0, (p - 0.5) / x + 0.5)), z: 1 }); });
 /** 회전 전환에서 두 화면의 각도: a는 0→절반, b는 −절반→0 */
 export const spinPose = (e: number, total: number): [number, number] => [(total / 2) * Math.min(1, e * 2) * 1, (total / 2) * (Math.max(0, e * 2 - 1) - 1)];
-trans('mask', ['D07-04', 'D07-03'], '마스크 와이프', '모양', [dirs, px('soft', '경계 폭', 0, 0, 600), any('keep', '앞에 남길 인물(앞 클립의 마스크)', 'mask', null), any('mask', '순서를 정할 마스크', 'mask', null)], (c, a, b, p) => { const d = DIR[c.str('dir')]!, L = Math.abs(d[0]) * c.w + Math.abs(d[1]) * c.h; const id = c.val<string | null>('mask'), mk = id ? c.mask('a', id) : null; let o = mk ? c.g.pass('t_keep', [a, b, mk], { k: 1 }) : map(c, a, b, order(c, a, b, 0, { dir: d }), p, c.px('soft') / L); const kid = c.val<string | null>('keep'), km = kid ? c.mask('a', kid) : null; if (km) o = c.g.pass('t_keep', [o, a, km], { k: 1 }); return o; });
+trans('mask', ['D07-04', 'D07-03'], '마스크 와이프', '모양', [...on(v => !v('mask'), dirs, px('soft', '경계 폭', 0, 0, 600)), any('keep', '앞에 남길 인물(앞 클립의 마스크)', 'mask', null), any('mask', '순서를 정할 마스크', 'mask', null)], (c, a, b, p) => { const d = DIR[c.str('dir')]!, L = Math.abs(d[0]) * c.w + Math.abs(d[1]) * c.h; const id = c.val<string | null>('mask'), mk = id ? c.mask('a', id) : null; let o = mk ? c.g.pass('t_keep', [a, b, mk], { k: 1 }) : map(c, a, b, order(c, a, b, 0, { dir: d }), p, c.px('soft') / L); const kid = c.val<string | null>('keep'), km = kid ? c.mask('a', kid) : null; if (km) o = c.g.pass('t_keep', [o, a, km], { k: 1 }); return o; });
 trans('burn', 'D07-16', '필름 번', '질감', [seed(3), color('tint', '빛 색', '#ff7a1a'), pct('glow', '빛 세기', 1.2, 4), pct('soft', '경계 폭', 0.12)], (c, a, b, p) => { const m = order(c, a, b, 6, { seed: c.num('seed'), c: [0.95, 0.4] }); const t = c.col('tint'); return c.g.pass('t_burn', [a, b, m], { p, soft: c.num('soft'), glow: c.num('glow'), tint: t.slice(0, 3), edge: 0.09 }); });
 trans('glitch', 'D09-08', '글리치', '질감', [seed(5), pct('amt', '어긋남', 0.3)], (c, a, b, p) => c.g.pass('t_glitch', [a, b], { p, seed: c.num('seed') + Math.floor(p * 12), amt: c.num('amt') }));
 /** 가림 전환(D07-03): 두 화면이 동시에 충분히 가려진 순간을 찾는다. */

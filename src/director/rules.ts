@@ -12,6 +12,8 @@ export type Circle = readonly [x: number, y: number, r: number];
 /** 두 원이 겹치는 넓이의 비율(%) */
 export function overlap(a: Circle, b: Circle): number { const d = Math.hypot(a[0] - b[0], a[1] - b[1]), R = a[2], r = b[2]; if (d >= R + r) return 0; const A = Math.PI * R * R, B = Math.PI * r * r; let i: number; if (d <= Math.abs(R - r)) i = Math.min(A, B); else { const x = Math.acos((d * d + R * R - r * r) / (2 * d * R)), y = Math.acos((d * d + r * r - R * R) / (2 * d * r)); i = R * R * (x - Math.sin(2 * x) / 2) + r * r * (y - Math.sin(2 * y) / 2); } return (i / (A + B - i)) * 100; }
 /** 뒤 화면의 원을 앞 화면의 원에 겹치는 배치(출력 화소) */
+/** 배치된 그림(l,t,r,b 화소)을 p를 중심으로 몇 배 키워야 화면 w×h가 빈틈없이 덮이는가. 이미 덮고 있으면 1, 한쪽이 아예 비어 덮을 수 없으면 무한대 */
+export const coverFrom = (b: { l: number; t: number; r: number; b: number }, p: readonly [number, number], w: number, h: number): number => { const f = (need: number, have: number): number => (need <= 0.5 ? 1 : have <= 0.5 ? Infinity : need / have); return Math.max(1, f(p[0], p[0] - b.l), f(w - p[0], b.r - p[0]), f(p[1], p[1] - b.t), f(h - p[1], b.b - p[1])); };
 export const fitCircle = (a: Circle, b: Circle, w: number, h: number): { x: number; y: number; sx: number; sy: number } => { const s = a[2] / b[2]; return { x: a[0] - w / 2 - (b[0] - w / 2) * s, y: a[1] - h / 2 - (b[1] - h / 2) * s, sx: s, sy: s }; };
 export type Dir = 'left' | 'right' | 'front';
 /** 시선이 향한 쪽에 놓인 화면을 먼저 보여 준다. */

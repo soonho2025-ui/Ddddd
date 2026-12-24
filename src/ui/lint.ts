@@ -1,0 +1,5 @@
+/** 문서에 담긴 효과·전환·마스크·글자·소리 효과의 조절값이 정의와 맞는지 본다. 시험할 때만 돈다(globalThis.__strict). */
+import type { Project } from '../core/model.ts'; import { odd } from '../core/params.ts'; import { AX } from '../audio/fx.ts'; import { FX, GN, MK, TR } from '../render/types.ts';
+export function oddities(p: Project): string[] { const r = new Set<string>(); const see = (kind: string, m: Map<string, { p: any }>, x?: { type: string; p?: Record<string, any> } | null): void => { if (!x) return; const d = m.get(x.type); if (!d) { r.add(`${kind}:${x.type} 없는 이름`); return; } for (const o of odd(d.p, x.p)) r.add(`${kind}:${x.type} ${o}`); };
+  for (const q of p.seqs) { for (const f of q.afx ?? []) see('ax', AX, f); for (const t of q.tracks) { for (const f of t.fx) see('fx', FX, f); for (const f of t.afx ?? []) see('ax', AX, f); for (const c of t.clips) { for (const f of c.fx) see('fx', FX, f); for (const m of c.masks ?? []) see('mk', MK, m); see('gn', GN, c.gen); /* cut은 화면은 그대로 두고 소리만 잇는 이음이다 */ for (const x of [c.tin, c.tout]) if (x?.type !== 'cut') see('tr', TR, x); for (const f of (c.aud as any)?.fx ?? []) see('ax', AX, f); } } }
+  return [...r]; }

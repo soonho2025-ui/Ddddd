@@ -11,3 +11,8 @@ export function clearSpot(size: readonly [number, number], bodies: readonly Rect
     if (!best || v < best.v - 1e-9) best = { at: [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000], cover: b, v }; }
   return { at: best!.at, cover: best!.cover };
 }
+/** 대형도처럼 큰 판을 놓을 구석: 사람과 가장 덜 겹치는 구석을 고르고, 어디에 놓아도 가리면 겹치지 않을 때까지 줄인다(least배까지). 머리를 가리는 것을 몸보다 네 배 나쁘게 본다. */
+export function cornerSpot(size: readonly [number, number], bodies: readonly Rect[], heads: readonly Rect[], o: { aspect?: number; margin?: number; least?: number; taken?: readonly Rect[] } = {}): { at: [number, number]; k: number; cover: number } {
+  const A = o.aspect ?? 16 / 9, m = o.margin ?? 0.022, least = o.least ?? 0.6, n = Math.max(1, bodies.length), over = (a: Rect, b: Rect): number => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])); type Spot = { at: [number, number]; k: number; cover: number }; let best: Spot | null = null;
+  for (let k = 1; k >= least - 1e-9; k -= 0.05) { const w = size[0] * k, h = size[1] * k; const all: Spot[] = []; for (const [x, y] of [[1 - m / A - w / 2, m + h / 2], [m / A + w / 2, m + h / 2], [1 - m / A - w / 2, 1 - m - h / 2], [m / A + w / 2, 1 - m - h / 2], [0.5, m + h / 2]] as [number, number][]) { const r: Rect = [x - w / 2, y - h / 2, x + w / 2, y + h / 2], c = (bodies.reduce((s, b) => s + over(r, b), 0) + heads.reduce((s, b) => s + over(r, b) * 4, 0)) / n / (w * h) + (o.taken ?? []).reduce((s, b) => s + over(r, b), 0) / (w * h); all.push({ at: [x, y], k, cover: c }); } const here = all.reduce((a, b) => (b.cover < a.cover - 1e-6 ? b : a)); if (here.cover < 0.002) return here; if (!best || here.cover < (best as Spot).cover * 0.8) best = here; } return best!;
+}

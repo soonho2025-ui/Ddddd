@@ -1,6 +1,7 @@
 /** 글자 배치와 글리프 모음. 글자마다 따로 움직일 수 있도록 한 글자씩 그려 모은 뒤 GPU에서 배치한다. */
 import { canvas2d } from '../render/renderer.ts';
-export const FONTS: readonly (readonly [id: string, name: string, family: string, file: string, weights: string])[] = [['sans', '프리텐다드', 'EC Pretendard', 'Pretendard.woff2', '45 920'], ['black', '검은고딕', 'EC BlackHan', 'BlackHanSans.woff2', '400'], ['do', '도현', 'EC DoHyeon', 'DoHyeon.woff2', '400'], ['jua', '주아', 'EC Jua', 'Jua.woff2', '400'], ['pen', '손글씨', 'EC NanumPen', 'NanumPen.woff2', '400'], ['anton', 'Anton', 'EC Anton', 'Anton.woff2', '400']];
+/** 굵기가 하나뿐인 글꼴은 모든 굵기를 맡는다고 알려야 브라우저가 획을 억지로 부풀리지 않는다. 그 글꼴에 없는 글자만 프리텐다드의 그 굵기로 그린다. */
+export const FONTS: readonly (readonly [id: string, name: string, family: string, file: string, weights: string])[] = [['sans', '프리텐다드', 'EC Pretendard', 'Pretendard.woff2', '45 920'], ['black', '검은고딕', 'EC BlackHan', 'BlackHanSans.woff2', '100 900'], ['do', '도현', 'EC DoHyeon', 'DoHyeon.woff2', '100 900'], ['jua', '주아', 'EC Jua', 'Jua.woff2', '100 900'], ['pen', '손글씨', 'EC NanumPen', 'NanumPen.woff2', '100 900'], ['anton', 'Anton', 'EC Anton', 'Anton.woff2', '100 900']];
 const FALL = "'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
 export const family = (id: string): string => { const f = FONTS.find(x => x[0] === id); return f ? `'${f[2]}',${id === 'sans' ? '' : "'EC Pretendard',"}${FALL}` : `'${id.replace(/'/g, '')}','EC Pretendard',${FALL}`; };
 export const cssFont = (id: string, w: number, px: number): string => `${w} ${px}px ${family(id)}`;
@@ -44,8 +45,4 @@ export const blendPose = (...ps: Partial<Pose>[]): Pose => { const o = { ...REST
 /** 단위 idx의 진행률. 순서(앞에서·뒤에서·가운데서·뒤섞어)를 반영한다. */
 export function stagger(u: number, idx: number, n: number, dur: number, gap: number, order: string): number { let i = idx; if (order === 'rev') i = n - 1 - idx; else if (order === 'mid') i = Math.abs(idx - (n - 1) / 2); else if (order === 'rand') { const h = Math.sin(idx * 78.233 + 1.7) * 43758.5453; i = (h - Math.floor(h)) * (n - 1); } return Math.max(0, Math.min(1, dur <= 0 ? (u >= i * gap ? 1 : 0) : (u - i * gap) / dur)); }
 // ── 가사·자막 시간 ──
-export interface Cue { a: number; b: number; text: string }
-/** 지금 강조할 낱말 번호. 경계 시각은 뒤 낱말에 속한다. */
-export function cueAt(ws: readonly Cue[], t: number): number { let r = -1; for (let i = 0; i < ws.length; i++) { if (ws[i]!.a <= t) r = i; else break; } return r >= 0 && t < ws[r]!.b ? r : -1; }
-/** 낱말을 줄로 묶는다: 줄바꿈 표시, 긴 쉼, 글자 수 한도 */
-export function cueLines(ws: readonly Cue[], maxChars = 18, gap = Infinity): { a: number; b: number; ws: Cue[] }[] { const o: { a: number; b: number; ws: Cue[] }[] = []; let cur: Cue[] = [], n = 0; const flush = () => { if (cur.length) o.push({ a: cur[0]!.a, b: cur[cur.length - 1]!.b, ws: cur }); cur = []; n = 0; }; for (const w of ws) { const p = cur[cur.length - 1]; if (p && (w.a - p.b > gap || n + w.text.trim().length > maxChars || /\n$/.test(p.text))) flush(); cur.push(w); n += w.text.trim().length + 1; } flush(); return o; }
+export { type Cue, cueAt, cueLines } from './cues.ts';

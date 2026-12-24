@@ -15,9 +15,18 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let d = d_a(); let p = px + 0.5; let ky
 @@ k_reflect | s b | axis:f32 k:f32 fade:f32 comp:f32 blur:f32 wav:f32 t:f32
 // 수평축 아래에 뒤집힌 화면. 축에서 멀수록 흐리고 옅다.
 fn main(uv: vec2f, px: vec2f) -> vec4f { let d = d_s(); let y = px.y + 0.5; let r = (y - u.axis) / u.comp; if (r <= 0.0) { return vec4f(0.0); } let w = sin(y * 0.11 + u.t * 3.0) * u.wav * r * 0.01; let q = vec2f((px.x + 0.5 + w) / d.x, (u.axis - r) / d.y); if (q.y < 0.0) { return vec4f(0.0); } let n = clamp(r / max(u.fade, 1.0), 0.0, 1.0); return mix(s_s(q), s_b(q), clamp(n * u.blur, 0.0, 1.0)) * u.k * (1.0 - n); }
-@@ k_wrap | s back sd | w:f32 k:f32
-// 안쪽 거리 w까지 배경 빛이 스며든다.
-fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let q = clamp(1.0 - s_sd(uv).r / max(u.w, 0.01), 0.0, 1.0); let b = s_back(uv).rgb; return vec4f(mix(s.rgb, max(b, vec3f(0.0)) * s.a, q * q * u.k), s.a); }
+@@ k_wrap | s back sd | w:f32 k:f32 n:f32
+// 안쪽 거리 w까지 배경 빛이 스며든다. n=1이면 back은 사람을 뺀 화면을 흐린 것이라, 남은 배경의 몫(알파)으로 나눠 제 밝기로 되돌린다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let q = clamp(1.0 - s_sd(uv).r / max(u.w, 0.01), 0.0, 1.0); let g = s_back(uv); let b = mix(g.rgb, g.rgb / max(g.a, 1e-3), u.n); return vec4f(mix(s.rgb, max(b, vec3f(0.0)) * s.a, q * q * u.k * mix(1.0, smoothstep(0.0, 0.08, g.a), u.n)), s.a); }
+@@ k_cut | s m | k:f32
+// 사람(m)이 있는 곳만 떼어 낸다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { return s_s(uv) * clamp(s_m(uv).r * u.k, 0.0, 1.0); }
+@@ k_as | m | k:f32
+// 매트를 알파로 옮긴다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let a = clamp(s_m(uv).r, 0.0, 1.0); return vec4f(a, a, a, a); }
+@@ k_floor | s sh m | col:vec4f
+// 바닥에 드리운 그림자(sh의 알파가 덮인 정도)를 사람(m) 아래에 깐다. 여러 사람의 그림자가 겹쳐도 한 번만 어두워진다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let a = s_sh(uv).a * u.col.a * (1.0 - clamp(s_m(uv).r, 0.0, 1.0)); return vec4f(mix(s.rgb, u.col.rgb * s.a, a), s.a); }
 @@ k_inside | s b | c:vec2f r:vec2f a:f32 soft:f32
 // 타원 안쪽만 b로 바꾼다(포털 안 풍경).
 fn main(uv: vec2f, px: vec2f) -> vec4f { let p = rot2((px + 0.5 - u.c), -u.a) / u.r; let d = (1.0 - length(p)) * min(u.r.x, u.r.y); return mix(s_s(uv), s_b(uv), clamp(d / max(u.soft, 0.5) + 0.5, 0.0, 1.0)); }

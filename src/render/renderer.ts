@@ -29,6 +29,7 @@ export interface At { asset: Asset; f: Frames; t: Tick; rev: boolean; v: number;
 export interface Canvas2D { canvas: any; ctx: any }
 export const canvas2d = (w: number, h: number): Canvas2D => { const c = new OffscreenCanvas(Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(h))); return { canvas: c, ctx: c.getContext('2d', { willReadFrequently: true })! }; };
 
+/** 펜이나 붓으로 아직 아무것도 그리지 않은 마스크. 화면을 통째로 지우지 않도록 없는 것으로 본다. */ const blank = (m: Mask): boolean => !!MK.get(m.type)?.empty?.(m.p);
 const defOf = (list: Param[], k: string): any => list.find(x => x.k === k)?.d;
 class Ctx {
   constructor(readonly r: Renderer, readonly v: View, readonly clip: Clip, readonly u: Tick, protected readonly p: Record<string, any>, protected readonly list: Param[]) {}
@@ -55,7 +56,7 @@ export class FxCtx extends Ctx {
   /** 이 효과 직전 단계의 화면을 시각 u+dt에서 다시 얻는다. */
   prev(dt: Tick): Tex { return this.stage === 'src' ? this.r.srcTex(this.v, this.clip, this.u + dt, this.n, true) : this.r.canvasTex(this.v, this.clip, this.u + dt, this.n, this.back, true); }
   /** 원본의 앞뒤 프레임(효과 적용 전) */
-  srcFrame(d: number): Tex { const a = this.at; return a ? this.r.frameTex(a.asset, Math.max(0, Math.min(a.f.pts.length - 1, a.i + d))) : this.r.srcTex(this.v, this.clip, this.u, 0, true); }
+  srcFrame(d: number): Tex { const a = this.at; return a ? this.r.frameTex(a.asset, Math.max(0, Math.min(a.f.pts.length - 1, a.i + d))) : this.r.rawTex(this.v, this.clip, this.u); }
   flow(d: number): Tex | null { const a = this.at; if (!a) return null; const j = a.i + d; return j < 0 || j >= a.f.pts.length || !d ? null : this.r.flowTex(a.asset, a.i, j); }
   mask(id: Id | null | undefined, u = this.u): Tex | null { return id ? this.r.maskFor(this.v, this.clip, id, u, this.stage === 'canvas') : null; }
   /** 효과에 걸린 마스크. 없으면 undefined, 마스크가 사라졌으면 null */ own(): { t: Tex; inv: number } | null | undefined { const id = this.fx.mask; if (!id) return undefined; const t = this.mask(id.replace(/^!/, '')); return t ? { t, inv: id[0] === '!' ? 1 : 0 } : null; }
@@ -63,7 +64,7 @@ export class FxCtx extends Ctx {
   /** 정규화 원본 좌표 → 캔버스 화소 */
   toCanvas(x: number, y: number, u = this.u): [number, number] { const [w, h] = this.r.srcSize(this.v, this.clip); return mapP(this.r.matrix(this.v, this.clip, u).m, x * w, y * h); }
 }
-export class MaskCtx extends Ctx { constructor(r: Renderer, v: View, clip: Clip, u: Tick, readonly m: Mask, readonly w: number, readonly h: number, readonly k: number) { super(r, v, clip, u, m.p, MK.get(m.type)!.p); } get feather(): number { return valueAt(this.m.feather ?? 0, this.u) * this.k; } get grow(): number { return valueAt(this.m.grow ?? 0, this.u) * this.k; } src(): Tex { return this.r.srcTex(this.v, this.clip, this.u, 0, true); } /** 스스로 부드러운 경계를 처리했으면 참으로 둔다 */ done = false }
+export class MaskCtx extends Ctx { constructor(r: Renderer, v: View, clip: Clip, u: Tick, readonly m: Mask, readonly w: number, readonly h: number, readonly k: number) { super(r, v, clip, u, m.p, MK.get(m.type)!.p); } get feather(): number { return valueAt(this.m.feather ?? 0, this.u) * this.k; } get grow(): number { return valueAt(this.m.grow ?? 0, this.u) * this.k; } src(): Tex { return this.r.rawTex(this.v, this.clip, this.u); } /** 스스로 부드러운 경계를 처리했으면 참으로 둔다 */ done = false }
 export class TransCtx extends Ctx { constructor(r: Renderer, v: View, readonly a: Clip | null, readonly b: Clip | null, readonly tr: Trans, u: Tick, readonly k: number) { super(r, v, (b ?? a)!, u, tr.p, TR.get(tr.type)!.p); } get w(): number { return this.v.W; } get h(): number { return this.v.H; } px(k: string): number { return this.num(k) * this.k; } mask(side: 'a' | 'b', id: Id): Tex | null { const c = side === 'a' ? this.a : this.b; return c ? this.r.maskFor(this.v, c, id, this.T - c.start, true) : null; } }
 
 /** 생성 클립: 시퀀스 크기의 투명한 화면에 그린다. k는 시퀀스 화소 → 지금 화소 배율 */
@@ -131,8 +132,12 @@ export class Renderer {
   }
   /** 원본 단계 효과 n개까지 적용한 화면 */
   srcTex(v: View, c: Clip, u: Tick, n = Infinity, hold = false): Tex {
-    const list = c.fx.filter(f => f.on && FX.get(f.type)?.stage === 'src'); n = Math.min(n, list.length); const f = (): Tex => { if (n === 0) return this.keep(`${v.depth}|${c.id}|r|${u}`, () => this.raw(v, c, u)); return this.apply(v, c, u, list[n - 1]!, n - 1, 'src', this.srcTex(v, c, u, n - 1), null); }; return hold && n ? this.keep(`${v.depth}|${c.id}|s${n}|${u}`, f) : f();
+    const list = c.fx.filter(f => f.on && FX.get(f.type)?.stage === 'src'); n = Math.min(n, list.length); const f = (): Tex => { if (n === 0) return this.clean(v, c, u); return this.apply(v, c, u, list[n - 1]!, n - 1, 'src', this.srcTex(v, c, u, n - 1), null); }; return hold && n ? this.keep(`${v.depth}|${c.id}|s${n}|${u}`, f) : f();
   }
+  /** 효과도 마스크도 거치지 않은 원본 화면. 마스크는 늘 이것을 보고 만든다 */
+  rawTex(v: View, c: Clip, u: Tick): Tex { return this.keep(`${v.depth}|${c.id}|r|${u}`, () => this.raw(v, c, u)); }
+  /** 오려 낸 클립이면 가장자리에 섞인 옛 배경색을 뺀 화면. 색 보정 같은 효과는 그 위에 걸린다 */
+  private clean(v: View, c: Clip, u: Tick): Tex { const l = c.asset ? (c.masks ?? []).filter(m => m.on && m.use !== 'fx' && !m.inv && m.op !== 'sub' && MK.get(m.type)?.wash?.(m.p) && !blank(m)) : []; return l.length ? this.keep(`${v.depth}|${c.id}|w|${u}`, () => l.reduce((s, m) => this.g.pass('e_wash', [s, this.maskRaw(v, c, m, u)], { k: 1 }), this.rawTex(v, c, u))) : this.rawTex(v, c, u); }
   private apply(v: View, c: Clip, u: Tick, f: Fx, n: number, stage: 'src' | 'canvas', s: Tex, back: Tex | null): Tex {
     const d = FX.get(f.type)!; const k = stage === 'canvas' ? v.s : s.w / this.srcSize(v, c)[0]; const x = new FxCtx(this, v, c, u, f, n, stage, k, back); const mix = valueAt(f.mix ?? 1, u); if (mix <= 0 || d.off?.(x)) return s;
     return this.g.scope(() => { const o = d.run!(x, s); if (o === s) return s; const id = d.selfMask ? null : (f.mask ?? null); const m = id ? this.maskFor(v, c, id.replace(/^!/, ''), u, stage === 'canvas') : null; if (id && !m) return s; return m ? this.g.pass('mixmask', [s, o, m], { w: mix, inv: id![0] === '!' ? 1 : 0, ch: 0 }) : mix < 1 ? this.g.pass('mixab', [s, o], { w: mix }) : o; });
@@ -164,14 +169,16 @@ export class Renderer {
 
   // ── 마스크 ──
   /** 클립을 잘라 내는 마스크들의 합성 */
-  private cut(v: View, c: Clip, u: Tick): Tex | null { const ms = (c.masks ?? []).filter(m => m.on && m.use !== 'fx'); if (!ms.length) return null; let r: Tex | null = null; for (const m of ms) { const t = this.maskTex(v, c, m, u); r = r ? this.g.pass('m_op', [r, t], { mode: ['add', 'sub', 'int', 'max'].indexOf(m.op) }) : m.op === 'sub' ? this.g.pass('m_inv', [t], { inv: 1, k: 1 }) : t; } return r; }
+  private cut(v: View, c: Clip, u: Tick): Tex | null { const ms = (c.masks ?? []).filter(m => m.on && m.use !== 'fx' && !blank(m)); if (!ms.length) return null; let r: Tex | null = null; for (const m of ms) { const t = this.maskTex(v, c, m, u); r = r ? this.g.pass('m_op', [r, t], { mode: ['add', 'sub', 'int', 'max'].indexOf(m.op) }) : m.op === 'sub' ? this.g.pass('m_inv', [t], { inv: 1, k: 1 }) : t; } return r; }
   /** 원본 좌표계의 마스크(빨강 채널) */
+  private maskCtx(v: View, c: Clip, m: Mask, u: Tick): MaskCtx { const [w, h] = this.srcSize(v, c), st = c.asset && this.store.has(c.asset) ? this.store.size(c.asset) : null, W = st ? st[0] : Math.round(w * v.s), H = st ? st[1] : Math.round(h * v.s); return new MaskCtx(this, v, c, u, m, W, H, W / w); }
+  /** 키우기·번짐·뒤집기를 하기 전의 마스크 */ private maskRaw(v: View, c: Clip, m: Mask, u: Tick): Tex { return this.keep(`${v.depth}|${c.id}|n${m.id}|${u}`, () => MK.get(m.type)!.run(this.maskCtx(v, c, m, u))); }
   maskTex(v: View, c: Clip, m: Mask, u: Tick): Tex {
-    return this.keep(`${v.depth}|${c.id}|m${m.id}|${u}`, () => { const d = MK.get(m.type); if (!d) return this.none(); const [w, h] = this.srcSize(v, c); const st = c.asset && this.store.has(c.asset) ? this.store.size(c.asset) : null; const W = st ? st[0] : Math.round(w * v.s), H = st ? st[1] : Math.round(h * v.s); const x = new MaskCtx(this, v, c, u, m, W, H, W / w); let t = d.run(x); if (!x.done && (Math.abs(x.grow) > 0.05 || x.feather > 0.05)) t = Math.abs(x.grow) > 0.05 ? this.g.scope(() => this.sdf(t, Math.abs(x.grow) + x.feather + 2, s => this.g.pass('m_edge', [s], { grow: x.grow, feather: Math.max(x.feather, 0.5) }))) : this.g.blur(t, x.feather / 1.5); const op = valueAt(m.op_ ?? 1, u); return m.inv || op < 1 ? this.g.pass('m_inv', [t], { inv: m.inv ? 1 : 0, k: op }) : t; });
+    return this.keep(`${v.depth}|${c.id}|m${m.id}|${u}`, () => { const d = MK.get(m.type); if (!d) return this.none(); const x = this.maskCtx(v, c, m, u); let t = d.wash?.(m.p) ? this.maskRaw(v, c, m, u) : d.run(x); if (!x.done && (Math.abs(x.grow) > 0.05 || x.feather > 0.05)) t = Math.abs(x.grow) > 0.05 ? this.g.scope(() => this.sdf(t, Math.abs(x.grow) + x.feather + 2, s => this.g.pass('m_edge', [s], { grow: x.grow, feather: Math.max(x.feather, 0.5) }))) : this.g.blur(t, x.feather / 1.5); const op = valueAt(m.op_ ?? 1, u); return m.inv || op < 1 ? this.g.pass('m_inv', [t], { inv: m.inv ? 1 : 0, k: op }) : t; });
   }
   /** 부호 있는 거리(안쪽 +) 텍스처를 만들어 f에 넘긴다. */
   sdf(m: Tex, max: number, f: (s: Tex) => Tex): Tex { return this.g.scope(() => { let t = this.g.pass('jfa0', [m], { far: 4096 }); let s = 1; while (s < max) s *= 2; for (; s >= 1; s = Math.floor(s / 2)) t = this.g.pass('jfa1', [t], { step: s }); t = this.g.pass('jfa1', [t], { step: 1 }); return f(this.g.pass('jfa2', [t, m], { k: 1 })); }); }
-  maskFor(v: View, c: Clip, id: Id, u: Tick, canvas: boolean): Tex | null { const m = c.masks?.find(x => x.id === id); if (!m || !m.on) return null; const t = this.maskTex(v, c, m, u); if (!canvas || c.kind === 'adjust') return t; return this.keep(`${v.depth}|${c.id}|M${id}|${u}`, () => this.place(v, { ...c, tf: { ...c.tf } }, u, t)); }
+  maskFor(v: View, c: Clip, id: Id, u: Tick, canvas: boolean): Tex | null { const m = c.masks?.find(x => x.id === id); if (!m || !m.on || blank(m)) return null; const t = this.maskTex(v, c, m, u); if (!canvas || c.kind === 'adjust') return t; return this.keep(`${v.depth}|${c.id}|M${id}|${u}`, () => this.place(v, { ...c, tf: { ...c.tf } }, u, t)); }
 
   // ── 합성 ──
   /** 클립 한 개의 완성된 층(불투명도·섞기 전) */

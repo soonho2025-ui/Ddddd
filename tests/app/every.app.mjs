@@ -1,0 +1,27 @@
+/** 효과·만들기·전환·마스크를 앱에서 정말로 하나씩 걸어 본다. 편집이 기록됐는지가 아니라 화면이 달라졌는지를 재고, 보이는 조절을 모두 움직여 하나라도 헛도는 것이 없는지, 숨긴 조절은 정말 뜻이 없는지도 확인한다. */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'; import { join } from 'node:path'; import { root } from './drive.mjs'; import { demo } from './techs.app.mjs'; import { stage } from '../media/stage.mjs';
+const PARTS = 4, only = process.env.EVERY?.split(','), learn = process.env.LEARN, book = join(root, 'tests/data/dials.json'), out = join(root, 'build/every'), hints = existsSync(book) ? JSON.parse(readFileSync(book, 'utf8')) : {};
+/* 손떨림: 장마다 조금씩 밀리고 기운 화면 */ const shaky = { id: 'zz-shaky', n: 480, m: Array.from({ length: 480 }, (_, t) => { const a = 0.012 * Math.sin(t * 0.61) + 0.006 * Math.sin(t * 1.7), z = 1 + 0.008 * Math.sin(t * 0.33), x = 0.014 * Math.sin(1.31 * t) + 0.009 * Math.sin(0.47 * t + 1), y = 0.016 * Math.sin(1.07 * t + 2) + 0.01 * Math.sin(0.39 * t), c = z * Math.cos(a), s = z * Math.sin(a), r = 16 / 9; /* 가운데를 축으로 돌고 커진다(세로 단위로 맞춰) */ return [c, -s / r, 0.5 - 0.5 * c + (0.5 * s) / r + x, s * r, c, 0.5 - 0.5 * s * r - 0.5 * c + y, 0, 0.004 * Math.sin(t * 0.8), 1]; }).flat() };
+const stroke = (y, n = 24) => ({ p: Array.from({ length: n }, (_, i) => [0.3 + i * 0.016, y + 0.05 * Math.sin(i * 0.6), 1]) }), S = { data: [shaky], args: { track: shaky.id } };
+/* 한 편집본을 네 시험이 함께 쓰므로 영상은 한 번만 만든다 */ let ready; const N = { clip: 'st_noisy.mp4', at: [0.6, 1.4, 2.6] };
+/** 혼자 걸리지 않는 것들의 준비. clip 맛보기 대신 쓸 영상(고칠 흠이 있는 것), args 거는 값, with 그 조절을 볼 때 함께 켤 값, alts 옮겨 볼 값, at 볼 시각(초), taps 화면에서 짚을 곳 */
+export const SET = {
+  'fx:stab': S, 'fx:stabsim': S, 'fx:stabpersp': S, 'fx:stabgyro': S, 'fx:camlock': S, 'fx:rolling': S,
+  'fx:corner': { args: { q: [[0.28, 0.2], [0.72, 0.26], [0.7, 0.74], [0.3, 0.7]] } }, 'fx:match': { args: { r: [[0, 0], [0.5, 0.62], [1, 1]], g: [[0, 0], [1, 1]], b: [[0, 0], [0.5, 0.4], [1, 1]] } },
+  'fx:deband': { with: { seed: { dither: 0.03 } } }, 'fx:denoise': N, 'fx:tdenoise': N, 'fx:deadpix': { clip: 'st_dead.mp4', at: [0.6, 1.4, 2.6] }, 'fx:level': { args: { a: 4 } }, 'fx:chroma': { args: { r: 30, b: -25 } }, 'fx:echo': { with: { wipe: { gap: 700 } }, at: [3.9, 5.12, 5.7, 7.6] }, 'fx:trail': { with: { wipe: { span: 2700 } }, at: [3.9, 5.12, 5.7, 7.6] },
+  'gn:lyrics': { args: { text: '하나 둘 셋 넷 다섯 여섯 일곱 / 여덟 다시 손을 위로 발은 앞으로', from: 5, beats: 4 } }, 'gn:draw': { args: { frames: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [i * 3, [stroke(0.3 + i * 0.012)]])) } }, 'gn:count': { at: [5.7, 7.55, 7.8, 8.6] },
+  'gn:title': { with: { lh: { text: '춤추는\n순간' }, box: { text: '춤추는 순간을 한 줄에 모두 담기에는 조금 긴 글' } } }, 'gn:callout': { args: { pt: [0.45, 0.6] }, with: { align: { text: '여기!\n손끝까지' }, lh: { text: '여기!\n손끝까지' }, box: { text: '손끝이 가장 멀리 뻗는 순간을 보세요 여기입니다' } } },
+  'mk:pen': { args: { path: [[0.3, 0.2], [0.7, 0.25], [0.65, 0.8], [0.35, 0.75]].map(p => [...p, 0, 0, 0, 0]) } }, 'mk:brush': { args: { strokes: [{ p: [[0.3, 0.4, 1], [0.5, 0.5, 1], [0.7, 0.45, 1]], r: 60 }] } }, 'mk:chroma': { args: { key: 'wall' } },
+};
+/** 여기서 볼 수 없는 조절과 그 까닭 */
+export const EXCEPT = {
+  'fx:code': { p3: '보기 글이 쓰지 않는 조절', p4: '보기 글이 쓰지 않는 조절', c1: '보기 글이 쓰지 않는 색' },
+  'gn:shape': { 'beat: none=spin': '동그라미는 돌아도 같다' },
+};
+for (let part = 0; part < PARTS; part++) app(`[G09] 걸면 달라진다: 효과·만들기·전환·마스크 ${part + 1}/${PARTS}`, { limit: learn ? 3600000 : 600000, gpu: 'webgl2', before: () => (ready ??= stage(['st_noisy.mp4', 'st_dead.mp4'])) }, async a => {
+  await demo(a); await a.pg.addScriptTag({ path: join(root, 'tests/app/every.js') }); const all = await a.ev(() => EV.ids()), ids = only ? only.filter((_, i) => i % PARTS === part) : all.filter((_, i) => i % PARTS === part), bad = [], res = {}; await a.ev(() => { const i = document.createElement('input'); i.type = 'file'; i.id = 'zz-file'; document.body.append(i); }); if (learn) mkdirSync(out, { recursive: true }); let n = 0, hid = 0;
+  for (const ref of ids) { const set = structuredClone(SET[ref] ?? {}), ex = EXCEPT[ref] ?? {}; if (set.args?.key === 'wall') set.args.key = await a.ev(async () => { await EV.reset(); const p = await EV.px(window.__eight.hist.doc, 5), i = (20 * EV.W + 60) * 4; return '#' + [p[i], p[i + 1], p[i + 2]].map(v => v.toString(16).padStart(2, '0')).join(''); });
+    if (set.clip) await a.pg.locator('#zz-file').setInputFiles(a.media(set.clip)); await a.ev(n => EV.use(n), set.clip ?? null); const r = await a.ev(([ref, set]) => EV.put(ref, set), [ref, set]).catch(e => ({ ref, err: String(e).slice(0, 300) })), errs = a.errs.splice(0); if (r.err || errs.length || r.none || !(r.ok === true || r.ok === undefined)) { bad.push(`${ref} 걸리지 않음: ${r.err || errs[0] || r.toast || r.ok}`); continue; } 
+    if (r.loc < 1.2) bad.push(`${ref} 걸어도 그대로(${r.loc})`); const d = await a.ev(h => EV.dials(h), hints[ref] ?? {}); n += d.shown; hid += d.leak.length; const dead = d.dead.filter(x => !ex[x.split('(')[0]]); if (dead.length) bad.push(`${ref} 헛도는 조절: ${dead.join(' ')}`); if (d.leak.length) bad.push(`${ref} 뜻이 있는데 숨긴 조절: ${d.leak.join(' ')}`); const same = (await a.ev(() => EV.options())).filter(x => !ex[x]); if (same.length) bad.push(`${ref} 같은 선택지: ${same.join(' / ')}`);
+    res[ref] = { loc: r.loc, dark: r.dark, ...d, same, toast: r.toast }; if (learn) { if (learn !== '1') res[ref].under = await a.ev(() => EV.under()); writeFileSync(join(out, `learn${part}.json`), JSON.stringify(res)); } }
+  a.log(`${ids.length}가지를 걸고 조절 ${n}개를 움직임 · 그림 ${await a.ev(() => EV.n)}장`); a.ok(!bad.length, bad.join('\n')); });

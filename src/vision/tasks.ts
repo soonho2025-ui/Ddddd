@@ -1,5 +1,5 @@
 /** 작업자가 실행하는 순수 계산 목록 */
-import { type Kernel, out } from '../core/kernel.ts'; import { blurOf, noiseOf } from './flaw.ts';
+import { type Kernel, out } from '../core/kernel.ts'; import { blurOf, noiseOf } from './flaw.ts'; import { bendOf, combOf, deadOf, edges, fringeOf, tiltOf, topFirst } from './bend.ts';
 export interface Done { out: any; move?: Transferable[] }
 export const TASKS: Record<string, (k: Kernel, x: any, st: Record<string, any>) => Done> = {
   /** 두 화면의 왕복 움직임 */
@@ -7,6 +7,9 @@ export const TASKS: Record<string, (k: Kernel, x: any, st: Record<string, any>) 
   /** 두 화면 사이 t 위치의 움직임장 */
   mid(k, x) { const o = new Float32Array(x.w * x.h * 4); k.call('flow_mid', x.a, x.b, x.f, x.w, x.h, x.t, out(o)); return { out: o, move: [o.buffer] }; },
 };
+/** 곧은 윤곽을 자로 삼아 렌즈 휨·기울기·색수차 재기 */ TASKS.shape = (_k, x) => { const { a, w, h } = x as { a: Uint8Array; w: number; h: number }, l = new Uint8Array(w * h); for (let i = 0; i < l.length; i++) l[i] = Math.round(0.2126 * a[i * 4]! + 0.7152 * a[i * 4 + 1]! + 0.0722 * a[i * 4 + 2]!); const e = x.want === 'fringe' ? [] : edges(l, w, h); return { out: { bend: x.want === 'fringe' ? null : bendOf(e, w, h), tilt: x.want === 'fringe' ? null : tiltOf(e, w, h), fringe: x.want === 'lines' ? null : fringeOf(a, w, h) } }; };
+/** 빗살무늬와 줄의 앞뒤 순서 */ TASKS.comb = (_k, x) => ({ out: { comb: combOf(x.a, x.w, x.h), top: x.b ? topFirst(x.a, x.b, x.w, x.h) : null } });
+/** 늘 같은 자리에서 튀는 점의 수 */ TASKS.dead = (_k, x) => ({ out: deadOf(x.l, x.w, x.h) });
 /** 잡음과 번짐 재기 */ TASKS.flaw = (_k, x) => { const n = noiseOf(x.a, x.b, x.w, x.h); return { out: { noise: n, blur: blurOf(x.a, x.w, x.h, n) } }; };
 /** 움직이는 윤곽의 번짐. f: 두 장 사이의 움직임 */ TASKS.open = (_k, x) => { const l: [number, number][] = []; blurOf(x.a, x.w, x.h, noiseOf(x.a, x.b, x.w, x.h), x.f, l); return { out: l }; };
 /** 바이트 화면에서 배경(또는 지정 영역)의 움직임 행렬을 구한다. 앞 장에서 이어 붙인 값은 어림으로만 쓰고 늘 기준 장면과 직접 맞추므로 오차가 쌓이지 않는다. 기준 장면에서 자꾸 어긋나는 점(춤추는 사람)은 버리고, 화면이 많이 옮겨 가면 새 기준을 세우되 옛 기준으로 돌아오면 다시 그것을 쓴다. */

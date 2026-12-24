@@ -35,9 +35,23 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let y = s_src(uv).r; let s = max(u.soft
 // 색차 평면 거리로 배경색을 지운다. 어두운 곳은 거리 기준을 낮춰 그림자까지 정리한다.
 fn cc(c: vec3f) -> vec2f { let g = to_srgb(max(c, vec3f(0.0))); return vec2f(-0.1146 * g.r - 0.3854 * g.g + 0.5 * g.b, 0.5 * g.r - 0.4542 * g.g - 0.0458 * g.b); }
 fn main(uv: vec2f, px: vec2f) -> vec4f { let c = s_src(uv); let p = unpre(c); let k = cc(u.key); let v = cc(p); let kl = max(length(k), 1e-4); let d = k / kl; let along = dot(v, d); let side = abs(v.x * d.y - v.y * d.x); let lk = to_srgb1(luma(u.key)); let ly = to_srgb1(luma(p)); let sc = mix(1.0, clamp(ly / max(lk, 0.05), 0.25, 1.0), u.lum); let e = length(vec2f(max(kl * sc - along, 0.0), side * 1.3)) / kl; let a = sstep(u.lo, max(u.hi, u.lo + 1e-3), e); let r = sat((a - u.clean) / max(1.0 - 2.0 * u.clean, 1e-3)) * c.a; return vec4f(r, r, r, 1.0); }
-@@ despill | src | key:vec3f k:f32
-// 배경색이 비친 부분에서 그 색만 이웃 채널 수준으로 낮추고 밝기를 되돌린다.
-fn main(uv: vec2f, px: vec2f) -> vec4f { let c = s_src(uv); var p = unpre(c); let y0 = luma(p); if (u.key.g >= u.key.b && u.key.g >= u.key.r) { p.g -= max(p.g - (p.r + p.b) * 0.5, 0.0) * u.k; } else if (u.key.b >= u.key.r) { p.b -= max(p.b - (p.r + p.g) * 0.5, 0.0) * u.k; } else { p.r -= max(p.r - (p.g + p.b) * 0.5, 0.0) * u.k; } p += (y0 - luma(p)) * 0.6; return pre(max(p, vec3f(0.0)), c.a); }
+@@ e_side | s m | r:vec2f lo:f32 inv:f32
+// 한쪽(몸 안쪽, inv면 바깥쪽)의 색만 모은다. 둘레까지 모두 그쪽인 화소만 세므로 섞인 가장자리 색이 끼지 않는다. 알파 = 무게
+fn main(uv: vec2f, px: vec2f) -> vec4f { var lo = 1.0; for (var j = -1; j < 2; j++) { for (var i = -1; i < 2; i++) { let q = s_m(uv + vec2f(f32(i), f32(j)) * u.r).r; lo = min(lo, mix(q, 1.0 - q, u.inv)); } } let w = sstep(u.lo, 1.0, lo); return vec4f(s_s(uv).rgb * w, w); }
+@@ e_fine | s m fa fb ba bb pr | r:vec2f wc:f32 key:vec3f spill:f32 fix:f32 own:f32
+// 가장자리 화소 = 몸빛 × 비율 + 배경빛 × (1 − 비율). 안쪽 색(fa 좁게·fb 넓게)과 바깥 색(ba·bb)을 알므로 비율을 풀고, 섞이기 전의 몸 색을 되찾는다.
+// 동영상은 색을 절반 크기로 담아 밝기보다 번져 있으므로 색 차이는 wc만큼만 믿는다. 빨강 = 비율, 나머지 셋 = 몸 색. pr = 원색 그대로 지킬 곳
+fn yc(c: vec3f) -> vec3f { return vec3f(luma(c), -0.1146 * c.r - 0.3854 * c.g + 0.5 * c.b, 0.5 * c.r - 0.4542 * c.g - 0.0458 * c.b); }
+fn near(a: vec4f, b: vec4f) -> vec4f { return vec4f(mix(b.rgb / max(b.a, 1e-4), a.rgb / max(a.a, 1e-4), smoothstep(0.02, 0.14, a.a)), max(a.a, b.a)); }
+fn main(uv: vec2f, px: vec2f) -> vec4f { let c = max(s_s(uv).rgb, vec3f(0.0)); let m = s_m(uv).r; var lo = m; var hi = m; for (var j = -1; j < 2; j++) { for (var i = -1; i < 2; i++) { let q = s_m(uv + vec2f(f32(i), f32(j)) * u.r).r; lo = min(lo, q); hi = max(hi, q); } }
+  let f = near(s_fa(uv), s_fb(uv)); let b = near(s_ba(uv), s_bb(uv)); let g = b.rgb; let w = vec3f(1.0, u.wc, u.wc); let d = yc(f.rgb) - yc(g); let n = dot(d * d, w); let know = smoothstep(0.001, 0.01, f.a) * smoothstep(0.001, 0.01, b.a);
+  var a = mix(m, sat(dot((yc(c) - yc(g)) * d, w) / max(n, 1e-6)), smoothstep(0.04, 0.3, hi - lo) * know * n / (n + 3e-4) * u.fix); let keep = s_pr(uv).r; a = max(a, keep);
+  /* 섞이기 전의 밝기 */ let o = max(c - (1.0 - a) * g, vec3f(0.0)) / max(a, 0.12); /* 많이 비치는 화소일수록 밝기를 믿기 어려우므로 안쪽 밝기에서 멀리 가지 못하게 한다. 거의 다 몸인 화소(검은 머리카락)는 제 밝기를 지킨다 */ let k = clamp((luma(o) + 1e-4) / (luma(f.rgb) + 1e-4), 0.4 * (1.0 - a), 2.4); /* 안쪽 색과 배경색의 섞임으로 설명되지 않는 색(빨간 신발의 흰 밑창)은 본디 그 색이므로 바꾸지 않는다 */ let pf = sqrt(max(f.rgb, vec3f(0.0))); let pb = sqrt(max(g, vec3f(0.0))); let pc = sqrt(c); let ax = pf - pb; let off = length(pc - pb - ax * sat(dot(pc - pb, ax) / max(dot(ax, ax), 1e-5))); let own = smoothstep(u.own, u.own * 2.5, off); var v = mix(c, f.rgb * k, (1.0 - smoothstep(0.86, 1.0, lo)) * smoothstep(0.001, 0.01, f.a) * (1.0 - own));
+  /* 몸에 비친 배경 천의 빛: 천의 색이 다른 두 색보다 큰 만큼만 던다(노랑이나 갈색 옷은 그대로) */ if (u.spill > 0.0) { let y = luma(v); if (u.key.g >= u.key.b && u.key.g >= u.key.r) { v.g -= max(v.g - max(v.r, v.b), 0.0) * u.spill; } else if (u.key.b >= u.key.r) { v.b -= max(v.b - max(v.r, v.g), 0.0) * u.spill; } else { v.r -= max(v.r - max(v.g, v.b), 0.0) * u.spill; } v *= clamp((y + 1e-4) / (luma(v) + 1e-4), 1.0, 1.15); }
+  return vec4f(a, mix(v, c, keep)); }
+@@ e_wash | s m | k:f32
+// 되찾은 몸 색으로 바꾼다. 알파는 그대로
+fn main(uv: vec2f, px: vec2f) -> vec4f { let c = s_s(uv); return vec4f(mix(c.rgb, s_m(uv).gba * c.a, u.k), c.a); }
 @@ m_guide | m src | r:f32 eps:f32
 // 유도 필터 1단계: 밝기를 안내로 마스크 경계를 다듬는다(평균·상관).
 fn main(uv: vec2f, px: vec2f) -> vec4f { var s = vec4f(0.0); let n = i32(u.r); for (var j = -n; j <= n; j++) { for (var i = -n; i <= n; i++) { let q = px + vec2f(f32(i), f32(j)); let g = to_srgb1(luma(l_src(q).rgb)); let m = l_m(q).r; s += vec4f(g, m, g * g, g * m); } } s /= f32((2 * n + 1) * (2 * n + 1)); let a = (s.w - s.x * s.y) / (s.z - s.x * s.x + u.eps); return vec4f(a, s.y - a * s.x, 0.0, 1.0); }
