@@ -32,7 +32,7 @@ pub unsafe extern "C" fn vari(x: *const f32, nx: usize, ch: usize, pos: *const f
 /// 구간별 최소·최대·실효값 파형 요약(화면 표시용)
 #[no_mangle]
 pub unsafe extern "C" fn peaks(x: *const f32, n: usize, hop: usize, out: *mut f32) -> usize {
-    let x = sl(x, n); let m = n.div_ceil(hop); let o = slm(out, m * 3); for i in 0..m { let c = &x[i * hop..((i + 1) * hop).min(n)]; let (mut a, mut b, mut s) = (f32::MAX, f32::MIN, 0f32); for &v in c { a = a.min(v); b = b.max(v); s += v * v; } o[i * 3] = a; o[i * 3 + 1] = b; o[i * 3 + 2] = (s / c.len() as f32).sqrt(); } m
+    let x = sl(x, n); let m = n.div_ceil(hop); let o = slm(out, m * 3); for i in 0..m { let c = &x[i * hop..((i + 1) * hop).min(n)]; /* 여덟 줄로 나눠 한꺼번에 센다 */ let (mut la, mut lb, mut ls) = ([f32::MAX; 8], [f32::MIN; 8], [0f32; 8]); let q = c.chunks_exact(8); let rest = q.remainder(); for z in q { for k in 0..8 { let v = z[k]; la[k] = if v < la[k] { v } else { la[k] }; lb[k] = if v > lb[k] { v } else { lb[k] }; ls[k] += v * v; } } let (mut a, mut b, mut s) = (f32::MAX, f32::MIN, 0f32); for k in 0..8 { a = a.min(la[k]); b = b.max(lb[k]); s += ls[k]; } for &v in rest { a = a.min(v); b = b.max(v); s += v * v; } o[i * 3] = a; o[i * 3 + 1] = b; o[i * 3 + 2] = (s / c.len() as f32).sqrt(); } m
 }
 /// 음높이를 지키는 시간 늘이기. pos[i]는 i번째 합성 홉(hop 표본)의 입력 위치(표본)이며 어떤 속도 곡선도 표현한다.
 /// 위상 고정 보코더에 타격 구간 위상 초기화를 더했다.

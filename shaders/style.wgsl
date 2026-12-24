@@ -3,8 +3,8 @@
 fn ht(p: vec2f) -> f32 { let h = s_b1(p).r * 0.25 + s_b2(p).r * 0.45 + s_b3(p).r * 0.8; return sqrt(clamp((h - 0.55) * 1.1, 0.0, 1.2)) * s_a(p).r; }
 fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_a(); let x = ht(uv + vec2f(d.x, 0.0)) - ht(uv - vec2f(d.x, 0.0)); let y = ht(uv + vec2f(0.0, d.y)) - ht(uv - vec2f(0.0, d.y)); let a = s_a(uv).r; return vec4f(normalize(vec3f(-x * u.k, -y * u.k, 1.0)) * a, a); }
 @@ g_normal | z | k:f32
-// 깊이(밝을수록 가까움)의 기울기를 법선으로 바꾼다.
-fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_z(); let x = s_z(uv + vec2f(d.x, 0.0)).r - s_z(uv - vec2f(d.x, 0.0)).r; let y = s_z(uv + vec2f(0.0, d.y)).r - s_z(uv - vec2f(0.0, d.y)).r; return vec4f(normalize(vec3f(-x * u.k, -y * u.k, 1.0)), s_z(uv).r); }
+// 깊이 자료는 0이 가까움, 1이 멂이다. 가까울수록 높은 언덕으로 보고 그 기울기를 면의 방향으로 바꾼다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_z(); let x = s_z(uv + vec2f(d.x, 0.0)).r - s_z(uv - vec2f(d.x, 0.0)).r; let y = s_z(uv + vec2f(0.0, d.y)).r - s_z(uv - vec2f(0.0, d.y)).r; return vec4f(normalize(vec3f(x * u.k, y * u.k, 1.0)), 1.0 - s_z(uv).r); }
 @@ b_dir | src | d:vec2f n:f32 g:f32
 // 한 방향 번짐. g>0이면 가운데에 무게를 둔다.
 fn main(uv: vec2f, px: vec2f) -> vec4f { var s = vec4f(0.0); var w = 0.0; let n = i32(u.n); for (var i = 0; i < n; i++) { let t = (f32(i) + 0.5) / u.n - 0.5; let k = exp(-t * t * 8.0 * u.g); s += s_src(uv + u.d * t) * k; w += k; } return s / w; }
