@@ -82,7 +82,7 @@ export function pickTrack(clips: readonly Clip[], T: Tick): Pick | null {
 
 export interface Opts { lenient?: boolean; hq?: boolean; only?: Id[]; upto?: Id; raw?: boolean }
 export class Renderer {
-  g: Gfx; private real: Gfx; private dry: Gfx; private memo = new Map<string, Tex>(); private held: Tex[] = []; private needs = new Map<string, Need>(); missing = 0; opt: Opts = {}; /** 학습한 합성 가중치(없으면 규칙으로 고른다) */ neural: Tex | null = null; private blank: Tex | null = null;
+  g: Gfx; private real: Gfx; private dry: Gfx; private memo = new Map<string, Tex>(); private held: Tex[] = []; private needs = new Map<string, Need>(); missing = 0; opt: Opts = {}; private blank: Tex | null = null;
   constructor(g: Gfx, readonly store: FrameStore, readonly bank: Bank, readonly flows: FlowBank | null = null) { this.g = this.real = g; this.dry = new Gfx(new NullGpu()); }
   get isDry(): boolean { return this.g === this.dry; }
   need(n: Need): void { this.needs.set(n.k === 'frame' ? `f${n.a}:${n.i}` : n.k === 'data' ? `d${n.id}` : `w${n.a}:${n.i}:${n.j}:${n.q}`, n); }

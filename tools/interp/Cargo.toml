@@ -1,0 +1,10 @@
+[package]
+name = "interp"
+version = "1.0.0"
+edition = "2021"
+publish = false
+[dependencies]
+eight-engine = { path = "../../engine" }
+[profile.release]
+opt-level = 3
+debug = false

@@ -11,3 +11,4 @@ dist-single/
 assets/models/*
 !assets/models/parts.tflite
 !assets/models/NOTICE.txt
+tools/interp/target/
