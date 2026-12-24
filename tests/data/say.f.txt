@@ -1,0 +1,30 @@
+# 안내서에 적은 문장과, 안내서를 쓰다가 찾은 못 알아듣던 말(음악 길이와 자리)
+음악을 30초로 맞춰 줘 → song.fit {"to":30}
+노래 1분으로 맞춰줘 → song.fit {"to":60}
+노래를 1분 30초 길이로 맞춰 줘 → song.fit {"to":90}
+음악 길이 30초로 해줘 → song.fit {"to":30}
+곡을 45초로 줄여줘 → song.fit {"to":45}
+음악 20초에서 끊어줘 → song.fit {"to":20}
+노래 30초까지만 써줘 → song.fit {"to":30}
+음악 길이를 40초로 → song.fit {"to":40}
+영상을 30초로 줄여줘 → auto.highlight {"s":30}
+30초로 맞춰줘 → auto.highlight {"s":30}
+1분으로 요약해줘 → auto.highlight {"s":60}
+음악을 5초 뒤로 밀어줘 → song.move {"s":5}
+음악 0.2초 앞으로 당겨줘 → song.move {"s":-0.2}
+노래를 살짝 늦게 나오게 해줘 → song.move {"s":0.06}
+음악 조금 앞당겨줘 → song.move {"s":-0.06}
+자막 0.3초 늦춰줘 → text.timing {"ms":300}
+음악 조금 줄여줘 → sound.gain {"db":-3.3}
+4박마다 잘라 줘 → cut.beat {"every":4}
+후렴에서 박자마다 번쩍이게 해 줘 → fx.beat {"type":"flash","every":1} @{"sec":"후렴"}
+여기서 끝내 줘 → edit.end
+점프할 때만 느리게 → speed.peak
+가운데 사람만 따라가 줘 → cam.follow {"who":"center"}
+얼굴 모자이크 해 줘 → people.mosaic
+세로로 바꿔 줘 → out.vertical
+노이즈 줄여 줘 → fx:tdenoise
+목소리만 남겨 줘 → sound.stem {"k":"vocals"}
+박자 숫자 표시 → text.count
+0.75배속으로 연습할래 → prac.slow {"v":0.75}
+거울 모드로 보여 줘 → prac.mirror
