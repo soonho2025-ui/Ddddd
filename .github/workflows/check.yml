@@ -1,0 +1,62 @@
+# 새로 올릴 때마다 리눅스와 애플 실리콘 맥(macos-14 = M1)에서 앱을 만들고 시험한다.
+name: 검증
+on:
+  push:
+    branches: ['claude/**', main]
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-14]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    env:
+      LANG: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 어떤 컴퓨터인가
+        run: |
+          uname -a
+          if [ "$(uname)" = Darwin ]; then sysctl -n machdep.cpu.brand_string; fi
+          node -p "process.arch + ' ' + process.version"
+      - name: 러스트와 ffmpeg
+        run: |
+          rustup target add wasm32-unknown-unknown
+          if [ "$(uname)" = Darwin ]; then brew install ffmpeg; else sudo apt-get update -q && sudo apt-get install -yq ffmpeg; fi
+      - name: 크로미움
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: 화면 없이 도는 시험
+        run: node tests/all.mjs --quick
+      - name: 브라우저 시험 (WebGL2)
+        run: node tests/browser/run.mjs color comp flow gpu lite mask media restore sdk style text trans --b webgl2 --limit 240
+      - name: 앱 만들기 (설치판과 한 파일 판)
+        run: |
+          node build.mjs
+          node build.mjs --single --lite --out build/one
+      - name: 앱을 눌러 보는 시험
+        run: node tests/app/run.mjs basic pwa -j 2
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 결과-${{ matrix.os }}
+          path: |
+            build/all.json
+            build/app-last.json
+            build/browser-last.json
+            build/shots/fail-*.png
+          if-no-files-found: ignore
