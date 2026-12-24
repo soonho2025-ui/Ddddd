@@ -13,13 +13,19 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let c = s_src(uv); return vec4f(c.rgb *
 // 밝기와 색을 나눈 양방향 필터. 표시 기준 값으로 비교한다.
 fn yc(c: vec3f) -> vec3f { let e = to_srgb(max(c, vec3f(0.0))); let y = dot(e, vec3f(0.2126, 0.7152, 0.0722)); return vec3f(y, e.b - y, e.r - y); }
 fn main(uv: vec2f, px: vec2f) -> vec4f { let d = u.step / d_src(); let a = s_src(uv); let c = yc(unpre(a)); var s = vec3f(0.0); var wy = 0.0; var wc = 0.0; for (var j = -2; j < 3; j++) { for (var i = -2; i < 3; i++) { let v = yc(unpre(s_src(uv + vec2f(f32(i), f32(j)) * d))); let g = exp(-f32(i * i + j * j) * 0.22); let e = v - c; let a1 = g * exp(-e.x * e.x / (2.0 * u.sig * u.sig)); let a2 = g * exp(-dot(e, e) / (2.0 * u.sig * u.sig * u.chroma * u.chroma)); s += vec3f(v.x * a1, v.y * a2, v.z * a2); wy += a1; wc += a2; } } let y = s.x / wy; let q = s.yz / wc; let r = y + q.y; let b = y + q.x; return pre(from_srgb(vec3f(r, (y - 0.2126 * r - 0.0722 * b) / 0.7152, b)), a.a); }
-@@ r_tnr | c pv nx fp fn_ | sig:f32 k:f32 useflow:f32
-// 앞뒤 프레임을 움직임에 맞춰 옮겨 평균한다. 3×3 이웃이 어긋나면 그 프레임은 쓰지 않아 잔상이 남지 않는다.
+@@ r_tnr | c pv nx p2 n2 fp fn_ | sig:f32 k:f32 useflow:f32 far:f32
+// 앞뒤 장을 평균한다. 6×6 둘레의 평균과 잔무늬가 둘 다 잡음으로 설명될 때만 그 장을 쓰므로 잔상도, 뭉개진 무늬도 남지 않는다. 알파에는 모은 장수의 무게를 적는다.
 fn e3(a: vec3f) -> vec3f { return to_srgb(max(a, vec3f(0.0))); }
-fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_c(); let c = s_c(uv); var vp = vec2f(0.0); var vn = vec2f(0.0); if (u.useflow > 0.5) { vp = s_fp(uv).xy; vn = s_fn_(uv).xy; }
-  // 잡음을 움직임으로 착각하지 않도록, 제자리에서 이미 맞으면 벡터를 버린다.
-  var dp = vec3f(0.0); var dn = vec3f(0.0); var ep = 0.0; var en = 0.0; let two = select(1, 2, u.useflow > 0.5); for (var z = 0; z < two; z++) { if (z == 1) { if (ep < u.sig * 3.0) { vp = vec2f(0.0); } if (en < u.sig * 3.0) { vn = vec2f(0.0); } dp = vec3f(0.0); dn = vec3f(0.0); ep = 0.0; en = 0.0; } let a1 = select(vec2f(0.0), vp, z == two - 1); let a2 = select(vec2f(0.0), vn, z == two - 1); for (var j = -1; j < 2; j++) { for (var i = -1; i < 2; i++) { let o = vec2f(f32(i), f32(j)) * d; let a = e3(s_c(uv + o).rgb); let x = e3(s_pv(uv + a1 + o).rgb) - a; let y = e3(s_nx(uv + a2 + o).rgb) - a; dp += x; dn += y; ep = max(ep, luma(abs(x))); en = max(en, luma(abs(y))); } } }
-  let gp = exp(-dot(dp, dp) / 81.0 / (u.sig * u.sig * 0.35)) * (1.0 - smoothstep(u.sig * 4.0, u.sig * 6.0, ep)); let gn = exp(-dot(dn, dn) / 81.0 / (u.sig * u.sig * 0.35)) * (1.0 - smoothstep(u.sig * 4.0, u.sig * 6.0, en)); let P = s_pv(uv + vp); let N = s_nx(uv + vn); let w = 1.0 + (gp + gn) * u.k; return (c + (P * gp + N * gn) * u.k) / w; }
+fn gate(m: vec3f, q: f32) -> f32 { let s = 1.0 / (u.sig * u.sig); return (1.0 - smoothstep(0.35, 1.1, dot(m, m) * s / 81.0)) * (1.0 - smoothstep(1.9, 3.2, q * s / 9.0)); }
+fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 2.0 / d_c(); let c = s_c(uv).rgb; var vp = vec2f(0.0); var vn = vec2f(0.0); let fl = u.useflow > 0.5; if (fl) { vp = s_fp(uv).xy; vn = s_fn_(uv).xy; }
+  var a1 = vec3f(0.0); var a2 = vec3f(0.0); var b1 = vec3f(0.0); var b2 = vec3f(0.0); var c1 = vec3f(0.0); var c2 = vec3f(0.0); var qa = vec2f(0.0); var qb = vec2f(0.0); var qc = vec2f(0.0);
+  for (var j = -1; j < 2; j++) { for (var i = -1; i < 2; i++) { let o = uv + (vec2f(f32(i), f32(j)) + vec2f(0.25)) * d; let a = e3(s_c(o).rgb); var x = e3(s_pv(o).rgb) - a; var y = e3(s_nx(o).rgb) - a; a1 += x; a2 += y; qa += vec2f(dot(x, x), dot(y, y)); if (fl) { x = e3(s_pv(o + vp).rgb) - a; y = e3(s_nx(o + vn).rgb) - a; b1 += x; b2 += y; qb += vec2f(dot(x, x), dot(y, y)); } if (u.far > 0.5) { x = e3(s_p2(o).rgb) - a; y = e3(s_n2(o).rgb) - a; c1 += x; c2 += y; qc += vec2f(dot(x, x), dot(y, y)); } } }
+  /* 제자리에서 이미 맞으면 벡터를 쓰지 않는다: 잡음이 만든 헛움직임을 막는다 */ var g1 = gate(a1, qa.x); var g2 = gate(a2, qa.y); if (fl) { let h1 = gate(b1, qb.x); let h2 = gate(b2, qb.y); if (h1 > g1 + 0.1) { g1 = h1; } else { vp = vec2f(0.0); } if (h2 > g2 + 0.1) { g2 = h2; } else { vn = vec2f(0.0); } } g1 *= u.k; g2 *= u.k; var s = c + s_pv(uv + vp).rgb * g1 + s_nx(uv + vn).rgb * g2; var w = 1.0 + g1 + g2;
+  if (u.far > 0.5) { let g3 = gate(c1, qc.x) * g1; let g4 = gate(c2, qc.y) * g2; s += s_p2(uv).rgb * g3 + s_n2(uv).rgb * g4; w += g3 + g4; } return vec4f(s / w, w); }
+@@ r_tnr2 | src org | sig:f32 k:f32
+// 장을 충분히 모으지 못한 곳(움직이는 몸)만 이웃 화소로 마저 고른다. 남은 잡음의 크기는 모은 장수에서 나온다.
+fn yc(c: vec3f) -> vec3f { let e = to_srgb(max(c, vec3f(0.0))); let y = dot(e, vec3f(0.2126, 0.7152, 0.0722)); return vec3f(y, e.b - y, e.r - y); }
+fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_src(); let al = s_org(uv).a; let z = s_src(uv); let sg = u.sig / sqrt(max(z.a, 1.0)); let c = yc(z.rgb); var s = vec3f(0.0); var wy = 0.0; var wc = 0.0; for (var j = -2; j < 3; j++) { for (var i = -2; i < 3; i++) { let v = yc(s_src(uv + vec2f(f32(i), f32(j)) * d).rgb); let g = exp(-f32(i * i + j * j) * 0.22); let e = v - c; let a1 = g * exp(-e.x * e.x / (2.0 * sg * sg)); let a2 = g * exp(-dot(e, e) / (2.0 * sg * sg * 4.0)); s += vec3f(v.x * a1, v.y * a2, v.z * a2); wy += a1; wc += a2; } } let y = mix(c.x, s.x / wy, u.k); let q = mix(c.yz, s.yz / wc, u.k); let r = y + q.y; let b = y + q.x; return vec4f(from_srgb(max(vec3f(r, (y - 0.2126 * r - 0.0722 * b) / 0.7152, b), vec3f(0.0))), al); }
 @@ r_block | src | size:vec2f thr:f32 k:f32 off:vec2f
 // 블록 경계의 작은 단차만 양옆 네 화소에 나눠 없앤다.
 fn e3(a: vec3f) -> vec3f { return to_srgb(max(a, vec3f(0.0))); }
@@ -60,3 +66,13 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let d = u.dir / d_src(); var s = vec4f(
 fn main(uv: vec2f, px: vec2f) -> vec4f { let o = max(s_obs(uv).rgb, vec3f(0.0)) + u.eps; let e = max(s_est(uv).rgb, vec3f(0.0)) + u.eps; return vec4f(o / e, 1.0); }
 @@ r_mul | est ratio obs | k:f32 lim:f32
 fn main(uv: vec2f, px: vec2f) -> vec4f { let e = s_est(uv); let r = clamp(s_ratio(uv).rgb, vec3f(1.0 / u.lim), vec3f(u.lim)); return vec4f(max(e.rgb, vec3f(0.0)) * mix(vec3f(1.0), r, u.k), s_obs(uv).a); }
+@@ r_mot | nx pv | open:f32 dim:vec2f
+// 화소마다 셔터가 열린 동안 지나간 길(화소). 번진 자리도 되돌릴 수 있게, 그 길 안에 드는 둘레의 가장 큰 움직임을 물려받는다. 알파: 앞뒤 움직임이 서로 맞는 정도
+fn vel(uv: vec2f) -> vec3f { let a = s_nx(uv).xy * u.dim; let b = -s_pv(uv).xy * u.dim; let e = length(a - b); let m = max(length(a), length(b)); let w = 1.0 - smoothstep(0.35, 0.9, e / (m + 1.0)); return vec3f((a + b) * 0.5 * u.open, w); }
+fn main(uv: vec2f, px: vec2f) -> vec4f { var best = vel(uv); var len = length(best.xy); for (var r = 1; r < 4; r++) { for (var k = 0; k < 8; k++) { let a = f32(k) * 0.785398 + f32(r) * 0.39; let o = vec2f(cos(a), sin(a)) * f32(r) * 3.0; let v = vel(uv + o / u.dim); let l = length(v.xy); if (l > len + 0.5 && v.z > 0.3) { let t = abs(dot(o, v.xy) / l); let q = abs(o.x * v.y - o.y * v.x) / l; if (t < l * 0.5 + 1.0 && q < 2.0) { best = v; len = l; } } } } return vec4f(best, 1.0); }
+@@ r_drag | src mot |
+// 화소마다 제 움직임을 따라 고르게 번지게 한다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let m = s_mot(uv); let d = m.xy / d_src(); let L = length(m.xy); if (L < 0.6) { return s_src(uv); } let n = clamp(ceil(L), 2.0, 32.0); var s = vec4f(0.0); let c = i32(n); for (var i = 0; i < 32; i++) { if (i >= c) { break; } s += s_src(uv + d * ((f32(i) + 0.5) / n - 0.5)); } return s / n; }
+@@ r_undrag | src est mot | k:f32 halo:f32
+// 움직인 곳에만, 지나간 길에 있던 밝기의 범위를 크게 벗어나지 않게 되돌린 화면을 얹는다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let a = s_src(uv); let m = s_mot(uv); let L = length(m.xy); let w = smoothstep(1.0, 2.2, L) * m.z * u.k; if (w <= 0.0) { return a; } let d = m.xy / d_src(); var lo = a.rgb; var hi = a.rgb; for (var i = -4; i < 5; i++) { let c = s_src(uv + d * (f32(i) / 5.0)).rgb; lo = min(lo, c); hi = max(hi, c); } let g = (hi - lo) * u.halo; let e = clamp(s_est(uv).rgb, max(lo - g, vec3f(0.0)), hi + g); return vec4f(mix(a.rgb, e, w), a.a); }
