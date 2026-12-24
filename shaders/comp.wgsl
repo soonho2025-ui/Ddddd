@@ -52,14 +52,32 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let d = s_sd(uv).r; le
 @@ k_cutbg | s m | k:f32
 // 사람을 뺀 배경만 남긴다(알파 = 배경 비율).
 fn main(uv: vec2f, px: vec2f) -> vec4f { let w = (1.0 - s_m(uv).r) * u.k; return vec4f(s_s(uv).rgb * w, w); }
-@@ k_bokeh | s b m | r:f32 hi:f32 n:f32 rot:f32
-// 배경 화소만 조리개 모양으로 고르게 모은다. 사람 색이 배경으로 번지지 않는다.
-fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let a = s_m(uv).r; if (a > 0.998) { return s; } let d = 1.0 / d_s(); var c = vec4f(0.0); for (var i = 0; i < 80; i++) { let t = f32(i) * 2.39996323; var q = sqrt((f32(i) + 0.5) / 80.0) * u.r; if (u.n > 2.5) { let g = TAU / u.n; let f = t + u.rot; let h = f - g * floor(f / g) - g * 0.5; q *= cos(g * 0.5) / cos(h); } let v = s_b(uv + vec2f(cos(t), sin(t)) * q * d); let l = luma(v.rgb / max(v.a, 1e-4)); c += v * (1.0 + u.hi * max(l - 0.55, 0.0) * 6.0); }
-  let bg = select(s.rgb, c.rgb / max(c.a, 1e-4), c.a > 1e-3); return vec4f(mix(bg * s.a, s.rgb, a), s.a); }
+@@ k_bokeh | b | r:f32 hi:f32 n:f32 rot:f32
+// 사람을 뺀 배경만 조리개 모양으로 고르게 모은다. 사람 색이 배경으로 번지지 않는다. 알파는 모인 배경이 있는지다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_b(); var c = vec4f(0.0); for (var i = 0; i < 80; i++) { let t = f32(i) * 2.39996323; var q = sqrt((f32(i) + 0.5) / 80.0) * u.r; if (u.n > 2.5) { let g = TAU / u.n; let f = t + u.rot; let h = f - g * floor(f / g) - g * 0.5; q *= cos(g * 0.5) / cos(h); } let v = s_b(uv + vec2f(cos(t), sin(t)) * q * d); let l = luma(v.rgb / max(v.a, 1e-4)); c += v * (1.0 + u.hi * max(l - 0.55, 0.0) * 6.0); } let k = clamp(c.a * 4.0, 0.0, 1.0); return vec4f(c.rgb / max(c.a, 1e-4) * k, k); }
+@@ k_onbg | s b m | k:f32
+// 흐린 배경(1/k 크기) 위에 또렷한 사람을 올린다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let a = s_m(uv).r; let b = s_b((px + 0.5) / (d_b() * u.k)); let bg = select(s.rgb, b.rgb / max(b.a, 1e-3), b.a > 2e-3); return vec4f(mix(bg * s.a, s.rgb, a), s.a); }
 @@ k_dof | s z | r:f32 f:f32 w:f32 hi:f32
 // 깊이로 흐림 크기를 정한다. 앞에 있는 또렷한 것 위로 뒤쪽 흐림이 넘어오지 않는다.
 fn coc(z: f32) -> f32 { return u.r * clamp((abs(z - u.f) - u.w) / max(0.02, 0.5 - u.w * 0.5), 0.0, 1.0); }
-fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let z0 = s_z(uv).r; let c0 = coc(z0); let d = 1.0 / d_s(); var c = s; var w = 1.0; for (var i = 1; i < 90; i++) { let t = f32(i) * 2.39996323; let q = sqrt(f32(i) / 90.0) * u.r; let p = uv + vec2f(cos(t), sin(t)) * q * d; let z = s_z(p).r; var k = coc(z); if (z > z0) { k = min(k, c0 * 2.0); } let e = clamp(k - q + 1.0, 0.0, 1.0); if (e > 0.0) { let v = s_s(p); let g = e * (1.0 + u.hi * max(luma(v.rgb) - 0.55, 0.0) * 6.0); c += v * g; w += g; } } return c / w; }
+fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let z0 = s_z(uv).r; let c0 = coc(z0); let d = 1.0 / d_s(); var c = s; var w = 1.0; for (var i = 1; i < 90; i++) { let t = f32(i) * 2.39996323; let q = sqrt(f32(i) / 90.0) * u.r; let p = uv + vec2f(cos(t), sin(t)) * q * d; let z = s_z(p).r; var k = coc(z); if (z > z0) { k = min(k, c0 * 2.0); } let e = clamp(k - q + 1.0, 0.0, 1.0) * min(k, 1.0); if (e > 0.0) { let v = s_s(p); let g = e * (1.0 + u.hi * max(luma(v.rgb) - 0.55, 0.0) * 6.0); c += v * g; w += g; } } return c / w; }
+@@ k_dofin | s z | r:f32 f:f32 w:f32
+// 초점 맞추기의 반 크기 재료: 또렷한 화소의 색이 흐린 곳에 섞이지 않도록 네 화소를 흐릴 만큼의 무게로 모은다.
+fn coc(z: f32) -> f32 { return u.r * clamp((abs(z - u.f) - u.w) / max(0.02, 0.5 - u.w * 0.5), 0.0, 1.0); }
+fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_s(); let o = (px * 2.0 + 1.0) * d; var c = vec4f(0.0); var w = 0.0; for (var i = 0; i < 4; i++) { let p = o + (vec2f(f32(i % 2), f32(i / 2)) - 0.5) * d; let g = coc(s_z(p).r) + 1e-3; c += s_s(p) * g; w += g; } return c / w; }
+@@ k_dofz | s z | r:f32 f:f32 w:f32
+// 그 네 화소 가운데 가장 흐릴 화소의 깊이
+fn coc(z: f32) -> f32 { return u.r * clamp((abs(z - u.f) - u.w) / max(0.02, 0.5 - u.w * 0.5), 0.0, 1.0); }
+fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_s(); let o = (px * 2.0 + 1.0) * d; var b = -1.0; var r = 0.0; for (var i = 0; i < 4; i++) { let z = s_z(o + (vec2f(f32(i % 2), f32(i / 2)) - 0.5) * d).r; let k = coc(z); if (k > b) { b = k; r = z; } } return vec4f(r, 0.0, 0.0, 1.0); }
+@@ k_dofgo | s z | r:f32 f:f32 w:f32 hi:f32
+// 반 크기에서 모으기. rgb는 모인 빛의 평균, 알파는 모인 양(자기 자신을 1로 본 무게)이다.
+fn coc(z: f32) -> f32 { return u.r * clamp((abs(z - u.f) - u.w) / max(0.02, 0.5 - u.w * 0.5), 0.0, 1.0); }
+fn main(uv: vec2f, px: vec2f) -> vec4f { let z0 = s_z(uv).r; let c0 = coc(z0); let d = 1.0 / d_s(); var c = s_s(uv) * 1e-3; var w = 0.0; for (var i = 1; i < 90; i++) { let t = f32(i) * 2.39996323; let q = sqrt(f32(i) / 90.0) * u.r; let p = uv + vec2f(cos(t), sin(t)) * q * d; let z = s_z(p).r; var k = coc(z); if (z > z0) { k = min(k, c0 * 2.0); } let e = clamp(k - q + 1.0, 0.0, 1.0) * min(k, 1.0); if (e > 0.0) { let v = s_s(p); let g = e * (1.0 + u.hi * max(luma(v.rgb) - 0.55, 0.0) * 6.0); c += v * g; w += g; } } return vec4f(c.rgb / max(c.a, 1e-4), w); }
+@@ k_dofon | s z b y | r:f32 f:f32 w:f32
+// 반 크기 흐림을 제 크기에 얹는다. 깊이가 다른 이웃은 빼서 윤곽이 새지 않게 하고, 앞쪽의 흐린 것만 또렷한 것 위로 넘어온다.
+fn coc(z: f32) -> f32 { return u.r * clamp((abs(z - u.f) - u.w) / max(0.02, 0.5 - u.w * 0.5), 0.0, 1.0); }
+fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let z0 = s_z(uv).r; let c0 = coc(z0); let p = (px + 0.5) * 0.5 - 0.5; let i0 = floor(p); let fr = p - i0; let m = d_b() - 1.0; var c = vec3f(0.0); var w = 0.0; var n = 0.0; for (var i = 0; i < 4; i++) { let o = vec2f(f32(i % 2), f32(i / 2)); let q = clamp(i0 + o, vec2f(0.0), m); let b = l_b(q); let y = l_y(q).r; let k = mix(1.0 - fr.x, fr.x, o.x) * mix(1.0 - fr.y, fr.y, o.y); let g = k * select(1.0, exp(-abs(y - z0) * 60.0), y > z0 || coc(y) < c0 * 0.5); c += b.rgb * b.a * g; w += b.a * g; n += g; } let W = w / max(n, 0.02); return vec4f(mix(s.rgb, c / max(w, 1e-4) * s.a, W / (1.0 + W)), s.a); }
 @@ k_beams | s m | n:f32 t:f32 k:f32 pool:f32 haze:f32 top:f32 gy:f32 w:f32 sweep:f32 occ:f32 dim:f32 a:vec4f b:vec4f beat:f32 pat:f32
 // 천장 조명: 빛줄기 n개가 박자에 맞춰 움직이고, 안개에 비치며 바닥에 빛 웅덩이를 만든다. 사람(m)은 빛줄기를 가린다.
 fn main(uv: vec2f, px: vec2f) -> vec4f { let d = d_s(); let ar = d.x / d.y; let s = s_s(uv); let p = vec2f(uv.x * ar, uv.y); let person = s_m(uv).r; var add = vec3f(0.0); var lit = vec3f(0.0); let n = i32(u.n); for (var i = 0; i < 12; i++) { if (i >= n) { break; } let f = (f32(i) + 0.5) / u.n; let o = vec2f(f * ar, u.top); let ph = f32(i) * 1.7; let st = floor(u.beat) + f32(i); var on = 1.0; if (u.pat > 0.5 && u.pat < 1.5) { on = select(0.12, 1.0, (i32(floor(u.beat)) + i) % 2 == 0); } if (u.pat > 1.5 && u.pat < 2.5) { on = select(0.08, 1.0, i32(floor(u.beat)) % n == i); } if (u.pat > 2.5) { on = 0.35 + 0.65 * exp(-fract(u.beat) * 4.0); } let sw = sin(u.t * 0.9 + ph) * 0.6 + sin(st * 2.4) * 0.4; let tx = (f + (0.5 - f) * 0.35 + sw * u.sweep * 0.5) * ar; let g = vec2f(tx, u.gy); let ax = normalize(g - o); let r = p - o; let al = dot(r, ax); let ac = abs(r.x * ax.y - r.y * ax.x); let L = length(g - o); let wd = 0.006 + u.w * al / L; let c = mix(u.a.rgb, u.b.rgb, 0.5 + 0.5 * sin(ph * 2.1 + floor(u.beat * 0.25) * 1.3));
