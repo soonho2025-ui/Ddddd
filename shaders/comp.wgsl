@@ -21,10 +21,10 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let q = clamp(1.0 - s_
 @@ k_inside | s b | c:vec2f r:vec2f a:f32 soft:f32
 // 타원 안쪽만 b로 바꾼다(포털 안 풍경).
 fn main(uv: vec2f, px: vec2f) -> vec4f { let p = rot2((px + 0.5 - u.c), -u.a) / u.r; let d = (1.0 - length(p)) * min(u.r.x, u.r.y); return mix(s_s(uv), s_b(uv), clamp(d / max(u.soft, 0.5) + 0.5, 0.0, 1.0)); }
-@@ k_parallax | s z | f:f32 d:vec2f lo:f32 hi:f32 fill:f32
-// 깊이마다 다르게 민다. 목적지에서 거꾸로 찾아 가장 가까운 면을 고르고, 드러난 틈은 먼 쪽 화면으로 채운다.
+@@ k_parallax | s z | f:f32 d:vec2f lo:f32 hi:f32 zoom:f32
+// 깊이마다 다르게 민다. 목적지에서 거꾸로 찾아 가장 가까운 면을 고르고, 드러난 틈은 먼 쪽 화면으로 채운다. zoom만큼 가운데를 키워 가장자리에 빈 곳이 없게 한다.
 fn zd(p: vec2f) -> f32 { return u.lo + s_z(clamp(p, vec2f(0.0), vec2f(1.0))).r * (u.hi - u.lo); }
-fn main(uv: vec2f, px: vec2f) -> vec4f { let d = d_s(); let m0 = u.f * u.d / u.lo / d; let m1 = u.f * u.d / u.hi / d; var best = 1e9; var p = uv - m1; for (var i = 0; i < 24; i++) { let t = (f32(i) + 0.5) / 24.0; let q = uv - mix(m0, m1, t); let z = zd(q); let e = length((q + u.f * u.d / z / d - uv) * d); let c = e + z / u.hi * 0.4; if (e < 1.5 + length((m0 - m1) * d) / 24.0 && c < best) { best = c; p = q; } }
+fn main(at: vec2f, px: vec2f) -> vec4f { let uv = (at - 0.5) / u.zoom + 0.5; let d = d_s(); let m0 = u.f * u.d / u.lo / d; let m1 = u.f * u.d / u.hi / d; var best = 1e9; var p = uv - m1; for (var i = 0; i < 24; i++) { let t = (f32(i) + 0.5) / 24.0; let q = uv - mix(m0, m1, t); let z = zd(q); let e = length((q + u.f * u.d / z / d - uv) * d); let c = e + z / u.hi * 0.4; if (e < 1.5 + length((m0 - m1) * d) / 24.0 && c < best) { best = c; p = q; } }
   if (best > 1e8) { let dv = (m0 - m1) * 1.15 / 16.0; let far = (u.lo + u.hi) * 0.5; for (var i = 1; i < 17; i++) { let a = uv - m1 + dv * f32(i); let b = uv - m1 - dv * f32(i); if (zd(b) > far) { return s_s(b); } if (zd(a) > far) { return s_s(a); } } return s_s(p) * inside(p); } for (var i = 0; i < 4; i++) { p = mix(p, uv - u.f * u.d / zd(p) / d, 0.6); } return s_s(p) * inside(p); }
 @@ k_dilate | m | r:f32
 fn main(uv: vec2f, px: vec2f) -> vec4f { let d = 1.0 / d_m(); var a = 0.0; for (var i = 0; i < 16; i++) { let t = f32(i) * 0.3926991; a = max(a, s_m(uv + vec2f(cos(t), sin(t)) * u.r * d).r); a = max(a, s_m(uv + vec2f(cos(t), sin(t)) * u.r * 0.5 * d).r); } return vec4f(max(a, s_m(uv).r)); }
