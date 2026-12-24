@@ -1,5 +1,5 @@
 /** 순수 편집 연산. 입력 문서를 바꾸지 않고 새 시퀀스를 돌려준다. 잠긴 트랙·클립을 건드리면 오류를 던진다. */
-import { type Rate, type Tick, ceilFrame, floorFrame, frameLen, frameStart, sameRate } from './time.ts';
+import { type Rate, type Tick, ceilFrame, floorFrame, frameLen, frameStart, sameRate, sec } from './time.ts';
 import { type Asset, type Clip, type Id, type Project, type Seg, type Seq, type SyncSet, type Track, AUD, assetOf, durOf, endOf, findClip, mediaClip, seg, sortClips, uid, withClip, withTrack } from './model.ts';
 import { extendMap, freezeMap, frameDur, loopMap, mapDur, pickFrame, pingpongMap, reverseMap, segSpan, shiftMap, sliceMap, speedMap, srcAt, srcRange, stutterMap, type Frames } from './speed.ts';
 import { shiftAll } from './anim.ts';
@@ -129,6 +129,11 @@ export function crop(q: Seq, a: Tick, b: Tick): Seq {
 }
 /** 그림이 끝나는 곳. 소리만 더 길면 그 뒤는 검은 화면이 된다. */
 export const picEnd = (q: Seq): Tick => q.tracks.reduce((m, t) => (t.kind === 'video' && t.on && t.role !== 'fx' ? t.clips.reduce((n, c) => (c.kind === 'adjust' ? n : Math.max(n, endOf(c))), m) : m), 0);
+
+/** 찍은 화면(영상·사진·묶음)이 끝나는 자리. 글자나 도형만 남은 뒤쪽은 세지 않는다. */
+export const shotEnd = (q: Seq): Tick => q.tracks.reduce((m, t) => (t.kind === 'video' && t.on ? t.clips.reduce((n, c) => (c.kind === 'media' || c.kind === 'seq' ? Math.max(n, endOf(c)) : n), m) : m), 0);
+/** 글자처럼 얹는 것은 화면이 끝난 뒤까지 삐져나와 검은 꼬리를 만들지 않게 줄이고, 끝에서 near도 모자라지 않으면 끝까지 채운다(마지막 몇 장만 비지 않게). 화면이 least도 남지 않은 자리에 놓으면(끝난 뒤의 자막 화면) 그대로 둔다. */
+export const within = (q: Seq, T: Tick, D: Tick, least = sec(0.7), near = sec(0.2)): Tick => { const E = floorFrame(shotEnd(q), q.rate); return E - T >= least && T + D > E - near ? E - T : D; };
 
 /** 소리 선행·잔류(J/L 컷): 뒤 클립의 소리를 lead만큼 먼저, 앞 클립의 소리를 tail만큼 늦게 끝낸다. */
 export function jl(q: Seq, id: Id, lead?: Tick, tail?: Tick): Seq { return editClip(q, id, c => ({ ...c, aud: { ...(c.aud ?? AUD), ...(lead !== undefined ? { lead } : {}), ...(tail !== undefined ? { tail } : {}) } })); }

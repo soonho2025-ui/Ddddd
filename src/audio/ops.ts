@@ -1,6 +1,6 @@
 /** 소리 편집 연산 (D12·D14 일부) */
 import { type Asset, type Clip, type Id, type Marker, type Project, type Seq, type Track, durOf, endOf, genClip, mediaClip, newTrack, seg, uid } from '../core/model.ts';
-import { EditError, place } from '../core/ops.ts';
+import { EditError, place, shotEnd, sliceClip } from '../core/ops.ts';
 import { type Tick, SR, TICKS_PER_SAMPLE as TS, TPS, fromSample } from '../core/time.ts';
 import { extendMap, srcAt } from '../core/speed.ts';
 import { type Grid } from '../core/model.ts';
@@ -13,8 +13,10 @@ export function freeTrack(q: Seq, role: NonNullable<Track['role']>, name: string
 export function replaceSong(q: Seq, clipId: Id, song: Asset, /** 원곡 시각 = (촬영본 시각 − 이 값)/비율 */ offset: number, ratio = 1, keep = -60): { seq: Seq; song: Id } {
   let host: Clip | null = null; for (const t of q.tracks) for (const c of t.clips) if (c.id === clipId) host = c; if (!host) throw new EditError('기준 클립을 찾지 못했습니다'); const s0 = srcAt(host.map, 0).t, songAt = Math.round((s0 - offset * TS) / ratio); let start = host.start, inn = songAt, d = durOf(host); if (inn < 0) { start -= inn; d += inn; inn = 0; } d = Math.min(d, song.dur - inn); if (d <= 0) throw new EditError('원곡과 겹치는 구간이 없습니다'); const [q1, t] = freeTrack(q, 'music', '음악', start, start + d); const c = mediaClip(song, start, inn, d); if (Math.abs(ratio - 1) > 1e-7) c.map = [seg(d, inn, 1 / ratio)]; if (c.aud) c.aud = { ...c.aud, pitch: 'shift' }; let r = place(q1, t.id, c, 'over', false); r = { ...r, tracks: r.tracks.map(x => ({ ...x, clips: x.clips.map(y => (y.id === clipId && y.aud ? { ...y, aud: { ...y.aud, gain: keep, on: keep > -60 } } : y)) })) }; return { seq: r, song: c.id };
 }
+/** 화면이 끝난 뒤까지 울리는 소리의 꼬리를 서서히 줄여 화면과 함께 끝낸다(검은 화면이 붙지 않게). 정점이 화면의 마지막 순간에 놓인 소리는 그대로 둔다. */
+export function tidyTail(q: Seq, c: Clip, at: Tick): Clip { const E = shotEnd(q), D = E - c.start; if (!E || at > E - TPS / 25 || endOf(c) <= E || D <= 0) return c; const x = sliceClip(c, 0, D); return x.aud ? { ...x, aud: { ...x.aud, fo: Math.max(x.aud.fo, Math.min(Math.round((E - at) * 0.8), Math.round(TPS * 0.12))) } } : x; }
 /** 효과음을 표시에 맞춘다. 소리의 정점이 표시 시각에 온다. */
-export function placeSfx(q: Seq, a: Asset, at: Tick, hit: Tick, link?: Id, gain = 0): { seq: Seq; id: Id } { const start = Math.max(0, at - hit), inn = Math.max(0, hit - at); const [q1, t] = freeTrack(q, 'fx', '효과음', start, start + a.dur); const c = { ...mediaClip(a, start, inn), ...(link ? { link } : {}) }; if (c.aud) c.aud = { ...c.aud, gain }; return { seq: place(q1, t.id, c, 'over', false), id: c.id }; }
+export function placeSfx(q: Seq, a: Asset, at: Tick, hit: Tick, link?: Id, gain = 0): { seq: Seq; id: Id } { const start = Math.max(0, at - hit), inn = Math.max(0, hit - at); const [q1, t] = freeTrack(q, 'fx', '효과음', start, start + a.dur); let c = { ...mediaClip(a, start, inn), ...(link ? { link } : {}) }; if (c.aud) c.aud = { ...c.aud, gain }; c = tidyTail(q, c, at); return { seq: place(q1, t.id, c, 'over', false), id: c.id }; }
 /** 화면을 보며 녹음한 소리의 장치 지연을 뺀다. */
 export const foleyStart = (recStart: Tick, latency: Tick): { start: Tick; srcIn: Tick } => ({ start: Math.max(0, recStart - latency), srcIn: Math.max(0, latency - recStart) });
 /** 되돌이 클릭 녹음에서 지연(표본)을 잰다. */

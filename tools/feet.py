@@ -1,23 +1,25 @@
 # 디딤 찾기를 배운다. 넘파이만 쓴다: python3 tools/feet.py [loo]
 #   없음  시험용 네 편을 뺀 나머지로 배워 src/dance/feet.net.ts를 쓴다
 #   loo   한 편씩 빼고 배워 그 편을 재는 점검(결과는 build/feet/loo_*.npy)
-import base64, json, os, sys, numpy as np
+import base64, json, os, sys
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')  # 넘파이를 부르기 전에 정해야 듣는다(프로세스 넷이 실을 넷씩 쓰지 않게)
+import numpy as np
 from concurrent.futures import ProcessPoolExecutor
-os.environ.setdefault('OPENBLAS_NUM_THREADS', '1'); R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); F = os.path.join(R, 'build/feet'); np.seterr(all='ignore')
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); F = os.path.join(R, 'build/feet'); np.seterr(all='ignore')
 M = json.load(open(f'{F}/meta.json')); D, N, L = M['D'], M['N'], M['l']; X = np.nan_to_num(np.fromfile(f'{F}/x.f32', np.float32).reshape(N, D)); Y = np.fromfile(f'{F}/y.u8', np.uint8); S = np.zeros(N, int); HELD = np.zeros(N, bool); near = np.zeros(N, np.float32)
 for m in L:
     a, n = m['at'], m['len']; S[a:a + n] = m['set']; HELD[a:a + n] = m['held']; y = Y[a:a + n]
     for i in np.where(y[1:] != y[:-1])[0] + 1: near[a + max(0, i - 2):a + min(n, i + 2)] = 1
-KIND = {'both': (77, (28, 12)), 'pose': (43, (20, 8))}
+KIND = {'both': (77, (72, 20)), 'pose': (43, (48, 16))}
 def learn(kind, idx, seed, ep=26, lr=2e-3, wd=2e-3):
     """단단한 자리(바뀌는 앞뒤 두 장)를 더 무겁게, 특징에 잔잡음을 섞어 배운다."""
     d, H = KIND[kind]; mu, sd = X[idx, :d].mean(0), X[idx, :d].std(0) + 1e-3; Z = (X[:, :d] - mu) / sd; r = np.random.default_rng(seed); sz = [d, *H, 1]; P = [r.normal(0, np.sqrt(1.6 / a), (a, b)).astype(np.float32) for a, b in zip(sz, sz[1:])] + [np.zeros(b, np.float32) for b in sz[1:]]; K = len(sz) - 1; m = [np.zeros_like(p) for p in P]; v = [np.zeros_like(p) for p in P]; t = 0; steps = ep * (len(idx) // 256)
     for _ in range(ep):
         q = r.permutation(idx)
         for k in range(0, len(idx) - 255, 256):
-            j = q[k:k + 256]; h = [Z[j] + r.normal(0, 0.12, (256, d)).astype(np.float32)]
+            j = q[k:k + 256]; h = [Z[j] + r.normal(0, 0.18, (256, d)).astype(np.float32)]
             for i in range(K): z = h[-1] @ P[i] + P[K + i]; h.append(np.tanh(z) if i < K - 1 else z)
-            g = ((1 / (1 + np.exp(-h[-1][:, 0])) - (Y[j] * 0.96 + 0.02)) * (1 + 1.5 * near[j]) / 256)[:, None].astype(np.float32); G = [None] * (2 * K)
+            g = ((1 / (1 + np.exp(-h[-1][:, 0])) - (Y[j] * 0.96 + 0.02)) * (1 + 2.2 * near[j]) / 256)[:, None].astype(np.float32); G = [None] * (2 * K)
             for i in range(K - 1, -1, -1):
                 G[i] = h[i].T @ g + wd / 256 * P[i]; G[K + i] = g.sum(0)
                 if i: g = (g @ P[i].T) * (1 - h[i] ** 2)

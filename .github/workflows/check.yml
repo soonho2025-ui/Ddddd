@@ -38,8 +38,9 @@ jobs:
           if [ "$(uname)" = Darwin ]; then brew install ffmpeg; else sudo apt-get update -q && sudo apt-get install -yq ffmpeg; fi
       - name: 크로미움
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
+          node tests/app/device.mjs
       - name: 화면 없이 도는 시험
         run: node tests/all.mjs --quick
       - name: 브라우저 시험 (WebGL2)

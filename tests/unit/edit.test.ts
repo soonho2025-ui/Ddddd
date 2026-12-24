@@ -83,3 +83,8 @@ test('[N66] 여기서 끝내기: 그림·음악·글자가 모든 줄에서 같�
   const s = O.crop(q, sec(3), sec(20)), mt = s.tracks.find(t => t.role === 'music')!; assert.equal(see(p, s, 0), 'A90'); assert.equal(toSec(mt.clips[0]!.start), 0); assert.equal(toSec(srcAt(mt.clips[0]!.map, 0).t), 3); for (const T0 of [3, 4.5, 6]) assert.ok(Math.abs((valueAt(mt.gain, sec(T0 - 3)) as number) - (valueAt(mu.gain, sec(T0)) as number)) < 1e-9); assert.deepEqual(s.markers.map(x => toSec(x.t)), [0, 4]);
   mu.lock = true; assert.throws(() => O.crop(q, 0, sec(6)), /잠겨/); assert.doesNotThrow(() => O.crop({ ...q, tracks: q.tracks.map(t => (t === mu ? { ...t, clips: [] } : t)) }, 0, sec(6)));
 });
+
+test('[N66] 얹은 글자는 화면이 끝난 뒤까지 삐져나오지 않는다. 화면이 다 끝난 자리에 놓은 글자는 그대로다', () => {
+  const clip = (id: string, kind: any, at: number, d: number): any => ({ id, kind, start: sec(at), map: [{ d: sec(d), s: 0, v0: 1, v1: 1 }], fx: [], masks: [], ...(kind === 'media' ? { asset: 'a' } : { gen: { type: 'title', p: {} } }) }), q: any = { id: 'q', w: 1920, h: 1080, rate: rate(30), tracks: [{ id: 'v', kind: 'video', role: 'program', on: true, clips: [clip('m', 'media', 0, 8)] }, { id: 't', kind: 'video', role: 'text', on: true, clips: [clip('t', 'text', 10, 5)] }, { id: 's', kind: 'audio', role: 'music', on: true, clips: [clip('s', 'media', 0, 16)] }], markers: [], holds: [] };
+  assert.equal(O.shotEnd(q), sec(8)); assert.equal(O.within(q, 0, sec(16)), sec(8)); assert.equal(O.within(q, sec(2), sec(3)), sec(3)); assert.equal(O.within(q, sec(6), sec(3)), sec(2)); assert.equal(O.within(q, 0, sec(7.9)), sec(8)); /* 끝 화면 */ assert.equal(O.within(q, sec(8), sec(3)), sec(3)); assert.equal(O.within(q, sec(7.6), sec(3)), sec(3));
+});
