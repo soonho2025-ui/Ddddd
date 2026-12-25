@@ -1,5 +1,5 @@
 // 표현 47가지를 앱에서 실제로 한 번씩 눌러, 만들어진 결과를 재어 본다. 판정 문장은 15차 안내서의 것을 수치로 바꾼 것이다.
-import { join } from 'node:path'; import { readFileSync } from 'node:fs'; import { gunzipSync } from 'node:zlib'; import { unpack } from '../browser/tape.ts'; import { root } from './drive.mjs'; import { demo } from './techs.app.mjs'; import { stage } from '../media/stage.mjs';
+import { join } from 'node:path'; import { readFileSync } from 'node:fs'; import { gunzipSync } from 'node:zlib'; import { unpack } from '../browser/tape.ts'; import { root } from './drive.mjs'; import { demo } from './demo.mjs'; import { stage } from '../media/stage.mjs';
 const T = 254016000000, only = process.env.EXP?.split(',');
 /** 여러 표현을 한 번 연 앱에서 차례로 돌린다. 하나가 틀려도 나머지를 끝까지 본다. */
 const group = (name, o, ids, prep, tests) => { const l = ids.filter(id => !only || only.includes(id)); if (!l.length) return; app(`${l.map(id => `[${id}]`).join('')} ${name}`, { gpu: 'webgl2', limit: 600000, ...o }, async a => {

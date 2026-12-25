@@ -1,0 +1,2 @@
+/** tools/cards.mjs가 만든다. 손으로 고치지 않는다. */
+export const CARDS: { list: string[]; cols: number; rows: number } = { list: ['fx:particles', 'fx:trail', 'fx:rim', 'fx:beams', 'fx:motionblur', 'fx:bokeh', 'fx:dof', 'fx:echo', 'fx:clones', 'fx:strobe', 'fx:datamosh', 'fx:shockwave', 'fx:plate', 'fx:shadow', 'fx:reflect', 'fx:speedlines', 'fx:relight', 'fx:portal', 'fx:ring3d', 'tr:mask'], cols: 4, rows: 5 };

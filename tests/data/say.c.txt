@@ -98,7 +98,7 @@
 동작 꽂힐 때마다 효과음 → sfx.hits
 노래 소리 3db 낮춰줘 → sound.gain {"db":-3}
 울림이 심해 소리가 웅웅거려 → sound.clean
-베이스 더 빵빵하게 → ax:eq
+베이스 더 빵빵하게 → sound.tone {"low":5}
 마이크 목소리 잘 들리게 해줘 → sound.voice
 음악 끝날 때 자연스럽게 작아지게 → sound.fade
 이 노래 조금 더 빠르게 해줘 → song.tempo

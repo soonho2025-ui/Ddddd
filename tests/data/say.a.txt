@@ -81,7 +81,7 @@
 사람 뒤에 "DANCE" 글자 넣어줘 → text.behind {"text":"DANCE"}
 카운트 숫자 띄워줘 → text.count
 가사 넣어줘 → text.lyrics
-자막을 0.3초 뒤로 밀어줘 → text.timing {"ms":300}
+자막을 0.3초 뒤로 밀어줘 → text.timing {"ms":300,"all":true}
 진행 막대 넣어줘 → text.progress
 박자마다 줌 들어가게 해줘 → fx.beat {"type":"punch"}
 박자마다 번쩍번쩍 → fx.beat {"type":"flash"}

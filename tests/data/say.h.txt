@@ -1,0 +1,51 @@
+# 소리 말을 가르친 뒤에 새로 쓴 문장. 처음 재었을 때의 정확도를 검증 기록에 적는다
+노래 저음 좀만 올려줄래 → sound.tone {"to":"music"}
+킥이 가슴을 울리게 저음 강조해줘 → sound.tone {"low":5}
+베이스 부담스러워 좀 빼줘 → sound.tone {"low":-5}
+노래가 귀 아프게 쏘는데 → sound.tone {"to":"music"}
+스피커로 틀면 소리가 답답해 → sound.tone {"low":-3,"high":5}
+녹음된 소리가 너무 먹먹해 → sound.tone {"to":"cam"}
+선생님 목소리에 에코 좀 걸어줄래 → ax:echo {"to":"voice"}
+마지막 멘트에 에코 → ax:echo {"to":"voice"}
+음악을 체육관에서 트는 것처럼 울리게 → ax:reverb {"room":"hall","to":"music"}
+지하주차장에서 부르는 느낌으로 노래 울리게 해줘 → ax:reverb {"room":"tunnel"}
+목소리에 잔향 살짝 추가 → ax:reverb {"to":"voice"}
+인트로는 라디오에서 나오는 것처럼 해줘 → ax:phone {"kind":"radio"} @{"sec":"도입"}
+무전기로 말하는 것처럼 목소리 바꿔줘 → ax:phone {"kind":"radio","to":"voice"}
+벽 너머에서 들리는 클럽 음악처럼 → ax:phone {"kind":"next"}
+수영장 물속에 들어간 것처럼 음악 들리게 → ax:phone {"kind":"water","to":"music"}
+후렴 들어가기 전에 음악 막았다가 뻥 뚫어줘 → sound.sweep
+노래 먹먹하게 했다가 점프할 때 확 트이게 → sound.sweep
+이어폰으로 들으면 빙글빙글 도는 소리로 → sound.pan {"auto":true}
+음악이 왼쪽 오른쪽 왔다갔다 하게 해줘 → sound.pan {"auto":true,"to":"music"}
+소리를 더 입체적으로 → ax:width
+음악을 뚝뚝 끊어지게 만들어줘 → ax:trem {"to":"music"}
+목소리에서 스스 소리 거슬려 → ax:deess {"to":"voice"}
+음악 소리가 깨져 → ax:limiter
+녹음할 때 소리 커서 찌그러졌어 → ax:limiter
+노래 소리가 들쭉날쭉해 → ax:comp
+구령 소리 크기 일정하게 → ax:comp {"to":"voice"}
+신발 끌리는 소리 잘 들리게 살려줘 → ax:transient {"to":"cam"}
+드럼 소리 또렷하게 → ax:transient {"to":"music"}
+말 쉬는 동안 에어컨 소리 안 들리게 → ax:gate
+LP판으로 듣는 것처럼 → ax:drive {"kind":"tape"}
+옛날 노래처럼 들리게 해줘 → ax:drive {"kind":"tape"}
+게임기 소리로 바꿔줘 → ax:crush
+노래를 떼창하는 것처럼 → ax:chorus
+목소리 두껍게 해줘 → ax:chorus {"to":"voice"}
+이퀄라이저로 소리 좀 만져줘 → ax:eq
+소리 좀 알아서 좋게 다듬어줘 → ax:eq
+소리에 건 거 다 빼줘 → sound.plain
+효과음 전부 빼줘 → sfx.off
+노래 꺼줘 → sound.mute {"what":"music","on":false}
+멘트는 꺼줘 → sound.mute {"what":"voice","on":false}
+영상 소리만 켜줘 → sound.mute {"what":"cam","on":true}
+다시 소리 나오게 해줘 → sound.mute {"on":true}
+2절에서는 음악 좀 작게 → sound.gain {"to":"music"} @{"sec":"벌스"}
+여기부터 4박만 음악 꺼줘 → sound.mute {"what":"music","on":false} @{"from":"here","beats":4}
+처음 3초는 소리 없이 → sound.mute {"on":false} @{"from":"start","s":3}
+마지막 5초는 음악 물속처럼 → ax:phone {"kind":"water"} @{"from":"end","s":5}
+30초부터 40초까지 음악 저음만 키워줘 → sound.tone {"to":"music"} @{"a":30,"b":40}
+노래 앞부분 서서히 커지게 → sound.fade {"i":2,"to":"music"}
+구령은 크게 음악은 작게 → sound.gain {"to":"voice"} + sound.gain {"to":"music"}
+음악 반키 낮춰줘 → sound.pitch {"semi":-1}

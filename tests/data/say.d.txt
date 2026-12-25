@@ -59,7 +59,7 @@
 스켈레톤 띄워줘 → people.bones
 지민이라고 이름 붙여줘 → people.name {"text":"지민"}
 맨 처음에 '봄의 무대'라고 제목 넣어줘 → text.put {"text":"봄의 무대"}
-"let's go" 글자를 사람 뒤에 숨겨줘 → text.behind
+"let's go" 글자를 사람 뒤에 숨겨줘 → text.behind {"text":"let's go"}
 박자 숫자 표시 → text.count
 자막 타이밍을 0.5초 앞으로 → text.timing {"ms":-500}
 단어가 박자마다 하나씩 나오게 → text.kinetic
@@ -91,7 +91,7 @@
 관객 환호성 넣어줘 → sfx.put {"id":"crowd"}
 주변 소음 줄여줘 → sound.clean
 음악은 조금 작게 → sound.gain
-현장음 빼고 음악만 나오게 → sound.mute {"what":"cam"}
+현장음 빼고 음악만 나오게 → sound.mute {"what":"cam","on":false}
 가수 목소리 지워줘 → sound.stem {"k":"back"}
 끝에서 노래가 점점 작아지게 → sound.fade
 노래가 짧아서 영상 길이에 맞게 늘려줘 → song.fit

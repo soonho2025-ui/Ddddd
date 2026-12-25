@@ -1,0 +1,61 @@
+# 소리를 다루는 말 (음색 · 공간 · 질감 · 크기 · 켜고 끄기)
+저음 키워줘 → sound.tone {"low":5}
+베이스 좀 더 빵빵하게 해줘 → sound.tone {"low":5}
+저음이 너무 커 좀 줄여줘 → sound.tone {"low":-5}
+고음이 너무 날카로워 → sound.tone {"high":-4}
+고음 좀 깎아줘 → sound.tone {"high":-4}
+고음 살려줘 → sound.tone {"high":4}
+소리가 먹먹해 → sound.tone {"low":-3,"high":5}
+음악이 답답하게 들려 → sound.tone {"low":-3,"high":5}
+음악 소리를 또렷하게 해줘 → sound.tone {"low":-1,"high":4}
+음악을 좀 더 따뜻한 소리로 → sound.tone {"low":2,"high":-3}
+음악에 에코 넣어줘 → ax:echo {"to":"music"}
+목소리에 메아리 효과 넣어줘 → ax:echo {"to":"voice"}
+에코 효과 넣어줘 → ax:echo
+에코 너무 심해 → sound.clean {"dry":0.7}
+목소리를 공연장처럼 울리게 해줘 → ax:reverb {"to":"voice","room":"hall"}
+성당처럼 울리게 해줘 → ax:reverb {"room":"church"}
+동굴에서 말하는 것처럼 울리게 → ax:reverb {"room":"tunnel"}
+클럽에서 듣는 음악처럼 → ax:reverb {"room":"club"}
+음악에 리버브 넣어줘 → ax:reverb {"to":"music"}
+라디오 소리처럼 만들어줘 → ax:phone {"kind":"radio"}
+전화기 너머로 들리는 목소리처럼 → ax:phone {"kind":"phone"}
+확성기로 말하는 것처럼 해줘 → ax:phone {"kind":"mega"}
+물속에서 들리는 것처럼 → ax:phone {"kind":"water"}
+음악이 옆방에서 들리는 것처럼 해줘 → ax:phone {"kind":"next","to":"music"}
+음악이 먹먹했다가 확 열리게 해줘 → sound.sweep
+드롭 전에 음악을 먹먹하게 막았다가 터뜨려줘 → sound.sweep
+노래에 필터 걸었다가 풀어줘 → sound.sweep
+음악에 필터 걸어줘 → ax:filter {"to":"music"}
+로우패스 걸어줘 → ax:filter {"t":"lp"}
+소리를 넓게 퍼지게 해줘 → ax:width
+음악 스테레오 넓혀줘 → ax:width {"to":"music"}
+소리가 양쪽에서 왔다갔다 하게 → sound.pan {"auto":true}
+8D 사운드처럼 해줘 → sound.pan {"auto":true}
+음악을 박자에 맞춰 뚝뚝 끊어줘 → ax:trem {"to":"music"}
+치찰음 없애줘 → ax:deess
+소리 찢어지는 거 막아줘 → ax:limiter
+리미터 걸어줘 → ax:limiter
+컴프레서 넣어줘 → ax:comp
+작은 소리랑 큰 소리 차이 좀 줄여줘 → ax:comp
+목소리 크기 고르게 해줘 → ax:comp {"to":"voice"}
+녹음된 발소리 또렷하게 들리게 해줘 → ax:transient {"to":"cam"}
+말 안 할 때 잡음 안 들리게 해줘 → ax:gate
+카세트테이프 소리처럼 → ax:drive {"kind":"tape"}
+옛날 오락실 소리처럼 해줘 → ax:crush
+음악을 거칠게 찌그러뜨려줘 → ax:drive {"kind":"hard","to":"music"}
+목소리를 여러 명이 부르는 것처럼 → ax:chorus {"to":"voice"}
+이퀄라이저 열어줘 → ax:eq
+소리 자동으로 보정해줘 → ax:eq
+소리 효과 다 지워줘 → sound.plain
+음악 꺼줘 → sound.mute {"what":"music","on":false}
+음악 다시 켜줘 → sound.mute {"what":"music","on":true}
+현장 소리 켜줘 → sound.mute {"what":"cam","on":true}
+음소거 해줘 → sound.mute {"what":"all","on":false}
+음소거 풀어줘 → sound.mute {"what":"all","on":true}
+음악 좀 줄여줘 → sound.gain {"to":"music"}
+목소리 좀 키워줘 → sound.gain {"to":"voice"}
+후렴에서만 음악 크게 해줘 → sound.gain {"to":"music"} @{"sec":"후렴"}
+10초부터 15초까지 음악 줄여줘 → sound.gain {"to":"music"} @{"a":10,"b":15}
+앞 5초만 라디오 소리처럼 → ax:phone {"kind":"radio"} @{"from":"start","s":5}
+끝에서 음악 서서히 줄여줘 → sound.fade {"o":2,"to":"music"}

@@ -1,6 +1,6 @@
 /** 맛보기 무대에서 251개 기법과 47개 표현, 말로 시키기를 실제로 하나씩 실행한다. */
+import { demo } from './demo.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs'; import { join } from 'node:path'; import { root } from './drive.mjs';
-export const demo = async a => { await a.ev(() => { globalThis.__strict = true; }); await a.pg.getByText('둘러보기').first().click(); await a.until(() => window.__eight.screen.value === 'edit' && window.__eight.doc.value.assets.length >= 5, null, 60000); await a.idle(); };
 const PARTS = 4; const only = process.env.TECH?.split(','); const out = join(root, 'build/techs'); mkdirSync(out, { recursive: true });
 /** PICS=1: 기법마다 가장 많이 달라진 순간의 전과 후를 그림으로 남긴다(안내서와 눈으로 보는 검사에 쓴다). 컷·속도는 타임라인 모양을 함께 적는다. */
 const pics = !!process.env.PICS, picDir = join(root, 'build/guide/pic'); if (pics) mkdirSync(picDir, { recursive: true });

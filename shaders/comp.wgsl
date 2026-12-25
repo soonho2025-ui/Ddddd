@@ -16,8 +16,8 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let d = d_a(); let p = px + 0.5; let ky
 // 수평축 아래에 뒤집힌 화면. 축에서 멀수록 흐리고 옅다.
 fn main(uv: vec2f, px: vec2f) -> vec4f { let d = d_s(); let y = px.y + 0.5; let r = (y - u.axis) / u.comp; if (r <= 0.0) { return vec4f(0.0); } let w = sin(y * 0.11 + u.t * 3.0) * u.wav * r * 0.01; let q = vec2f((px.x + 0.5 + w) / d.x, (u.axis - r) / d.y); if (q.y < 0.0) { return vec4f(0.0); } let n = clamp(r / max(u.fade, 1.0), 0.0, 1.0); return mix(s_s(q), s_b(q), clamp(n * u.blur, 0.0, 1.0)) * u.k * (1.0 - n); }
 @@ k_wrap | s back sd | w:f32 k:f32 n:f32
-// 안쪽 거리 w까지 배경 빛이 스며든다. n=1이면 back은 사람을 뺀 화면을 흐린 것이라, 남은 배경의 몫(알파)으로 나눠 제 밝기로 되돌린다.
-fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let q = clamp(1.0 - s_sd(uv).r / max(u.w, 0.01), 0.0, 1.0); let g = s_back(uv); let b = mix(g.rgb, g.rgb / max(g.a, 1e-3), u.n); return vec4f(mix(s.rgb, max(b, vec3f(0.0)) * s.a, q * q * u.k * mix(1.0, smoothstep(0.0, 0.08, g.a), u.n)), s.a); }
+// 안쪽 거리 w까지 배경 빛이 스며든다. 가장 세게 걸어도 몸의 색이 3분의 1은 남아 가장자리가 배경에 녹아 없어지지 않는다. n=1이면 back은 사람을 뺀 화면을 흐린 것이라, 남은 배경의 몫(알파)으로 나눠 제 밝기로 되돌린다.
+fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let q = clamp(1.0 - s_sd(uv).r / max(u.w, 0.01), 0.0, 1.0); let g = s_back(uv); let b = mix(g.rgb, g.rgb / max(g.a, 1e-3), u.n); let e = clamp(q * q * u.k, 0.0, 1.0) * 0.65 * mix(1.0, smoothstep(0.0, 0.08, g.a), u.n); return vec4f(mix(s.rgb, max(b, vec3f(0.0)) * s.a, e), s.a); }
 @@ k_cut | s m | k:f32
 // 사람(m)이 있는 곳만 떼어 낸다.
 fn main(uv: vec2f, px: vec2f) -> vec4f { return s_s(uv) * clamp(s_m(uv).r * u.k, 0.0, 1.0); }

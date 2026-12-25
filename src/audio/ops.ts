@@ -27,6 +27,8 @@ export function moveLinked(q: Seq, marker: Id, d: Tick): Seq { const s = Math.ro
 export const hush = (start: Tick, dur: Tick, to = 'music', db = -80): Clip => genClip('gen', start, dur, { type: 'hush', p: { to, db, fi: 6, fo: 6 } }, { name: '무음' });
 /** 카운트 인: 본편을 뒤로 밀고 앞에 준비 박을 넣는다. */
 export function countIn(q: Seq, click: Asset, hi: Asset, bpm: number, n = 4): { seq: Seq; shift: Tick } { const b = Math.round((60 / bpm) * TPS), shift = b * n; const mv: Seq = { ...q, markers: q.markers.map(m => ({ ...m, t: m.t + shift })), holds: q.holds.map(h => ({ ...h, a: h.a + shift, b: h.b + shift })), tracks: q.tracks.map(t => ({ ...t, clips: t.clips.map(c => ({ ...c, start: c.start + shift })) })) }; const t = newTrack('audio', '카운트 인', 'fx', Array.from({ length: n }, (_, i) => mediaClip(i === 0 ? hi : click, i * b))); return { seq: { ...mv, tracks: [...mv.tracks, t] }, shift }; }
+/** 맞붙은 두 소리를 dur 동안 겹쳐 잇는다. 같은 소리를 나눈 이음매는 'lin'이어야 크기가 그대로다(다른 소리끼리는 'pow'). */
+export function joinAud(q: Seq, pairs: readonly (readonly [Id, Id])[], dur: Tick, curve: 'lin' | 'pow' = 'lin'): Seq { const h = Math.max(1, Math.round(dur / 2 / TS)) * TS, A = new Set(pairs.map(p => p[0])), B = new Set(pairs.map(p => p[1])); return { ...q, tracks: q.tracks.map(t => (t.clips.some(c => A.has(c.id) || B.has(c.id)) ? { ...t, clips: t.clips.map(c => (c.aud && (A.has(c.id) || B.has(c.id)) ? { ...c, aud: { ...c.aud, curve, ...(A.has(c.id) ? { tail: h, fo: h * 2 } : {}), ...(B.has(c.id) ? { lead: h, fi: h * 2 } : {}) } } : c)) } : t)) }; }
 /** 목표 음량까지 필요한 변화(dB). 최고값 여유가 모자라면 함께 알린다. */
 export function matchLoud(lufs: number, tp: number, target: number, ceil = -1): { gain: number; over: number } { const gain = target - lufs; return { gain, over: Math.max(0, tp + gain - ceil) }; }
 /** 음악 길이 맞추기: 닮은 박끼리 이어 붙이거나 반복해 원하는 길이에 가장 가깝게 만든다(N43). */
@@ -41,6 +43,14 @@ export function fitMusic(g: Grid, total: Tick, want: Tick, near: (a: number, b: 
 }
 /** 이어 붙인 음악을 딱 그 길이에서 끝낸다. 마지막 조각이 너무 짧으면 쓰지 않고 앞 조각을 그만큼 더 이어 간다. */
 export function endMusic(l: readonly Clip[], a: Asset, end: Tick, short = Math.round(TPS * 1.5)): Clip[] { const r = l.filter(k => k.start < end).map(k => (endOf(k) > end ? sliceClip(k, 0, end - k.start) : k)), z = r[r.length - 1], y = r[r.length - 2]; if (z && y && durOf(z) < short) { const more = end - endOf(y), last = y.map[y.map.length - 1]!; if (last.s + (last.d + more) * last.v1 <= a.dur) return [...r.slice(0, -2), sliceClip(y, 0, end - y.start)]; } return r; }
+/** 음악이 화면과 함께 끝나던 편집은, 화면 길이가 바뀐 뒤에도 함께 끝나게 한다(검은 화면이나 소리 없는 꼬리가 남지 않게). 원래 화면보다 길게 이어지던 소리와 잠근 줄은 건드리지 않는다. 바꿀 것이 없으면 받은 것을 그대로 준다. */
+export function endTogether(was: Seq, q: Seq, asset: (id: Id) => Asset | undefined, near = Math.round(TPS / 4)): Seq {
+  const e0 = shotEnd(was), e1 = shotEnd(q), z = (t: Track): Tick => t.clips.reduce((m, c) => Math.max(m, endOf(c)), 0); if (!e0 || !e1 || Math.abs(e1 - e0) < TPS / 200) return q; let n = 0;
+  const tracks = q.tracks.map(t => { const o = was.tracks.find(k => k.id === t.id); if (t.kind !== 'audio' || t.lock || t.role === 'fx' || !t.clips.length || !o?.clips.length) return t; const z0 = z(o), z1 = z(t); if (z0 > e0 + near) return t; const l = [...t.clips].sort((a, b) => a.start - b.start);
+    if (z1 > e1 + TPS / 50) { if (l.some(c => c.lock && endOf(c) > e1)) return t; n++; return { ...t, clips: l.filter(c => c.start < e1 - TPS / 100).map(c => { if (endOf(c) <= e1) return c; const x = sliceClip(c, 0, e1 - c.start), D = durOf(x); return x.aud ? { ...x, aud: { ...x.aud, fo: Math.max(x.aud.fo, Math.min(Math.round(TPS * 0.6), Math.round(D / 2))) } } : x; }) }; }
+    const c = l[l.length - 1]!, a = c.asset ? asset(c.asset) : undefined, s = c.map[c.map.length - 1]!; if (t.role !== 'music' || !a || c.lock || z0 < e0 - near || Math.abs(z1 - z0) > TPS / 100 || e1 < z1 + TPS / 50 || !(s.v1 > 0)) return t; const more = Math.min(e1 - z1, Math.floor((a.dur - (s.s + (s.d * (s.v0 + s.v1)) / 2)) / s.v1)); if (more < TPS / 5) return t; n++; return { ...t, clips: [...l.slice(0, -1), sliceClip(c, 0, durOf(c) + more)] }; });
+  return n ? { ...q, tracks } : q;
+}
 /** 박 번호 구간들을 이어 붙인 음악 클립들 */
 export function cutMusic(a: Asset, g: Grid, start: Tick, cuts: [number, number][]): Clip[] { const n = g.beats.length, t = (i: number) => (i <= 0 ? 0 : i >= n ? a.dur : g.beats[i]!); let s = start; return cuts.filter(([x, y]) => t(y) > t(x)).map(([x, y], i) => { const d = t(y) - t(x), c = mediaClip(a, s, t(x), d); if (i > 0) c.tin = { type: 'cut', dur: Math.round(TPS * 0.03), align: 'center', p: { acurve: 'pow' } }; s += d; return c; }); }
 /** 박자표를 새 빠르기에 맞춘다(음높이는 그대로). */
