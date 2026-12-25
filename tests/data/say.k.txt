@@ -1,0 +1,122 @@
+# 결과를 보고 하는 말: 너무 …해, 더 …하게, 덜 …하게, …했으면 좋겠어. 값이 ">0"처럼 적혀 있으면 크기만 본다
+너무 느려 → last {"way":"speed","dir":1}
+너무 빨라요 → last {"way":"speed","dir":-1}
+더 느리게 해줘 → last {"way":"speed","dir":-1}
+조금만 더 빠르게 → last {"way":"speed","dir":1}
+덜 느리게 → last {"way":"speed","dir":1}
+너무 밝아 → last {"way":"light","dir":-1}
+너무 어두운데 → last {"way":"light","dir":1}
+조금 덜 어둡게 → last {"way":"light","dir":1}
+더 환하게 → last {"way":"light","dir":1}
+좀 더 밝았으면 좋겠어 → last {"way":"light","dir":1}
+너무 흐려 → last {"way":"blur","dir":-1}
+더 흐리게 해줘 → last {"way":"blur","dir":1}
+더 또렷하게 해줘 → last {"way":"blur","dir":-1}
+너무 커 → last {"way":"size","dir":-1}
+너무 작아 → last {"way":"size","dir":1}
+더 크게 → last {"way":"size","dir":1}
+조금 더 작게 해줘 → last {"way":"size","dir":-1}
+딱 좋은데 조금만 더 크게 → last {"way":"size","dir":1}
+너무 길어 → last {"way":"len","dir":-1}
+너무 짧은데 → last {"way":"len","dir":1}
+더 길게 해줘 → last {"way":"len","dir":1}
+더 짧게 → last {"way":"len","dir":-1}
+더 오래 → last {"way":"len","dir":1}
+느린 건 좋은데 너무 길어 → last {"way":"len","dir":-1}
+더 자주 → last {"way":"often","dir":1}
+너무 자주 나와 → last {"way":"often","dir":-1}
+조금 덜 자주 해줘 → last {"way":"often","dir":-1}
+더 가까이 → last {"way":"near","dir":1}
+좀 더 멀리서 → last {"way":"near","dir":-1}
+너무 가까워 → last {"way":"near","dir":-1}
+너무 멀어 → last {"way":"near","dir":1}
+너무 시끄러워 → last {"way":"loud","dir":-1}
+더 조용하게 → last {"way":"loud","dir":-1}
+너무 차가워 → last {"way":"warm","dir":1}
+더 따뜻하게 → last {"way":"warm","dir":1}
+너무 누래 → last {"way":"warm","dir":-1}
+음악이 너무 커 → sound.gain {"db":"<0","to":"music"}
+음악 소리가 너무 작아요 → sound.gain {"db":">0","to":"music"}
+음악 덜 크게 해줘 → sound.gain {"db":"<0","to":"music"}
+음악이 조금만 더 컸으면 좋겠어 → sound.gain {"db":">0","to":"music"}
+소리가 너무 작은 것 같아 → sound.gain {"db":">0"}
+목소리가 잘 안 들려 → sound.gain {"db":">0","to":"voice"}
+현장 소리가 너무 시끄러워 → sound.gain {"db":"<0","to":"cam"}
+노래가 너무 빨라 → song.tempo {"v":"<1"}
+음악이 너무 느려 → song.tempo {"v":">1"}
+노래 키가 너무 높아 → sound.pitch {"semi":"<0","to":"music"}
+저음이 너무 약해 → sound.tone {"low":">0"}
+화면이 너무 밝아 → color.bright {"ev":"<0"}
+화면이 너무 어두운 것 같아 → color.bright {"ev":">0"}
+화면 덜 밝게 해줘 → color.bright {"ev":"<0"}
+색이 너무 진해 → color.sat {"s":"<1"}
+색이 너무 연해 → color.sat {"s":">1"}
+색감이 너무 차가워 → color.temp {"v":">0"}
+색이 너무 따뜻해 → color.temp {"v":"<0"}
+대비가 너무 세 → color.contrast {"k":"<1"}
+밝기는 그대로 두고 색만 더 진하게 → color.sat {"s":">1"}
+영상이 너무 느려 → speed.set {"v":">1"}
+영상이 너무 빨라 → speed.set {"v":"<1"}
+여기 너무 느려 → speed.set {"v":">1"} [part]
+이 컷 너무 빨라 → speed.set {"v":"<1"} [cut]
+영상이 너무 길어 → auto.highlight
+이 컷 너무 길어 → cut.len {"k":"<1"}
+이 컷이 너무 짧아 → cut.len {"k":">1"}
+이 장면 조금만 더 길게 → cut.len {"k":">1"}
+컷이 너무 길어 → auto.direct {"mood":"fast"}
+컷이 너무 자주 바뀌어 → auto.direct {"mood":"calm"}
+컷 전환이 너무 빨라 → auto.direct {"mood":"calm"}
+컷 더 자주 바꿔줘 → auto.direct {"mood":"fast"}
+컷 덜 자주 바뀌게 해줘 → auto.direct {"mood":"calm"}
+화면이 너무 안 바뀌어 → auto.direct {"mood":"fast"}
+사람이 너무 작게 나와 → cam.follow {"near":1}
+사람이 너무 크게 나와 → cam.follow {"near":-1}
+사람 더 크게 → cam.follow {"near":1}
+사람이 더 크게 보였으면 좋겠어 → cam.follow {"near":1}
+더 크게 잡아줘 → cam.follow {"near":1}
+더 가까이서 보여줘 → cam.follow {"near":1}
+너무 멀리서 찍혔어 → cam.follow {"near":1}
+조금 더 넓게 보여줘 → cam.follow {"near":-1}
+얼굴 더 크게 → cam.follow {"kind":"face"}
+사람이 너무 어두워 → people.light {"ev":">0"}
+얼굴이 너무 어둡게 나왔어 → people.light {"part":"face","ev":">0"}
+얼굴이 너무 밝아 → people.light {"part":"face","ev":"<0"}
+배경이 너무 밝아 → people.bg {"kind":"dim"}
+배경이 너무 어두워 → people.bg {"kind":"lift"}
+배경 덜 어둡게 → people.bg {"kind":"lift"}
+배경이 너무 흐려 → last {"what":"bg","how":"less"}
+배경 덜 흐리게 → last {"what":"bg","how":"less"}
+글자가 너무 작아 → text.tune {"size":">1"}
+글자가 좀 더 컸으면 좋겠어 → text.tune {"size":">1"}
+자막 더 오래 보여줘 → last {"what":"cap","way":"len","dir":1}
+자막이 너무 빨리 사라져 → last {"what":"cap","way":"len","dir":1}
+글자가 너무 오래 떠 있어 → last {"what":"text","way":"len","dir":-1}
+제목 좀 더 길게 보여줘 → last {"what":"title","way":"len","dir":1}
+번쩍임이 너무 자주 나와 → last {"what":"flash","way":"often","dir":-1}
+번쩍임 더 자주 → last {"what":"flash","way":"often","dir":1}
+번쩍이는 거 너무 심해 → last {"what":"flash","how":"less"}
+화면이 너무 번쩍거려 → last {"what":"flash","how":"less"}
+번쩍임은 조금 줄이면 좋겠어 → last {"what":"flash","how":"less"}
+흔들림 덜하게 해줘 → last {"what":"shake","how":"less"}
+화면 덜 흔들리게 해줘 → last {"what":"shake","how":"less"}
+전환이 너무 길어 → last {"what":"tr","way":"len","dir":-1}
+전환 더 짧게 해줘 → last {"what":"tr","way":"len","dir":-1}
+전환이 너무 느려 → last {"what":"tr","way":"len","dir":-1}
+전환 더 천천히 → last {"what":"tr","way":"len","dir":1}
+빛줄기 더 길게 → last {"what":"trail","way":"len","dir":1}
+빛줄기가 너무 얇아 → last {"what":"trail","how":"more"}
+분신 더 많이 → last {"what":"twin","way":"many","dir":1}
+분신이 너무 많아 → last {"what":"twin","way":"many","dir":-1}
+입자가 너무 많아 → last {"what":"party","how":"less"}
+꽃가루 더 많이 뿌려줘 → last {"what":"party","how":"more"}
+잔상이 너무 길어 → last {"what":"echo","how":"less"}
+필터가 너무 진해 → last {"what":"look","how":"less"}
+확대가 너무 심해 → last {"what":"cam","how":"less"}
+줌이 너무 커 → last {"what":"cam","how":"less"}
+박수 소리가 너무 커 → last {"what":"clap","how":"less"}
+효과음이 너무 커 → last {"what":"sfx","how":"less"}
+발소리 더 크게 → last {"what":"steps_snd","how":"more"}
+효과가 너무 과해 → last {"how":"less"}
+정지화면이 너무 길어 → last {"what":"freeze","way":"len","dir":-1}
+슬로우 조금 더 길게 → last {"what":"slow","way":"len","dir":1}
+슬로우가 너무 길어 → last {"what":"slow","way":"len","dir":-1}

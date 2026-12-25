@@ -47,7 +47,7 @@
 사람만 오려줘 → mk:person
 배경을 까만색으로 해줘 → people.bg {"kind":"color"}
 우주 배경으로 합성해줘 → people.bg {"kind":"drop"}
-1번 사람만 남기고 싶어 → people.only {"who":1}
+1번 사람만 남기고 싶어 → people.only {"who":"#1"}
 뒤에 있는 사람 지워줄래 → people.gone
 모르는 사람 얼굴은 가려주세요 → people.mosaic
 주인공한테 조명 비춰줘 → people.spot
@@ -68,7 +68,7 @@
 여기 발을 화살표로 짚어줘 → text.callout
 비트 칠 때마다 줌 → fx.beat {"type":"punch"}
 박자 타면서 화면이 들썩들썩하게 → fx.beat {"type":"bounce"}
-화면 마구 흔들어줘 → fx.hit {"type":"shake"}
+화면 마구 흔들어줘 → fx:shake {"mode":"hand"}
 화면 깨지는 효과 → fx:glitch
 90년대 비디오 느낌으로 → fx:vhs
 움직임에 잔상 붙여줘 → fx:echo

@@ -1,7 +1,7 @@
 // 클로드에게 보여 줄 말본: 시험 문장에서 동작마다 값이 서로 다른 보기를 몇 개씩 고른다. node tools/lines.mjs
 import { readdirSync, writeFileSync } from 'node:fs'; import { dirname, join } from 'node:path'; import { fileURLToPath } from 'node:url'; import { judge, load } from '../tests/say.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), by = new Map();
-for (const f of readdirSync(join(root, 'tests/data')).filter(f => /^say\..*\.txt$/.test(f)).sort()) for (const r of load(join(root, 'tests/data', f)).map(x => ({ ...x, r: judge(x) }))) { if (!r.r.ok || r.want.length !== 1) continue; const g = r.r.got[0], l = by.get(g.act) ?? []; l.push({ s: r.s, a: g.args ?? {}, r: g.range }); by.set(g.act, l); }
+for (const f of readdirSync(join(root, 'tests/data')).filter(f => /^say\..*\.txt$/.test(f)).sort()) for (const r of load(join(root, 'tests/data', f)).map(x => ({ ...x, r: judge(x) }))) { /* 사람 이름이 든 말은 그 작품의 이름을 알아야 뜻이 통하니 보기로 쓰지 않는다 */ if (!r.r.ok || r.want.length !== 1 || JSON.stringify(r.r.got[0].args).includes('"@')) continue; const g = r.r.got[0], l = by.get(g.act) ?? []; l.push({ s: r.s, a: g.args ?? {}, r: g.range }); by.set(g.act, l); }
 // 비슷한 말을 찾는 데 쓰는 문장도 시험 문장에서 그대로 만든다(둘이 어긋나지 않게).
 const said = [...new Set(readdirSync(join(root, 'tests/data')).filter(f => /^say\..*\.txt$/.test(f)).sort().flatMap(f => load(join(root, 'tests/data', f)).map(x => x.s)))]; if (said.some(s => /[`\\$]/.test(s))) throw new Error('담을 수 없는 글자가 있는 문장');
 writeFileSync(join(root, 'src/director/phrases.ts'), `/** 자동으로 만든 파일: node tools/lines.mjs · 사람들이 시킬 법한 말들. 새로 들은 말을 가장 비슷한 것과 견주어 후보를 낸다. */\nexport const PHRASES: string[] = \`${said.join('\n')}\`.split('\\n');\n`);

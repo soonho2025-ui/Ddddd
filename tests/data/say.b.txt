@@ -18,7 +18,7 @@
 풋워크 잘 보이게 확대해줘 → cam.follow {"kind":"feet"}
 상체만 보이게 잡아줘 → cam.follow {"kind":"bust"}
 멤버들 모두 화면에 들어오게 해줘 → cam.follow {"kind":"group"}
-2번 사람 직캠으로 → cam.follow {"who":2}
+2번 사람 직캠으로 → cam.follow {"who":"#2"}
 훅 하고 다가가는 줌 넣어줘 → cam.snap
 화면 가운데에 사람을 맞춰줘 → cam.center
 핸드폰으로 찍어서 많이 흔들렸어 → fix.steady

@@ -36,7 +36,7 @@
 드르륵 반복되는 효과 → speed.stutter
 슬로우모션이 뚝뚝 끊기지 않게 부드럽게 해줘 → speed.sample {"mode":"flow"}
 오른쪽 사람 얼굴 크게 잡아줘 → cam.follow {"kind":"face","who":"right"}
-3번 멤버만 따라다녀줘 → cam.follow {"who":3}
+3번 멤버만 따라다녀줘 → cam.follow {"who":"#3"}
 다리만 나오게 확대해줘 → cam.follow {"kind":"feet"}
 손동작 잘 보이게 당겨줘 → cam.follow {"kind":"hands"}
 온몸이 잘리지 않게 해줘 → cam.follow {"kind":"full"}
@@ -55,7 +55,7 @@
 뒷배경을 흐릿하게 처리해줘 → people.bg {"kind":"blur"}
 배경 제거해주세요 → mk:person
 초록색 배경으로 바꿔주세요 → people.bg {"kind":"color"}
-배경은 어둡게 하고 사람만 밝게 → people.bg {"kind":"dim"}
+배경은 어둡게 하고 사람만 밝게 → people.bg {"kind":"dim"} + people.light {"ev":0.5}
 사람만 컬러로 남기고 다 흑백으로 → people.color
 옆에 지나가는 사람 없애줘 → people.gone
 얼굴 나온 사람들 블러 처리해줘 → people.mosaic
@@ -91,7 +91,7 @@
 색이 너무 밋밋해 더 생생하게 → color.sat
 옛날 필카 느낌 색으로 → color.look {"id":"vintage"}
 카메라마다 색이 다른데 비슷하게 맞춰줘 → color.match
-얼굴 쪽만 좀 밝게 → light.part {"where":"spot"}
+얼굴 쪽만 좀 밝게 → people.light {"part":"face"}
 대비 좀 강하게 → color.contrast
 신발 끄는 소리 스텝 소리 추가해줘 → sfx.steps
 함성 소리 깔아줘 → sfx.put {"id":"crowd"}

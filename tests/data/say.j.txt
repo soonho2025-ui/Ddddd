@@ -1,0 +1,92 @@
+# 여러 컷, 사람 이름, 글자 고치기, 방금 한 일을 더하거나 덜기, 카메라 고르기
+#이름 지우, 하린
+모든 컷 배경 흐리게 해줘 → people.bg {"kind":"blur"} [all]
+이 컷만 흑백으로 해줘 → fx.all {"type":"bw"} [cut]
+여기만 밝게 해줘 → color.bright [part]
+지금 장면만 배경 어둡게 → people.bg {"kind":"dim"} [part]
+영상 전체에 비네팅 넣어줘 → fx:vignette [all]
+모든 장면 얼굴만 살짝 밝게 → people.light {"part":"face"} [all]
+이 부분만 글리치 넣어줘 → fx:glitch [part]
+나는 오른쪽 사람이야 → people.me {"who":"right"}
+가운데 사람은 지우야 → people.call {"who":"center","text":"지우"}
+맨 뒤에 있는 사람이 하린이야 → people.call {"who":"back","text":"하린"}
+지우만 컬러로 해줘 → people.color {"who":"@지우"}
+하린이 얼굴 크게 따라가줘 → cam.follow {"kind":"face","who":"@하린"}
+지우 이름표 달아줘 → people.name {"who":"@지우"}
+지우만 남기고 다 지워줘 → people.only {"who":"@지우"}
+하린이한테 조명 비춰줘 → people.spot {"who":"@하린"}
+지우 손끝에 빛줄기 그려줘 → people.trail {"who":"@지우"}
+나만 따라가줘 → cam.follow {"who":"me"}
+내 얼굴만 빼고 다 가려줘 → people.mosaic {"who":"me","rest":true}
+나한테 핀 조명 비춰줘 → people.spot {"who":"me"}
+내 발만 크게 보여줘 → cam.follow {"kind":"feet","who":"me"}
+제일 앞사람만 밝게 해줘 → people.light {"who":"front"}
+맨 뒤 사람 지워줘 → people.gone {"who":"back"}
+지우는 컬러로 하고 하린이는 따라가줘 → people.color {"who":"@지우"} + cam.follow {"who":"@하린"}
+더 세게 해줘 → last {"how":"more"}
+좀 더 → last {"how":"more"}
+조금만 더 강하게 → last {"how":"more"}
+조금 약하게 해줘 → last {"how":"less"}
+너무 세 → last {"how":"less"}
+너무 과해 좀 줄여줘 → last {"how":"less"}
+좀 덜하게 해줘 → last {"how":"less"}
+한 번 더 해줘 → last {"how":"again"}
+똑같이 한 번 더 → last {"how":"again"}
+여기도 똑같이 해줘 → last {"how":"again"}
+방금 그거 여기에도 해줘 → last {"how":"again"}
+그거 말고 → last {"how":"not"}
+그게 아니야 → last {"how":"not"}
+글자 더 크게 해줘 → text.tune {"size":1.3}
+글자 좀 작게 → text.tune {"size":0.75}
+글씨가 너무 커 → text.tune {"size":0.75}
+자막 크게 해줘 → text.tune {"what":"cap","size":1.3}
+글자 색 빨간색으로 바꿔줘 → text.tune {"color":"#ff4d4d"}
+자막 노란색으로 → text.tune {"what":"cap","color":"#ffd84d"}
+제목 하얗게 해줘 → text.tune {"what":"title","color":"#ffffff"}
+글자 위로 올려줘 → text.tune {"move":"up"}
+자막 맨 아래로 내려줘 → text.tune {"what":"cap","move":"bottom"}
+제목을 왼쪽으로 옮겨줘 → text.tune {"what":"title","move":"left"}
+글자 가운데로 옮겨줘 → text.tune {"move":"center"}
+자막이 너무 아래에 있어 → text.tune {"what":"cap","move":"up"}
+글씨체 귀엽게 바꿔줘 → text.tune {"font":"jua"}
+글자 두껍게 해줘 → text.tune {"font":"black"}
+글꼴 손글씨로 바꿔줘 → text.tune {"font":"pen"}
+글꼴 바꿔줘 → text.tune {"font":"next"}
+글자에 테두리 넣어줘 → text.tune {"line":true}
+글자 그림자 넣어줘 → text.tune {"shadow":true}
+자막 뒤에 검은 상자 깔아줘 → text.tune {"what":"cap","box":"#101113"}
+글자가 천천히 나타나게 해줘 → text.tune {"in":"fade"}
+글자가 위에서 떨어지게 해줘 → text.tune {"in":"drop"}
+글자 한 자씩 나오게 해줘 → text.tune {"in":"type"}
+글자 반투명하게 → text.tune {"o":0.5}
+글자 '사랑해'로 바꿔줘 → text.tune {"text":"사랑해"}
+제목을 '봄의 무대'로 고쳐줘 → text.tune {"what":"title","text":"봄의 무대"}
+글자 기울여줘 → text.tune {"rot":-6}
+카메라 알아서 바꿔줘 → auto.direct
+카메라 자동으로 바꿔줘 → auto.direct
+여러 카메라로 섞어줘 → auto.direct
+컷 편집 알아서 해줘 → auto.direct
+카메라 좀 덜 바뀌게 해줘 → auto.direct {"mood":"calm"}
+컷이 너무 많아 → auto.direct {"mood":"calm"}
+컷을 더 자주 바꿔줘 → auto.direct {"mood":"fast"}
+왼쪽 카메라로 바꿔줘 → angle.next {"to":"left"}
+정면 카메라로 바꿔줘 → angle.next {"to":"front"}
+가까운 카메라로 바꿔줘 → angle.next {"to":"close"}
+여기는 왼쪽 카메라로 → angle.next {"to":"left"}
+다른 카메라로 보여줘 → angle.next
+2번 카메라로 바꿔줘 → angle.next {"n":2}
+이 컷 좀 길게 해줘 → cut.len {"k":1.5}
+이 컷 짧게 줄여줘 → cut.len {"k":0.67}
+이 컷 2초로 맞춰줘 → cut.len {"s":2}
+다음 컷으로 가줘 → play.cut {"d":1}
+이전 컷 보여줘 → play.cut {"d":-1}
+지우가 앞에 나올 때 이름표 달아줘 → people.name {"who":"@지우"}
+배경 조금만 흐리게 해줘 → people.bg {"kind":"blur"}
+배경 아주 많이 흐리게 → people.bg {"kind":"blur"}
+나만 나오게 해줘 → people.only {"who":"me"}
+내 이름은 지우야 → people.call {"who":"me","text":"지우"}
+지우가 나야 → people.me {"who":"@지우"}
+왼발에 "여기" 설명 달아줘 → text.callout {"text":"여기","part":"footL"}
+오른손에 "주목" 말풍선 달아줘 → text.callout {"text":"주목","part":"handR"}
+왼쪽 무릎에 "굽히기"라고 적어줘 → text.callout {"text":"굽히기","part":"kneeL"}
+골반 옆에 "튕기기" 표시해줘 → text.callout {"text":"튕기기","part":"hip"}

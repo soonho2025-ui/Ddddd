@@ -1,0 +1,33 @@
+/** 누구를 말하는가: 화면에서의 자리, 몇 번째, 붙여 둔 이름, 그리고 ‘나’ */
+import { KN, numOf } from './num.ts';
+/** me는 ‘나’, @로 시작하면 붙여 둔 이름 */ export type Who = 'left' | 'right' | 'center' | 'front' | 'back' | 'me' | `@${string}` | /** 화면에 적힌 번호 */ `#${number}` | /** 왼쪽부터 몇 번째. 음수는 오른쪽부터 */ number;
+const PN: Record<string, string> = { left: '왼쪽 사람', right: '오른쪽 사람', center: '가운데 사람', front: '맨 앞 사람', back: '맨 뒤 사람', me: '나' };
+/** 부르는 말 */ export const whoName = (w: Who | undefined, d = '춤추는 사람'): string => (w === undefined ? d : typeof w === 'number' ? `${w < 0 ? '오른쪽' : '왼쪽'}에서 ${Math.abs(w)}번째 사람` : w[0] === '#' ? `${w.slice(1)}번 사람` : w[0] === '@' ? w.slice(1) : PN[w]!);
+const MAN = '사람|멤버|댄서|애|친구|분';
+const FROM = new RegExp(`(왼쪽|오른쪽|좌측|우측)(?:에서|부터)(${KN})번(?:째)?`), NTH = new RegExp(`(${KN})번째(?:에)?(?:있는|선)?(?:${MAN})`), LEFT = new RegExp(`왼(쪽|편)?(끝)?(에)?(있는|선)?(${MAN})|왼쪽(만|을|를|이|한테)`), RIGHT = new RegExp(`오른(쪽|편)?(끝)?(에)?(있는|선)?(${MAN})|오른쪽(만|을|를|이|한테)`), MIDDLE = new RegExp(`(가운데|센터|중앙|중간)(에)?(있는|선)?(${MAN}|만|를|을|한테|직캠)|센터|주인공`), DEEP = /(맨|제일|가장)?(앞|뒤)(쪽|줄|열)?(에)?(있는|선|서있는)?(사람|멤버|댄서|애|친구)/;
+/** 붙여 쓴 글에서 짚은 사람 */
+export function whoOf(t: string): Who | undefined {
+  const f = FROM.exec(t), v = f ? numOf(f[2]!) : null; if (v) return /오른|우측/.test(f![1]!) ? -v : v; const n = NTH.exec(t), k = n ? numOf(n[1]!) : null; if (k) return k;
+  const d = /(\d+)번(사람|멤버|댄서|친구|만|을|를|한테)/.exec(t); if (d) return `#${+d[1]!}`;
+  if (LEFT.test(t)) return 'left'; if (RIGHT.test(t)) return 'right'; if (MIDDLE.test(t)) return 'center'; const z = DEEP.exec(t); return z ? (z[2] === '앞' ? 'front' : 'back') : undefined;
+}
+/** ‘나’. "하나만", "누나", "나머지", "나오게"와 섞이지 않게 띄어 쓴 글에서 본다 */
+const ME = /(^|[\s,])(?:(?:나|저)(?=(?:만|를|을|한테|에게|도|랑)(?:[\s,]|$))|나(?=\s+(?:위주|중심|따라|크게|혼자|얼굴|테두리|직캠|빼고|말고|가운데|센터))|(?:내|제)(?=\s?(?:얼굴|모습|춤추는|몸|손|발|테두리|직캠|이름|옆|주변|동선|발자국|뼈대|분신))|(?:내|제)(?=가\s.*(?:제일|가장|나오|나온|보이|크게|명으로|명처럼)))/;
+const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** 붙여 둔 이름과 ‘나’를 "가운데 사람"처럼 읽히게 바꾸고, 누구인지는 따로 돌려준다. 규칙은 "가운데 사람"만 알면 된다 */
+export function alias(s: string, names: readonly string[]): [string, Who | undefined] {
+  for (const n of [...names].sort((a, b) => b.length - a.length)) { if (n.trim().length < 2) continue; const m = new RegExp(`(^|[\\s,])${esc(n)}(?:이(?=가|만|를|한테|에게|도|랑|는|[\\s,]))?(?=만|를|을|이|가|한테|에게|의|도|랑|은|는|[\\s,]|$)`, 'i').exec(s); if (m) return [`${s.slice(0, m.index)}${m[1]}가운데 사람${s.slice(m.index + m[0].length)}`, `@${n}`]; }
+  const m = ME.exec(s); return m ? [`${s.slice(0, m.index)}${m[1]}가운데 사람${s.slice(m.index + m[0].length).replace(/^가\s/, '이 ')}`, 'me'] : [s, undefined];
+}
+export interface Intro { who: Who; /** 붙일 이름 */ name?: string; /** 그 사람이 나 */ me?: true; /** "…고"로 끝나 앞뒤에 같은 말이 있어야 확실한 것 */ weak?: true }
+const END = '(?:이야|야|이에요|예요|에요|입니다|이다)', PLACE = `(?:맨|제일|가장)?\\s?(?:왼쪽|오른쪽|가운데|센터|중앙|앞|뒤|(?:${KN})\\s?번째?)(?:쪽|줄|끝)?(?:(?:에서|부터)\\s?(?:${KN})\\s?번째?)?(?:에)?(?:\\s?(?:있는|서\\s?있는|선))?(?:\\s?(?:${MAN}))?`;
+const SELF = new RegExp(`^(?:나|저|내|제)(?:는|은|가)?\\s+(${PLACE})\\s?(?:${END}|(이고|고))?$`), GIVE = new RegExp(`^(${PLACE})(?:의)?(?:\\s?이름)?(?:은|는|이|가|을|를)?\\s+(\\S{1,10}?)(?:${END}|(이고|고)|(?:이)?라고\\s?(?:불러|기억|해|부를|하자)\\S*(?:\\s?(?:줘|둬|두자))?)$`), TELL = new RegExp(`^(\\S{2,10}?)(?:이)?(?:는|은|가)\\s+(${PLACE})\\s?(?:${END}|(이고|고))$`);
+/** 자리를 짚은 말만 떼어 누구인지 읽는다 */ const at = (p: string): Who | undefined => { const t = p.replace(/\s/g, ''); return whoOf(new RegExp(`(${MAN})$`).test(t) ? t : /(쪽|줄|끝|가운데|센터|중앙|앞|뒤)$/.test(t) ? `${t}에있는사람` : /\d번$/.test(t) ? `${t}사람` : /번$/.test(t) ? `${t}째사람` : `${t}사람`); };
+/** "나는 왼쪽에서 두 번째야", "왼쪽 사람은 민지야", "민지는 가운데 사람이야": 누가 누구인지 알려 주는 말 */
+export function introduce(raw: string, quote?: string, names: readonly string[] = []): Intro | null {
+  const s = raw.replace(/["“”'‘’「」『』]/g, '').replace(/[.!?~…]+$/, '').replace(/\s+/g, ' ').trim(); let m = SELF.exec(s); if (m) { const w = at(m[1]!); return w === undefined ? null : { who: w, me: true, ...(m[2] ? { weak: true as const } : {}) }; }
+  /* "내 이름은 지우야", "지우가 나야", "나는 지우야" */ m = /^(?:내|제)\s?이름은\s?(\S{1,10}?)(?:이야|야|이에요|예요|에요|입니다|이다)$/.exec(s); if (m) return { who: 'me', name: quote ?? m[1]! }; m = /^(?:나|저)(?:는|은)\s+(\S{1,10}?)(?:이야|야|이에요|예요|에요|입니다|이다)$/.exec(s) ?? /^(\S{1,10}?)(?:이)?(?:가|는|은)\s+(?:나|저)(?:야|예요|에요|입니다|이다)$/.exec(s); if (m && names.includes(m[1]!)) return { who: `@${m[1]!}`, me: true };
+  m = GIVE.exec(s); if (m) { const w = at(m[1]!), n = quote ?? m[2]!; if (w === undefined) return null; if (/^(나|저)$/.test(n)) return { who: w, me: true }; return /^(누구|나머지|센터|리더|사람|주인공|가운데|왼쪽|오른쪽)$/.test(n) || !/^[가-힣a-z0-9]+$/i.test(n) ? null : { who: w, name: n, ...(m[3] ? { weak: true as const } : {}) }; }
+  m = TELL.exec(s); if (m) { const w = at(m[2]!); return w === undefined || /^(누구|나머지|이거|여기|저기|이|그|저|이사람|그사람|주인공|센터|리더)$/.test(m[1]!) ? null : { who: w, name: m[1]!, ...(m[3] ? { weak: true as const } : {}) }; }
+  return null;
+}

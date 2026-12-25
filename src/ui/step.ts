@@ -30,5 +30,5 @@ const s2 = (t: Tick): string => (Math.round(t / TPS * 100) / 100).toFixed(2).rep
 const after = (from: number): boolean => { let i = S.hist.cur; if (i === from) return false; for (let k = 0; k < 500 && i >= 0; k++) { const n = S.hist.nodes.find(z => z.id === i); if (!n) return false; if (n.parent === from) return true; i = n.parent; } return false; };
 /** 손으로 고친 편집도 같은 규칙으로 마무리한다. 손잡이를 끄는 동안에는 기다렸다가 손을 떼고 잠시 쉬면 한 번만 한다. */
 let wait: ReturnType<typeof setTimeout> | null = null, base: { was: Seq; from: number } | null = null;
-export function settleSoon(was: Seq, from: number, ms = 350): void { if (!base || !after(base.from)) base = { was, from }; if (wait) clearTimeout(wait); const go = () => { if (S.live || S.acting) { wait = setTimeout(go, 200); return; } const b = base!; wait = null; base = null; void settle(b.was, b.from, { alone: true }); }; wait = setTimeout(go, ms); }
+export function settleSoon(was: Seq, from: number, ms = 350): void { if (!base || !after(base.from)) base = { was, from }; if (wait) clearTimeout(wait); else S.settling++; const go = () => { if (S.live || S.acting) { wait = setTimeout(go, 200); return; } const b = base!; wait = null; base = null; void settle(b.was, b.from, { alone: true }).finally(() => { S.settling--; }); }; wait = setTimeout(go, ms); }
 S.tie = settleSoon;

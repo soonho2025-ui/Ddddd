@@ -2,7 +2,7 @@
 import { type Rate, type Tick, ceilFrame, floorFrame, frameLen, frameStart, sameRate, sec } from './time.ts';
 import { type Asset, type Clip, type Id, type Project, type Seg, type Seq, type SyncSet, type Track, AUD, assetOf, durOf, endOf, findClip, mediaClip, seg, sortClips, uid, withClip, withTrack } from './model.ts';
 import { extendMap, freezeMap, frameDur, loopMap, mapDur, pickFrame, pingpongMap, reverseMap, segSpan, shiftMap, sliceMap, speedMap, srcAt, srcRange, stutterMap, type Frames } from './speed.ts';
-import { shiftAll } from './anim.ts';
+import { isCurve, shiftAll } from './anim.ts';
 
 export class EditError extends Error {}
 const need = <T>(v: T | undefined | null, m: string): T => { if (v === undefined || v === null) throw new EditError(m); return v; };
@@ -145,13 +145,16 @@ export const toSrc = (m: { s0: Tick; p0: Tick; ratio: number }, t: Tick): Tick =
 /** 클립이 공연 시각 [t0,t1)을 보여 주도록 앵글 원본을 지정한다. 소리는 바꾸지 않는다. */
 export function angleClip(p: Project, set: SyncSet, asset: Id, t0: Tick, d: Tick, start: Tick, base?: Clip): Clip {
   const m = need(set.members.find(x => x.asset === asset), '묶음에 없는 앵글입니다'), a = need(assetOf(p, asset), '원본이 없습니다'); const s = toSrc(m, t0);
-  const c = mediaClip(a, start, 0, d, { set: set.id }); return { ...(base ? { ...base, id: uid('c'), asset, name: m.name || a.name } : { ...c, name: m.name || a.name }), start, map: [seg(d, s, 1 / m.ratio)], set: set.id };
+  const c = mediaClip(a, start, 0, d, { set: set.id }); /* 옛 카메라의 그림에서 잰 자리로 미는 움직임은 새 카메라에서는 엉뚱한 곳을 비춘다. 무엇을 따라가던 것인지 적혀 있으면(aim) 화면 쪽에서 다시 재고, 적혀 있지 않으면 가운데에 둔다 */ const tf = base && base.asset !== asset && !base.aim && (isCurve(base.tf.x) || isCurve(base.tf.y)) ? { ...base.tf, x: 0, y: 0 } : base?.tf;
+  return { ...(base ? { ...base, id: uid('c'), asset, name: m.name || a.name, tf: tf! } : { ...c, name: m.name || a.name }), start, map: [seg(d, s, 1 / m.ratio)], set: set.id };
 }
+/** 같은 순간들을 다른 카메라로 보는 시간 길. 느리게 하거나 멈춘 것도 그대로 이어진다 */
+export function angleMap(set: SyncSet, base: Clip, asset: Id): Seg[] { const a = need(set.members.find(x => x.asset === base.asset), '묶음에 없는 앵글입니다'), b = need(set.members.find(x => x.asset === asset), '묶음에 없는 앵글입니다'), k = a.ratio / b.ratio; return base.asset === asset ? base.map : base.map.map(g => ({ ...g, s: toSrc(b, toPerf(a, g.s)), v0: g.v0 * k, v1: g.v1 * k })); }
 export const perfAt = (set: SyncSet, c: Clip, at: Tick): Tick => { const m = need(set.members.find(x => x.asset === c.asset), '묶음에 없는 앵글입니다'); return toPerf(m, srcAt(c.map, at - c.start).t); };
 /** at부터(또는 [at,to)만) 다른 앵글로 바꾼다. 같은 공연 시각을 이어 보여 준다. */
 export function switchAngle(p: Project, q: Seq, trackId: Id, at: Tick, asset: Id, to?: Tick): Seq {
   const t = track(q, trackId); const c = need(t.clips.find(x => x.start <= at && at < endOf(x)), '재생 위치에 클립이 없습니다'); const set = need(setOf(p, c.set), '여러 카메라 묶음이 아닙니다'); if (c.asset === asset && to === undefined) return q;
-  /* 그 카메라가 찍지 않은 시각은 지금 화면을 그대로 둔다 */ const m = need(set.members.find(x => x.asset === asset), '묶음에 없는 앵글입니다'), len = assetOf(p, asset)?.dur, off = at - perfAt(set, c, at); let end = Math.min(to ?? endOf(c), endOf(c)); if (len) { const lo = toPerf(m, 0) + off, hi = toPerf(m, len) + off, e = frameLen(q.rate); if (lo > at + e / 2) at = ceilFrame(lo, q.rate); if (hi < end - e / 2) end = floorFrame(hi, q.rate); if (end - at < e / 2) throw new EditError(`이 시각에는 ${m.name || '그 카메라'}의 영상이 없습니다`); } if (c.asset === asset && end === endOf(c) && at === c.start) return q; const n = angleClip(p, set, asset, perfAt(set, c, at), end - at, at, sliceClip(c, at - c.start, end - c.start, true)); if (c.aud) n.aud = c.aud; const u = clearRange(t, at, end); return mergeAngles(withTrack(q, { ...u, clips: sortClips([...u.clips, n]) }), trackId);
+  /* 그 카메라가 찍지 않은 시각은 지금 화면을 그대로 둔다 */ const m = need(set.members.find(x => x.asset === asset), '묶음에 없는 앵글입니다'), len = assetOf(p, asset)?.dur, e = frameLen(q.rate); let end = Math.min(to ?? endOf(c), endOf(c)); if (len) { /* 느리게 한 컷도 있으므로 한 장씩 짚어 본다 */ const map = angleMap(set, c, asset), ok = (T: Tick): boolean => { const s = srcAt(map, T - c.start).t; return s >= -e / 2 && s <= len + e / 2; }; let a = at; while (a < end && !ok(a)) a = floorFrame(a, q.rate) + e; let b = a; while (b < end && ok(Math.min(end, b + e))) b += e; at = a === at ? at : ceilFrame(a, q.rate); end = b >= end ? end : floorFrame(b + e / 4, q.rate); if (end - at < e / 2) throw new EditError(`이 시각에는 ${m.name || '그 카메라'}의 영상이 없습니다`); } if (c.asset === asset && end === endOf(c) && at === c.start) return q; const base = sliceClip(c, at - c.start, end - c.start, true), n: Clip = { ...angleClip(p, set, asset, perfAt(set, c, at), end - at, at, base), map: angleMap(set, base, asset) }; if (c.aud) n.aud = c.aud; const u = clearRange(t, at, end); return mergeAngles(withTrack(q, { ...u, clips: sortClips([...u.clips, n]) }), trackId);
 }
 /** 같은 원본이 이어지면 하나로 합친다. */
 export function mergeAngles(q: Seq, trackId: Id, /** 이 사이의 이음매만 합친다 */ a = -Infinity, b = Infinity): Seq {
