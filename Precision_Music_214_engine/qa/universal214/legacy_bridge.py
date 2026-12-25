@@ -350,6 +350,7 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
                         "technology_id": slow["technology_id"], "status": "BLOCKED", "how": "none",
                         "reason": "did not finish within the module time budget of %.0f s (the worker evaluating it "
                                   "was stopped; the functions after it were evaluated by a fresh worker)" % budget}
+                    _persist(res_dir, f, [got[slow["technology_id"]]])
                     rest = [it for it in left if it is not slow]
                     if rest:
                         pending.append((f, rest, v5job))
@@ -363,6 +364,7 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
                 got[crashed["technology_id"]] = {
                     "technology_id": crashed["technology_id"], "status": "FAILED", "how": "none",
                     "reason": "worker process died (exit %s, native crash) while this function was evaluated: %s" % (rc, _tail(rf + ".err"))}
+                _persist(res_dir, f, [got[crashed["technology_id"]]])
                 rest = [it for it in left if it is not crashed]
                 if rest:
                     pending.append((f, rest, v5job))
@@ -374,6 +376,7 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
                         else "worker ended (exit %s) before this function was evaluated: %s" % (rc, _tail(rf + ".err"))
                     got[item["technology_id"]] = {"technology_id": item["technology_id"], "status": "BLOCKED" if timed_out else "FAILED",
                                                   "reason": why, "how": "none"}
+                    _persist(res_dir, f, [got[item["technology_id"]]])
             done.update(got)
             if progress:
                 progress(len(done), len(rows))
@@ -1350,26 +1353,45 @@ def _last_begun(rf):
     return last
 
 
-def _prior_complete(prior_res, res_dir, f, plan):
-    """(215, test harness only) records of module f from an interrupted run, reused only when its first and only
-    worker wrote a complete record line for every function of the plan; the files are copied into res_dir."""
+def _persist(res_dir, f, recs):
+    """(215, test harness only) records the bridge itself sets for module f (time limit, crash, not evaluated) are
+    also written to <module>.bridge.rec, so that a resumed run can reuse a module that needed several workers."""
     h = hashlib.sha1(f.encode()).hexdigest()[:12]
-    rf = os.path.join(prior_res, h + ".jsonl")
-    if not os.path.exists(rf) or glob.glob(os.path.join(prior_res, h + ".r*")):
+    with open(os.path.join(res_dir, h + ".bridge.rec"), "a") as fh:
+        for r in recs:
+            fh.write(json.dumps(r, default=str) + "\n")
+
+
+def _prior_complete(prior_res, res_dir, f, plan):
+    """(215, test harness only) records of module f from an interrupted run, reused only when its worker(s) and the
+    bridge together left a complete record line for every function of the plan: either the first and only worker
+    wrote them all, or the module needed further workers (.rN) and the bridge's own records (.bridge.rec, written
+    from 12-25 on) fill the rest; the files are copied into res_dir."""
+    h = hashlib.sha1(f.encode()).hexdigest()[:12]
+    base = os.path.join(prior_res, h + ".jsonl")
+    if not os.path.exists(base):
+        return None
+    retries = sorted(glob.glob(os.path.join(prior_res, h + ".r*.jsonl")),
+                     key=lambda p: int(p.rsplit(".r", 1)[1].split(".")[0]))
+    bridge = os.path.join(prior_res, h + ".bridge.rec")
+    if retries and not os.path.exists(bridge):
         return None
     got = {}
-    for line in open(rf, errors="replace"):
-        try:
-            j = json.loads(line)
-        except ValueError:
-            return None
-        if "technology_id" in j:
-            got[j["technology_id"]] = j
+    for rf in [base] + retries + ([bridge] if os.path.exists(bridge) else []):
+        for line in open(rf, errors="replace"):
+            try:
+                j = json.loads(line)
+            except ValueError:
+                return None
+            if "technology_id" in j:
+                if rf == bridge:
+                    got.setdefault(j["technology_id"], j)
+                else:
+                    got[j["technology_id"]] = j
     if any(it["technology_id"] not in got for it in plan):
         return None
-    for ext in (".jobs.json", ".jsonl", ".jsonl.err"):
-        if os.path.exists(os.path.join(prior_res, h + ext)):
-            shutil.copy2(os.path.join(prior_res, h + ext), os.path.join(res_dir, h + ext))
+    for src in glob.glob(os.path.join(prior_res, h + ".*")):
+        shutil.copy2(src, os.path.join(res_dir, os.path.basename(src)))
     return got
 
 
