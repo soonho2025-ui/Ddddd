@@ -1,0 +1,90 @@
+# 넣은 것을 도로 빼는 말, 되돌리는 말, 곡의 한 대목을 가리키는 말
+자막 지워줘 → off {"what":"cap"}
+자막 이제 필요 없어 빼줘 → off {"what":"cap"}
+가사 안 보이게 해줘 → off {"what":"cap"}
+글자 다 지워줘 → off {"what":"text"}
+화면에 있는 글씨 전부 없애줘 → off {"what":"text"}
+제목은 빼줘 → off {"what":"title"}
+이름표 떼줘 → off {"what":"name"}
+카운트 숫자 이제 꺼줘 → off {"what":"count"}
+진행 바 없애줘 → off {"what":"bar"}
+화살표 지워 → off {"what":"arrow"}
+뼈대 그만 보여줘 → off {"what":"bones"}
+뼈대 표시 꺼줘 → off {"what":"bones"}
+발자국 표시 지워줘 → off {"what":"steps"}
+동선 그린 거 지워줘 → off {"what":"path"}
+대형도 치워줘 → off {"what":"plan"}
+손에 네온 선 빼줘 → off {"what":"trail"}
+분신 없애줘 → off {"what":"twin"}
+테두리 빛 꺼줘 → off {"what":"rim"}
+스포트라이트 꺼줘 → off {"what":"spot"}
+얼굴 모자이크 풀어줘 → off {"what":"mosaic"}
+모자이크 빼줘 → off {"what":"mosaic"}
+배경 흐림 꺼줘 → off {"what":"bg"}
+배경 원래대로 돌려줘 → off {"what":"bg"}
+지운 사람 다시 보이게 해줘 → off {"what":"gone"}
+잔상 없애줘 → off {"what":"echo"}
+번쩍이는 거 좀 빼줘 → off {"what":"flash"}
+박자마다 번쩍이는 거 빼줘 → off {"what":"flash"}
+박자마다 커지는 거 없애줘 → off {"what":"punch"}
+글리치 효과 빼 → off {"what":"glitch"}
+그림자 꺼 → off {"what":"shadow"}
+불꽃 그만 나오게 해줘 → off {"what":"party"}
+색종이 치워줘 → off {"what":"party"}
+비네트 꺼줘 → off {"what":"vignette"}
+흑백 취소해줘 → off {"what":"bw"}
+필터 빼줘 → off {"what":"look"}
+색보정 다 빼줘 → color.off
+효과 싹 다 꺼줘 → fx.off
+전환 효과 꺼줘 → tr.off
+줌 들어가는 거 빼줘 → off {"what":"cam"}
+카메라 움직임 없애줘 → off {"what":"cam"}
+화면 분할 풀어줘 → off {"what":"split"}
+작은 화면 없애줘 → off {"what":"pip"}
+발소리 꺼줘 → off {"what":"steps_snd"}
+박수 소리 빼줘 → off {"what":"clap"}
+효과음 다 꺼줘 → sfx.off
+에코 꺼줘 → sound.clean
+마커 다 지워줘 → off {"what":"mark"}
+마스크 지워줘 → mask.off
+후렴에서는 자막 빼줘 → off {"what":"cap"} @{"sec":"후렴"}
+5초부터 8초까지 번쩍임 없애줘 → off {"what":"flash"} @{"a":5,"b":8}
+자막 지우고 제목 넣어줘 "우리 무대" → off {"what":"cap"} + text.put {"text":"우리 무대"}
+자막 빼고 음악 좀 줄여줘 → off {"what":"cap"} + sound.gain {"to":"music"}
+잔상 빼고 그림자 넣어줘 → off {"what":"echo"} + fx:shadow
+흔들림 없애줘 → fix.steady
+노이즈 지워줘 → fx:tdenoise
+화면 노이즈 다 없애줘 → fx:tdenoise
+음악 다 꺼줘 → sound.mute {"what":"music","on":false}
+왼쪽 사람 빼줘 → people.gone {"who":"left"}
+여백 없애줘 → out.fill
+위아래 까만 띠 없애줘 → out.fill
+가이드 꺼줘 → out.guides {"off":true}
+1절만 남겨줘 → edit.keep @{"sec":"절","nth":1}
+2절 지워줘 → edit.range @{"sec":"절","nth":2}
+마지막 후렴만 남겨줘 → edit.keep @{"sec":"후렴","nth":-1}
+인트로 빼고 시작해줘 → edit.range @{"sec":"도입"}
+간주 부분 통째로 없애줘 → edit.range @{"sec":"브레이크"}
+이 동작 거꾸로 돌려줘 → speed.reverse {"here":true}
+이 부분 음악도 같이 두 번 반복해줘 → speed.loop {"n":2,"song":true}
+노래는 그대로 두고 빠르게 해줘 → speed.set {"v":1.5,"song":false}
+춤이랑 노래 같이 빠르게 → speed.set {"v":1.5,"song":true}
+여기 표시해줘 → mark.here
+지금 여기 마커 찍어줘 → mark.here
+여기에 '점프' 라고 메모해줘 → mark.here {"text":"점프"}
+이 자리 북마크 해줘 → mark.here
+이 자막 지워줘 → off {"what":"cap","one":true}
+마지막 자막만 지워줘 → off {"what":"cap","nth":-1}
+진행 막대는 후렴에서만 남겨줘 → off {"what":"bar","out":true} @{"sec":"후렴"}
+셔터 효과 꺼줘 → off {"word":"셔터"}
+춤추는 사람 말고 다 지워줘 → mk:person
+음악 빼고 다 꺼줘 → sound.mute {"what":"cam","on":false}
+원래 색으로 돌려줘 → color.off
+원래대로 돌려줘 → hist.undo
+처음 상태로 돌려줘 → hist.first
+움직임 없애줘 → off {"what":"cam"}
+후렴에서만 진행 막대 남겨줘 → off {"what":"bar","out":true} @{"sec":"후렴"}
+눈 내리게 해줘 → fx:particles {"shape":"snow"}
+벚꽃 날리게 해줘 → fx:particles {"shape":"petal"}
+하트 뿌려줘 → fx:particles {"shape":"heart"}
+별이 쏟아지게 해줘 → fx:particles {"shape":"star"}

@@ -36,7 +36,7 @@ export function sliceMap(m: Seg[], a: Tick, b: Tick): Seg[] {
     const x = Math.max(a, base) - base, y = Math.min(b, base + s.d) - base;
     if (y > x) {
       const vat = (u: number) => (s.v0 === s.v1 ? s.v0 : s.v0 + ((s.v1 - s.v0) * u) / s.d);
-      out.push(x === 0 && y === s.d ? s : { d: y - x, s: s.s + adv(s, x), v0: vat(x), v1: vat(y) });
+      out.push(x === 0 && y === s.d ? s : { ...s, d: y - x, s: s.s + adv(s, x), v0: vat(x), v1: vat(y) });
     }
     base += s.d;
   }
@@ -47,7 +47,7 @@ export function merge(m: Seg[]): Seg[] {
   const o: Seg[] = [];
   for (const s of m) {
     if (s.d <= 0) continue; const p = o[o.length - 1];
-    if (p && p.v0 === p.v1 && s.v0 === s.v1 && p.v0 === s.v0 && p.s + adv(p, p.d) === s.s) o[o.length - 1] = { ...p, d: p.d + s.d };
+    if (p && p.q === s.q && p.v0 === p.v1 && s.v0 === s.v1 && p.v0 === s.v0 && p.s + adv(p, p.d) === s.s) o[o.length - 1] = { ...p, d: p.d + s.d };
     else o.push(s);
   }
   return o;

@@ -14,7 +14,7 @@
 안무랑 음악이 살짝 어긋나 → sync.fit
 재생 속도 0.8배로 → speed.set {"v":0.8}
 이 부분 슬로우 모션으로 해줘 → speed.set {"v":0.5}
-속도 확 올려줘 → speed.set {"v":4}
+속도 확 올려줘 → speed.set {"v":2}
 높이 점프한 순간 천천히 → speed.peak
 거꾸로 돌아가게 해줘 → speed.reverse
 이 포즈에서 2초 멈춰 → speed.freeze {"s":2}

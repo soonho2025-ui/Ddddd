@@ -11,8 +11,9 @@ export type Anim<T = number> = T | Curve<T>;
 /**
  * 시간 매핑 조각. 출력 길이 d 동안 원본 시각은 s에서 출발해 속도 v0→v1로 선형 변화한다.
  * v<0(역재생)이면 s는 열린 끝(그 시각 바로 앞)이다. v0=v1=0이면 정지 화면이다.
+ * q가 있으면 이 조각이 흐르는 동안 녹음된 소리를 내지 않는다(깔린 음악과 어긋나 같은 노래가 겹쳐 들리는 곳).
  */
-export interface Seg { d: Tick; s: Tick; v0: number; v1: number }
+export interface Seg { d: Tick; s: Tick; v0: number; v1: number; q?: 1 }
 
 export interface Grid {
   /** 음원 시각 기준 박 위치 */ beats: Tick[];
@@ -42,7 +43,7 @@ export interface Trans { type: string; dur: Tick; align: 'center' | 'start' | 'e
 export type Blend = 'normal' | 'add' | 'screen' | 'multiply' | 'overlay' | 'soft' | 'hard' | 'darken' | 'lighten' | 'difference' | 'exclusion' | 'dodge' | 'burn' | 'subtract' | 'luma' | 'color';
 export interface Xform { x: Anim; y: Anim; sx: Anim; sy: Anim; rot: Anim; ax: Anim; ay: Anim; op: Anim; fit: 'contain' | 'cover' | 'none' | 'stretch'; crop?: [number, number, number, number]; flip?: boolean; /** 분할 칸: 캔버스 화소 [x, y, 폭, 높이]. 이 칸을 기준으로 맞추고 잘라 낸다. */ pane?: Anim<[number, number, number, number]>; round?: Anim }
 
-export interface ClipAudio { on: boolean; gain: Anim; pan: Anim; lead: Tick; tail: Tick; fi: Tick; fo: Tick; curve: 'lin' | 'pow' | 'exp'; pitch: 'keep' | 'shift'; role?: string; /** 원본 소리를 미리 처리한 갈래: 'drums' 'bass' 'vocals' 'other' 'voice' … */ stem?: string; /** 반음 단위 음높이 이동 */ semi?: number; /** 좌우 배치 방식: bal 스테레오 균형, pow 등전력 */ law?: 'bal' | 'pow'; /** 미리 계산하는 정리 작업 */ clean?: Record<string, any>; fx?: Fx[] }
+export interface ClipAudio { on: boolean; gain: Anim; pan: Anim; lead: Tick; tail: Tick; fi: Tick; fo: Tick; curve: 'lin' | 'pow' | 'exp'; pitch: 'keep' | 'shift'; role?: string; /** 원본 소리를 미리 처리한 갈래: 'drums' 'bass' 'vocals' 'other' 'voice' … */ stem?: string; /** 반음 단위 음높이 이동 */ semi?: number; /** 좌우 배치 방식: bal 스테레오 균형, pow 등전력 */ law?: 'bal' | 'pow'; /** 미리 계산하는 정리 작업 */ clean?: Record<string, any>; fx?: Fx[]; /** 음악과 어긋나는 동안에도 녹음된 소리를 그대로 낸다 */ both?: boolean }
 export type ClipKind = 'media' | 'text' | 'shape' | 'solid' | 'adjust' | 'seq' | 'gen';
 export interface Clip {
   id: Id; kind: ClipKind; name?: string; start: Tick; map: Seg[]; asset?: Id; seq?: Id;
