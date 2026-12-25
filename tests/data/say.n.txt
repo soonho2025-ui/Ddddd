@@ -1,0 +1,120 @@
+# 남길 것을 짚는 말("X만 남기고 다", "X 빼고 다")과 몇 번째 컷인지 짚는 말. 규칙을 손보기 전에 먼저 적었다.
+마지막 3초만 남겨줘 → edit.keep @{"from":"end","s":3}
+처음 10초만 써줘 → edit.keep @{"from":"start","s":10}
+앞에 5초만 남기고 다 지워줘 → edit.keep @{"from":"start","s":5}
+마지막 3초만 남기고 다 잘라줘 → edit.keep @{"from":"end","s":3}
+뒤에 10초만 쓰자 → edit.keep @{"from":"end","s":10}
+10초만 남겨줘 → edit.keep @{"from":"start","s":10}
+여기부터 5초만 남겨줘 → edit.keep @{"from":"here","s":5}
+3초에서 7초까지만 남기고 나머지 지워줘 → edit.keep @{"a":3,"b":7}
+이 부분만 남겨줘 → edit.keep @{"part":"here"}
+이 부분만 남기고 다 지워줘 → edit.keep @{"part":"here"}
+여기만 남기고 나머지는 잘라줘 → edit.keep @{"part":"here"}
+이 장면만 쓰고 싶어 → edit.keep @{"cut":"here"}
+이 컷만 남겨줘 → edit.keep @{"cut":"here"}
+이 컷만 남기고 다 지워줘 → edit.keep @{"cut":"here"}
+지금 보는 컷만 쓰자 → edit.keep @{"cut":"here"}
+이 장면만 남기고 다 날려줘 → edit.keep @{"cut":"here"}
+후렴 빼고 다 지워줘 → edit.keep @{"sec":"후렴"}
+이 부분 빼고 다 지워줘 → edit.keep @{"part":"here"}
+1절만 남기고 다 잘라줘 → edit.keep @{"sec":"절","nth":1}
+첫 번째 후렴만 남겨줘 → edit.keep @{"sec":"후렴","nth":1}
+춤추는 부분만 남기고 다 잘라줘 → edit.slim {"side":"both","idle":true}
+쓸데없는 부분 다 잘라줘 → edit.slim {"side":"both","idle":true}
+음악만 남기고 소리 다 꺼줘 → sound.mute {"what":"cam","on":false}
+음악만 남겨줘 → sound.mute {"what":"cam","on":false}
+현장 소리만 남기고 음악 꺼줘 → sound.mute {"what":"music","on":false}
+현장음만 들리게 해줘 → sound.mute {"what":"music","on":false}
+목소리만 남기고 다 꺼줘 → sound.stem {"k":"vocals"}
+제목만 남기고 글자 다 지워줘 → off {"what":"text","but":"title"}
+제목 빼고 글자 다 지워줘 → off {"what":"text","but":"title"}
+자막만 남기고 제목은 지워줘 → off {"what":"title"}
+번쩍이는 것만 남기고 효과 다 빼줘 → fx.off {"all":true,"but":"flash"}
+흑백 빼고 효과 다 지워줘 → fx.off {"all":true,"but":"bw"}
+글자는 남기고 효과만 지워줘 → fx.off {"all":true}
+나만 남기고 다 지워줘 → people.only {"who":"me"}
+가운데 사람만 남기고 다 지워줘 → people.only {"who":"center"}
+나 빼고 다 지워줘 → people.only {"who":"me"}
+배경만 남기고 사람 다 지워줘 → people.gone
+사람만 남기고 배경 지워줘 → mk:person
+하이라이트만 남기고 다 지워줘 → auto.highlight
+제일 멋진 부분만 남겨줘 → auto.highlight
+마지막 컷 지워줘 → edit.range @{"cut":-1}
+첫 번째 컷 지워줘 → edit.range @{"cut":1}
+세 번째 컷 빼줘 → edit.range @{"cut":3}
+다음 컷 지워줘 → edit.range @{"cut":"next"}
+앞 컷 지워줘 → edit.range @{"cut":"prev"}
+이 컷 지워줘 → edit.range @{"cut":"here"}
+이 컷 빼줘 → edit.range @{"cut":"here"}
+이 장면 삭제해줘 → edit.range @{"cut":"here"}
+이 부분 지워줘 → edit.range @{"part":"here"}
+여기 잘라내줘 → edit.range @{"part":"here"}
+마지막 두 컷 지워줘 → edit.range @{"cut":-2,"last":-1}
+두 번째 컷부터 네 번째 컷까지 지워줘 → edit.range @{"cut":2,"last":4}
+두 번째 컷만 남겨줘 → edit.keep @{"cut":2}
+세 번째 컷 흑백으로 해줘 → fx.all {"type":"bw"} @{"cut":3}
+첫 세 컷만 흑백으로 → fx.all {"type":"bw"} @{"cut":1,"last":3}
+마지막 컷 느리게 해줘 → speed.set {"v":0.5} @{"cut":-1}
+3번째 컷 밝게 해줘 → color.bright @{"cut":3}
+첫 컷에 제목 넣어줘 → text.put @{"cut":1}
+다음 컷은 왼쪽 카메라로 → angle.next {"to":"left"} @{"cut":"next"}
+두 번째 컷에서 가운데 사람 따라가줘 → cam.follow {"who":"center"} @{"cut":2}
+마지막 컷 더 길게 해줘 → cut.len {"k":">1"} @{"cut":-1}
+두 번째 컷이 너무 짧아 → cut.len {"k":">1"} @{"cut":2}
+마지막 컷 너무 어두워 → color.bright {"ev":">0"} @{"cut":-1}
+세 번째 컷으로 가줘 → play.cut {"n":3}
+마지막 컷으로 가줘 → play.cut {"n":-1}
+첫 컷 보여줘 → play.cut {"n":1}
+이 컷 맨 앞으로 옮겨줘 → cut.move {"to":"start"} @{"cut":"here"}
+세 번째 컷을 맨 뒤로 보내줘 → cut.move {"to":"end"} @{"cut":3}
+이 컷이랑 다음 컷 순서 바꿔줘 → cut.move {"to":"next"} @{"cut":"here"}
+세 번째 사람만 남겨줘 → people.only {"who":3}
+두 번째 카메라로 바꿔줘 → angle.next {"n":2}
+다음 카메라로 바꿔줘 → angle.next
+# 고친 뒤에 이웃한 말에서 더 찾아 보탠 문장(처음 맞힌 비율에는 넣지 않았다)
+마지막 컷은 정면 카메라로 해줘 → angle.next {"to":"front"} @{"cut":-1}
+정면 카메라로 해줘 → angle.next {"to":"front"}
+다음 컷부터 흑백으로 → fx.all {"type":"bw"} @{"cut":"next","last":-1}
+세 번째 컷까지만 남겨줘 → edit.keep @{"cut":1,"last":3}
+첫 컷 빼고 다 지워줘 → edit.keep @{"cut":1}
+이 부분 잘라줘 → edit.range @{"part":"here"}
+여기 잘라줘 → split
+여기 빼고 다 지워줘 → edit.keep @{"part":"here"}
+1분만 남겨줘 → edit.keep @{"from":"start","s":60}
+노래만 남기고 다 꺼줘 → sound.mute {"what":"cam","on":false}
+5초부터 8초 빼고 다 지워줘 → edit.keep @{"a":5,"b":8}
+제목만 남겨줘 → off {"what":"text","but":"title"}
+자막만 남기고 다 지워줘 → off {"what":"text","but":"cap"}
+컷만 남기고 효과 다 빼줘 → fx.off {"all":true}
+이 컷 뒤로 보내줘 → cut.move {"to":"next"} @{"cut":"here"}
+이 컷 한 칸 앞으로 옮겨줘 → cut.move {"to":"prev"} @{"cut":"here"}
+세 번째 컷이랑 다섯 번째 컷 바꿔줘 → cut.move {"to":5,"swap":true} @{"cut":3}
+세 번째 컷 한 번 더 보여줘 → speed.loop {"n":2} @{"cut":3}
+마지막 컷 3초로 늘려줘 → cut.len {"s":3} @{"cut":-1}
+첫 번째 컷 1초로 줄여줘 → cut.len {"s":1} @{"cut":1}
+두 번째 컷 0.5초 줄여줘 → cut.len {"add":-0.5} @{"cut":2}
+두 번째 컷 반으로 줄여줘 → cut.len {"k":0.5} @{"cut":2}
+앞에 있는 컷 지워줘 → edit.range @{"cut":"prev"}
+가운데 컷 지워줘 → edit.range @{"cut":"mid"}
+제일 마지막 컷만 느리게 → speed.set {"v":0.5} @{"cut":-1}
+두 번째 영상 지워줘 → edit.range @{"cut":2}
+이 영상 지워줘 → edit.del
+짧은 컷 다 지워줘 → cut.tidy
+너무 짧은 컷은 합쳐줘 → cut.tidy
+컷 다 지워줘 → auto.reset
+컷 3개로 나눠줘 → cut.parts {"n":3}
+영상 4등분 해줘 → cut.parts {"n":4}
+이 컷 반으로 잘라줘 → cut.parts {"n":2} [cut]
+세 토막으로 나눠줘 → cut.parts {"n":3}
+화면 3개로 나눠줘 → layout.split {"n":3}
+음악 바꿔줘 → song.swap
+음악 다른 걸로 → song.swap
+다른 노래로 해줘 → song.swap
+화이트 전환 넣어줘 → tr:flash
+흰색으로 넘어가게 해줘 → tr:flash
+검은 화면으로 전환 → tr:black
+어두워졌다가 다음 컷으로 → tr:black
+블라인드 전환 → tr:blinds
+세 번째 컷에 화이트 전환 넣어줘 → tr:flash @{"cut":3}
+세 번째 컷 소리 꺼줘 → sound.mute @{"cut":3}
+두 번째 컷에 "후렴" 이라고 써줘 → text.put {"text":"후렴"} @{"cut":2}

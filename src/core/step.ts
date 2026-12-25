@@ -1,6 +1,6 @@
 /** 춤과 음악을 함께 지키기. 춤은 음악에 맞춰 춘 것이라, 그림의 길이를 바꾸면 그 뒤가 모두 음악에서 어긋난다.
  *  길어진 만큼은 뒤의 춤을 건너뛰고, 짧아진 만큼은 음악을 잘라 내어, 그다음부터 같은 동작이 다시 같은 음악 위에 놓이게 한다. */
-import { type Clip, type Grid, type Id, type Project, type Seg, type Seq, type Track, assetOf, durOf, endOf, sortClips } from './model.ts'; import { type Tick, TPS, floorFrame, frameLen, frameStart } from './time.ts'; import { extendMap, mapDur, outsAt, segSpan, sliceMap, speedCurve, speedMap, srcAt } from './speed.ts'; import { beatOf, timeOf } from './tempo.ts'; import { isCurve } from './anim.ts'; import * as O from './ops.ts';
+import { type Clip, type Grid, type Id, type Project, type Seg, type Seq, type Track, assetOf, durOf, endOf, sortClips } from './model.ts'; import { type Tick, TPS, floorFrame, frameLen, frameStart } from './time.ts'; import { extendMap, mapDur, merge, outsAt, segSpan, sliceMap, speedCurve, speedMap, srcAt } from './speed.ts'; import { beatOf, timeOf } from './tempo.ts'; import { isCurve } from './anim.ts'; import * as O from './ops.ts';
 
 /** 화면에 나오는 한 조각. u는 공연 시각(여러 카메라 묶음이면 묶음의 시각, 아니면 원본 시각), v는 그 시각이 흐르는 빠르기 */
 interface Piece { a: Tick; b: Tick; key: string; u0: number; u1: number; v: number; clip: Clip }
@@ -11,15 +11,17 @@ const NEAR = 0.004;
 const progOf = (q: Seq): Track | undefined => q.tracks.find(t => t.role === 'program');
 const perf = (p: Project, c: Clip): { key: string; of: (s: number) => number; r: number } => { const m = O.setOf(p, c.set)?.members.find(x => x.asset === c.asset); return m ? { key: `set:${c.set}`, of: s => O.toPerf(m, s), r: m.ratio } : { key: c.asset!, of: s => s, r: 1 }; };
 const pieces = (p: Project, q: Seq): Piece[] => (progOf(q)?.clips ?? []).filter(c => c.kind === 'media' && assetOf(p, c.asset)?.kind === 'video').flatMap(c => { const w = perf(p, c), o: Piece[] = []; let a = c.start, u = 0; for (const s of c.map) { const e = u + s.d; o.push({ a, b: a + s.d, key: w.key, u0: w.of(srcAt(c.map, u).t), u1: w.of(srcAt([s], s.d).t), v: s.v0 === s.v1 ? s.v0 * w.r : NaN, clip: c }); a += s.d; u = e; } return o; });
-const tunes = (q: Seq): Tune[] => q.tracks.filter(t => t.role === 'music').flatMap(t => t.clips.filter(c => c.asset).flatMap(c => { let a = c.start; return c.map.map(s => { const r = { a, b: a + s.d, asset: c.asset!, m0: s.s, v: s.v0 === s.v1 ? s.v0 : NaN, track: t.id }; a += s.d; return r; }); }));
+/** 춤이 맞물려야 할 소리의 줄: 깔아 둔 음악, 없으면 컷과 따로 이어지는 현장음(그 안에 그 자리의 노래가 담겨 있다) */
+export const songTracks = (q: Seq): Track[] => { const has = (r: Track['role']): Track[] => q.tracks.filter(t => t.kind === 'audio' && t.role === r && t.clips.some(c => c.asset)), m = has('music'); return m.length ? m : has('live'); };
+const tunes = (q: Seq, l: Track[] = songTracks(q)): Tune[] => l.flatMap(t => t.clips.filter(c => c.asset).flatMap(c => { let a = c.start; return c.map.map(s => { const r = { a, b: a + s.d, asset: c.asset!, m0: s.s, v: s.v0 === s.v1 ? s.v0 : NaN, track: t.id }; a += s.d; return r; }); }));
 /** 같은 순간에 놓인 춤과 노래의 짝 */
-function bonds(p: Project, q: Seq): Bond[] { const ms = tunes(q), o: Bond[] = []; for (const x of pieces(p, q)) if (x.v > 0) for (const m of ms) { const a = Math.max(x.a, m.a), b = Math.min(x.b, m.b); if (!(m.v > 0) || b - a < TPS / 50) continue; const r = m.v / x.v, u = x.u0 + (a - x.a) * x.v; o.push({ key: x.key, lo: u, hi: x.u0 + (b - x.a) * x.v, song: m.asset, r, k: m.m0 + (a - m.a) * m.v - r * u, at: a, v: x.v }); } return o; }
+function bonds(p: Project, q: Seq, ms: Tune[] = tunes(q)): Bond[] { const o: Bond[] = []; for (const x of pieces(p, q)) if (x.v > 0) for (const m of ms) { const a = Math.max(x.a, m.a), b = Math.min(x.b, m.b); if (!(m.v > 0) || b - a < TPS / 50) continue; const r = m.v / x.v, u = x.u0 + (a - x.a) * x.v; o.push({ key: x.key, lo: u, hi: x.u0 + (b - x.a) * x.v, song: m.asset, r, k: m.m0 + (a - m.a) * m.v - r * u, at: a, v: x.v }); } return o; }
 /** [lo,hi) 가운데 아직 보여 주지 않은 첫 자리. 되풀이한 동작은 새 춤이 아니다. */
 function fresh(shown: [number, number][], lo: number, hi: number): number | null { let u = lo; for (let i = 0; i < 64; i++) { const z = shown.find(s => u >= s[0] - 2 && u < s[1] - 2); if (!z) return u < hi - TPS / 1000 ? u : null; u = z[1]; if (u >= hi - TPS / 1000) return null; } return null; }
 interface Slip { T: Tick; /** 그림이 앞서면 +, 늦으면 − */ d: number; end: Tick; tune: Tune; want: number; Tm: Tick }
 /** 보통 빠르기로 흐르는 새 춤 가운데, 전에 놓였던 음악과 어긋난 첫 자리. */
-function firstSlip(p: Project, q: Seq, B: Bond[], tol: number, from = 0): Slip | null {
-  const ms = tunes(q), shown = new Map<string, [number, number][]>(); for (const x of pieces(p, q)) { const l = shown.get(x.key) ?? []; shown.set(x.key, l);
+function firstSlip(p: Project, q: Seq, B: Bond[], tol: number, from = 0, ms: Tune[] = tunes(q)): Slip | null {
+  const shown = new Map<string, [number, number][]>(); for (const x of pieces(p, q)) { const l = shown.get(x.key) ?? []; shown.set(x.key, l);
     if (x.v > 0) { const u = fresh(l, x.u0, x.u1); if (u !== null) { const T = Math.max(x.a, Math.round(x.a + (u - x.u0) / x.v)), m = ms.find(z => z.v > 0 && Math.min(x.b, z.b) - Math.max(T, z.a) > TPS / 50 && B.some(b => b.key === x.key && b.song === z.asset && Math.abs(b.r * x.v - z.v) < NEAR * z.v)); if (m) { const Tm = Math.max(T, m.a), um = x.u0 + (Tm - x.a) * x.v, have = m.m0 + (Tm - m.a) * m.v; let best: { d: number; far: number; want: number } | null = null; for (const b of B) { if (b.key !== x.key || b.song !== m.asset || Math.abs(b.r * x.v - m.v) >= NEAR * m.v) continue; const far = um < b.lo ? b.lo - um : um > b.hi ? um - b.hi : 0, want = b.k + b.r * um, d = (want - have) / m.v; if (!best || far < best.far - TPS / 100 || (far < best.far + TPS / 100 && Math.abs(d) < Math.abs(best.d))) best = { d, far, want }; } if (best && x.b > from && Math.abs(best.d) > tol) return { T, d: best.d, end: x.b, tune: m, want: best.want, Tm }; } } }
     l.push([Math.min(x.u0, x.u1), Math.max(x.u0, x.u1)]); } return null;
 }
@@ -44,7 +46,7 @@ export function cutAll(q: Seq, a: Tick, b: Tick, song = true): Seq {
   if (song && q.grid) { const bs = q.grid.beats.flatMap(t => (t < a ? [t] : t < b ? [] : [t - (b - a)])); if (bs.length > 1) r = { ...r, grid: { ...q.grid, beats: bs } }; } if (song && q.afx) r = { ...r, afx: cutKeys(q.afx, a, b) }; if (song && q.gain !== undefined) r = { ...r, gain: cutKeys(q.gain, a, b) }; return r;
 }
 /** 작품의 [a,b)를 모든 줄에서 그대로 한 번 더 이어 붙인다(음악도 함께 되풀이된다). */
-export function again(q: Seq, a: Tick, b: Tick): Seq { const d = b - a; if (d <= 0) throw new O.EditError('되풀이할 구간이 없습니다'); const tracks = q.tracks.map(t => { if (t.lock) return t; const s = O.splitAll({ ...q, tracks: [t] }, b).tracks[0]!, mid = O.clearRange(O.clearRange(s, b, Number.MAX_SAFE_INTEGER), 0, a).clips.map(c => ({ ...O.sliceClip(c, 0, durOf(c), true), start: c.start + d })); const l = sortClips([...s.clips.map(c => (c.start >= b ? { ...c, start: c.start + d } : c)), ...mid]); return { ...t, clips: l.map((c, i) => { const p = l[i - 1]; return t.kind === 'audio' && t.role === 'music' && c.aud && p?.aud && endOf(p) === c.start && (c.start === b || c.start === b + d) ? { ...c, tin: { ...cutIn, p: { ...cutIn.p } } } : c; }) }; }); return { ...q, tracks, markers: q.markers.map(m => (m.t >= b ? { ...m, t: m.t + d } : m)), holds: q.holds.map(h => (h.a >= b ? { ...h, a: h.a + d, b: h.b + d } : h)), ...(q.grid ? { grid: { ...q.grid, beats: [...q.grid.beats.filter(t => t < b), ...q.grid.beats.filter(t => t >= a && t < b).map(t => t + d), ...q.grid.beats.filter(t => t >= b).map(t => t + d)] } } : {}) }; }
+export function again(q: Seq, a: Tick, b: Tick): Seq { const d = b - a; if (d <= 0) throw new O.EditError('되풀이할 구간이 없습니다'); const tracks = q.tracks.map(t => { if (t.lock) return t; const s = O.splitAll({ ...q, tracks: [t] }, b).tracks[0]!, mid = O.clearRange(O.clearRange(s, b, Number.MAX_SAFE_INTEGER), 0, a).clips.map(c => ({ ...O.sliceClip(c, 0, durOf(c), true), start: c.start + d })); const l = sortClips([...s.clips.map(c => (c.start >= b ? { ...c, start: c.start + d } : c)), ...mid]); return { ...t, clips: l.map((c, i) => { const p = l[i - 1]; return t.kind === 'audio' && (t.role === 'music' || t.role === 'live') && c.aud && p?.aud && endOf(p) === c.start && (c.start === b || c.start === b + d) ? { ...c, tin: { ...cutIn, p: { ...cutIn.p } } } : c; }) }; }); return { ...q, tracks, markers: q.markers.map(m => (m.t >= b ? { ...m, t: m.t + d } : m)), holds: q.holds.map(h => (h.a >= b ? { ...h, a: h.a + d, b: h.b + d } : h)), ...(q.grid ? { grid: { ...q.grid, beats: [...q.grid.beats.filter(t => t < b), ...q.grid.beats.filter(t => t >= a && t < b).map(t => t + d), ...q.grid.beats.filter(t => t >= b).map(t => t + d)] } } : {}) }; }
 
 export interface Kept { q: Seq; /** 음악에서 잘라 낸 길이 */ cut: Tick; /** 건너뛴 춤의 길이 */ skip: Tick; /** 다시 맞물리는 자리 */ at: Tick[]; /** 박자가 이어지게 뒤 장면을 늦게 시작한 길이 */ late?: Tick }
 /** 편집 뒤에 어긋난 춤과 음악을 다시 맞물린다. 고칠 것이 없으면 null.
@@ -57,6 +59,17 @@ export function keepStep(p: Project, was: Seq, q0: Seq, grid?: (q: Seq) => Grid 
     else { /* 그림이 늦었다: 늦은 만큼 뒤의 춤을 건너뛴다 */ const t = progOf(q)!, a = floorFrame(s.T + L / 2, q.rate), d = Math.min(s.end - a, frameStart(Math.max(1, Math.round(-s.d / L)), q.rate)); if (d < L / 2) { from = s.end; continue; } q = O.cutOut(q, t.id, a, a + d, false); skip += d; if (at[at.length - 1] !== a) at.push(a); } }
   return cut || skip ? { q, cut, skip, at, ...(late ? { late } : {}) } : null;
 }
+/** 컷과 따로 이어지는 현장음을 화면의 춤에 다시 맞물린다. 컷을 지우면 같은 자리를 덜어 내고, 뒤가 밀리면 그만큼 쉬었다가 잇는다. 맞물려 있지 않던 소리와 잠근 줄은 건드리지 않는다. */
+export function keepLive(p: Project, was: Seq, q0: Seq): Seq {
+  const lives = q0.tracks.filter(t => t.kind === 'audio' && t.role === 'live' && !t.lock && t.clips.length); let q = q0;
+  for (const { id } of lives) { const w = was.tracks.find(t => t.id === id); if (!w?.clips.length) continue; const B = bonds(p, was, tunes(was, [w])).filter(b => Math.abs(b.r - 1) < 0.02); if (!B.length || !ordered(p, q, B)) continue; const L = frameLen(q.rate); let from = 0;
+    for (let n = 0; n < 400; n++) { const t = q.tracks.find(x => x.id === id)!, s = firstSlip(p, q, B, L * 0.6, from, tunes(q, [t])); if (!s) break; const d = Math.abs(Math.round(s.d)), k = s.d > 0 ? lift(t, s.Tm, s.Tm + d) : hold(q, t, Math.max(0, s.Tm - d), d); q = { ...q, tracks: q.tracks.map(x => (x.id === id ? k : x)) }; from = s.T + 1; } }
+  return q;
+}
+/** 소리 줄의 T 뒤를 d만큼 늦춘다. 그 사이는 조용하다 */
+const hold = (q: Seq, t: Track, T: Tick, d: Tick): Track => { const s = O.splitAll({ ...q, tracks: [t] }, T).tracks[0]!; return { ...s, clips: s.clips.map(c => (c.start >= T ? { ...c, start: c.start + d } : c)) }; };
+/** 원본 a의 s와 원본 b의 z가 공연에서 얼마나 떨어진 순간인지(틱). 함께 찍은 카메라가 아니면 null */
+export function apart(p: Project, a: Id, s: Tick, b: Id, z: Tick): Tick | null { if (a === b) return s - z; for (const g of p.sets) { const m = g.members.find(x => x.asset === a), n = g.members.find(x => x.asset === b); if (m && n) return O.toPerf(m, s) - O.toPerf(n, z); } return null; }
 /** 두 장면이 한 번에 이어 춘 같은 춤이면서 모습이 다르면(다른 카메라, 다른 크기) 그 사이의 컷은 길이와 음악을 그대로 둔 채 자리만 옮길 수 있다. 그런 컷이면 왼쪽 클립의 이름, 아니면 null */
 export function seam(p: Project, q: Seq, id: Id, side: 'head' | 'tail'): Id | null {
   const t = progOf(q), i = t?.clips.findIndex(c => c.id === id) ?? -1; if (!t || t.lock || i < 0) return null; const A = t.clips[side === 'tail' ? i : i - 1], B = t.clips[side === 'tail' ? i + 1 : i]; if (!A || !B || A.lock || B.lock || A.kind !== 'media' || B.kind !== 'media' || B.start !== endOf(A)) return null; const a = perf(p, A), b = perf(p, B); if (a.key !== b.key) return null;
@@ -104,6 +117,29 @@ export function tempoIn(q: Seq, a: Tick, b: Tick, v: number, g: Grid | null): Pa
   if (T! < a + L) T = a + near(L, r); const f = (z - a) / (T! - a), d = z - T!, W = (x: Tick): Tick => (x <= a ? x : x < z ? near(a + (x - a) / f, r) : x - d);
   const clips = t.clips.flatMap(c => { const s = c.start, e = endOf(c); if (e <= a) return [c]; if (s >= z) return [{ ...c, start: s - d }]; if (c.lock) throw new O.EditError('잠긴 클립과 겹칩니다'); const S = W(s), X = W(e), D = X - S; if (D < L / 2) return []; if (c.kind !== 'media' && c.kind !== 'seq') return [{ ...O.sliceClip(c, 0, Math.min(D, durOf(c))), id: c.id, start: S }]; const x0 = Math.max(0, a - s), x1 = Math.min(e, z) - s, I = Math.min(X, T!) - Math.max(S, a), m = extendMap(speedMap(sliceMap(c.map, x0, x1), f), 0, I); return [{ ...c, start: S, map: [...(x0 ? sliceMap(c.map, 0, x0) : []), ...m, ...(x1 < e - s ? sliceMap(c.map, x1, e - s) : [])] }]; });
   return { q: put(clips), a, b: T!, v: f, way };
+}
+/** 한 클립 안에서 늦춰 둔 곳. a 늦추기 시작한 곳, b 느린 부분의 끝, z 다시 보통 빠르기가 되는 곳(모두 클립 안의 시각), v 보통의 몇 배였는지, s a에서의 원본 시각, sync 그 뒤가 처음 흐름과 맞물리는지 */
+export interface Slow { a: Tick; b: Tick; z: Tick; v: number; s: Tick; sync: boolean }
+/** V는 이 작품의 보통 빠르기 */
+export function slows(m: readonly Seg[], V: number, tol: Tick): Slow[] {
+  const flat = (s: Seg): boolean => s.v0 === s.v1 && Math.abs(s.v0 - V) < 0.02 * V, o: Slow[] = [], D = mapDur(m as Seg[]); let u = 0; for (let i = 0; i < m.length; ) { if (flat(m[i]!)) { u += m[i]!.d; i++; continue; } const a = u, s0 = m[i]!; let j = i, b = -1, v = 1, bad = false; while (j < m.length && !flat(m[j]!)) { const s = m[j]!; if (Math.min(s.v0, s.v1) <= 0) bad = true; u += s.d; if (s.v0 === s.v1 && s.v0 > 0 && s.v0 < 0.95 * V) { b = u; v = s.v0 / V; } j++; } const n = m[j]; if (!bad && b > a) o.push({ a, b, z: u, v, s: s0.s, sync: !n ? u >= D - 1 : Math.abs(n.s - (s0.s + (u - a) * V)) <= tol }); i = j; }
+  return o;
+}
+/** 보통보다 빠르게만 둔 곳(느린 데를 따라잡는 곳은 빼고). sync는 그 뒤가 음악과 맞는 경우 */
+export function quicks(m: readonly Seg[], V: number, tol: Tick): { a: Tick; z: Tick; s: Tick; sync: boolean }[] {
+  const flat = (s: Seg): boolean => s.v0 === s.v1 && Math.abs(s.v0 - V) < 0.02 * V, o: { a: Tick; z: Tick; s: Tick; sync: boolean }[] = []; let u = 0; for (let i = 0; i < m.length; ) { if (flat(m[i]!)) { u += m[i]!.d; i++; continue; } const a = u, s0 = m[i]!; let j = i, fast = false, other = false; while (j < m.length && !flat(m[j]!)) { const s = m[j]!; if (Math.min(s.v0, s.v1) < 0.95 * V) other = true; if (Math.max(s.v0, s.v1) > 1.05 * V) fast = true; u += s.d; j++; } const n = m[j]; if (fast && !other) o.push({ a, z: u, s: s0.s, sync: !!n && Math.abs(n.s - (s0.s + (u - a) * V)) <= tol }); i = j; }
+  return o;
+}
+/** 지도의 [a, z)를 원본의 s부터 보통 빠르기로. 음악과 맞물린 자리면 길이를 그대로 두고, 아니면 그 자리에 나온 만큼만 남긴다. most는 쓸 수 있는 원본의 끝 */
+export function evenOut(m: readonly Seg[], a: Tick, z: Tick, s: Tick, V: number, keep: boolean, least: Tick, most = Infinity): Seg[] { const l = m as Seg[], D = mapDur(l), e = srcAt(l, Math.max(a, z - 1)).t, d = keep ? Math.min(z - a, Math.max(0, Math.floor((most - s) / V))) : Math.round(Math.abs(e - s) / V / least) * least; return merge([...(a > 0 ? sliceMap(l, 0, a) : []), ...(d >= least ? [{ d, s, v0: V, v1: V }] : []), ...(z < D ? sliceMap(l, z, D) : [])]); }
+/** 멈춰 둔 곳. fast가 있으면 멈춘 뒤 그만큼에서 따라잡는 ‘순간 멈칫’이다. sync는 멈춘 동안의 춤을 건너뛰어 그 뒤가 음악과 맞는 경우 */
+export interface Still { i: number; a: Tick; d: Tick; fast?: Tick; sync: boolean }
+export function stills(m: readonly Seg[], V: number, tol: Tick, least: Tick): Still[] { const o: Still[] = []; let u = 0; m.forEach((s, i) => { if (s.v0 === 0 && s.v1 === 0 && s.d >= least) { const n = m[i + 1], k = m[i + 2], on = (x: Seg | undefined, d: Tick): boolean => !!x && Math.abs(x.s - (s.s + d * V)) <= tol, catches = !!n && n.v0 === n.v1 && n.v0 > 1.05 * V && Math.abs(n.d * n.v0 - (s.d + n.d) * V) <= tol * 2; o.push({ i, a: u, d: s.d, ...(catches && (!k || on(k, s.d + n!.d)) ? { fast: n!.d, sync: true } : { sync: on(n, s.d) }) }); } u += s.d; }); return o; }
+/** 멈춘 장면의 길이를 d로. 뒤가 음악과 맞물려 있으면 그 맞물림을 지키고(뒤의 춤을 그만큼 더 건너뛰거나 도로 보여 준다), 아니면 전체가 길어지거나 짧아진다. */
+export function stillTo(m: readonly Seg[], z: Still, d: Tick, V: number, L: Tick): Seg[] {
+  const l = m as Seg[], D = mapDur(l), head = l.slice(0, z.i), s = l[z.i]!, end = z.a + z.d + (z.fast ?? 0), room = D - end; if (z.fast) { const was = z.d + z.fast, most = was + room; d = Math.min(d, most - L); const back = Math.max(L, Math.min(Math.round((d * 1.5) / L) * L, most - d)), T = d + back, rest: Seg[] = T >= was ? sliceMap(l, z.a + T, D) : [{ d: was - T, s: Math.round(s.s + T * V), v0: V, v1: V }, ...sliceMap(l, end, D)], F = (T * V) / back; return merge([...head, { ...s, d }, { d: back, s: s.s, v0: F, v1: F }, ...rest]); }
+  if (z.sync) { const x = d - z.d; return merge([...head, { ...s, d }, ...(x >= 0 ? sliceMap(l, end + x, D) : [{ d: -x, s: Math.round(s.s + d * V), v0: V, v1: V }, ...sliceMap(l, end, D)])]); }
+  return [...head, { ...s, d }, ...l.slice(z.i + 1)];
 }
 /** 가운데를 덜어 낼 때 이음매에서 박자가 이어지도록, 두 끝을 가까운 박으로 옮겨 온 박 수만큼만 덜어 낸다. 처음이나 끝에 닿은 구간은 이음매가 없으므로 그대로 둔다. */
 export function onBeats(g: Grid | null, r: Seq['rate'], a: Tick, b: Tick, end: Tick): { a: Tick; b: Tick; moved: Tick } { const L = frameLen(r); if (!g || g.beats.length < 2 || a <= L || b >= end - L) return { a, b, moved: 0 }; const i = Math.round(beatOf(g, a)), k = Math.max(1, Math.round(beatOf(g, b)) - i), A = near(timeOf(g, i), r), B = A + near(timeOf(g, i + k) - A, r); if (A <= L || B >= end - L || Math.max(Math.abs(A - a), Math.abs(B - b)) > TPS * 0.75) return { a, b, moved: 0 }; return { a: A, b: B, moved: Math.max(Math.abs(A - a), Math.abs(B - b)) }; }

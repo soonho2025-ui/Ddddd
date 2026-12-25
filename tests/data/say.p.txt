@@ -1,0 +1,175 @@
+# 평소에 폰으로 치는 말투로 여러 갈래를 고루 적은 말. 규칙을 손보기 전에 먼저 적었다.
+싱크 좀 맞춰줘 → sync.fit
+춤이랑 노래가 안 맞아 → sync.fit
+영상이랑 음악 싱크 맞춰줘 → sync.fit
+음악을 원곡 음원으로 바꿔줘 → song.replace
+영상 소리만 들리게 → sound.mute {"keep":"cam"}
+찍을 때 녹음된 소리만 써줘 → sound.mute {"keep":"cam"}
+배경음악 빼줘 → sound.mute {"what":"music","on":false}
+배경음악 깔아줘 → song.new
+배경음악 좀 줄여줘 → sound.gain {"db":"<0","to":"music"}
+소리 하나도 안 나게 해줘 → sound.mute {"what":"all","on":false}
+무음으로 만들어줘 → sound.mute {"what":"all","on":false}
+음소거해줘 → sound.mute {"what":"all","on":false}
+음소거 풀어줘 → sound.mute {"on":true}
+노래 시작할 때 서서히 커지게 → sound.fade {"i":">0"}
+음악 끝을 자연스럽게 마무리해줘 → sound.fade {"o":">0"}
+30초짜리로 만들어줘 → auto.highlight {"s":30}
+맨 뒤에 2초 없애줘 → edit.range @{"from":"end","s":2}
+처음 1초는 필요 없어 → edit.range @{"from":"start","s":1}
+나를 화면 가운데로 놔줘 → cam.center {"who":"me"}
+내가 가운데 오게 해줘 → cam.center {"who":"me"}
+발끝까지 다 나오게 해줘 → cam.follow {"kind":"full"}
+머리 안 잘리게 해줘 → cam.follow {"kind":"full"}
+옆으로 누운 영상 세워줘 → view.turn
+릴스용으로 만들어줘 → out.vertical
+틱톡에 올릴 거야 → out.vertical
+쇼츠 크기로 바꿔줘 → out.vertical
+인스타 정사각형으로 해줘 → out.vertical {"w":1080,"h":1080}
+점점 가까워지게 해줘 → cam.zoom {"b":">1"}
+점점 멀어지게 해줘 → cam.zoom {"a":">1"}
+갑자기 확 다가가게 해줘 → cam.snap
+왼쪽에서 오른쪽으로 훑어줘 → cam.pan
+손 부분 크게 보여줘 → cam.follow {"kind":"hands"}
+얼굴 크게 보여줘 → cam.follow {"kind":"face"}
+발 부분만 크게 보여줘 → cam.follow {"kind":"feet"}
+눈 내리게 해줘 → fx:particles {"shape":"snow"}
+벚꽃 날리게 해줘 → fx:particles {"shape":"petal"}
+하트 뿅뿅 나오게 → fx:particles {"shape":"heart"}
+별이 막 쏟아지게 → fx:particles {"shape":"star"}
+잔상 남게 해줘 → fx:echo
+움직인 자리에 빛이 남게 해줘 → people.trail
+손에서 빛이 나오게 해줘 → people.trail
+화면 두 개로 나눠줘 → layout.split
+내 옆에 나 하나 더 세워줘 → people.twin
+분신술 쓰는 것처럼 → people.twin
+흑백인데 나만 컬러로 → people.color {"who":"me"}
+배경 날려버려 → people.bg {"kind":"blur"}
+사람만 따로 따줘 → mk:person
+그림자 넣어줘 → fx:shadow
+바닥에 비치게 해줘 → fx:reflect
+화면 지직거리게 해줘 → fx:glitch
+옛날 비디오처럼 해줘 → fx:vhs
+손으로 들고 찍은 것처럼 흔들리게 → fx:shake {"mode":"hand"}
+클럽 조명처럼 해줘 → fx:beams
+조명 색이 박자마다 바뀌게 → fx:beams {"pat":"1"}
+점프할 때 슬로우 걸어줘 → speed.peak
+제일 높이 뛴 순간 느리게 → speed.peak
+박자 세는 숫자 넣어줘 → text.count
+자막 크기 키워줘 → text.tune {"what":"cap","size":">1"}
+글씨체 바꿔줘 → text.tune
+글자 색 노란색으로 해줘 → text.tune {"color":"#ffd84d"}
+자막 좀 내려줘 → text.tune {"what":"cap","move":"down"}
+글자에 테두리 넣어줘 → text.tune {"line":true}
+끝에 "감사합니다" 넣어줘 → text.put {"text":"감사합니다"}
+시작할 때 "연습 1일차" 띄워줘 → text.put {"text":"연습 1일차"}
+오른쪽 아래에 "@crew" 작게 넣어줘 → text.put {"text":"@crew"}
+갤러리에 저장해줘 → out.now
+카톡으로 보낼 수 있게 해줘 → out.now {"id":"chat"}
+고화질로 뽑아줘 → out.now
+용량 작게 뽑아줘 → out.now {"id":"small"}
+소리만 뽑아줘 → out.now {"id":"sound"}
+다 됐어 뽑아줘 → out.now
+너무 밝아서 얼굴이 하얗게 떴어 → fx:rolloff
+얼굴이 너무 어둡게 나왔어 → people.light {"part":"face"}
+색감 좀 예쁘게 해줘 → color.auto
+피부 뽀얗게 → fx:skin
+따뜻한 느낌으로 → color.temp {"v":">0"}
+차가운 색으로 바꿔줘 → color.temp {"v":"<0"}
+화면 선명하게 해줘 → fx:sharpen
+손 떨린 거 잡아줘 → fix.steady
+화면 어지러워 → last {"way":"often","dir":-1}
+멋있게 알아서 편집해줘 → auto.direct
+대충 알아서 해줘 → auto.direct
+카메라 막 바뀌게 해줘 → auto.direct
+신나게 만들어줘 → auto.direct {"mood":"fast"}
+잔잔하게 만들어줘 → auto.direct {"mood":"calm"}
+컷 전환 부드럽게 해줘 → tr:dissolve
+컷마다 화이트 플래시 넣어줘 → tr:flash
+앞 장면이랑 자연스럽게 이어줘 → tr:dissolve
+처음부터 다시 하고 싶어 → hist.first
+방금 거 취소해줘 → hist.undo
+아까 상태로 돌려줘 → hist.undo
+이거 어떻게 써? → ?
+영어로 바꿔줘 → ?
+안녕 → ?
+고마워 → last {"how":"keep"}
+춤 연습하게 거울모드로 틀어줘 → prac.mirror
+이 동작 천천히 반복해서 보여줘 → speed.loop {"v":"<1"}
+후렴만 반복 재생해줘 → prac.loop
+왼쪽 사람이 누군지 이름 띄워줘 → people.name {"who":"left"}
+센터만 따라가면서 찍은 것처럼 → cam.follow {"who":"center"}
+다섯 명 다 나오게 넓게 잡아줘 → cam.follow {"kind":"group"}
+맨 앞에 있는 사람한테 초점 맞춰줘 → people.blur {"who":"front","rest":true}
+# 규칙을 고치며 살펴본 이웃 문장(처음 돌린 점수에는 넣지 않는다)
+음악 빼고 현장음만 → sound.mute {"keep":"cam"}
+음악 말고 현장음만 들리게 해줘 → sound.mute {"keep":"cam"}
+음악 대신 현장음으로 → sound.mute {"keep":"cam"}
+노래 빼고 원래 소리만 → sound.mute {"keep":"cam"}
+원본 소리로 바꿔줘 → sound.mute {"keep":"cam"}
+현장음 빼고 음악만 → sound.mute {"keep":"music"}
+현장음 대신 음악으로 → sound.mute {"keep":"music"}
+음악만 들리게 → sound.mute {"keep":"music"}
+노래만 나오게 해줘 → sound.mute {"keep":"music"}
+목소리만 나오게 해줘 → sound.stem {"k":"vocals"}
+반주만 들리게 해줘 → sound.stem {"k":"back"}
+현장음도 같이 들리게 → sound.mix
+음악이랑 현장음 같이 들리게 → sound.mix
+음악만 조금 줄여줘 → sound.gain {"to":"music","db":"<0"}
+노래랑 싱크 맞춰줘 → sync.fit
+춤이랑 노래 싱크 맞춰줘 → sync.fit
+자막 싱크 맞춰줘 → text.timing
+카메라 세 대 싱크 맞춰줘 → angle.sync
+노래에 맞춰 번쩍여줘 → fx.beat {"type":"flash"}
+음악에 맞춰서 흔들어줘 → fx.beat {"type":"shake"}
+음악에 맞춰서 화면 커졌다 작아졌다 → fx.beat {"type":"punch"}
+노래에 맞춰 카메라 바꿔줘 → auto.direct
+박자마다 카메라 바꿔줘 → cut.multi {"beats":1}
+음악에 맞춰 전환 넣어줘 → tr.beat
+리듬에 맞춰 느려졌다 빨라졌다 → speed.beat
+음악에 맞춰 영상 길이 맞춰줘 → song.fit
+음악에 맞춰 막대가 움직이게 → text.bars
+노래에 맞춰 가사 넣어줘 → text.lyrics
+음악에 맞춰 잘라줘 → cut.beat
+클럽 조명 켜줘 → fx:beams
+조명 색이 계속 바뀌게 → fx:beams {"pat":"1"}
+조명 좀 밝게 → color.bright {"ev":">0"}
+클럽에서 듣는 것처럼 → ax:reverb
+무대 조명 꺼줘 → off {"what":"beams"}
+가운데 사람만 조명 비춰줘 → people.spot
+화면 가운데로 자막 옮겨줘 → text.tune {"move":"center"}
+컷을 가운데로 옮겨줘 → cut.move {"to":"mid"}
+머리 잘리지 않게 해줘 → cam.follow {"kind":"full"}
+발까지 다 나오게 → cam.follow {"kind":"full"}
+글자 안 잘리게 해줘 → out.safe
+유튜브에 올릴 거야 → out.now {"id":"sns"}
+인스타에 올릴 30초짜리 만들어줘 → auto.shorts {"s":30}
+피부톤 자연스럽게 → fx:skin
+처음부터 다시 틀어줘 → play.go {"from":0}
+처음부터 다시 만들어줘 → hist.first
+잔잔한 음악 깔아줘 → song.new {"style":"ballad"}
+신나는 노래로 바꿔줘 → song.new {"style":"house"}
+느린 노래로 바꿔줘 → song.new {"style":"ballad"}
+힙합 비트 깔아줘 → song.new {"style":"hiphop"}
+노래 느리게 → song.tempo {"v":"<1"}
+초점이 안 맞아 → fx:deblur
+센터한테 초점 맞춰줘 → people.blur {"who":"center","rest":true}
+자막 필요 없어 → off {"what":"cap"}
+음악은 필요없어 → sound.mute {"what":"music","on":false}
+마지막 컷은 필요 없어 → edit.range @{"cut":-1}
+이 효과 빼줘 → last {"how":"not"}
+방금 넣은 효과 빼줘 → last {"how":"not"}
+이거 지워줘 → edit.del
+영상 속도 천천히 → speed.set {"v":"<1"}
+천천히 줌인 → cam.zoom
+천천히 어두워지게 → tr.fade {"i":0,"o":">0"}
+서서히 밝아지게 → tr.fade {"i":">0","o":0}
+화면 어두워지게 → color.bright {"ev":"<0"}
+배경이 어두워지게 → people.bg {"kind":"dim"}
+화면이 흐려지게 해줘 → fx:gaussian
+화면이 점점 작아지게 → cam.zoom {"b":1}
+소리가 점점 커지게 → sound.fade {"i":">0"}
+이 부분 천천히 반복 → speed.loop {"v":"<1"}
+방금 동작 천천히 다시 보여줘 → speed.replay
+화면이 너무 빨리 번쩍여 → last {"way":"often","dir":-1}
+소리 판 열어줘 → open {"id":"sound"}

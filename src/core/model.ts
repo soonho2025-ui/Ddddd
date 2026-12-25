@@ -26,7 +26,7 @@ export interface Grid {
 export type AssetKind = 'video' | 'audio' | 'image' | 'gen';
 export interface Asset {
   id: Id; kind: AssetKind; name: string; dur: Tick;
-  w?: number; h?: number; rot?: 0 | 90 | 180 | 270; rate?: Rate; vfr?: boolean; frames?: number; tol?: Tick;
+  w?: number; h?: number; rot?: 0 | 90 | 180 | 270; /** 사람이 더 돌린 각도(rot에 이미 들어 있다). 파일을 다시 이을 때 쓴다 */ turn?: 0 | 90 | 180 | 270; rate?: Rate; vfr?: boolean; frames?: number; tol?: Tick;
   audio?: { sr: number; ch: number; codec?: string };
   color?: { prim: string; trc: string; mat: string; full: boolean; bits?: number; guessed?: boolean };
   codec?: string; bitrate?: number; size?: number; hash?: string; startTc?: string; captured?: string; interlaced?: 'tff' | 'bff' | '';

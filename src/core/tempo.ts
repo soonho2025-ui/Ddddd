@@ -1,7 +1,7 @@
 /** 박자표: 박 위치 목록을 기준으로 하며 템포가 변하거나 흔들려도 같은 함수로 다룬다. */
 import { type Rate, type Tick, TPS, frameAt, frameStart, sec, snapFrame } from './time.ts';
-import { type Clip, type Grid, type Hold, type Project, type Seq, assetOf, durOf } from './model.ts';
-import { outsAt, srcRange } from './speed.ts';
+import { type Clip, type Grid, type Hold, type Id, type Project, type Seq, assetOf, durOf, endOf } from './model.ts';
+import { outsAt, srcAt, srcRange } from './speed.ts';
 
 export interface TempoSeg { beats: number; bpm: number }
 /** 템포 구간 목록 → 박 위치. 마지막 구간은 until까지 이어진다. */
@@ -67,13 +67,32 @@ export function clipGrid(c: Clip, g: Grid): Grid {
   pts.sort((a, b) => a.t - b.t); const idx = new Set(g.bars), ph = new Set(g.phrases ?? []); const sec_ = new Map((g.sections ?? []).map(s => [s.beat, s.name]));
   return { beats: pts.map(p => p.t), bars: pts.flatMap((p, k) => (idx.has(p.i) ? [k] : [])), phrases: pts.flatMap((p, k) => (ph.has(p.i) ? [k] : [])), sections: pts.flatMap((p, k) => (sec_.has(p.i) ? [{ beat: k, name: sec_.get(p.i)! }] : [])), bpm: g.bpm, conf: g.conf, source: g.source };
 }
-/** 시퀀스의 실제 박자표. 음악 역할 트랙의 클립에서 만들고, 없으면 직접 지정한 박자를 쓴다. */
+/** 컷은 프레임에 맞추어 나므로 박이 이음매의 몇 밀리초 바깥에 놓이곤 한다. 바로 앞(pre)과 바로 뒤(post)에 걸친 박을 이음매의 박으로 되살린다. */
+const SEAM = Math.round(0.025 * TPS), SAME = Math.round(0.06 * TPS);
+function edged(c: Clip, g: Grid, pre: boolean, post: boolean): Grid & { /** 구간 한가운데에서 이어졌으면 그 구간의 이름 */ carry?: string } {
+  const r = clipGrid(c, g), D = durOf(c), s0 = srcAt(c.map, 0), s1 = srcAt(c.map, D - 1), near = (s: number, v: number, way: 1 | -1): number => g.beats.findIndex(b => { const u = ((b - s) * way) / (v || 1); return v > 0 && u >= 0 && u <= SEAM; }); let o = r;
+  const flag = (l: readonly number[] | undefined, i: number): boolean => !!l?.includes(i), name = (i: number) => g.sections?.find(s => s.beat === i)?.name;
+  if (pre && !(o.beats[0]! - c.start < SAME)) { const i = near(s0.t, s0.v, -1); if (i >= 0) o = { ...o, beats: [c.start, ...o.beats], bars: [...(flag(g.bars, i) ? [0] : []), ...o.bars.map(x => x + 1)], phrases: [...(flag(g.phrases, i) ? [0] : []), ...(o.phrases ?? []).map(x => x + 1)], sections: [...(name(i) ? [{ beat: 0, name: name(i)! }] : []), ...(o.sections ?? []).map(x => ({ ...x, beat: x.beat + 1 }))] }; }
+  if (post && !(c.start + D - o.beats[o.beats.length - 1]! < SAME)) { const i = near(s1.t, s1.v, 1), k = o.beats.length; if (i >= 0) o = { ...o, beats: [...o.beats, c.start + D], bars: [...o.bars, ...(flag(g.bars, i) ? [k] : [])], phrases: [...(o.phrases ?? []), ...(flag(g.phrases, i) ? [k] : [])], sections: [...(o.sections ?? []), ...(name(i) ? [{ beat: k, name: name(i)! }] : [])] }; }
+  /* 구간의 첫머리를 잘라 냈어도 남은 곳은 여전히 그 구간이다 */ const f = o.beats[0]; if (f === undefined || o.sections?.some(s => s.beat === 0)) return o; const at = srcAt(c.map, f - c.start).t + SEAM; let carry: string | undefined; for (const s of g.sections ?? []) if ((g.beats[s.beat] ?? Infinity) <= at) carry = s.name; return carry ? { ...o, carry } : o;
+}
+/** 이 박자표의 빠르기(분당 박). 컷 자리에서 한두 박이 비거나 겹쳐도 흔들리지 않는다 */
+export function tempoOf(g: Grid): number { const d = g.beats.slice(1).map((b, i) => b - g.beats[i]!).sort((a, b) => a - b), m = d[d.length >> 1]; if (!m) return g.bpm ?? 0; const l = d.filter(x => Math.abs(x / m - 1) < 0.12); return (60 * TPS * l.length) / l.reduce((s, x) => s + x, 0); }
+/** 이 원본에 담긴 소리의 박자표(그 원본의 시각). 스스로 없으면 같은 공연을 함께 찍은 다른 카메라의 것을 이 카메라의 시각으로 옮긴다. of는 박자를 실제로 가진 원본 */
+export function ownGrid(p: Project, id?: Id): { g: Grid; of: Id } | null {
+  const a = assetOf(p, id)?.grid; if (!id) return null; if (a && a.beats.length > 1) return { g: a, of: id };
+  for (const s of p.sets) { const m = s.members.find(x => x.asset === id); if (m) for (const o of [...s.members].sort((x, y) => +(y.asset === s.ref) - +(x.asset === s.ref))) { const h = assetOf(p, o.asset)?.grid; if (h && h.beats.length > 1) return { g: { ...h, beats: h.beats.map(t => Math.round(m.s0 + (o.p0 + (t - o.s0) * o.ratio - m.p0) / m.ratio)) }, of: o.asset }; } }
+  return null;
+}
+/** 시퀀스의 실제 박자표. 음악 트랙의 클립에서 만든다. 따로 깐 음악이 없으면 떼어 둔 현장음에서, 그것도 없으면 영상에 녹음된 소리에서 만들고, 그래도 없으면 직접 지정한 박자를 쓴다. */
 export function seqGrid(p: Project, q: Seq): Grid | null {
-  const parts: Grid[] = [];
-  for (const t of q.tracks) if (t.kind === 'audio' && t.on) for (const c of t.clips) { const g = assetOf(p, c.asset)?.grid; if (c.on && g?.beats.length && (t.role === 'music' || c.aud?.role === 'music')) parts.push(clipGrid(c, g)); }
-  if (!parts.length) return q.grid ?? null; if (parts.length === 1) return parts[0]!.beats.length > 1 ? parts[0]! : q.grid ?? null;
+  const cuts: { c: Clip; g: Grid }[] = [];
+  if (!q.tracks.some(t => t.kind === 'audio' && t.role === 'music' && t.clips.length)) { const from = (l: Clip[]): void => { for (const c of l) { const g = c.on ? ownGrid(p, c.asset) : null; if (g) cuts.push({ c, g: g.g }); } }; from(q.tracks.filter(t => t.kind === 'audio' && t.role === 'live').flatMap(t => t.clips)); const v = q.tracks.filter(t => t.role === 'program').flatMap(t => t.clips.filter(c => c.aud)); if (!cuts.length) from(v.filter(c => c.aud!.on)); if (!cuts.length) from(v); }
+  for (const t of q.tracks) if (t.kind === 'audio' && t.on) for (const c of t.clips) { const g = assetOf(p, c.asset)?.grid; if (c.on && g?.beats.length && (t.role === 'music' || c.aud?.role === 'music')) cuts.push({ c, g }); }
+  const by = [...cuts].sort((a, b) => a.c.start - b.c.start), touch = (a?: Clip, b?: Clip): boolean => !!a && !!b && Math.abs(endOf(a) - b.start) < SEAM, parts = by.map((x, i) => edged(x.c, x.g, touch(by[i - 1]?.c, x.c), touch(x.c, by[i + 1]?.c)));
+  if (!parts.length) return q.grid ?? null; const open = ({ carry, ...g }: (typeof parts)[number]): Grid => (carry ? { ...g, sections: [{ beat: 0, name: carry }, ...(g.sections ?? [])] } : g); if (parts.length === 1) return parts[0]!.beats.length > 1 ? open(parts[0]!) : q.grid ?? null;
   const all = parts.sort((a, b) => (a.beats[0] ?? 0) - (b.beats[0] ?? 0)); const o: Grid = { beats: [], bars: [], phrases: [], sections: [], bpm: all[0]!.bpm, source: all[0]!.source };
-  for (const g of all) { const last = o.beats[o.beats.length - 1] ?? -Infinity; const skip = g.beats.findIndex(b => b > last + sec(0.06)); if (skip < 0) continue; const off = o.beats.length - skip; o.beats.push(...g.beats.slice(skip)); for (const b of g.bars) if (b >= skip) o.bars.push(b + off); for (const b of g.phrases ?? []) if (b >= skip) o.phrases!.push(b + off); for (const s of g.sections ?? []) if (s.beat >= skip) o.sections!.push({ beat: s.beat + off, name: s.name }); }
+  for (const g of all) { /* 이음매의 박은 뒤에 이어지는 쪽의 것이다: 마디 첫 박인지도 그쪽을 따른다 */ const k = o.beats.length - 1; if (k >= 0 && g.beats.length && Math.abs(o.beats[k]! - g.beats[0]!) <= SAME) { o.beats.pop(); for (const l of [o.bars, o.phrases!]) if (l[l.length - 1] === k) l.pop(); if (o.sections![o.sections!.length - 1]?.beat === k) o.sections!.pop(); } const last = o.beats[o.beats.length - 1] ?? -Infinity; const skip = g.beats.findIndex(b => b > last + SAME); if (skip < 0) continue; const off = o.beats.length - skip; o.beats.push(...g.beats.slice(skip)); for (const b of g.bars) if (b >= skip) o.bars.push(b + off); for (const b of g.phrases ?? []) if (b >= skip) o.phrases!.push(b + off); if (g.carry && g.carry !== o.sections![o.sections!.length - 1]?.name) o.sections!.push({ beat: skip + off, name: g.carry }); for (const s of g.sections ?? []) if (s.beat >= skip) o.sections!.push({ beat: s.beat + off, name: s.name }); }
   return o;
 }
 

@@ -1,0 +1,97 @@
+# 때가 이르거나 늦다는 말, 앞뒤를 잘라 달라는 말, 작품의 앞·중간·끝을 짚는 말. 규칙을 고치기 전에 써 두고 처음 맞힌 비율을 따로 적었다
+자막이 너무 빨리 나와 → text.timing {"ms":">0"}
+자막이 말보다 먼저 떠요 → text.timing {"ms":">0"}
+가사가 노래보다 늦게 나와 → text.timing {"ms":"<0"}
+자막이 반 박자 늦게 나와요 → text.timing {"ms":"<0"}
+제목이 너무 늦게 떠 → text.timing {"ms":"<0"}
+글자 좀 더 빨리 나오게 해줘 → text.timing {"ms":"<0"}
+글씨가 조금 이르네 → text.timing {"ms":">0"}
+자막 0.5초만 더 늦게 → text.timing {"ms":500}
+자막을 0.2초 빨리 → text.timing {"ms":-200}
+가사를 한 박자 뒤로 밀어줘 → text.timing {"ms":">0"}
+이름표가 너무 늦게 나타나 → text.timing {"ms":"<0"}
+음악이 좀 늦어 → song.move {"s":"<0"}
+노래가 춤보다 조금 빨라 → song.move {"s":">0"}
+음악이 살짝 먼저 나와 → song.move {"s":">0"}
+노래를 0.1초만 늦게 시작하게 해줘 → song.move {"s":0.1}
+소리가 화면보다 밀려 → song.move {"s":"<0"}
+입이랑 소리가 안 맞아 → sync.fit
+춤이랑 박자가 안 맞아요 → sync.fit
+싱크가 살짝 밀려 → sync.fit
+춤이 노래보다 늦어 → sync.fit
+발소리가 발보다 늦게 나 → sfx.move {"ms":"<0"}
+박수 소리 조금 더 빨리 → sfx.move {"ms":"<0"}
+효과음이 너무 일찍 나와 → sfx.move {"ms":">0"}
+효과음 0.05초 뒤로 → sfx.move {"ms":50}
+번쩍임이 박자보다 조금 빨라 → fx.move {"what":"flash","ms":">0"}
+흔들림이 박자보다 늦게 와 → fx.move {"what":"shake","ms":"<0"}
+컷이 박자보다 살짝 늦게 바뀌어 → cut.shift {"ms":"<0"}
+컷이 너무 일찍 넘어가 → cut.shift {"ms":">0"}
+화면 전환을 조금 앞당겨줘 → cut.shift {"ms":"<0"}
+노래가 먼저 끝나버려 → song.fit
+음악이 영상보다 짧아 → song.fit
+영상은 끝났는데 노래가 계속 나와 → song.fit
+중간에 노래가 끊겨 → song.fit
+음악이 모자라 → song.fit
+앞에 서 있는 부분 잘라줘 → edit.slim {"side":"head","idle":true}
+춤 시작하기 전에 멍 때리는 거 빼줘 → edit.slim {"side":"head","idle":true}
+다 추고 나서 걸어오는 거 잘라줘 → edit.slim {"side":"tail","idle":true}
+춤추는 데만 남겨줘 → edit.slim {"side":"both","idle":true}
+폰 놓고 걸어가는 부분 지워줘 → edit.slim {"side":"head","idle":true}
+폰 끄러 오는 거 잘라줘 → edit.slim {"side":"tail","idle":true}
+앞뒤로 쓸데없는 부분 정리해줘 → edit.slim {"side":"both","idle":true}
+춤 안 추는 앞부분은 날려줘 → edit.slim {"side":"head","idle":true}
+시작 전에 준비하는 거 없애줘 → edit.slim {"side":"head","idle":true}
+끝나고 인사하는 거 빼줘 → edit.slim {"side":"tail","idle":true}
+처음에 가만히 있는 거랑 끝에 가만히 있는 거 다 잘라줘 → edit.slim {"side":"both","idle":true}
+춤 끝나면 바로 끝나게 해줘 → edit.slim {"side":"tail","idle":true}
+춤 시작하면서 바로 시작하게 해줘 → edit.slim {"side":"head","idle":true}
+끝이 너무 늘어져 → edit.slim {"side":"tail"}
+인트로가 너무 길어 → edit.slim @{"sec":"도입"}
+후렴을 반으로 줄여줘 → edit.slim {"k":0.5} @{"sec":"후렴"}
+2절 좀 짧게 해줘 → edit.slim @{"sec":"절","nth":2}
+마지막 후렴이 너무 길어 → edit.slim @{"sec":"후렴","nth":-1}
+뒷부분이 너무 길어 → edit.slim {"side":"tail"}
+앞부분 좀 짧게 → edit.slim {"side":"head"}
+중간이 너무 늘어져 → edit.slim {"side":"mid"}
+인트로 반으로 줄여줘 → edit.slim {"k":0.5} @{"sec":"도입"}
+끝이 너무 갑자기 끝나 → tr.fade {"o":">0"}
+마무리가 좀 허전해 → tr.fade {"o":">0"}
+시작이 너무 심심해 → out.hook
+첫 장면이 너무 약해 → out.hook
+앞부분만 흑백으로 해줘 → fx.all {"type":"bw"} @{"part":"head"}
+끝부분 느리게 해줘 → speed.set {"v":0.5} @{"part":"tail"}
+중간 부분에 박자마다 번쩍임 넣어줘 → fx.beat {"type":"flash"} @{"part":"mid"}
+후반부는 더 밝게 → color.bright {"ev":">0"} @{"part":"tail"}
+초반에 배경 흐리게 해줘 → people.bg {"kind":"blur"} @{"part":"head"}
+처음 부분은 천천히 → speed.set {"v":"<1"} @{"part":"head"}
+뒷부분 음악 좀 작게 → sound.gain {"db":"<0","to":"music"} @{"part":"tail"}
+마지막 부분만 가운데 사람 따라가줘 → cam.follow {"who":"center"} @{"part":"tail"}
+앞쪽은 따뜻한 색으로 → color.temp {"v":">0"} @{"part":"head"}
+끝부분이 너무 어두워 → color.bright {"ev":">0"} @{"part":"tail"}
+앞부분이 너무 시끄러워 → sound.gain {"db":"<0"} @{"part":"head"}
+후반이 너무 빨라 → speed.set {"v":"<1"} @{"part":"tail"}
+초반에는 카메라 더 가까이 → cam.follow {"near":1} @{"part":"head"}
+후렴이 너무 느려 → speed.set {"v":">1"} @{"sec":"후렴"}
+후렴이 좀 어두워요 → color.bright {"ev":">0"} @{"sec":"후렴"}
+벌스가 너무 빨라 → speed.set {"v":"<1"} @{"sec":"벌스"}
+1절이 너무 밝아 → color.bright {"ev":"<0"} @{"sec":"절","nth":1}
+카메라가 너무 빨라 → last {"what":"cam","way":"speed","dir":-1}
+카메라 움직임 좀 천천히 → last {"what":"cam","way":"speed","dir":-1}
+카메라가 너무 가까워 → cam.follow {"near":-1}
+화면이 너무 어지러워 → last {"way":"often","dir":-1}
+너무 정신없어 → last {"way":"often","dir":-1}
+분신 하나 더 → people.twin {"more":1}
+분신 두 명 더 넣어줘 → people.twin {"more":2}
+분신 하나만 빼줘 → people.twin {"more":-1}
+하이라이트 더 짧게 → last {"way":"len","dir":-1}
+더 멀리서 찍은 걸로 → angle.next {"to":"wide"}
+가까이서 찍은 걸로 바꿔줘 → angle.next {"to":"close"}
+사람이 잘 안 보여 → people.light {"ev":">0"}
+얼굴이 잘 안 보여 → people.light {"part":"face"}
+가운데 사람이 잘 안 보여 → people.light {"who":"center"}
+배경 때문에 사람이 안 보여 → people.bg {"kind":"dim"}
+앞뒤 자르고 4박마다 컷해줘 → edit.slim {"side":"both"} + cut.beat {"every":4}
+춤 시작하기 전 잘라내고 제목 넣어줘 → edit.slim {"side":"head","idle":true} + text.put {"style":"title"}
+자막은 좀 늦게 나오게 하고 음악은 조금 작게 → text.timing {"ms":">0"} + sound.gain {"db":"<0","to":"music"}
+끝나고 서 있는 거 잘라주고 페이드아웃 해줘 → edit.slim {"side":"tail","idle":true} + tr.fade {"o":">0"}

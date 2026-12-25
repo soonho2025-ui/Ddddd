@@ -1,0 +1,45 @@
+# 앱에서 해 보다가 찾은 말들: 서술어 없이 옮기기, 이어 시키기, 빼고 남기기, 울림 넣기와 줄이기, 멈추기. (고치면서 적었으므로 처음 맞힌 비율로 치지 않는다)
+#이름 지우, 하린
+마지막 컷을 맨 앞으로 → cut.move {"to":"start"} @{"cut":-1}
+이 컷 한 칸 뒤로 → cut.move {"to":"next"} @{"cut":"here"}
+두 번째 컷 맨 뒤로 → cut.move {"to":"end"} @{"cut":2}
+울림 넣어줘 → ax:reverb
+소리에 울림 넣어줘 → ax:reverb
+음악에 울림 좀 더해줘 → ax:reverb {"to":"music"}
+목소리에 울림 좀 줘 → ax:reverb {"to":"voice"}
+잔향 있게 해줘 → ax:reverb
+울림 줄여줘 → sound.clean {"dry":">0"}
+울림 빼줘 → sound.clean {"dry":">0"}
+울림이 너무 많아 → sound.clean {"dry":">0"}
+거울처럼 보여줘 → prac.mirror
+거울 모드로 보여줄래 → prac.mirror
+화면 좌우 뒤집을래 → cam.flip
+좌우가 뒤집혔어 → cam.flip
+자막 빼고 다 남겨줘 → off {"what":"cap"}
+제목 빼고 자막만 남겨줘 → off {"what":"title"} + off {"what":"text","but":"cap"}
+가운데 사람 빼고 다 남겨줘 → people.gone {"who":"center"}
+이 부분만 빼고 다 남겨줘 → edit.range @{"part":"here"}
+두 번째 컷 빼고 다 남겨줘 → edit.range @{"cut":2}
+제목만 남기고 글자 다 지우고 박자 숫자 넣어줘 → off {"what":"text","but":"title"} + text.count
+현장 소리만 남기고 음악 끄고 색 더 진하게 해줘 → sound.mute {"what":"music","on":false} + color.sat
+사람만 남기고 배경 지우고 제목 "우리 팀" 크게 넣어줘 → mk:person + text.put {"text":"우리 팀"}
+춤추는 부분만 남기고 다 자르고 4k로 뽑아줘 → edit.slim {"idle":true} + out.now
+끝나고 인사하는 거 빼고 가운데 사람 따라가줘 → edit.slim {"side":"tail"} + cam.follow {"who":"center"}
+비네팅 넣고 흑백 빼고 효과 다 지워줘 → fx:vignette + fx.off {"all":true,"but":"bw"}
+박자마다 커지는 거 없애고 자막만 남기고 다 지워줘 → off {"what":"punch"} + off {"what":"text","but":"cap"}
+분신 하나만 빼고 다음 카메라로 바꿔줘 → people.twin {"more":-1} + angle.next
+마지막 3초만 남기고 다 자를래 → edit.keep @{"from":"end","s":3}
+후렴 빼고 다 지울 수 있어? → edit.keep @{"sec":"후렴"}
+음악만 남기고 소리 다 끌래 → sound.mute {"what":"cam","on":false}
+아주 느리게 보여줄까 → speed.set {"v":"<1"}
+뒤에 사람들 안 보이게 배경 뿌옇게 할 수 있어? → people.bg {"kind":"blur"}
+화면 깜빡이게 할까 → fx.beat {"type":"flash"}
+조명 깜빡이는 효과 넣어 → fx.beat {"type":"flash"}
+사진 돌려라 → view.turn {"deg":90}
+가까이서 찍은 걸로 바꿔라 → angle.next {"to":"close"}
+글자가 얼굴을 가려 → text.clear
+소리가 울려 → sound.clean {"dry":">0"}
+완벽해 → last {"how":"keep"}
+영상 멈춰줘 → play.stop
+재생 멈춰 → play.stop
+노래 멈춰줘 → play.stop

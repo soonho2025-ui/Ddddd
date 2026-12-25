@@ -25,11 +25,15 @@ export class FrameStore {
   readonly g: Gfx; maxSide: number; precise: boolean; budget: number;
   constructor(g: Gfx, o: { maxSide?: number; precise?: boolean; budget?: number } = {}) { this.g = g; this.maxSide = o.maxSide ?? 1280; this.precise = o.precise ?? false; this.budget = o.budget ?? 5e8; }
   add(asset: Asset, s: { reader?: VideoReader; bitmap?: ImageBitmap; synth?: Synth; frames?: Frames }): void {
-    this.remove(asset.id); const e: Entry = { asset, frames: s.frames ?? s.reader?.frames ?? STILL, w: asset.w ?? 1, h: asset.h ?? 1, ...(s.reader ? { reader: s.reader } : {}), ...(s.bitmap ? { bitmap: s.bitmap } : {}), ...(s.synth ? { synth: s.synth } : {}) }; this.src.set(asset.id, e); if (s.reader) { s.reader.onFrame = (i, f) => this.ingest(e, i, f); s.reader.onExtra = (i, f) => (!this.thin && !this.precise && !this.cache.has(`${asset.id}:${i}`) ? this.ingest(e, i, f) : undefined); }
+    this.remove(asset.id); const e: Entry = { asset, frames: s.frames ?? s.reader?.frames ?? STILL, w: asset.w ?? 1, h: asset.h ?? 1, ...(s.reader ? { reader: s.reader } : {}), ...(s.bitmap ? { bitmap: s.bitmap } : {}), ...(s.synth ? { synth: s.synth } : {}) }; this.src.set(asset.id, e); if (s.reader) this.bind(e, s.reader);
   }
+  /** 원본을 돌렸다: 해독기는 그대로 두고 각도와 크기만 바꿔 다시 그린다. 곁 보관소는 다음에 읽을 때 저절로 따라온다. */
+  turn(asset: Asset): void { const o = this.src.get(asset.id); if (!o) return; const e: Entry = { ...o, asset, w: asset.w ?? 1, h: asset.h ?? 1 }; this.src.set(asset.id, e); this.drop(asset.id); if (e.reader) this.bind(e, e.reader); if (e.lite) this.bindLite(e, e.lite); }
+  private bind(e: Entry, r: VideoReader): void { const id = e.asset.id; r.onFrame = (i, f) => this.ingest(e, i, f); r.onExtra = (i, f) => (!this.thin && !this.precise && !this.cache.has(`${id}:${i}`) ? this.ingest(e, i, f) : undefined); }
+  private bindLite(e: Entry, l: LiteSrc): void { const id = e.asset.id; l.reader.onFrame = (i, f) => this.ingest(e, i, f, l); l.reader.onExtra = (i, f) => (this.thin || this.cache.has(`${id}:${i}`) ? undefined : this.ingest(e, i, f, l)); }
   remove(id: Id): void { const e = this.src.get(id); if (!e) return; e.reader?.dispose(); e.lite?.dispose(); this.src.delete(id); this.drop(id); }
   /** 가벼운 사본을 잇거나(null이면) 뗀다. 이미 풀어 둔 화면은 그대로 쓴다. 곁 보관소와 정밀 보관소는 언제나 원본을 읽는다. */
-  lite(id: Id, l: LiteSrc | null): void { const e = this.src.get(id); if (!e) { l?.dispose(); return; } e.lite?.dispose(); if (!l) { delete e.lite; return; } e.lite = l; l.reader.onFrame = (i, f) => this.ingest(e, i, f, l); l.reader.onExtra = (i, f) => (this.thin || this.cache.has(`${id}:${i}`) ? undefined : this.ingest(e, i, f, l)); }
+  lite(id: Id, l: LiteSrc | null): void { const e = this.src.get(id); if (!e) { l?.dispose(); return; } e.lite?.dispose(); if (!l) { delete e.lite; return; } e.lite = l; this.bindLite(e, l); }
   /** 지금 이 원본을 읽는 해독기: 사본이 화면 크기에 모자라지 않으면 사본 */
   readerOf(id: Id): VideoReader | undefined { const e = this.entry(id); return e && this.light(e) ? e.lite!.reader : e?.reader; }
   private light(e: Entry): boolean { return !!e.lite && !this.precise && e.lite.side >= Math.min(this.maxSide, Math.max(e.w, e.h)) * 0.98; }

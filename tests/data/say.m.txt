@@ -1,0 +1,141 @@
+# 원본이나 결과의 흠을 말하는 문장: 고쳐 달라는 뜻이지 그렇게 해 달라는 뜻이 아니다. 규칙을 쓰기 전에 써 두고 처음 맞힌 비율을 따로 적었다
+소리가 너무 울려 → sound.clean {"dry":">0"}
+소리가 좀 울려요 → sound.clean {"dry":">0"}
+목욕탕에서 녹음한 것 같아 → sound.clean {"dry":">0"}
+소리가 먹먹해 → sound.tone {"high":">0"}
+소리가 지직거려 → sound.clean {"nr":">0"}
+바람 소리가 심해 → sound.clean {"nr":">0"}
+웅 하는 소리가 계속 나 → sound.clean {"nr":">0"}
+에어컨 소리가 거슬려 → sound.clean {"nr":">0"}
+소리가 찢어져 → ax:limiter
+소리가 뚝뚝 끊겨 → sound.cross
+말이 잘 안 들려 → sound.duck
+음악 때문에 말이 안 들려 → sound.duck
+음악에 목소리가 묻혀 → sound.duck
+음악 소리가 잘 안 들려 → sound.gain {"db":">0","to":"music"}
+소리가 한쪽에서만 나 → sound.even
+왼쪽에서만 소리가 나 → sound.even
+오른쪽 소리가 안 나 → sound.even
+소리가 갑자기 커져 → ax:comp
+소리가 들쭉날쭉해 → ax:comp
+소리가 작아졌다 커졌다 해 → ax:comp
+영상마다 소리 크기가 달라 → sound.loud
+치찰음이 거슬려 → ax:deess
+화면이 누래 → color.auto
+화면이 너무 파래 → color.auto
+화면이 뿌예 → color.contrast {"k":">1"}
+화면이 깜빡거려 → fx:deflicker
+조명이 계속 깜빡여 → fx:deflicker
+밝기가 자꾸 왔다 갔다 해 → fx:deflicker
+화면이 깨져 → fx:deblock
+화면이 지글지글해 → fx:tdenoise
+어두운 데가 지저분해 → fx:tdenoise
+화질이 안 좋아 → auto.recipe {"id":"R11"}
+화질이 너무 구려 → auto.recipe {"id":"R11"}
+초점이 안 맞았어 → fx:deblur
+색이 이상해 → color.auto
+색이 칙칙해 → color.auto
+색이 카메라마다 달라 → color.match
+컷마다 색이 달라 → color.match
+앞뒤 색감이 안 맞아 → color.match
+얼굴이 너무 빨개 → fx:skin
+피부색이 이상해 → fx:skin
+화면이 기울었어 → fx:level
+화면이 삐딱해 → fx:level
+사람이 휘어 보여 → fx:lens
+화면 가장자리가 휘었어 → fx:lens
+화면이 너무 좁아 → cam.follow {"near":-1}
+사람이 너무 꽉 차 → cam.follow {"near":-1}
+옆에 검은 띠가 보여 → out.fill
+위아래가 까매 → out.fill
+양옆이 비어 보여 → out.fill
+발이 자꾸 잘려 → cam.follow {"kind":"full"}
+사람이 화면 밖으로 나가 → cam.follow {"kind":"full"}
+영상이 옆으로 누웠어 → view.turn {"deg":90}
+화면이 옆으로 돌아가 있어 → view.turn {"deg":90}
+영상이 거꾸로 뒤집혔어 → view.turn {"deg":180}
+위아래가 뒤집혔어 → view.turn {"deg":180}
+좌우가 바뀌었어 → cam.flip
+글자가 거꾸로 보여 → cam.flip
+거울처럼 찍혔어 → cam.flip
+글자가 배경에 묻혀 → text.tune {"box":true}
+글자가 얼굴을 가려 → text.clear
+자막이 사람을 가려 → text.clear
+자막이 겹쳐 → text.clear
+글자가 화면 밖으로 나가 → text.clear
+너무 밋밋해 → auto.recipe {"id":"R04"}
+영상이 심심해 → auto.recipe {"id":"R04"}
+영상이 너무 뻔해 → auto.recipe {"id":"R04"}
+화면이 끊겨 보여 → auto.recipe {"id":"R02"}
+동작이 뚝 끊겨 → auto.recipe {"id":"R02"}
+컷이 튀어 → auto.recipe {"id":"R02"}
+컷이 어색해 → auto.recipe {"id":"R02"}
+이음새가 티 나 → auto.recipe {"id":"R02"}
+역광이라 얼굴이 안 보여 → people.light {"part":"face"}
+조명이 하얗게 날아갔어 → fx:rolloff
+배경이 하얗게 떴어 → fx:rolloff
+가로줄이 보여 → fx:deint
+하늘에 띠가 져 → fx:deband
+화면에 점이 있어 → fx:deadpix
+테두리에 보라색이 번져 → fx:chroma
+화면이 흔들려 → fix.steady
+손떨림이 심해 → fix.steady
+음악이 너무 커서 말이 안 들려 → sound.duck
+너무 울려서 듣기 싫어 → sound.clean {"dry":">0"}
+화면이 어두워서 안 보여 → color.bright {"ev":">0"}
+# 고친 뒤에 이웃한 말에서 더 찾아 보탠 문장(처음 맞힌 비율에는 넣지 않았다)
+화면 깜빡이게 해줘 → fx.beat {"type":"flash"}
+깜빡깜빡하게 해줘 → fx.beat {"type":"flash"}
+조명 깜빡이는 효과 넣어줘 → fx.beat {"type":"flash"}
+영상 90도 돌려줘 → view.turn {"deg":90}
+영상 옆으로 돌려줘 → view.turn {"deg":90}
+왼쪽으로 90도 돌려줘 → view.turn {"deg":-90}
+오른쪽으로 돌려줘 → view.turn {"deg":90}
+사진 돌려줘 → view.turn {"deg":90}
+영상 180도 돌려줘 → view.turn {"deg":180}
+화면 빙글 돌려줘 → cam.spin
+글자 사람 안 가리게 해줘 → text.clear
+글자가 얼굴 안 가리게 해줘 → text.clear
+자막 겹치지 않게 해줘 → text.clear
+자막이 버튼에 안 가리게 해줘 → out.safe
+소리 양쪽에서 나게 해줘 → sound.even
+한쪽 소리를 양쪽으로 → sound.even
+소리가 하나도 안 나 → sound.mute {"on":true}
+소리가 안 나와 → sound.mute {"on":true}
+음악이 안 나와 → sound.mute {"what":"music","on":true}
+조명이 좋다 → last {"how":"keep"}
+색감이 예쁘다 → last {"how":"keep"}
+영상 잘 나왔다 → last {"how":"keep"}
+마음에 들어 → last {"how":"keep"}
+완벽해 → last {"how":"keep"}
+이대로 좋아 → last {"how":"keep"}
+좋아 이제 내보내줘 → out.now
+배경이 지저분해 → people.bg {"kind":"blur"}
+연습실이 지저분해 → people.bg {"kind":"blur"}
+뒤에 짐이 보여 → people.bg {"kind":"blur"}
+뒤에 지나가는 사람이 거슬려 → people.gone {"who":"stray"}
+뒤에 지나가는 사람 지워줘 → people.gone {"who":"stray"}
+행인 지워줘 → people.gone {"who":"stray"}
+모르는 사람 나온 거 지워줘 → people.gone {"who":"stray"}
+왼쪽 사람 흐리게 해줘 → people.blur {"who":"left"}
+뒤쪽 사람들 흐리게 해줘 → people.blur {"rear":true}
+나머지 사람들 흐리게 → people.blur {"rest":true}
+나 빼고 다 흐리게 → people.blur {"who":"me","rest":true}
+앞사람만 또렷하게 → people.blur {"who":"front","rest":true}
+사람만 또렷하게 해줘 → people.bg {"kind":"blur"}
+뒤에 사람들 어둡게 → people.light {"ev":"<0","rear":true}
+너무 어지러워서 못 보겠어 → last {"how":"turn","way":"often","dir":-1}
+시끄러워서 못 듣겠어 → last {"how":"turn","way":"loud","dir":-1}
+소리가 시끄러워서 못 듣겠어 → sound.gain {"db":"<0"}
+춤이 너무 늦게 시작해 → edit.slim {"side":"head","idle":true}
+영상이 너무 늦게 시작해 → edit.slim {"side":"head","idle":true}
+영상이 너무 갑자기 시작해 → tr.fade {"i":">0"}
+후반부에 카메라 더 자주 바꿔줘 → cut.multi {"beats":2} @{"part":"tail"}
+초반 자막이 너무 늦게 나와 → text.timing {"ms":"<0"} @{"part":"head"}
+끝을 좀 더 여유 있게 해줘 → edit.room {"side":"tail"}
+끝을 조금 더 길게 해줘 → edit.room {"side":"tail"}
+끝에 여운을 줘 → edit.room {"side":"tail","fade":true}
+앞에 여유 좀 줘 → edit.room {"side":"head"}
+처음에 여백 1초 줘 → edit.room {"side":"head","s":1}
+마지막 포즈 더 오래 보여줘 → speed.freeze {"end":true}
+가운데 부분만 남겨줘 → edit.keep @{"part":"mid"}

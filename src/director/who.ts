@@ -1,18 +1,20 @@
 /** 누구를 말하는가: 화면에서의 자리, 몇 번째, 붙여 둔 이름, 그리고 ‘나’ */
 import { KN, numOf } from './num.ts';
-/** me는 ‘나’, @로 시작하면 붙여 둔 이름 */ export type Who = 'left' | 'right' | 'center' | 'front' | 'back' | 'me' | `@${string}` | /** 화면에 적힌 번호 */ `#${number}` | /** 왼쪽부터 몇 번째. 음수는 오른쪽부터 */ number;
-const PN: Record<string, string> = { left: '왼쪽 사람', right: '오른쪽 사람', center: '가운데 사람', front: '맨 앞 사람', back: '맨 뒤 사람', me: '나' };
+/** me는 ‘나’, @로 시작하면 붙여 둔 이름 */ export type Who = 'left' | 'right' | 'center' | 'front' | 'back' | 'me' | /** 춤과 상관없이 지나가거나 서 있는 사람 */ 'stray' | `@${string}` | /** 화면에 적힌 번호 */ `#${number}` | /** 왼쪽부터 몇 번째. 음수는 오른쪽부터 */ number;
+const PN: Record<string, string> = { left: '왼쪽 사람', right: '오른쪽 사람', center: '가운데 사람', front: '맨 앞 사람', back: '맨 뒤 사람', me: '나', stray: '지나가는 사람' };
 /** 부르는 말 */ export const whoName = (w: Who | undefined, d = '춤추는 사람'): string => (w === undefined ? d : typeof w === 'number' ? `${w < 0 ? '오른쪽' : '왼쪽'}에서 ${Math.abs(w)}번째 사람` : w[0] === '#' ? `${w.slice(1)}번 사람` : w[0] === '@' ? w.slice(1) : PN[w]!);
 const MAN = '사람|멤버|댄서|애|친구|분';
 const FROM = new RegExp(`(왼쪽|오른쪽|좌측|우측)(?:에서|부터)(${KN})번(?:째)?`), NTH = new RegExp(`(${KN})번째(?:에)?(?:있는|선)?(?:${MAN})`), LEFT = new RegExp(`왼(쪽|편)?(끝)?(에)?(있는|선)?(${MAN})|왼쪽(만|을|를|이|한테)`), RIGHT = new RegExp(`오른(쪽|편)?(끝)?(에)?(있는|선)?(${MAN})|오른쪽(만|을|를|이|한테)`), MIDDLE = new RegExp(`(가운데|센터|중앙|중간)(에)?(있는|선)?(${MAN}|만|를|을|한테|직캠)|센터|주인공`), DEEP = /(맨|제일|가장)?(앞|뒤)(쪽|줄|열)?(에)?(있는|선|서있는)?(사람|멤버|댄서|애|친구)/;
 /** 붙여 쓴 글에서 짚은 사람 */
+/** 춤추지 않는 사람 */ const STRAY = /지나(가|다니)(는|던|간)\S{0,3}(사람|행인|애|분)|행인|구경(하는|하던|중인)?(꾼|사람|애|분)|(모르는|상관없는|엉뚱한|안추는|춤안추는)(사람|애|분)|(서있|앉아있|걸어가|걸어다니)(는|던)(사람|애|분)|옆사람/;
 export function whoOf(t: string): Who | undefined {
+  if (STRAY.test(t)) return 'stray';
   const f = FROM.exec(t), v = f ? numOf(f[2]!) : null; if (v) return /오른|우측/.test(f![1]!) ? -v : v; const n = NTH.exec(t), k = n ? numOf(n[1]!) : null; if (k) return k;
   const d = /(\d+)번(사람|멤버|댄서|친구|만|을|를|한테)/.exec(t); if (d) return `#${+d[1]!}`;
   if (LEFT.test(t)) return 'left'; if (RIGHT.test(t)) return 'right'; if (MIDDLE.test(t)) return 'center'; const z = DEEP.exec(t); return z ? (z[2] === '앞' ? 'front' : 'back') : undefined;
 }
 /** ‘나’. "하나만", "누나", "나머지", "나오게"와 섞이지 않게 띄어 쓴 글에서 본다 */
-const ME = /(^|[\s,])(?:(?:나|저)(?=(?:만|를|을|한테|에게|도|랑)(?:[\s,]|$))|나(?=\s+(?:위주|중심|따라|크게|혼자|얼굴|테두리|직캠|빼고|말고|가운데|센터))|(?:내|제)(?=\s?(?:얼굴|모습|춤추는|몸|손|발|테두리|직캠|이름|옆|주변|동선|발자국|뼈대|분신))|(?:내|제)(?=가\s.*(?:제일|가장|나오|나온|보이|크게|명으로|명처럼)))/;
+const ME = /(^|[\s,])(?:(?:나|저)(?=(?:만|를|을|(?:한테|에게)(?:만|도)?|도|랑)(?:[\s,]|$))|나(?=\s+(?:위주|중심|따라|크게|혼자|얼굴|테두리|직캠|빼고|말고|가운데|센터))|(?:내|제)(?=\s?(?:얼굴|모습|춤추는|몸|손|발|테두리|직캠|이름|옆|주변|동선|발자국|뼈대|분신))|(?:내|제)(?=가\s.*(?:제일|가장|나오|나온|보이|크게|명으로|명처럼|가운데|중앙|센터|중심|주인공|돋보|또렷)))/;
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** 붙여 둔 이름과 ‘나’를 "가운데 사람"처럼 읽히게 바꾸고, 누구인지는 따로 돌려준다. 규칙은 "가운데 사람"만 알면 된다 */
 export function alias(s: string, names: readonly string[]): [string, Who | undefined] {

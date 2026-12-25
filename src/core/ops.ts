@@ -29,11 +29,11 @@ export function place(q: Seq, trackId: Id, c: Clip, mode: Place = 'over', follow
   if (mode === 'insert') { q = splitAll(q, c.start, [trackId]); q = ripple(q, trackId, c.start, durOf(c), follow); return withTrack(q, { ...track(q, trackId), clips: sortClips([...track(q, trackId).clips, c]) }); }
   const u = clearRange(t, c.start, endOf(c)); return withTrack(q, { ...u, clips: sortClips([...u.clips, c]) });
 }
-/** t 이후 클립을 d만큼 민다. follow면 음악을 뺀 잠기지 않은 다른 트랙과 그 트랙의 딸린 마커도 함께 움직인다. */
+/** t 이후 클립을 d만큼 민다. follow면 음악과 현장음(둘은 편집 뒤에 춤과 다시 맞물린다)을 뺀 잠기지 않은 다른 트랙과 그 트랙의 딸린 마커도 함께 움직인다. */
 export function ripple(q: Seq, trackId: Id, t: Tick, d: Tick, follow = true): Seq {
   if (!d) return q;
   const mv = (x: Track): Track => ({ ...x, clips: x.clips.map(c => (c.start >= t && !c.lock ? { ...c, start: c.start + d } : c)) });
-  return { ...q, tracks: q.tracks.map(x => (x.id === trackId || (follow && !x.lock && x.role !== 'music' && x.role !== 'program') ? mv(x) : x)), markers: q.markers.map(m => (follow && (m.kind === 'action' || m.kind === 'chapter') && m.t >= t ? { ...m, t: m.t + d } : m)) };
+  return { ...q, tracks: q.tracks.map(x => (x.id === trackId || (follow && !x.lock && x.role !== 'music' && x.role !== 'live' && x.role !== 'program') ? mv(x) : x)), markers: q.markers.map(m => (follow && (m.kind === 'action' || m.kind === 'chapter') && m.t >= t ? { ...m, t: m.t + d } : m)) };
 }
 export function split(q: Seq, id: Id, at: Tick): { seq: Seq; left: Id; right: Id } {
   const { track: t, clip: c } = get(q, id); if (at <= c.start || at >= endOf(c)) throw new EditError('클립 안쪽에서만 나눌 수 있습니다');
@@ -78,6 +78,12 @@ export function roll(p: Project | null, q: Seq, leftId: Id, d: Tick): Seq {
   const { track: t, clip: L, ci } = get(q, leftId); const R = need(t.clips[ci + 1], '뒤에 맞닿은 클립이 없습니다'); if (R.start !== endOf(L)) throw new EditError('두 클립이 맞닿아 있지 않습니다'); if (R.lock) throw new EditError('잠긴 클립입니다');
   if (d > 0) { d = Math.min(room(p, L, 'tail', d), durOf(R) - 1); } else d = -Math.min(room(p, R, 'head', -d), durOf(L) - 1);
   return { ...withTrack(q, { ...t, clips: t.clips.map(c => (c.id === L.id ? sliceClip(L, 0, durOf(L) + d) : c.id === R.id ? sliceClip(R, d, durOf(R)) : c)) }) };
+}
+/** 이 컷을 옆으로 d만큼 넓힌다. 전체 길이와 음악은 그대로 두고 맞닿은 컷들을 덮는다. 덮이다 만 컷이 least보다 짧게 남을 바에는 조금 덜 넓히거나 그 컷을 통째로 덮는다(바라는 길이에 더 가까운 쪽). n은 통째로 덮은 컷의 수 */
+export function cover(p: Project | null, q: Seq, id: Id, side: 'head' | 'tail', d: Tick, least: Tick): { q: Seq; n: number; d: Tick } {
+  const { track: t, clip: c, ci } = get(q, id), step = side === 'tail' ? 1 : -1, touch = (a: Clip, b: Clip): boolean => (side === 'tail' ? endOf(a) === b.start : a.start === endOf(b)); d = room(p, c, side, d); let at = 0, g = 0, n = 0, prev = c;
+  for (let i = ci + step; i >= 0 && i < t.clips.length; i += step) { const z = t.clips[i]!, D = durOf(z); if (!touch(prev, z) || z.lock || z.kind !== 'media') break; const keep = Math.min(least, Math.floor(D / 2)); if (d <= at) break; if (at + D - d >= keep) { g = d; break; } /* 이 컷은 다 덮거나, 볼 만큼 남긴다 */ const some = Math.max(at, at + D - keep), whole = at + D; if (whole > d && Math.abs(d - some) <= whole - d) { g = some; break; } g = Math.min(whole, room(p, c, side, whole)); if (g < whole) { g = Math.min(g, some); break; } n++; at = whole; prev = z; }
+  if (g <= 0) return { q, n: 0, d: 0 }; const L = side === 'tail' ? sliceClip(c, 0, durOf(c) + g) : sliceClip(c, -g, durOf(c)); const rest = clearRange({ ...t, clips: t.clips.filter(x => x.id !== c.id) }, L.start, endOf(L)); return { q: withTrack(q, { ...rest, clips: sortClips([...rest.clips, L]) }), n, d: g };
 }
 export function slip(p: Project | null, q: Seq, id: Id, d: Tick): Seq {
   const { clip: c } = get(q, id); const [lo, hi] = limit(p, c); const [a, b] = srcRange(c.map); d = Math.max(lo - a, Math.min(hi - b, d)); return withClip(q, { ...c, map: shiftMap(c.map, d) });
@@ -167,3 +173,31 @@ export function mergeAngles(q: Seq, trackId: Id, /** 이 사이의 이음매만 
 export function reinterpret(frames: Frames, to: Rate): { frames: Frames; dur: Tick } { const n = frames.pts.length; return { frames: { pts: Float64Array.from({ length: n }, (_, i) => frameStart(i, to)), end: frameStart(n, to), tol: 0 }, dur: frameStart(n, to) }; }
 export const frameList = (c: Clip, f: Frames, r: Rate): number[] => { const D = durOf(c), o: number[] = []; for (let i = 0, s = 0; ; i++) { s = frameStart(i, r); if (s >= D) break; const p = srcAt(c.map, s); o.push(pickFrame(f, p.t, p.rev)); } return o; };
 export { frameDur, floorFrame, sameRate };
+// ── 컷의 차례 ──
+/** 맞붙어 놓인 한 줄의 클립들을 새 차례로 늘어놓는다. 사이의 빈틈은 제자리에 남고, 다른 줄은 움직이지 않는다. 맨 앞에 온 컷의 들어오는 전환은 뗀다(앞에 겹칠 그림이 없다) */
+export function reorder(q: Seq, trackId: Id, ids: readonly Id[]): Seq {
+  const t = track(q, trackId), l = sortClips(t.clips); if (ids.length !== l.length || new Set(ids).size !== l.length || ids.some(i => !l.some(c => c.id === i))) throw new EditError('컷의 차례가 맞지 않습니다'); if (l.some(c => c.lock)) throw new EditError('잠긴 클립이 있어 차례를 바꿀 수 없습니다');
+  let at = l[0]?.start ?? 0; const gaps = l.slice(1).map((c, i) => c.start - endOf(l[i]!)); return withTrack(q, { ...t, clips: ids.map((id, i) => { const c = l.find(x => x.id === id)!, r: Clip = { ...c, start: at }; at += durOf(c) + (gaps[i] ?? 0); if (!i && c.tin && l[0]!.id !== id) delete r.tin; if (i === ids.length - 1 && c.tout && l[l.length - 1]!.id !== id) delete r.tout; return r; }) });
+}
+/** 두 컷이 같은 영상에서 끊김 없이 이어지나. 잘라 두기만 한 자리 */
+const flows = (a: Clip, b: Clip): boolean => { if (a.asset !== b.asset || endOf(a) !== b.start || a.kind !== b.kind) return false; const x = srcAt(a.map, durOf(a) - 1), y = srcAt(b.map, 0); return Math.abs(x.t - y.t) < sec(0.02) && Math.abs(x.v - y.v) < 0.01; };
+/** least보다 짧은 컷을 옆 컷에 합친다. 가장 짧은 것부터, 같은 영상에서 이어지는 쪽이 있으면 그쪽에(합쳐도 화면이 그대로다), 없으면 옆의 더 짧은 컷에 합쳐 긴 컷 몇 개로 뭉치지 않게 한다. 찍힌 것이 모자라면 양쪽에서 나누어 채운다. 작품의 길이와 다른 줄은 그대로다. 채울 것이 없으면 그 컷은 남긴다 */
+export function tidyShort(p: Project | null, q0: Seq, trackId: Id, least: Tick): { q: Seq; n: number } {
+  let q = q0, n = 0; const skip = new Set<Id>(); for (let k = 0; k < 2000; k++) {
+    const l = track(q, trackId).clips; let i = -1; l.forEach((c, j) => { if (durOf(c) < least && !skip.has(c.id) && !c.lock && (i < 0 || durOf(c) < durOf(l[i]!) - 1)) i = j; }); if (i < 0) break; const c = l[i]!, D = durOf(c), a = l[i - 1], b = l[i + 1], A = a && !a.lock && a.kind === 'media' && endOf(a) === c.start ? a : undefined, B = b && !b.lock && b.kind === 'media' && b.start === endOf(c) ? b : undefined, ra = A ? floorFrame(room(p, A, 'tail', D) + 1, q.rate) : 0, rb = B ? floorFrame(room(p, B, 'head', D) + 1, q.rate) : 0; if (ra + rb < D) { skip.add(c.id); continue; }
+    const back = !!A && ra >= D && (!B || rb < D || flows(A, c) || (!flows(c, B) && durOf(A) <= durOf(B))), L = back ? D : B && rb >= D ? 0 : ra; q = withTrack(q, { ...track(q, trackId), clips: l.filter(x => x.id !== c.id) }); if (L) q = trim(p, q, A!.id, 'tail', L); if (L < D) q = trim(p, q, B!.id, 'head', -(D - L)); n++;
+  } return { q, n };
+}
+/** 끝에 d만큼 더 보여 준다: 찍힌 것이 남아 있으면 이어서, 모자라면 마지막 장을 멈춰 둔다. 끝까지 떠 있던 글자와 그림도 함께 늘린다. still은 멈춰 보여 주는 길이 */
+export function roomTail(p: Project | null, q0: Seq, d: Tick): { q: Seq; still: Tick } {
+  const t = q0.tracks.find(x => x.role === 'program'), c = t?.clips.at(-1); if (!t || !c) throw new EditError('영상을 먼저 넣어 주세요'); const E = endOf(c), still0 = c.map[c.map.length - 1]!, held = still0.v0 === 0 && still0.v1 === 0, got = held ? 0 : floorFrame(Math.min(d, room(p, c, 'tail', d)), q0.rate), still = d - got; let q = got ? trim(p, q0, c.id, 'tail', got) : q0;
+  if (still > 0) { const k = findClip(q, c.id)!.clip, D = durOf(k), m = k.map, z = m[m.length - 1]!, x = srcAt(m, Math.max(0, D - frameLen(q.rate))); q = withClip(q, { ...k, map: held ? [...m.slice(0, -1), { ...z, d: z.d + still }] : [...m, { d: still, s: x.t, v0: 0, v1: 0 }] }); }
+  return { q: { ...q, tracks: q.tracks.map(x => (x.role === 'program' || x.kind === 'audio' || x.lock ? x : { ...x, clips: x.clips.map(k => (Math.abs(endOf(k) - E) < frameLen(q.rate) && k.kind !== 'media' && k.kind !== 'seq' && !k.lock ? { ...k, map: extendMap(k.map, 0, durOf(k) + d) } : k)) })) }, still };
+}
+/** 맨 앞에 d만큼 자리를 낸다. 모든 줄이 함께 밀리고, 첫 장면은 찍힌 앞부분이 있으면 그만큼 먼저 시작한다(없으면 첫 장을 멈춰 보여 준다). 음악도 앞이 남아 있으면 함께 앞에서 시작한다. quiet는 음악 없이 지나는 길이 */
+export function roomHead(p: Project | null, q0: Seq, d: Tick): { q: Seq; still: Tick; quiet: Tick } {
+  const pr = q0.tracks.find(t => t.role === 'program'), first = pr?.clips[0]; if (!first) throw new EditError('영상을 먼저 넣어 주세요'); const lock = q0.tracks.find(t => t.lock && t.clips.length); if (lock) throw new EditError(`‘${lock.name}’ 줄이 잠겨 있습니다. 잠금을 푼 뒤에 다시 해 주세요`); const E = endOf(pr.clips.at(-1)!), L = frameLen(q0.rate); let still = 0, quiet = 0; const song = q0.tracks.some(t => t.role === 'music' && t.clips.some(c => c.start < L));
+  let q: Seq = { ...q0, tracks: q0.tracks.map(t => ({ ...t, clips: t.clips.map(c => { const long = c.start < L && endOf(c) >= E - L && t.kind !== 'audio' && c.kind !== 'media' && c.kind !== 'seq' && !c.gen?.p.words; /* 처음부터 끝까지 깔린 것은 앞으로 늘린다 */ return long ? { ...sliceClip(c, -d, durOf(c)), start: 0 } : { ...c, start: c.start + d }; }), gain: shiftAll(t.gain, d), pan: shiftAll(t.pan, d), fx: shiftAll(t.fx, d), ...(t.afx ? { afx: shiftAll(t.afx, d) } : {}) })), markers: q0.markers.map(m => ({ ...m, t: m.t + d })), holds: q0.holds.map(h => ({ ...h, a: h.a + d, b: h.b + d })), ...(q0.afx ? { afx: shiftAll(q0.afx, d) } : {}), ...(q0.gain !== undefined ? { gain: shiftAll(q0.gain, d) } : {}), ...(q0.grid ? { grid: { ...q0.grid, beats: q0.grid.beats.map(b => b + d) } } : {}) };
+  if (first.start < L) { const got = floorFrame(Math.min(d, room(p, first, 'head', d)), q.rate); still = d - got; if (got) q = trim(p, q, first.id, 'head', -got); if (still > 0) { const k = findClip(q, first.id)!.clip, z = sliceClip(k, -still, durOf(k)); q = withClip(q, { ...z, map: [{ d: still, s: srcAt(k.map, 0).t, v0: 0, v1: 0 }, ...k.map] }); } }
+  if (song) for (const t of q0.tracks.filter(x => x.role === 'music')) for (const c of t.clips.filter(x => x.start < L)) { const got = Math.min(d, room(p, c, 'head', d)); quiet = Math.max(quiet, d - got); if (got > 0) { const k = findClip(q, c.id)!.clip, z = sliceClip(k, -got, durOf(k)); q = withClip(q, z); } } return { q, still, quiet };
+}

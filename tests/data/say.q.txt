@@ -1,0 +1,326 @@
+# 규칙을 고치기 전에 먼저 적어 두고 처음 돌려 맞은 비율을 잰 묶음(두 번째 평소 말투 모음). 뒤의 줄 아래는 고치면서 보탠 이웃 문장
+#이름 지우, 하린
+카메라 한 번 바꿔줘 → angle.next
+비트마다 앵글이 바뀌게 해줘 → cut.multi {"beats":1}
+앞에 멍 때리는 거 좀 잘라줘 → edit.slim {"side":"head","idle":true}
+춤 시작하기 전은 필요 없어 → edit.slim {"side":"head","idle":true}
+춤 다 끝나고 걸어 나가는 거 잘라줘 → edit.slim {"side":"tail","idle":true}
+맨 앞 2초만 날려줘 → edit.range @{"from":"start","s":2}
+뒤에 4초 정도 잘라도 될 것 같아 → edit.range @{"from":"end","s":4}
+10초부터 15초까지는 빼주세요 → edit.range @{"a":10,"b":15}
+영상이 너무 길어 20초로 줄여줘 → auto.highlight {"s":20}
+딱 30초만 남게 해줘 → edit.keep @{"from":"start","s":30}
+후렴만 쓰고 싶어 → edit.keep @{"sec":"후렴"}
+이 컷 진짜 별로다 지워줘 → edit.range @{"cut":"here"}
+세 번째 컷 삭제해주세요 → edit.range @{"cut":3}
+두 번째 컷이랑 세 번째 컷 순서 바꿔줘 → cut.move
+마지막 컷 좀만 길게 가자 → cut.len {"k":">1"} @{"cut":-1}
+컷 전환이 너무 정신없어 → auto.direct {"mood":"calm"}
+좀 더 역동적으로 편집해줘 → auto.direct {"mood":"fast"}
+차분한 분위기로 다시 편집해줘 → auto.direct {"mood":"calm"}
+리믹스 느낌으로 빠르게 컷해줘 → auto.direct {"mood":"fast"}
+노래 박자에 딱딱 맞게 컷 나눠주세요 → cut.beat {"every":4}
+두 박에 한 번씩 잘라줘 → cut.beat {"every":2}
+여기 좀 천천히 보고 싶어 → speed.set {"v":"<1"}
+점프하는 부분 슬로우모션 부탁해 → speed.peak
+이 부분 두 배로 느리게 → speed.set {"v":0.5} [part]
+1.2배속으로 살짝 빠르게 → speed.set {"v":1.2}
+느리게 갔다가 갑자기 빨라지게 해줘 → speed.ramp
+마지막에 포즈 잡은 거 2초만 멈춰줘 → speed.freeze {"s":2}
+이 동작 다시 한번 느리게 보여줄래 → speed.replay
+거꾸로 되감는 느낌 내줘 → speed.reverse
+하이라이트를 맨 앞에 살짝 보여주고 시작하자 → out.hook
+나만 따라다니게 해줘 → cam.follow {"who":"me"}
+지우 위주로 잡아줘 → cam.follow {"who":"@지우"}
+하린이 얼굴 크게 잡아줘 → cam.follow {"kind":"face","who":"@하린"}
+다섯 명 다 나오게 해줘 → cam.follow {"kind":"group"}
+발동작이 잘 보이게 확대해줘 → cam.follow {"kind":"feet"}
+전체 샷으로 보여줘 → cut.wide
+천천히 다가가는 느낌으로 → cam.zoom {"a":1}
+화면이 자꾸 흔들려서 보기 힘들어 → fix.steady
+영상이 삐뚤어 → fx:level
+핸드폰 세워서 찍었는데 옆으로 누워 있어 → view.turn
+좌우 반대로 나왔어 고쳐줘 → cam.flip
+얼굴 좀 환하게 해줘 → people.light {"part":"face"}
+너무 노랗게 나왔어 → last {"way":"warm","dir":-1}
+너무 어두침침해 → color.bright {"ev":">0"}
+색감 인스타 감성으로 → color.look
+겨울 느낌 나게 색 바꿔줘 → color.look
+흑백 영화처럼 해줘 → fx.all {"type":"bw"}
+형광 네온 느낌으로 해줘 → color.look
+컷마다 색이 왔다 갔다 해 → color.match
+화질이 구려 → auto.recipe {"id":"R11"}
+배경이 지저분해 좀 가려줘 → people.bg {"kind":"blur"}
+배경만 까맣게 해줘 → people.bg
+배경을 노을 사진으로 바꿔줘 → people.bg {"kind":"image"}
+뒤에 있는 행인 좀 지워줘 → people.gone {"who":"stray"}
+다른 사람 얼굴은 모자이크 해줘 → people.mosaic {"rest":true}
+지우 얼굴만 모자이크 → people.mosaic {"who":"@지우"}
+나 빼고 다 흐리게 → people.blur {"who":"me","rest":true}
+센터만 색깔 나오게 → people.color {"who":"center"}
+내가 세 명으로 보이게 해줘 → people.twin {"n":3}
+몸 라인 따라 빛나게 해줘 → people.rim
+손에서 빛줄기 나오게 → people.trail
+발 어디 딛는지 보여줘 → people.steps
+대형 바뀌는 거 위에서 보여줘 → people.plan
+이름 띄워줘 "지우" → people.name {"text":"지우"}
+춤 제목 "썸머 나잇" 크게 띄워줘 → text.put {"text":"썸머 나잇"}
+맨 끝에 "감사합니다" 써줘 → text.put {"text":"감사합니다"} @{"from":"end","s":3}
+글씨가 잘 안 보여 → text.tune {"size":">1"}
+글씨체 바꿔줘 → text.tune
+자막 색 노란색으로 → text.tune
+자막 좀 위로 올려줘 → text.tune {"move":"up"}
+글자가 너무 커 → text.tune {"size":"<1"}
+원 투 쓰리 포 숫자 나오게 해줘 → text.count
+박자 맞춰서 화면이 쿵쿵 울리게 → fx.beat
+비트에 맞춰 반짝반짝 → fx.beat {"type":"flash"}
+드롭에서 화면 확 터지게 해줘 → fx.burst @{"sec":"후렴"}
+후렴 들어갈 때 번쩍 → fx.pulse {"type":"flash"} @{"sec":"후렴"}
+움직일 때 잔상 생기게 → fx:echo
+옛날 테이프 느낌 나게 → fx:vhs
+효과 다 지우고 처음부터 → fx.off {"all":true}
+방금 거 별로야 → last {"how":"not"}
+아까 거로 돌려줘 → hist.undo
+음악 소리 너무 커 → sound.gain {"db":"<0","to":"music"}
+노랫소리 좀 줄이고 말소리 키워줘 → sound.gain {"db":"<0","to":"music"} + sound.gain {"db":">0","to":"voice"}
+현장음 완전히 없애줘 → sound.mute {"what":"cam","on":false}
+음악이 뚝 끊겨 부드럽게 끝내줘 → sound.fade {"o":">0"}
+노래 시작을 자연스럽게 → sound.fade {"i":">0"}
+노래 다른 걸로 바꾸고 싶어 → song.swap
+케이팝 느낌 노래 하나 깔아줘 → song.new {"style":"kpop"}
+박수 소리 끝에 넣어줘 → sfx.put {"id":"applause"}
+발 구르는 소리 살려줘 → ax:transient {"to":"cam"}
+바람 소리 좀 없애줘 → sound.clean {"nr":">0"}
+춤이랑 노래가 안 맞아 → sync.fit
+영상 세 개 싱크 맞춰서 붙여줘 → angle.sync
+릴스용으로 뽑아줘 → out.vertical {"here":true}
+틱톡 사이즈로 바꿔줘 → out.vertical
+유튜브용 가로로 저장할래 → out.now
+이대로 저장 → out.now
+용량 작게 저장해줘 → out.now {"id":"small"}
+연습하게 거울 모드로 틀어줘 → prac.mirror
+이 구간 계속 반복 재생 → prac.loop
+반 속도로 연습할래 → prac.slow {"v":0.5}
+# 아래는 고치면서 보탠 이웃 문장(처음 돌린 비율에 넣지 않는다)
+후렴부터 흑백으로 → fx.all {"type":"bw"} @{"sec":"후렴","side":"from"}
+후렴부터 끝까지 흑백으로 → fx.all {"type":"bw"} @{"sec":"후렴","side":"from"}
+후렴까지만 흑백으로 → fx.all {"type":"bw"} @{"sec":"후렴","side":"until"}
+후렴 전까지 흑백으로 → fx.all {"type":"bw"} @{"sec":"후렴","side":"before"}
+후렴 직전에 멈춰줘 → speed.freeze @{"sec":"후렴","side":"lead","beats":2}
+후렴 들어가기 전에 번쩍 → fx.pulse {"type":"flash"} @{"sec":"후렴","side":"lead"}
+후렴 끝나고 잘라줘 → edit.range @{"sec":"후렴","side":"after"}
+후렴 끝나면 끝내줘 → edit.keep @{"sec":"후렴","side":"until"}
+도입부터 후렴까지 밝게 → color.bright {"ev":0.45,"all":true} @{"sec":"도입","side":"from","till":{"sec":"후렴"}}
+처음부터 후렴까지 지워줘 → edit.range @{"sec":"후렴","side":"until"}
+후렴 빼고 흑백으로 → fx.all {"type":"bw"} @{"sec":"후렴","not":true}
+후렴 빼고 다 지워줘 → edit.keep @{"sec":"후렴"}
+후렴만 빼고 다 흑백으로 → fx.all {"type":"bw"} @{"sec":"후렴","not":true}
+이 컷만 빼고 다 흑백으로 → fx.all {"type":"bw"} @{"cut":"here","not":true}
+첫 컷 빼고 전부 밝게 → color.bright {"ev":0.45,"all":true} @{"cut":1,"not":true}
+여기 빼고 다 흑백으로 → fx.all {"type":"bw"} @{"part":"here","not":true}
+첫 컷이랑 마지막 컷 지워줘 → edit.range @{"cut":-1,"and":[{"cut":1}]}
+첫 컷이랑 마지막 컷 흑백으로 → fx.all {"type":"bw"} @{"cut":-1,"and":[{"cut":1}]}
+1번 3번 컷 지워줘 → edit.range @{"cut":3,"and":[{"cut":1}]}
+1번, 3번, 5번 컷 지워줘 → edit.range @{"cut":5,"and":[{"cut":1},{"cut":3}]}
+1번 컷하고 3번 컷 지워줘 → edit.range @{"cut":3,"and":[{"cut":1}]}
+두 번째, 네 번째 컷 밝게 → color.bright {"ev":0.45,"all":true} @{"cut":4,"and":[{"cut":2}]}
+후렴이랑 브레이크 지워줘 → edit.range @{"sec":"브레이크","and":[{"sec":"후렴"}]}
+후렴이랑 벌스 밝게 → color.bright {"ev":0.45,"all":true} @{"sec":"벌스","and":[{"sec":"후렴"}]}
+제목이랑 자막 지워줘 → off {"what":"title"} + off {"what":"cap"}
+흑백이랑 비네팅 넣어줘 → fx.all {"type":"bw"} + fx:vignette
+밝기랑 대비 올려줘 → color.bright {"ev":0.45,"all":true} + color.contrast {"k":1.15,"all":true}
+음악이랑 효과음 줄여줘 → sound.gain {"db":-6,"to":"music"} + last {"how":"less","k":0.6,"what":"sfx"}
+후렴 한 번 더 넣어줘 → edit.again {"n":2} @{"sec":"후렴"}
+후렴 두 번 반복해줘 → edit.again {"n":2} @{"sec":"후렴"}
+후렴 흑백으로 → fx.all {"type":"bw"} @{"sec":"후렴"}
+후렴 자막 넣어줘 → text.put {"style":"cap"} @{"sec":"후렴"}
+후렴 줌인 → cam.zoom {"a":1,"b":1.25} @{"sec":"후렴"}
+후렴 카메라 바꿔줘 → angle.next @{"sec":"후렴"}
+후렴 음악 크게 → sound.gain {"db":8,"to":"music"} @{"sec":"후렴"}
+후렴만 보여줘 → play.go {"sec":"후렴","only":true}
+후렴 다시 들려줘 → play.go {"sec":"후렴"}
+앞부분만 다시 보여줘 → play.go {"part":"head","only":true}
+다시 보여줘 → play.go {"again":true}
+다시 처음부터 틀어줘 → play.go {"from":0}
+이전 카메라로 돌려줘 → angle.next {"back":true}
+아까 카메라로 다시 바꿔줘 → angle.next {"back":true}
+아까 컷으로 돌아가줘 → play.cut {"d":-1}
+센터만 보여줘 → cam.follow {"kind":"full","who":"center"}
+나만 보고 싶어 → cam.follow {"kind":"full","who":"me"}
+세 번째 사람만 보여줘 → cam.follow {"kind":"full","who":3}
+박수 소리 줄여줘 → last {"how":"less","k":0.6,"what":"clap"}
+효과음 소리 키워줘 → last {"how":"more","k":1.6,"what":"sfx"}
+휙 소리 작게 → last {"how":"less","k":0.6,"what":"whoosh"}
+쿵 소리 줄여줘 → last {"how":"less","k":0.6,"what":"impact"}
+발소리 키워줘 → last {"how":"more","k":1.6,"what":"steps_snd"}
+앞 컷이랑 합쳐줘 → cut.join @{"cut":"prev","and":[{"cut":"here"}]}
+다음 컷이랑 이어줘 → cut.join @{"cut":"next","and":[{"cut":"here"}]}
+이 컷이랑 다음 컷 합쳐줘 → cut.join @{"cut":"next","and":[{"cut":"here"}]}
+1번 컷이랑 2번 컷 합쳐줘 → cut.join @{"cut":2,"and":[{"cut":1}]}
+1번 컷부터 3번 컷까지 합쳐줘 → cut.join @{"cut":1,"last":3}
+첫 세 컷 합쳐줘 → cut.join @{"cut":1,"last":3}
+이 컷 앞 컷에 붙여줘 → cut.join @{"cut":"prev","and":[{"cut":"here"}]}
+이 컷 합쳐줘 → cut.join
+잘못 자른 거 다시 붙여줘 → cut.join
+나눈 거 합쳐줘 → cut.join
+두 컷 이어줘 → cut.join
+컷 다 합쳐줘 → auto.reset
+짧은 컷 다 합쳐줘 → cut.tidy
+2번째 컷이랑 3번째 컷 사이에 디졸브 넣어줘 → tr:dissolve {"side":"prev"} @{"cut":3}
+영상 불러와줘 → file.add {"kind":"video"}
+영상 하나 더 붙여줘 → file.add {"kind":"video"}
+사진 추가해줘 → file.add {"kind":"photo"}
+내 노래로 바꿔줘 → file.add {"kind":"music","swap":true}
+폰에 있는 노래 넣어줘 → file.add {"kind":"music"}
+로고 넣어줘 → file.add {"kind":"photo","over":true}
+영상 위에 사진 겹쳐줘 → file.add {"kind":"photo","over":true}
+배경에 사진 넣어줘 → people.bg {"kind":"image"}
+자막 파일 불러와 → file.add {"kind":"words"}
+다른 노래 만들어줘 → song.new {"other":true}
+다른 노래로 바꿔줘 → song.swap
+3초 세고 시작해줘 → prac.countin {"n":3}
+카운트 세고 시작하자 → prac.countin {"n":4}
+하나 둘 셋 하고 시작하게 → prac.countin {"n":3}
+음악 별로다 바꿔줘 → song.swap
+겨울 노래 깔아줘 → song.new {"style":"ballad"}
+여름 노래 깔아줘 → song.new {"style":"house"}
+카페 음악 깔아줘 → song.new {"style":"ballad"}
+동작마다 임팩트 줘 → fx.hit {"type":"shake","amp":24}
+컷을 빠르게 → auto.direct {"mood":"fast"}
+뒤에 사람들이 정신없어 → people.gone {"who":"stray"}
+발 위치 보여줘 → people.steps
+발자국 표시 지워줘 → off {"what":"steps"}
+몸에서 빛이 나게 → people.rim
+색이 왔다 갔다 해 → color.match {"all":true}
+밝기가 왔다 갔다 해 → fx:deflicker
+원래 거로 돌려줘 → hist.undo
+인트로는 빼고 벌스부터 시작해줘 → edit.keep @{"sec":"벌스","side":"from"}
+드롭에서 줌 팍 들어가게 → cam.snap {"z":1.3} @{"sec":"후렴"}
+카메라 바꿔가면서 편집해줘 → auto.direct {"mood":"normal"}
+번갈아 가면서 보여줘 → cut.multi {"beats":4}
+제목 붙여줘 → text.put {"style":"title"}
+첫 컷에 제목 붙여줘 → text.put {"style":"title"} @{"cut":1}
+사진처럼 멈춰줘 → speed.freeze
+사진 찍는 것처럼 번쩍 → fx.pulse {"type":"flash"}
+자막 좀 올려줘 → text.tune {"what":"cap","move":"up"}
+춤이랑 노래 같이 빠르게 → speed.set {"v":1.5,"song":true,"same":true}
+효과 싹 다 꺼줘 → fx.off {"all":true}
+제목 넣고 시작하자 → text.put {"style":"title"} @{"from":"start","s":3}
+이 컷 앞 컷이랑 맞바꿔줘 → cut.move {"to":"prev"} @{"cut":"here"}
+앞 컷이랑 순서 바꿔줘 → cut.move {"to":"prev"} @{"cut":"here"}
+여기부터 후렴 전까지 지워줘 → edit.range @{"from":"here","till":{"sec":"후렴","side":"before"}}
+도입부터 후렴 전까지 밝게 → color.bright {"ev":0.45,"all":true} @{"sec":"도입","side":"from","till":{"sec":"후렴","side":"before"}}
+맨 앞부터 후렴 전까지 흑백으로 → fx.all {"type":"bw"} @{"sec":"후렴","side":"before"}
+후렴 직전에 두 박 멈춰줘 → speed.freeze @{"sec":"후렴","side":"lead","beats":2}
+드롭 직전에 음악 멈춰줘 → sound.mute {"what":"music","on":false} @{"sec":"후렴","side":"lead","beats":2}
+이 컷이랑 세 번째 컷 바꿔줘 → cut.move {"to":3,"swap":true} @{"cut":"here"}
+첫 컷이랑 마지막 컷 순서 바꿔줘 → cut.move {"to":-1,"swap":true} @{"cut":1}
+컷 지워줘 → edit.range @{"cut":"here"}
+컷 다 지워줘 → auto.reset
+나눈 거 다 없애줘 → auto.reset
+여기까지 지워줘 → edit.trim {"side":"head"}
+여기부터 지워줘 → edit.trim {"side":"tail"}
+여기부터 끝까지 지워줘 → edit.trim {"side":"tail"}
+이 뒤로 다 잘라줘 → edit.trim {"side":"tail"}
+이 앞은 다 잘라줘 → edit.trim {"side":"head"}
+뒤에서 두 번째 컷 지워줘 → edit.range @{"cut":-2}
+앞에서 두 번째 컷 흑백으로 → fx.all {"type":"bw"} @{"cut":2}
+끝에서 세 컷 지워줘 → edit.range @{"cut":-3,"last":-1}
+뒤에서부터 두 컷 지워줘 → edit.range @{"cut":-2,"last":-1}
+앞에 컷 두 개 지워줘 → edit.range @{"cut":1,"last":2}
+앞에서부터 세 컷 지워줘 → edit.range @{"cut":1,"last":3}
+세 번째 컷 뒤로 다 지워줘 → edit.range @{"cut":4,"last":-1}
+세 번째 컷 앞은 다 지워줘 → edit.range @{"cut":1,"last":2}
+이 컷 뒤로 다 흑백으로 → fx.all {"type":"bw"} @{"cut":"next","last":-1}
+이 컷 뒤로 보내줘 → cut.move {"to":"next"} @{"cut":"here"}
+세 번째 컷 뒤에 제목 넣어줘 → text.put {"style":"title"} @{"cut":3}
+중간부터 끝까지 밝게 → color.bright {"ev":0.45,"all":true} @{"part":"half2"}
+처음부터 중간까지 밝게 → color.bright {"ev":0.45,"all":true} @{"part":"half1"}
+절반까지만 남겨줘 → edit.keep @{"part":"half1"}
+앞 절반 지워줘 → edit.range @{"part":"half1"}
+전반부는 밝게 해줘 → color.bright {"ev":0.45,"all":true} @{"part":"half1"}
+짝수 컷만 흑백으로 → fx.all {"type":"bw"} @{"cut":"even"}
+홀수 번째 컷 지워줘 → edit.range @{"cut":"odd"}
+컷 하나 걸러 하나씩 흑백으로 → fx.all {"type":"bw"} @{"cut":"odd"}
+여기부터 틀어줘 → play.go
+세 번째 컷 다음부터 지워줘 → edit.range @{"cut":4,"last":-1}
+마지막 컷 앞까지 흑백으로 → fx.all {"type":"bw"} @{"cut":1,"last":-2}
+나 빼고 다 흑백으로 → people.color {"who":"me"}
+지우 빼고 다 흑백으로 → people.color {"who":"@지우"}
+사람 빼고 다 흑백으로 → people.color {"who":0}
+센터 말고 다 어둡게 → people.light {"who":"center","rest":true,"ev":-1.4}
+사람 빼고 다 어둡게 → people.bg {"kind":"dim"}
+나 빼고 다 지워줘 → people.only {"who":"me"}
+나 빼고 모자이크 → people.mosaic {"who":"me","rest":true}
+나 말고 다른 사람 흐리게 → people.blur {"who":"me","rest":true,"others":true}
+나한테만 조명 → people.spot {"who":"me"}
+다 흐리게 → fx:gaussian
+자막 빼고 다 지워줘 → off {"what":"text","but":"cap"}
+비네팅 빼고 다 꺼줘 → fx.off {"all":true,"but":"vignette"}
+이거 빼고 다 지워줘 → edit.keep @{"cut":"here"}
+다시 해줘 → hist.redo
+후렴 더 신나게 → fx.burst @{"sec":"후렴"} + fx.beat {"type":"punch"} @{"sec":"후렴"}
+앞부분 임팩트 있게 → fx.burst @{"part":"head"} + fx.beat {"type":"punch"} @{"part":"head"}
+이름 크게 붙여줘 → people.name
+인트로 넣어줘 → text.put {"style":"title"} @{"from":"start","s":3}
+엔딩 만들어줘 → speed.freeze {"s":1.5,"end":true}
+마무리 해줘 → speed.freeze {"s":1.5,"end":true}
+앞에 5초 빼고 음악 깔아줘 → song.new + sound.mute {"what":"music","on":false} @{"from":"start","s":5}
+후렴 빼고 자막 넣어줘 → text.put {"style":"cap"} @{"sec":"후렴","not":true}
+음악 다시 만들어줘 → song.new {"other":true}
+신나는 노래로 다시 만들어줘 → song.new {"style":"house"}
+제목 넣고 음악 깔아줘 → text.put {"style":"title"} + song.new
+이 영상 하나 더 복사해줘 → edit.dup
+소리 판 열어줘 → open {"id":"sound"}
+앞 장면이랑 자연스럽게 이어줘 → tr:dissolve {"side":"prev"}
+다른 영상 이어 붙여줘 → file.add {"kind":"video"}
+밝기가 자꾸 왔다 갔다 해 → fx:deflicker
+화면 왔다 갔다 하게 → speed.pingpong
+정지화면 없애줘 → speed.plain {"what":"freeze"}
+정지 화면 지워줘 → speed.plain {"what":"freeze"}
+멈춤 없애줘 → speed.plain {"what":"freeze"}
+멈춘 장면 없애줘 → speed.plain {"what":"freeze"}
+멈춘 거 빼줘 → speed.plain {"what":"freeze"}
+멈춘 거 풀어줘 → speed.plain {"what":"freeze"}
+멈춘 화면 없애줘 → speed.plain {"what":"freeze"}
+멈춘 부분 원래대로 → speed.plain {"what":"freeze"}
+느린 구간 원래대로 → speed.plain {"what":"slow"}
+슬로우 빼줘 → speed.plain {"what":"slow"}
+슬로우 모션 없애줘 → speed.plain {"what":"slow"}
+슬로우 모션 풀어줘 → speed.plain {"what":"slow"}
+느린 부분 원래 속도로 → speed.plain {"what":"slow"}
+느린 거 원래대로 해줘 → speed.plain {"what":"slow"}
+느린 거 풀어줘 → speed.plain {"what":"slow"}
+느린 화면 없애줘 → speed.plain {"what":"slow"}
+느리게 한 거 취소해줘 → speed.plain {"what":"slow"}
+배속 풀어줘 → speed.set {"v":1}
+배속 없애줘 → speed.set {"v":1}
+빨라진 거 원래대로 → speed.plain {"what":"fast"}
+빠른 부분 원래 속도로 → speed.plain {"what":"fast"}
+원래 속도로 돌려줘 → speed.set {"v":1}
+이 컷 원래 속도로 → speed.set {"v":1} [cut]
+멈추지 않게 해줘 → speed.plain {"what":"freeze"}
+안 멈추게 해줘 → speed.plain {"what":"freeze"}
+멈추지 말고 계속 틀어줘 → play.go
+멈춘 거 더 길게 → last {"how":"turn","what":"freeze","way":"len","dir":1,"k":1.6}
+멈춘 시간 더 길게 → last {"how":"turn","what":"freeze","way":"len","dir":1,"k":1.6}
+멈춘 데 좀 더 짧게 → last {"how":"turn","what":"freeze","way":"len","dir":-1,"k":1.6}
+느린 거 더 길게 → last {"how":"turn","what":"slow","way":"len","dir":1,"k":1.6}
+느린 데 더 느리게 → last {"how":"turn","what":"slow","way":"speed","dir":-1,"k":1.6}
+마지막 정지화면 빼줘 → speed.plain {"what":"freeze","nth":-1}
+이 슬로우 빼줘 → speed.plain {"what":"slow","one":true}
+후렴 슬로우 빼줘 → speed.plain {"what":"slow"} @{"sec":"후렴"}
+느린 부분 잘라줘 → speed.plain {"what":"slow","cut":true}
+느린 부분 지워줘 → speed.plain {"what":"slow"}
+멈춘 부분 잘라줘 → speed.plain {"what":"freeze","cut":true}
+빠른 부분 잘라줘 → speed.plain {"what":"fast","cut":true}
+느린 노래 깔아줘 → song.new {"style":"ballad"}
+빠른 노래 빼줘 → sound.mute {"what":"music","on":false}
+빠른 컷 싫어 → auto.direct {"mood":"calm"}
+느린 장면 넣어줘 → speed.set {"v":0.5}
+정지화면 넣어줘 → speed.freeze {"s":1}
+정지화면 만들어줘 → speed.freeze {"s":1}
+여기 정지화면으로 → speed.freeze {"s":1} [part]
+슬로우 모션 넣어줘 → speed.set {"v":0.5,"song":false}
+배경에 영상 넣어줘 → people.bg {"kind":"image","film":true}
+배경을 다른 영상으로 바꿔줘 → people.bg {"kind":"image","film":true}

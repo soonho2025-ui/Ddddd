@@ -39,7 +39,7 @@ LP판으로 듣는 것처럼 → ax:drive {"kind":"tape"}
 효과음 전부 빼줘 → sfx.off
 노래 꺼줘 → sound.mute {"what":"music","on":false}
 멘트는 꺼줘 → sound.mute {"what":"voice","on":false}
-영상 소리만 켜줘 → sound.mute {"what":"cam","on":true}
+영상 소리만 켜줘 → sound.mute {"keep":"cam"}
 다시 소리 나오게 해줘 → sound.mute {"on":true}
 2절에서는 음악 좀 작게 → sound.gain {"to":"music"} @{"sec":"절","nth":2}
 여기부터 4박만 음악 꺼줘 → sound.mute {"what":"music","on":false} @{"from":"here","beats":4}

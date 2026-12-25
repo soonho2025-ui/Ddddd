@@ -25,6 +25,8 @@ export class History {
   squash(base: number, label: string): boolean {
     const mid: Node[] = []; let n: Node | undefined = this.node(); while (n && n.id !== base) { mid.push(n); n = this.nodes.find(x => x.id === n!.parent); } if (!n || mid.length < 1) return false; const top = mid[0]!; if (mid.length > 1) { const drop = new Set(mid.slice(1).filter(x => !x.name && this.children(x.id).every(c => mid.includes(c))).map(x => x.id)); if (drop.size === mid.length - 1) { top.parent = base; this.redoOf.set(base, top.id); for (const d of drop) this.redoOf.delete(d); this.nodes = this.nodes.filter(x => !drop.has(x.id)); } } top.label = label; delete top.key; this.onchange?.(); return true;
   }
+  /** base 뒤에 이어서 한 일을 없던 것으로 한다(다시 하기에도 남지 않는다). 이름 붙인 판이나 다른 가지가 걸려 있으면 그대로 둔다. */
+  forget(base: number): boolean { const gone = new Set<number>(); let n: Node | undefined = this.node(); while (n && n.id !== base) { if (n.name) return false; gone.add(n.id); n = this.nodes.find(x => x.id === n!.parent); } if (!n || !gone.size || this.nodes.some(x => !gone.has(x.id) && gone.has(x.parent))) return false; this.nodes = this.nodes.filter(x => !gone.has(x.id)); for (const g of gone) this.redoOf.delete(g); if (gone.has(this.redoOf.get(base)!)) this.redoOf.delete(base); this.cur = base; this.onchange?.(); return true; }
   /** 이름 있는 버전으로 고정한다(정리 대상에서 제외). */
   tag(name: string, id = this.cur): void { const n = this.node(id); n.name = name; delete n.key; this.onchange?.(); }
   get versions(): Node[] { return this.nodes.filter(n => n.name); }
