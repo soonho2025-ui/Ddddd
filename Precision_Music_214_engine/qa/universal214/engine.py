@@ -111,7 +111,17 @@ def run(paths, out_root, goal=None, protect=(), audit_dir=None, write_candidates
             return _run_long(paths, rs["infos"], rs["backups"], out, rid, goal, stages, stage, T0, audit_dir, protect,
                              legacy, long_opts, dict(workers=legacy_workers, call_timeout=legacy_call_timeout,
                                                      contracts=legacy_contracts, keep=legacy_keep_sandbox, pkg=legacy_pkg))
-        raise FileExistsError("run directory exists (same input, goal and engine version): %s" % out)
+        if os.environ.get("PM215_CORPUS_RESUME") == "1" and not os.path.exists(os.path.join(out, "ledger.json")):
+            # (215, test harness only) the real-audio run was cut off by a reboot of its machine: the interrupted run
+            # directory is kept aside and the legacy bridge reuses the records of modules whose single worker had
+            # finished every function there (legacy_bridge._prior_complete); everything else is evaluated again
+            import shutil as _sh215
+            prior = out + ".prior"
+            _sh215.rmtree(prior, ignore_errors=True)
+            os.rename(out, prior)
+            os.environ["PM215_PRIOR_LEGACY"] = os.path.join(prior, "legacy")
+        else:
+            raise FileExistsError("run directory exists (same input, goal and engine version): %s" % out)
     os.makedirs(out)
 
     # 1 integrity + backup

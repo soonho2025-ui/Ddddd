@@ -232,7 +232,19 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
         jobs.append((f, plan, ({"bundle": os.path.join(v5["dir"], "bundles", v5f["bundle"]), "blobs": v5["blobs"],
                                  "audio_hashes": v5["audio_hashes"]} if v5f else None)))
     res_dir = os.path.join(work, "results"); os.makedirs(res_dir, exist_ok=True)
-    out_dir = os.path.join(work, "outputs"); os.makedirs(out_dir, exist_ok=True)
+    out_dir = os.path.join(work, "outputs")
+    # (215, test harness only) resume after a reboot of the run's machine (see engine.run, PM215_CORPUS_RESUME): the
+    # interrupted run's outputs and native-coverage files are moved back to the same paths its records name
+    prior = os.environ.pop("PM215_PRIOR_LEGACY", None)
+    if prior and os.path.isdir(prior):
+        for d in ("outputs", "natcov"):
+            if os.path.isdir(os.path.join(prior, d)) and not os.path.exists(os.path.join(work, d)):
+                os.rename(os.path.join(prior, d), os.path.join(work, d))
+        for d in ("pkg", "tmp"):
+            shutil.rmtree(os.path.join(prior, d), ignore_errors=True)
+    else:
+        prior = None
+    os.makedirs(out_dir, exist_ok=True)
     running = []
     pending = list(jobs)
     attempts_by_file = {}
@@ -256,6 +268,19 @@ def run(x, sr, input_path, work, rows, contracts, pkg=None, workers=4, call_time
         json.dump(smap, fh)
     env.update(PM214_NATCOV_DIR=ncov, PM214_NATCOV_SOURCES=os.path.join(work, "natcov_sources.json"))
     os.makedirs(env["TMPDIR"], exist_ok=True)
+    reused = 0
+    if prior:
+        keep = []
+        for job in pending:
+            got = _prior_complete(os.path.join(prior, "results"), res_dir, job[0], job[1])
+            if got is None:
+                keep.append(job)
+            else:
+                done.update(got)
+                reused += 1
+        pending = keep
+        with open(os.path.join(work, "resume215.json"), "w") as fh:
+            json.dump({"prior": prior, "modules_reused": reused, "modules_evaluated_again": len(pending)}, fh)
     while pending or running:
         while pending and len(running) < workers:
             # (215, disk guard, test harness only) a new worker starts only while the disk keeps a reserve free: on
@@ -1323,6 +1348,29 @@ def _last_begun(rf):
             elif "technology_id" in j and j["technology_id"] == last:
                 last = None
     return last
+
+
+def _prior_complete(prior_res, res_dir, f, plan):
+    """(215, test harness only) records of module f from an interrupted run, reused only when its first and only
+    worker wrote a complete record line for every function of the plan; the files are copied into res_dir."""
+    h = hashlib.sha1(f.encode()).hexdigest()[:12]
+    rf = os.path.join(prior_res, h + ".jsonl")
+    if not os.path.exists(rf) or glob.glob(os.path.join(prior_res, h + ".r*")):
+        return None
+    got = {}
+    for line in open(rf, errors="replace"):
+        try:
+            j = json.loads(line)
+        except ValueError:
+            return None
+        if "technology_id" in j:
+            got[j["technology_id"]] = j
+    if any(it["technology_id"] not in got for it in plan):
+        return None
+    for ext in (".jobs.json", ".jsonl", ".jsonl.err"):
+        if os.path.exists(os.path.join(prior_res, h + ext)):
+            shutil.copy2(os.path.join(prior_res, h + ext), os.path.join(res_dir, h + ext))
+    return got
 
 
 DISK_CUT_REASON = ("disk space: the record line was cut short when the disk filled while this function ran "
