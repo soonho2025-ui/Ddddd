@@ -41,8 +41,8 @@ export class FrameStore {
   turn(asset: Asset): void { const o = this.src.get(asset.id); if (!o) return; const e: Entry = { ...o, asset, w: asset.w ?? 1, h: asset.h ?? 1 }; this.src.set(asset.id, e); this.drop(asset.id); if (e.reader) this.bind(e, e.reader); if (e.lite) this.bindLite(e, e.lite); }
   /** 끊긴 그림 장치를 쓰던 보관소에서 원본과 해독기를 넘겨받는다. 그림은 쓸 때 새로 올린다. */
   adopt(o: FrameStore): void { for (const [id, e] of o.src) { this.src.set(id, e); if (e.reader) this.bind(e, e.reader); if (e.lite) this.bindLite(e, e.lite); } o.src = new Map(); }
-  private bind(e: Entry, r: VideoReader): void { const id = e.asset.id; r.onFrame = (i, f) => this.ingest(e, i, f); r.onExtra = (i, f) => (this.cache.has(`${id}:${i}`) ? false : this.thin || this.precise ? undefined : this.ingest(e, i, f)); }
-  private bindLite(e: Entry, l: LiteSrc): void { const id = e.asset.id; l.reader.onFrame = (i, f) => this.ingest(e, i, f, l); l.reader.onExtra = (i, f) => (this.cache.has(`${id}:${i}`) ? false : this.thin ? undefined : this.ingest(e, i, f, l)); }
+  private bind(e: Entry, r: VideoReader): void { const id = e.asset.id; r.patient = this.precise || !!this.main; r.onFrame = (i, f) => this.ingest(e, i, f); r.onExtra = (i, f) => (this.cache.has(`${id}:${i}`) ? false : this.thin || this.precise ? undefined : this.ingest(e, i, f)); }
+  private bindLite(e: Entry, l: LiteSrc): void { const id = e.asset.id; l.reader.patient = !!this.main; l.reader.onFrame = (i, f) => this.ingest(e, i, f, l); l.reader.onExtra = (i, f) => (this.cache.has(`${id}:${i}`) ? false : this.thin ? undefined : this.ingest(e, i, f, l)); }
   remove(id: Id): void { const e = this.src.get(id); if (!e) return; e.reader?.dispose(); e.lite?.dispose(); this.src.delete(id); this.drop(id); }
   /** 가벼운 사본을 잇거나(null이면) 뗀다. 이미 풀어 둔 화면은 그대로 쓴다. 곁 보관소와 정밀 보관소는 언제나 원본을 읽는다. */
   lite(id: Id, l: LiteSrc | null): void { const e = this.src.get(id); if (!e) { l?.dispose(); return; } e.lite?.dispose(); if (!l) { delete e.lite; return; } e.lite = l; this.bindLite(e, l); }

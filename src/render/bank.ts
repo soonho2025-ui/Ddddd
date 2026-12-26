@@ -19,12 +19,20 @@ export interface Spill { load(id: Id): Promise<Datum | null>; save(id: Id, d: Da
 
 /** 꼬리표(#사람, 그 사람만 빼려면 #-사람)를 떼고 자료 번호만 */
 export const bare = (id: Id): Id => { const k = id.indexOf('#'); return k < 0 ? id : id.slice(0, k); };
-export const personOf = (id: string): number => { const k = id.indexOf('#'); return k < 0 ? 0 : Number(id.slice(k + 1)) || 0; };
+/** 자료 이름에 적힌 사람들: ‘자료#1,3’은 [1, 3], 그들만 뺀 ‘자료#-1,3’은 [-1, -3], 적지 않았으면 [](모두) */
+export const crewOn = (id: string): number[] => { const m = /#(-?)(\d+(?:,\d+)*)$/.exec(id); return m ? m[2]!.split(',').map(x => (m[1] ? -x : +x)).filter(x => x !== 0) : []; };
+export const personOf = (id: string): number => crewOn(id)[0] ?? 0;
+/** 이 사람들(음수면 그들만 빼고)을 적은 자료 이름. 비면 모두 */
+export const crewId = (id: Id, l: readonly number[]): Id => { const n = [...new Set(l.map(Math.abs))].filter(Boolean).sort((a, b) => a - b); return n.length ? `${bare(id)}#${l[0]! < 0 ? '-' : ''}${n.join(',')}` : bare(id); };
+/** 고른 사람 목록에서 하나를 넣거나 뺀다. 빈 목록은 모두, 음수 목록은 ‘그들만 빼고’다 */
+export const toggled = (l: readonly number[], id: number): number[] => { const x = l.length && l[0]! < 0 ? -id : id; return l.includes(x) ? l.filter(k => k !== x) : [...l, x]; };
+/** 고른 사람인지 가리는 식: 자료 이름에 적힌 사람들, 적지 않았으면 person(0이면 모두) */
+export const picked = (id: string, person = 0): ((who: number) => boolean) => { const l = crewOn(id); return l.length ? (l[0]! > 0 ? w => l.includes(w) : w => !l.includes(-w)) : w => !person || w === person; };
 const nearest = (f: (Uint8Array | null)[], i: number, n: number, step = 1): number => { i = Math.max(0, Math.min(n - 1, i)); for (let d = 0; d <= Math.max(1, step); d++) { if (f[i - d]) return i - d; if (f[i + d]) return i + d; } return -1; };
 /** 자료의 i번째 그림(w×h 바이트)과 실제로 쓴 프레임 번호. 없으면 null */
-export function mapAt(d: Matte | DepthMap, i: number, who = 0): { k: number; px: () => Uint8Array } | null {
+export function mapAt(d: Matte | DepthMap, i: number, who: number | readonly number[] = 0): { k: number; px: () => Uint8Array } | null {
   const N = d.w * d.h, raw = (f: Uint8Array): Uint8Array => (f.length === N ? f : unpack8(f, N)); if (d.kind === 'depth' && d.base) { const k = nearest(d.cut ?? [], i, d.n, d.step); return { k, px: () => { const o = d.base!.slice(); if (k < 0) return o; const a = raw(d.cut![k]!), w = d.who?.[k] ? raw(d.who[k]!) : null; for (let q = 0; q < N; q++) { const v = a[q]!; if (v < 24) continue; const z = d.z?.[w ? w[q]! : 0]?.[k]; if (z !== undefined) o[q] = v > 110 ? z : o[q]; } return o; } }; }
-  const k = nearest(d.frames, i, d.n, d.step); if (k < 0) return null; return { k, px: () => { const a = raw(d.frames[k]!); if (!who || d.kind !== 'matte' || !d.who?.[k]) return a; const w = raw(d.who[k]!), o = new Uint8Array(N); for (let q = 0; q < N; q++) if (who > 0 ? w[q] === who : w[q] !== -who) o[q] = a[q]!; return o; } };
+  const k = nearest(d.frames, i, d.n, d.step); if (k < 0) return null; return { k, px: () => { const a = raw(d.frames[k]!), l = typeof who === 'number' ? (who ? [who] : []) : who; if (!l.length || d.kind !== 'matte' || !d.who?.[k]) return a; const only = l[0]! > 0 ? 1 : 0, on = new Uint8Array(256).fill(1 - only); for (const x of l) on[Math.abs(x)] = only; const w = raw(d.who[k]!), o = new Uint8Array(N); for (let q = 0; q < N; q++) if (on[w[q]!]) o[q] = a[q]!; return o; } };
 }
 /** 분석하지 않은 사이 장이면 반대쪽의 가장 가까운 분석 장. 분석한 장이면 −1 */
 export function twin(f: readonly unknown[], i: number, n: number, step?: number): number { const k = nearest(f as any, i, n, step); if (k < 0 || k === i) return -1; const j = 2 * i - k; return j >= 0 && j < n && f[j] ? j : -1; }

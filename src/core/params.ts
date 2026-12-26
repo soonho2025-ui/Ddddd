@@ -1,6 +1,6 @@
 /** 조절값 정의. 화면·효과·소리가 함께 쓰며 그래픽 코드에 기대지 않는다. */
 export type PType = 'num' | 'pct' | 'px' | 'deg' | 'ms' | 'beat' | 'color' | 'bool' | 'enum' | 'point' | 'points' | 'path' | 'curve' | 'lut' | 'data' | 'mask' | 'clip' | 'text' | 'seed' | 'rect' | 'strokes' | 'bands' | 'key' | 'asset' | 'steps';
-export interface Param { k: string; n: string; t: PType; d: any; min?: number; max?: number; step?: number; u?: string; o?: readonly (readonly [string, string])[]; still?: boolean; tip?: string; kind?: string; /** 없어도 되는 자료(있으면 쓴다) */ opt?: boolean; /** 다른 조절을 켜야 뜻이 생기는 것: 그때만 화면에 보인다. v는 다른 조절의 지금 값을, kind는 고른 자료의 종류를 돌려준다 */ when?: When }
+export interface Param { k: string; n: string; t: PType; d: any; min?: number; max?: number; step?: number; u?: string; o?: readonly (readonly [string, string])[]; still?: boolean; tip?: string; kind?: string; /** 여러 사람을 함께 고를 수 있다: 고른 사람들은 track 자료 이름에 적힌다(‘자료#1,3’) */ many?: boolean; /** 없어도 되는 자료(있으면 쓴다) */ opt?: boolean; /** 다른 조절을 켜야 뜻이 생기는 것: 그때만 화면에 보인다. v는 다른 조절의 지금 값을, kind는 고른 자료의 종류를 돌려준다 */ when?: When }
 export type When = (v: (k: string) => any, kind: (k: string) => string | null) => boolean;
 export interface Base { id: string; tech: string[]; name: string; p: Param[]; tip?: string }
 export const text = (k: string, n: string, d: string): Param => ({ k, n, t: 'text', d });

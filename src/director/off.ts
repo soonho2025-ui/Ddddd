@@ -53,7 +53,7 @@ export const OFFS: Off[] = [
   { id: 'mblur', w: '모션블러|블러|흐림(?:효과)?', n: '흐림', has: ['fx:motionblur', 'fx:dirblur', 'fx:zoomblur', 'fx:spinblur', 'fx:gaussian', 'fx:bokeh', 'fx:dof'] },
   { id: 'bw', w: '흑백(?:효과|필터)?|무채색', n: '흑백', has: ['fx:bw', 'fx:bw@person!'] },
   { id: 'outline', w: '윤곽선|스케치(?:효과)?', n: '윤곽선', has: ['fx:outline'] },
-  { id: 'look', w: '필터|룩(?:업테이블)?|\\blut\\b|색표|색감(?:효과)?|영화(?:느낌|톤|색감)|네온색|노을(?:빛)?|빈티지(?:느낌)?', n: '분위기 색', has: ['fx:look', 'fx:lut'], else: 'style' },
+  { id: 'look', w: '필터|(?<!얼)룩(?:업테이블)?|\\blut\\b|색표|색감(?:효과)?|영화(?:느낌|톤|색감)|네온색|노을(?:빛)?|빈티지(?:느낌)?', n: '분위기 색', has: ['fx:look', 'fx:lut'], else: 'style' },
   { id: 'style', w: '(?:꾸민|꾸밈)효과', n: '꾸민 효과', has: ['fx:bw', 'fx:vhs', 'fx:halftone', 'fx:posterize', 'fx:pixelate', 'fx:outline', 'fx:glitch', 'fx:rgbsplit', 'fx:datamosh', 'fx:kaleido', 'fx:mirror', 'fx:grain', 'fx:splittone', 'fx:glow', 'fx:halation'] },
   { id: 'relight', w: '(?:옆|추가|넣은|가상)?조명(?:효과)?', n: '넣은 조명', has: ['fx:relight', 'fx:beams', 'fx:exposure@ellipse', 'fx:exposure@ellipse!'] },
   { id: 'light', w: '빛(?:효과)?|불빛|네온(?:효과|사인)?', n: '빛 효과', has: ['fx:rim', 'fx:trail', 'fx:glow', 'fx:halation', 'fx:beams', 'fx:relight', 'fx:flash'], else: 'look' },

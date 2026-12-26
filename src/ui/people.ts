@@ -11,7 +11,7 @@ class Vision { private w: Worker | null = null; private n = 0; private jobs = ne
 /** 화면 한 장에서 몸을 읽는다. anew: 앞 장과 이어지지 않는 그림, calm: 늦어지면 안 되거나 몇 장뿐이어서 방식을 재 보지 않는다 */ export const lookLive = (s: Studio, b: ImageBitmap | VideoFrame, o: { anew?: boolean; calm?: boolean } = {}): Promise<{ j: Float32Array; w: Float32Array; score: number } | null> => vision.look(s, 'look', b, o);
 /** 몸을 이어서 읽기 전에 모델을 열고 이 기기에서 빠른 방식을 골라 둔다. */ export const warmLive = (s: Studio, b: ImageBitmap | VideoFrame): Promise<void> => vision.look(s, 'warm', b).then(pickKeep);
 const vision = new Vision(); export type Care = 'fast' | 'fine';
-export interface PeopleInfo { name: string; from: number; to: number; step: number; run: string; n: number; /** 붙인 이름 */ names?: Record<number, string>; /** ‘나’의 번호 */ me?: number; matte?: boolean }
+export interface PeopleInfo { name: string; from: number; to: number; step: number; run: string; n: number; /** 붙인 이름 */ names?: Record<number, string>; /** 이름 말고 이 사람(들)을 부르는 말: "빨간 옷 입은 사람", "여자들". 이 자료에 나오지 않는 사람은 0 */ also?: Record<string, number[]>; /** ‘나’의 번호 */ me?: number; matte?: boolean }
 /** 이 구간을 덮는 지난 분석. 없으면 null */
 export function known(p: Project, asset: Id, kind: string, r?: { from: number; to: number }): Id | null { let best: Id | null = null, w = -1; for (const [id, d] of Object.entries(p.data)) { const i = d.info as PeopleInfo | undefined; if (d.asset !== asset || d.kind !== kind || !i || i.from === undefined) continue; if (r && (i.from > r.from + 14 || i.to < r.to - 14)) continue; const s = i.to - i.from; if (s > w) { w = s; best = id; } } return best; }
 export const aspectOf = (a: Asset): number => a.w! / a.h!;

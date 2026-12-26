@@ -1,0 +1,33 @@
+/** 여러 사람을 한꺼번에 부르는 말("지우랑 하린", "왼쪽 두 명", "1번이랑 3번 사람", "양쪽 사람")을 가짜 이름 하나로 묶는다.
+ *  나머지 규칙은 이름을 부른 한 사람인 줄 알고 읽고, 다 읽은 뒤에 그 이름을 여럿으로 되돌린다. */
+import { KN, numOf } from './num.ts'; import { OF_MAN, OUR, SHORT, TITLE, type Who, nameRe, whoName } from './who.ts'; import { tailOf } from '../core/josa.ts';
+const MAN = '(?:사람|멤버|댄서|애|친구|분)(?:들)?', AT = '(?:에|의)?(?:\\s?(?:있는|서\\s?있는|선))?', COUNT: Record<string, number> = { 두: 2, 둘: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6 }, HM = '(두|세|네|다섯|여섯|[2-6])\\s?(?:명|사람|분)|(둘|셋|넷)(?=만|이|을|은|도|한테|에게|의|\\s|,|$)', NTH = `(?:첫|${KN})`;
+const re = (s: string): RegExp => new RegExp(s, 'yi'), many = (s: string): number => COUNT[s] ?? Number(s), nth = (s: string): number => (s === '첫' ? 1 : numOf(s) ?? 0), up = (k: string, n: number): Who[] => Array.from({ length: n }, (_, i) => (k === 'left' ? i + 1 : k === 'right' ? -i - 1 : ((i ? `${k}${i + 1}` : k) as Who))), side = (s: string): 'left' | 'right' | 'front' | 'back' | 'center' => (/왼/.test(s) ? 'left' : /오른/.test(s) ? 'right' : /앞/.test(s) ? 'front' : /뒤/.test(s) ? 'back' : 'center');
+type Kind = 'name' | 'num' | 'nth' | 'side' | 'bunch'; interface El { w: Who[]; k: Kind; /** 사람이라고 말했나 */ man: boolean; end: number }
+const TALE = new RegExp(`${MAN}$`), man = (s: string): boolean => TALE.test(s.trim());
+/** 한 사람(또는 '왼쪽 두 명' 같은 무리)을 부르는 말 */ const FORMS: [RegExp, Kind, (m: RegExpExecArray) => Who[]][] = [
+  [re(`양\\s?(?:쪽|옆|끝|사이드)${AT}\\s?(?:두\\s?)?(?:${MAN}|명)`), 'bunch', () => ['left', 'right']],
+  [re(`(왼쪽|오른쪽|왼편|오른편|(?:(?:맨|제일|가장)\\s?)?(?:앞|뒤)|가운데|중앙|센터)(?:쪽|줄|에서)?${AT}\\s?(?:${HM})`), 'bunch', m => up(side(m[1]!), many(m[2] ?? m[3]!))],
+  [re(`(?:나|저)(?=랑|하고|와\\s|만|를|는|도|한테|에게|[\\s,]|$)|(?:내|제)(?=\\s?(?:얼굴|모습|이름|몸|손|발|뒤|주변|테두리|분신|동선|뼈대|발자국))`), 'name', () => ['me']],
+  [re(`(\\d{1,2})((?:\\s?[,·]\\s?\\d{1,2})+)\\s?번(?!째)(?:\\s?${MAN})?`), 'num', m => [m[1]!, ...m[2]!.split(/[,·]/).slice(1)].map(x => `#${+x}` as Who)], [re(`(\\d{1,2})번(?!째)(?:\\s?${MAN})?`), 'num', m => [`#${+m[1]!}`]],
+  [re(`(왼쪽|오른쪽)(?:에서|부터)\\s?(${NTH})\\s?번(?:째)?${AT}(?:\\s?${MAN})?`), 'nth', m => { const n = nth(m[2]!); return n ? [m[1] === '오른쪽' ? -n : n] : []; }], [re(`(${NTH})\\s?번째${AT}(?:\\s?${MAN})?`), 'nth', m => { const n = nth(m[1]!); return n ? [n] : []; }],
+  [re(`(?:(?:맨|제일|가장)\\s?)?(왼쪽|오른쪽|왼편|오른편|앞|뒤)(?:쪽|줄)?(?:\\s?끝)?${AT}(?:\\s?${MAN})?`), 'side', m => [side(m[1]!)]], [re(`(?:센터|주인공)(?:\\s?${MAN})?|(?:가운데|중앙)${AT}(?:\\s?${MAN})?`), 'side', () => ['center']],
+];
+const JOIN = /\s*(?:이랑|랑|이하고|하고|과|와)\s*(?:그리고\s+)?|\s*[,·&+]\s*(?:그리고\s+)?|\s+(?:그리고|및)\s+|\s+/y, WEAK = /^\s+$/, /** 사람이 아닌 것의 번호나 자리 */ NOT = /^\s?(?:번|컷|장면|클립|영상|카메라|캠|앵글|화면|줄|곡|노래|마디|박|초|소절|파트|대목|구간|트랙|효과|글자|자막|가사|문장|소리|사진|버전|테이크)/, /** "둘만", "둘 다" */ BOTH = /\s*(?:이)?\s*(?:둘|셋|넷|(?:두|세|네|다섯|\d)\s?(?:사람|명))(?:\s?(?:다|모두))?(?=만|이|을|은|도|한테|에게|의|[\s,]|$)/y;
+const NUMBERED = new RegExp(`^(?:만|을|를|한테|에게|\\s?(?:${OF_MAN}))`), run = (r: RegExp, s: string, i: number): RegExpExecArray | null => { r.lastIndex = i; return r.exec(s); };
+function element(s: string, i: number, names: readonly RegExp[], called: readonly string[]): El | null { for (const [k, r] of names.entries()) { const m = run(r, s, i); if (m) return { w: [`@${called[k]!}`], k: 'name', man: true, end: i + m[0].length }; } for (const [r, k, f] of FORMS) { const m = run(r, s, i); if (!m) continue; const w = f(m); if (w.length) return { w, k, man: k === 'bunch' || (k === 'name') || man(m[0]) || /^(센터|주인공)/.test(m[0]), end: i + m[0].length }; } return null; }
+/** 가짜 이름: 부르는 말의 끝소리와 받침이 같아야 토씨가 맞는다 */ const FAKE = [['모둠갸', '모둠걔', '모둠겨', '모둠계', '모둠괘'], ['모둠갉', '모둠갊', '모둠갋', '모둠갓', '모둠갖'], ['모둠갈', '모둠걸', '모둠골', '모둠굴', '모둠길']] as const;
+export interface Crowd { text: string; /** 가짜 이름들 */ fakes: string[]; /** 가짜 이름을 사람들로 되돌린다 */ open<T>(x: T): T }
+/** quoted는 따옴표 안의 글을 찾는 식. 그 안은 건드리지 않는다. 여럿을 부른 말이 없으면 null */
+export function crowd(text: string, names: readonly string[], quoted: RegExp): Crowd | null {
+  const called = [...names].filter(n => n.trim().length > 1 || SHORT.test(n)).sort((a, b) => b.length - a.length), rs = called.map(n => re(`${OUR}${nameRe(n)}(?:이(?=랑|하고|만|가|를|는|한테|에게|도|와|[\\s,]|$))?${TITLE}(?=이?랑|이?하고|과|와|만|를|을|은|는|이|가|도|의|한테|에게|[\\s,·&+]|$)`)), held: string[] = [], src = text.normalize('NFC').replace(new RegExp(quoted.source, 'g'), m => { held.push(m); return `\u0003${held.length - 1}\u0004`; }), sets = new Map<string, { l: Who[]; said: string }>(), count = [0, 0, 0]; let out = '', at = 0;
+  for (let i = 0; i < src.length; ) {
+    if (i && !/[\s,(]/.test(src[i - 1]!)) { i++; continue; } const first = element(src, i, rs, called); if (!first) { i++; continue; } const l = [first]; let end = first.end;
+    for (;;) { const p = l[l.length - 1]!, j = run(JOIN, src, end); if (!j) break; const n = element(src, end + j[0].length, rs, called); if (!n) break; /* 이은 말 없이 띄어 쓰기만 한 것은 이름이나 번호끼리만 */ if (WEAK.test(j[0]) && !(/^(name|num)$/.test(p.k) && p.k === n.k)) break; /* "화면에 나와 지우가"의 나와는 나온다는 말이다 */ if (p.w[0] === 'me' && /와/.test(j[0]) && /(?:이|가|에|도|안|못|다|잘|막)\s$/.test(src.slice(0, i))) break; if (n.k === 'nth' && p.k === 'nth' && (p.w[0] as number) < 0 && !/왼|오른/.test(src.slice(end, n.end))) n.w = [-(n.w[0] as number)]; l.push(n); end = n.end; }
+    const last = l[l.length - 1]!, rest = src.slice(end), sure = last.man || (last.k === 'num' ? NUMBERED.test(rest) : /^(?:만|한테|에게)/.test(rest)), ws = l.flatMap(e => e.w).filter((w, k, a) => a.indexOf(w) === k); if (ws.length < 2 || !sure || (last.k !== 'name' && NOT.test(rest)) || (l.length === 1 && last.k !== 'bunch' && last.k !== 'num')) { i = Math.max(i + 1, first.end); continue; }
+    const both = run(BOTH, src, end); if (both) end += both[0].length; const t = tailOf(whoName(ws)), fake = FAKE[t]![count[t]!++]; if (!fake) break; sets.set(fake, { l: ws, said: src.slice(i, end) }); out += src.slice(at, i) + fake; at = i = end;
+  }
+  if (!sets.size) return null; const whole = (out + src.slice(at)).replace(/\u0003(\d+)\u0004/g, (_, k: string) => held[+k]!), back = (s: string, of: (z: { l: Who[]; said: string }) => string): string => { for (const [k, z] of sets) s = s.split(k).join(of(z)); return s; };
+  const open = (x: any, key = ''): any => { if (typeof x === 'string') { const z = x[0] === '@' ? sets.get(x.slice(1)) : undefined; return z ? [...z.l] : back(x, z => (key === 'said' ? z.said.replace(/\u0003(\d+)\u0004/g, (_, k: string) => held[+k]!) : whoName(z.l))); } if (Array.isArray(x)) return x.map(v => open(v, key)); if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, open(v, k)])); return x; };
+  return { text: whole, fakes: [...sets.keys()], open: x => open(x) };
+}

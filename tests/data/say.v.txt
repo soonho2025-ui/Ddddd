@@ -1,0 +1,121 @@
+# 앱이 아직 모르는 이름과, 앱이 스스로 찾지 못하는 물건을 부르는 말. 규칙을 쓰기 전에 적었다
+#이름 지우, 하린
+민수만 컬러로 → people.color {"who":"@민수"}
+민수 얼굴 가려줘 → people.mosaic {"who":"@민수"}
+민수 지워줘 → people.gone {"who":"@민수"}
+민수만 남겨줘 → people.only {"who":"@민수"}
+민수만 빼고 흑백으로 → people.color {"who":"@민수"}
+민수만 빼고 다 흐리게 해줘 → people.blur {"who":"@민수","rest":true}
+민수랑 지우 지워줘 → people.gone {"who":["@민수","@지우"]}
+지우랑 민수만 컬러로 → people.color {"who":["@지우","@민수"]}
+나랑 서연이만 남겨줘 → people.only {"who":["me","@서연"]}
+지우랑 하린이랑 민수 지워줘 → people.gone {"who":["@지우","@하린","@민수"]}
+민수 이름표 달아줘 → people.name {"who":"@민수"}
+민수한테 조명 비춰줘 → people.spot {"who":"@민수"}
+서연이 따라가줘 → cam.follow {"who":"@서연"}
+서연이만 크게 보여줘 → cam.follow {"who":"@서연"}
+준호를 크게 잡아줘 → cam.follow {"who":"@준호"}
+준호 뼈대 보여줘 → people.bones {"who":"@준호"}
+준호 테두리 빛나게 해줘 → people.rim {"who":"@준호"}
+유나 얼굴 크게 보여줘 → cam.follow {"who":"@유나","kind":"face"}
+유나 분신 세 명 만들어줘 → people.twin {"who":"@유나","n":3}
+태현이 흐리게 해줘 → people.blur {"who":"@태현"}
+태현이 안 보이게 해줘 → people.gone {"who":"@태현"}
+태현이 위주로 보여줘 → cam.follow {"who":"@태현"}
+은우만 밝게 해줘 → people.light {"who":"@은우"}
+은우 어둡게 해줘 → people.light {"who":"@은우","ev":"<0"}
+은우 뒤로 글자 지나가게 해줘 → text.behind {"who":"@은우"}
+제이슨 직캠 만들어줘 → cam.follow {"who":"@제이슨"}
+제니만 컬러로 하고 음악 키워줘 → people.color {"who":"@제니"} + sound.gain
+후렴에서 수빈이만 컬러로 → people.color {"who":"@수빈"} @{"sec":"후렴"}
+첫 컷에서 수빈이 흐리게 해줘 → people.blur {"who":"@수빈"} @{"cut":1}
+서연 씨 얼굴 모자이크 해줘 → people.mosaic {"who":"@서연"}
+준호님만 컬러로 남겨줘 → people.color {"who":"@준호"}
+Jay 얼굴 가려줘 → people.mosaic {"who":"@Jay"}
+서연이랑 준호 이름표 달아줘 → people.name {"who":["@서연","@준호"]}
+서연이랑 준호 빼고 다 흑백으로 → people.color {"who":["@서연","@준호"]}
+서연이 손끝에 빛줄기 그려줘 → people.trail {"who":"@서연"}
+서연이 동선 보여줘 → people.path {"who":"@서연"}
+서연이를 가운데로 놓아줘 → cam.center {"who":"@서연"}
+지우를 가운데로 → cam.center {"who":"@지우"}
+지우 돋보이게 해줘 → people.spot {"who":"@지우"}
+서연이 강조해줘 → people.spot {"who":"@서연"}
+민수야 고마워 → ?
+# 앱이 스스로 찾지 못하는 물건: 사람 얼굴이나 화면 전체에 하지 않고 그 자리를 칠하게 한다
+간판 가려줘 → thing.on {"what":"간판","how":"mosaic"}
+간판 모자이크 해줘 → thing.on {"what":"간판","how":"mosaic"}
+번호판 모자이크 처리해줘 → thing.on {"what":"번호판","how":"mosaic"}
+로고 가려줘 → thing.on {"what":"로고","how":"mosaic"}
+옷에 있는 로고 가려줘 → thing.on {"what":"로고","how":"mosaic"}
+시계 가려줘 → thing.on {"what":"시계","how":"mosaic"}
+창문 흐리게 해줘 → thing.on {"what":"창문","how":"blur"}
+커튼 흐리게 → thing.on {"what":"커튼","how":"blur"}
+거울 어둡게 해줘 → thing.on {"what":"거울","how":"dark"}
+의자 지워줘 → thing.on {"what":"의자","how":"gone"}
+삼각대 없애줘 → thing.on {"what":"삼각대","how":"gone"}
+바닥에 있는 물병 지워줘 → thing.on {"what":"물병","how":"gone"}
+뒤에 있는 가방 안 보이게 해줘 → thing.on {"what":"가방","how":"gone"}
+벽에 붙은 포스터 지워줘 → thing.on {"what":"포스터","how":"gone"}
+핸드폰 화면 가려줘 → thing.on {"what":"핸드폰 화면","how":"mosaic"}
+풍선만 컬러로 → thing.on {"what":"풍선","how":"color"}
+신발만 컬러로 남겨줘 → thing.on {"what":"신발","how":"color"}
+이 부분 모자이크 해줘 → thing.on {"how":"mosaic"}
+여기 가려줘 → thing.on {"how":"mosaic"}
+여기만 흐리게 해줘 → thing.on {"how":"blur"}
+간판이랑 번호판 가려줘 → thing.on {"what":"간판이랑 번호판","how":"mosaic"}
+간판 가리고 음악 키워줘 → thing.on {"what":"간판","how":"mosaic"} + sound.gain
+후렴에서 간판 가려줘 → thing.on {"what":"간판","how":"mosaic"} @{"sec":"후렴"}
+# 이름이나 물건으로 들으면 안 되는 말
+배경 흐리게 해줘 → people.bg {"kind":"blur"}
+얼굴 가려줘 → people.mosaic
+제목 지워줘 → off {"what":"title"}
+그림자 지워줘 → off {"what":"shadow"}
+마이크 소리 키워줘 → sound.gain
+바닥에 안개 깔아줘 → fx:fog
+끝부분 지워줘 → edit.slim {"side":"tail"}
+앞부분 흐리게 해줘 → fx:gaussian @{"part":"head"}
+전부 흑백으로 → fx.all {"type":"bw"}
+초반만 흑백으로 → fx.all {"type":"bw"}
+센터만 컬러로 → people.color {"who":"center"}
+지우만 컬러로 → people.color {"who":"@지우"}
+로고 넣어줘 → file.add {"kind":"photo"}
+시계처럼 돌아가는 전환 넣어줘 → tr:clock
+거울처럼 대칭으로 해줘 → fx:mirror
+창문 여러 개로 나눠줘 → layout.wall
+여기 잘라줘 → split
+여기 지워줘 → edit.range @{"part":"here"}
+이 부분 지워줘 → edit.range @{"part":"here"}
+# 규칙을 쓴 뒤에 더한 이웃 말
+민수 혼자 나오게 잡아줘 → cam.follow {"who":"@민수"}
+지우 혼자 나오게 잡아줘 → cam.follow {"who":"@지우"}
+우리 딸만 컬러로 → people.color {"who":"@딸"}
+내 친구 얼굴 가려줘 → people.mosaic {"who":"@내 친구"}
+엄마 얼굴 모자이크 → people.mosaic {"who":"@엄마"}
+빨간 옷 입은 사람만 크게 보여줘 → cam.follow {"who":"@빨간 옷 입은 사람"}
+키 제일 큰 애 따라가줘 → cam.follow {"who":"@키 제일 큰 애"}
+안경 쓴 사람 이름표 달아줘 → people.name {"who":"@안경 쓴 사람"}
+제일 잘 추는 사람 강조해줘 → people.spot {"who":"@제일 잘 추는 사람"}
+여자들만 컬러로 → people.color {"who":"@여자들"}
+하늘이만 컬러로 → people.color {"who":"@하늘"}
+별이만 따라가줘 → cam.follow {"who":"@별이"}
+수지 말고 다 흐리게 → people.blur {"who":"@수지","rest":true}
+멈추지 말고 계속 보여줘 → play.go
+왼쪽에 있는 사람 지워줘 → people.gone {"who":"left"}
+센터 돋보이게 해줘 → people.spot {"who":"center"}
+왼쪽 사람 강조해줘 → people.spot {"who":"left"}
+왼쪽 사람을 화면 가운데로 → cam.center {"who":"left"}
+사람이 돋보이게 → people.bg {"kind":"dim"}
+춤이 돋보이게 해줘 → people.bg {"kind":"dim"}
+제목 강조해줘 → text.tune {"what":"title","size":">1"}
+발을 강조해줘 → cam.follow {"kind":"feet"}
+저음 강조해줘 → sound.tone {"low":">0"}
+후렴 강조해줘 → fx.burst @{"sec":"후렴"} + fx.beat {"type":"punch"} @{"sec":"후렴"}
+얼룩 지워줘 → thing.on {"what":"얼룩","how":"gone"}
+낙서 지워줘 → off {"what":"draw"}
+거울 지워줘 → thing.on {"what":"거울","how":"gone"}
+벽 어둡게 해줘 → thing.on {"what":"벽","how":"dark"}
+마이크 잡음 없애줘 → sound.clean
+차 소리 없애줘 → sound.clean
+빨간 옷만 컬러로 남겨줘 → thing.on {"what":"빨간 옷","how":"color"}
+소품 지워줘 → off {"word":"소품"}
+민수는 왼쪽 사람이야 → people.call {"who":"left","text":"민수"}

@@ -9,6 +9,21 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); return s + s_lay(uv) *
 @@ k_plate | s pl m | k:f32
 // 지정 영역만 빈 무대 화면으로 바꾼다. 매트 0인 곳은 원본과 완전히 같다.
 fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let w = s_m(uv).r * u.k; return mix(s, vec4f(s_pl(uv).rgb, 1.0) * max(s.a, 1e-6), w); }
+@@ h_know | m g | k:f32
+// 믿고 볼 수 있는 곳: 지울 자리(m)도, 그 앞에 선 사람(g)도 아닌 곳
+fn main(uv: vec2f, px: vec2f) -> vec4f { let a = sat(1.0 - 8.0 * s_m(uv).r) * sat(1.0 - 6.0 * s_g(uv).r) * u.k; return vec4f(a, a, a, 1.0); }
+@@ h_diff | s a know avail | h:mat3x3f raw:f32
+// 둘레에서 본 화면과 무늬를 가져올 곳의 차이. 무게를 곱해 둔다. raw=1이면 화면의 색 그대로
+fn main(uv: vec2f, px: vec2f) -> vec4f { let k = s_know(uv).r; let c = s_s(uv).rgb; let t = u.h * vec3f(uv, 1.0); let q = t.xy / t.z; let w = k * mix(s_avail(q).r * inside(q), 1.0, u.raw); return vec4f((c - s_a(q).rgb * (1.0 - u.raw)) * w, w); }
+@@ h_down | a | k:f32
+// 아는 곳의 값만 모아 반으로 줄인다. 하나라도 알면 그 칸은 아는 칸이 된다
+fn main(uv: vec2f, px: vec2f) -> vec4f { let o = px * 2.0 - 1.0; var s = vec4f(0.0); for (var y = 0; y < 4; y++) { let wy = select(1.0, 3.0, y == 1 || y == 2); for (var x = 0; x < 4; x++) { let wx = select(1.0, 3.0, x == 1 || x == 2); s += l_a(o + vec2f(f32(x), f32(y))) * wx * wy; } } s = s * u.k * 0.0625; return s * (min(1.0, s.w) / max(s.w, 1e-6)); }
+@@ h_up | a c | k:f32
+// 모르는 곳은 더 거친 칸의 값으로 부드럽게 채운다
+fn main(uv: vec2f, px: vec2f) -> vec4f { let a = l_a(px); let c = s_c(uv); let g = c.w * u.k; return vec4f(a.rgb + c.rgb / max(g, 1e-5) * (1.0 - a.w), max(a.w, step(1e-5, g))); }
+@@ h_fill | s a d soft avail m | h:mat3x3f k:f32
+// 가져온 무늬에 둘레와의 차이를 더해 메운다. 가져올 곳이 가려진 데는 둘레의 색으로 채운다. 마스크 0인 곳은 원본과 완전히 같다
+fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let t = u.h * vec3f(uv, 1.0); let q = t.xy / t.z; let v = s_avail(q).r * inside(q); let f = mix(s_soft(uv).rgb, max(s_a(q).rgb + s_d(uv).rgb, vec3f(0.0)), v); return mix(s, vec4f(f, 1.0) * max(s.a, 1e-6), s_m(uv).r * u.k); }
 @@ k_shadow | a b | gy:f32 k:vec2f col:vec4f soft:f32 far:f32
 // 바닥선 gy 아래로 드리운 그림자. 높이 h의 점은 (h·kx, h·ky)만큼 떨어진 바닥에 맺힌다. b는 흐린 윤곽.
 fn main(uv: vec2f, px: vec2f) -> vec4f { let d = d_a(); let p = px + 0.5; let ky = select(u.k.y, 1e-3 * sign(u.k.y + 1e-9), abs(u.k.y) < 1e-3); let h = (p.y - u.gy) / ky; if (h < 0.0) { return vec4f(0.0); } let q = vec2f(p.x - h * u.k.x, u.gy - h) / d; let n = clamp(h / max(u.soft, 1.0), 0.0, 1.0); let a = mix(s_a(q).a, s_b(q).a, n) * inside(q) * (1.0 - clamp(h / u.far, 0.0, 1.0) * 0.7); return vec4f(u.col.rgb, 1.0) * u.col.a * a; }

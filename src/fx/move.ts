@@ -5,7 +5,7 @@ import { PARTS, anchorAt, heightAt } from '../render/anchor.ts';
 import type { FxCtx } from '../render/renderer.ts';
 import { any, bool, data, mx, num, pct, px, sel, type Param, on } from '../render/types.ts';
 const M = 'move'; export const partSel: Param = sel('part', '기준 부위', 'torso', PARTS.map(p => [p[0], p[1]] as const));
-/** 자세 자료를 따라갈 때만 사람과 부위를 고른다 */ export const posed = (...ps: Param[]): Param[] => on((_, kind) => kind('track') === 'pose', ...ps), /** 사람 고르기. all이면 0은 모두, 아니면 0은 첫 사람이다. 화면에서는 얼굴로 고른다 */ human = (n = '사람', all = false): Param => ({ ...num('person', n, 0, 0, 99, 1), still: true, kind: all ? 'all' : 'one' });
+/** 자세 자료를 따라갈 때만 사람과 부위를 고른다 */ export const posed = (...ps: Param[]): Param[] => on((_, kind) => kind('track') === 'pose', ...ps), /** 사람 고르기. all이면 0은 모두, 아니면 0은 첫 사람이다. many면 여러 사람을 함께 고를 수 있다. 화면에서는 얼굴로 고른다 */ human = (n = '사람', all = false, many = false): Param => ({ ...num('person', n, 0, 0, 99, 1), still: true, kind: all ? 'all' : 'one', ...(many ? { many } : {}) });
 export const who: Param[] = [data('track', '추적 자료', 'track'), ...posed(human(), partSel)];
 /** 부위의 캔버스 위치(배치 전 기본 행렬 기준) */
 export function spot(c: FxCtx, i = c.frame): [number, number] | null { const a = anchorAt(c.data('track'), i, Math.round(c.num('person')), c.str('part')); if (!a) return null; const [w, h] = c.r.srcSize(c.v, c.clip); return mapP(c.r.baseMatrix(c.v, c.clip, c.u), a[0] * w, a[1] * h); }
