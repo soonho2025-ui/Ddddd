@@ -42,6 +42,7 @@ export class Bank {
   private m = new Map<Id, Datum>(); private tex = new Map<string, { t: Tex; use: number }>(); private tick = 0; spill: Spill | null = null; dry = false;
   readonly g: Gfx; constructor(g: Gfx) { this.g = g; }
   set(id: Id, d: Datum): void { this.m.set(id, d); this.drop(id); }
+  /** 끊긴 그림 장치를 쓰던 보관함에서 자료를 넘겨받는다. */ adopt(o: Bank): void { this.m = o.m; this.spill = o.spill; }
   get<T extends Datum = Datum>(id: Id | null | undefined): T | null { return id ? ((this.m.get(bare(id)) as T) ?? null) : null; }
   has(id: Id): boolean { return this.m.has(bare(id)); }
   remove(id: Id): void { this.m.delete(id); this.drop(id); }

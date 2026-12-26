@@ -12,7 +12,7 @@ const memo = new Map<string, Held<Flaws>[]>();
 /** 여섯 곳(아주 짧은 컷은 그보다 적게)에서 잰다. 같은 구간은 다시 재지 않는다. own이면 이 컷만 본다 */
 export function flawsOf(s: Studio, c: Clip, own = false): Promise<Flaws | null> {
   const a = assetOf(s.doc.peek(), c.asset); if (!a || a.kind !== 'video') return Promise.resolve(null); const u = spansOf(s, c, own), was = held(memo.get(a.id), u); if (was) return was; const last = (i: number): number => u.find(([p, q]) => i >= p && i < q)![1] - 1;
-  const p = s.task('화질 재기', async t => { s.player.pause(); const w = Math.floor(a.w! / 4) * 4, h = a.h!, at = spots(u, Math.max(2, Math.min(6, Math.ceil(long(u) / 12)))); let done = 0; const fl = s.player.host.r.flows as Flows | null;
+  const p = s.task('화질 재기', async t => { s.player.pause(); const w = Math.floor(a.w! / 4) * 4, h = a.h!, at = spots(u, Math.max(2, Math.min(6, Math.ceil(long(u) / 6)))); let done = 0; const fl = s.player.host.r.flows as Flows | null;
     const got = await Promise.all(at.map(async i => { const j = Math.min(i + 1, last(i)), x = await s.grab.luma(a.id, i, w, h), y = await s.grab.luma(a.id, j, w, h); const r = await s.lab.run<{ noise: number; blur: Blur }>('flaw', { a: x, b: y, w, h }); let l: [number, number][] = []; if (fl && j > i) { const q = await fl.both(a.id, i, j); if (!q.cut) l = await s.lab.run('open', { a: q.a, b: q.b, w: q.w, h: q.h, f: q.f }); } t.p(++done / at.length); return { ...r, l }; }));
     const z = got.map(g => g.noise).sort((p, q) => p - q); return { noise: z[z.length >> 1]!, blur: blend(got.map(g => g.blur)), open: openOf(got.flatMap(g => g.l)) }; }).then(r => r ?? null); return keepIn(memo, a.id, { l: u, p });
 }

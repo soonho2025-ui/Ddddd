@@ -35,7 +35,7 @@ export function packUni(d: ShaderDef, u: Uni, out: Float32Array): void {
 
 export abstract class Gpu {
   abstract readonly kind: 'webgpu' | 'webgl2'; abstract readonly name: string; abstract readonly maxTex: number;
-  /** 작업 형식. 정밀 모드(rgba32f)는 지원할 때만 켜진다. */ work: Fmt = 'rgba16f'; canPrecise = false; lost = false; onlost?: () => void;
+  /** 작업 형식. 정밀 모드(rgba32f)는 지원할 때만 켜진다. */ work: Fmt = 'rgba16f'; canPrecise = false; lost = false; onlost?: () => void; /** 장치가 끊긴 것을 알게 되었다 */ protected fell(): void { if (this.lost) return; this.lost = true; this.onlost?.(); }
   bytes = 0; passes = 0; budget = 1.2e9; private pool = new Map<string, Tex[]>(); private pooled = 0; protected nextId = 1;
   protected abstract create(w: number, h: number, fmt: Fmt, d: number): Tex;
   protected abstract destroy(t: Tex): void;
@@ -52,6 +52,8 @@ export abstract class Gpu {
   abstract flush(): void;
   abstract finish(): Promise<void>;
   abstract prewarm(names: string[]): void;
+  /** 지금까지 보낸 일의 끝에 표시를 둔다. */ mark(): void {}
+  /** 표시해 둔 일 가운데 그림 장치가 아직 끝내지 못한 것의 수. 밀린 일이 끝없이 쌓이지 않게 하는 데 쓴다 */ get lag(): number { return 0; }
   dispose(): void { this.trim(0); }
 
   make(w: number, h: number, fmt: Fmt = this.work, d = 0): Tex {
@@ -73,6 +75,7 @@ const VS_TRI = `#version 300 es
 layout(location=0) in vec4 p; layout(location=1) in vec2 t; layout(location=2) in vec4 c; out vec2 _vs2fs_location0; out vec4 _vs2fs_location1;
 void main(){ _vs2fs_location0 = t; _vs2fs_location1 = c; gl_Position = vec4(p.x, -p.y, p.z*2.-p.w, p.w); }`;
 
+/** 그림 장치가 끊겨 읽을 수 없을 때의 말 */ export const GONE = '그래픽 장치 연결이 끊겼습니다';
 export class GL2 extends Gpu {
   readonly kind = 'webgl2' as const; name = ''; maxTex = 4096; gl: WebGL2RenderingContext; private progs = new Map<string, { p: WebGLProgram; flip: WebGLUniformLocation | null; ok: boolean }>(); private ubo: WebGLBuffer; private vao: WebGLVertexArrayObject; private tvao: WebGLVertexArrayObject; private vbo: WebGLBuffer; private stage = new Float32Array(1024); private vs: { full?: WebGLShader; tri?: WebGLShader } = {}; private depth = new Map<string, WebGLRenderbuffer>(); private halfOnly = false; private par: any;
   constructor(readonly canvas: HTMLCanvasElement | OffscreenCanvas, o: { alpha?: boolean; power?: 'high-performance' | 'low-power' } = {}) {
@@ -81,7 +84,7 @@ export class GL2 extends Gpu {
     this.halfOnly = !full; if (!full && !half) this.work = 'rgba8'; this.par = gl.getExtension('KHR_parallel_shader_compile'); const dbg = gl.getExtension('WEBGL_debug_renderer_info'); this.name = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); this.maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     this.ubo = gl.createBuffer()!; this.vao = gl.createVertexArray()!; this.tvao = gl.createVertexArray()!; this.vbo = gl.createBuffer()!; gl.bindVertexArray(this.tvao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo); for (const [i, n, f] of [[0, 4, 0], [1, 2, 16], [2, 4, 24]] as const) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, f); }
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.disable(gl.DITHER);
-    (canvas as any).addEventListener?.('webglcontextlost', (e: Event) => { e.preventDefault(); this.lost = true; this.onlost?.(); });
+    (canvas as any).addEventListener?.('webglcontextlost', (e: Event) => { e.preventDefault(); this.fell(); });
   }
   private f(fmt: Fmt): [number, number, number] { const g = this.gl; return ({ rgba16f: [g.RGBA16F, g.RGBA, g.HALF_FLOAT], rgba32f: [g.RGBA32F, g.RGBA, g.FLOAT], rgba8: [g.RGBA8, g.RGBA, g.UNSIGNED_BYTE], srgb8: [g.SRGB8_ALPHA8, g.RGBA, g.UNSIGNED_BYTE], r8: [g.R8, g.RED, g.UNSIGNED_BYTE], rg8: [g.RG8, g.RG, g.UNSIGNED_BYTE], r16f: [g.R16F, g.RED, g.HALF_FLOAT], r32f: [g.R32F, g.RED, g.FLOAT] } as Record<Fmt, [number, number, number]>)[fmt]; }
   protected create(w: number, h: number, fmt: Fmt, d: number): Tex {
@@ -125,12 +128,15 @@ export class GL2 extends Gpu {
     const g = this.gl; const fl = t.fmt !== 'rgba8' && t.fmt !== 'r8' && t.fmt !== 'rg8'; let src = t, tmp: Tex | null = null; if (t.fmt !== 'rgba16f' && t.fmt !== 'rgba32f' && t.fmt !== 'rgba8') { tmp = this.make(t.w, t.h, fl ? 'rgba16f' : 'rgba8'); this.run('copy', tmp, [t], { k: 1 }); src = tmp; }
     if (!src.n.f) { src.n.f = g.createFramebuffer()!; g.bindFramebuffer(g.FRAMEBUFFER, src.n.f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, src.n.t, 0); } else g.bindFramebuffer(g.FRAMEBUFFER, src.n.f);
     const n = w * h * 4, b = g.createBuffer()!; g.bindBuffer(g.PIXEL_PACK_BUFFER, b); g.bufferData(g.PIXEL_PACK_BUFFER, n * (fl ? 4 : 1), g.STREAM_READ); g.readPixels(x, y, w, h, g.RGBA, fl ? g.FLOAT : g.UNSIGNED_BYTE, 0); g.bindBuffer(g.PIXEL_PACK_BUFFER, null); if (tmp) this.free(tmp);
-    await this.fence(); const o = fl ? new Float32Array(n) : new Uint8Array(n); g.bindBuffer(g.PIXEL_PACK_BUFFER, b); g.getBufferSubData(g.PIXEL_PACK_BUFFER, 0, o); g.bindBuffer(g.PIXEL_PACK_BUFFER, null); g.deleteBuffer(b); return o;
+    await this.fence(); /* 끊긴 장치는 잘못을 알리지 않고 0만 돌려준다. 그대로 쓰면 검은 화면을 내보내게 된다 */ if (g.isContextLost()) { this.fell(); throw new Error(GONE); } const o = fl ? new Float32Array(n) : new Uint8Array(n); g.bindBuffer(g.PIXEL_PACK_BUFFER, b); g.getBufferSubData(g.PIXEL_PACK_BUFFER, 0, o); g.bindBuffer(g.PIXEL_PACK_BUFFER, null); g.deleteBuffer(b); return o;
   }
   private async fence(): Promise<void> { const g = this.gl, s = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!s) return; g.flush(); for (let i = 0; ; i++) { const r = g.clientWaitSync(s, 0, 0); if (r === g.ALREADY_SIGNALED || r === g.CONDITION_SATISFIED || r === g.WAIT_FAILED || g.isContextLost()) break; await new Promise(z => setTimeout(z, i < 4 ? 0 : 1)); } g.deleteSync(s); }
   resize(w: number, h: number): void { if (this.canvas.width !== w) this.canvas.width = w; if (this.canvas.height !== h) this.canvas.height = h; }
   flush(): void { this.gl.flush(); }
   finish(): Promise<void> { return this.fence(); }
+  private marks: WebGLSync[] = [];
+  override mark(): void { const g = this.gl, s = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); if (s) this.marks.push(s); }
+  override get lag(): number { const g = this.gl, l = this.marks; while (l.length) { if (!g.isContextLost() && g.clientWaitSync(l[0]!, 0, 0) === g.TIMEOUT_EXPIRED) break; g.deleteSync(l.shift()!); } return l.length; }
   override dispose(): void { super.dispose(); this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
 }
 
@@ -143,7 +149,7 @@ export class WGPU extends Gpu {
   readonly kind = 'webgpu' as const; name = 'WebGPU'; maxTex = 8192; private enc: GPUCommandEncoder | null = null; private pipes = new Map<string, GPURenderPipeline>(); private mods = new Map<string, GPUShaderModule>(); private bgl = new Map<string, GPUBindGroupLayout>(); private vsm: GPUShaderModule; private smp: GPUSampler; private ring: GPUBuffer; private ringData: Float32Array<ArrayBuffer>; private at = 0; private ctx: GPUCanvasContext | null = null; private cfmt: GPUTextureFormat; private depth = new Map<string, GPUTexture>(); private dying: GPUTexture[] = []; private vb: GPUBuffer[] = [];
   private constructor(readonly dev: GPUDevice, readonly canvas: HTMLCanvasElement | OffscreenCanvas | null, f32: boolean, info: string) {
     super(); this.name = info; this.maxTex = dev.limits.maxTextureDimension2D; this.canPrecise = f32; this.vsm = dev.createShaderModule({ code: VS_WGSL }); this.smp = dev.createSampler({ magFilter: 'linear', minFilter: 'linear' }); this.ring = dev.createBuffer({ size: 1 << 20, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }); this.ringData = new Float32Array(1 << 18); this.cfmt = navigator.gpu.getPreferredCanvasFormat();
-    if (canvas) { this.ctx = canvas.getContext('webgpu') as GPUCanvasContext; this.ctx.configure({ device: dev, format: this.cfmt, alphaMode: 'opaque' }); } dev.lost.then(i => { if (i.reason !== 'destroyed') { this.lost = true; this.onlost?.(); } });
+    if (canvas) { this.ctx = canvas.getContext('webgpu') as GPUCanvasContext; this.ctx.configure({ device: dev, format: this.cfmt, alphaMode: 'opaque' }); } dev.lost.then(i => { if (i.reason !== 'destroyed') this.fell(); });
   }
   /** 화면 전체를 한 색으로 칠한다(출력 확인용) */ wash(v: [number, number, number, number]): void { const e = this.dev.createCommandEncoder(); e.beginRenderPass({ colorAttachments: [{ view: this.ctx!.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store', clearValue: v }] }).end(); this.dev.queue.submit([e.finish()]); }
   /** soft: 그래픽 장치 없이 흉내 낸 WebGPU도 쓴다. 보통은 그럴 바에 훨씬 빠른 WebGL2로 넘긴다 */ static async create(canvas: HTMLCanvasElement | OffscreenCanvas | null, soft = true): Promise<WGPU | null> {
@@ -186,6 +192,8 @@ export class WGPU extends Gpu {
   }
   resize(w: number, h: number): void { const c = this.canvas; if (c) { if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; } }
   async finish(): Promise<void> { this.flush(); await this.dev.queue.onSubmittedWorkDone(); }
+  private due = 0; override get lag(): number { return this.lost ? 0 : this.due; }
+  override mark(): void { this.flush(); this.due++; const z = () => { this.due--; }; this.dev.queue.onSubmittedWorkDone().then(z, z); }
   override dispose(): void { this.flush(); super.dispose(); this.dev.destroy(); }
 }
 

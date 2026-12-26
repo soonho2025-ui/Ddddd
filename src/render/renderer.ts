@@ -82,7 +82,7 @@ export function pickTrack(clips: readonly Clip[], T: Tick): Pick | null {
   if (n && (inside ? endOf(c!) === n.start : false)) { const r = test(n.tin, n.start, c!, n); if (r) return r; } if (c && inside) { const r = test(c.tin, c.start, prev, c); if (r) return r; if (!n || endOf(c) !== n.start) { const z = test(c.tout, endOf(c), c, null); if (z) return z; } return { a: c, b: null, tr: null, p: 0 }; } return null;
 }
 
-export interface Opts { lenient?: boolean; hq?: boolean; only?: Id[]; upto?: Id; raw?: boolean }
+export interface Opts { lenient?: boolean; hq?: boolean; only?: Id[]; upto?: Id; raw?: boolean; /** 화질을 낮춘 재생: 크게 줄여 그릴 때 표본을 덜 뽑는다(표본 하나가 이미 네 화소를 섞는다) */ fast?: boolean }
 export class Renderer {
   g: Gfx; private real: Gfx; private dry: Gfx; private memo = new Map<string, Tex>(); private held: Tex[] = []; private needs = new Map<string, Need>(); missing = 0; opt: Opts = {}; private blank: Tex | null = null;
   constructor(g: Gfx, readonly store: FrameStore, readonly bank: Bank, readonly flows: FlowBank | null = null) { this.g = this.real = g; this.dry = new Gfx(new NullGpu()); }
@@ -155,7 +155,7 @@ export class Renderer {
   }
   place(v: View, c: Clip, u: Tick, s: Tex, o: { op?: number; add?: Tex } = {}): Tex {
     const [w, h] = this.srcSize(v, c), { m, mirror } = this.matrix(v, c, u); const full = mmul(scaleM(v.s), m, scaleM(w, h)), inv = minv(full); const mid = mapP(inv, v.W / 2, v.H / 2), z = Math.max(zoomAt(mmul(scaleM(s.w, s.h), inv), v.W / 2, v.H / 2), 0.01); void mid; const cr = c.tf.crop ?? [0, 0, 0, 0];
-    const uni = { inv, op: o.op ?? 1, crop: [cr[0], cr[1], 1 - cr[2], 1 - cr[3]], edge: z, aa: z > 1.05 ? z : 1, mir: mirror ? 1 : 0, kernel: this.opt.hq && z < 0.98 ? 1 : 0 }; if (o.add) { this.g.into('place', o.add, [s], uni, { blend: 'add', keep: true }); return o.add; } return this.g.pass('place', [s], uni, v.W, v.H);
+    const uni = { inv, op: o.op ?? 1, crop: [cr[0], cr[1], 1 - cr[2], 1 - cr[3]], edge: z, aa: this.opt.fast ? Math.max(1, z / 2.2) : z > 1.05 ? z : 1, mir: mirror ? 1 : 0, kernel: this.opt.hq && z < 0.98 ? 1 : 0 }; if (o.add) { this.g.into('place', o.add, [s], uni, { blend: 'add', keep: true }); return o.add; } return this.g.pass('place', [s], uni, v.W, v.H);
   }
   /** 배치하고 캔버스 단계 효과 n개까지 적용한 화면 */
   canvasTex(v: View, c: Clip, u: Tick, n = Infinity, back: Tex | null = null, hold = false): Tex {
