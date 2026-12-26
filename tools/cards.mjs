@@ -8,7 +8,7 @@ const LIST = [
   ['fx:motionblur', { shutter: 720 }, {}], ['fx:bokeh', { r: 26 }, {}], ['fx:dof', { r: 26 }, {}], ['fx:echo', {}, {}],
   ['fx:clones', {}, { crop: [0.5, 0.55, 0.8] }], ['fx:strobe', {}, { crop: [0.5, 0.55, 0.8] }], ['fx:datamosh', {}, {}], ['fx:shockwave', {}, { crop: [0.5, 0.62, 0.7] }],
   ['fx:plate', {}, { half: true }], ['fx:shadow', { az: 35, elev: 36, op: 0.8, blur: 5 }, { crop: [0.62, 0.72, 0.6], at: 3 }], ['fx:reflect', { k: 0.8, blur: 1, fade: 600 }, { crop: [0.5, 0.74, 0.56] }], ['fx:speedlines', {}, {}],
-  ['fx:relight', { k: 1.4 }, { half: true }], ['fx:portal', {}, { crop: [0.5, 0.5, 0.8] }], ['fx:ring3d', {}, {}], /* 사람은 남고 배경부터 다음 장면으로 */ ['tr:mask', { dir: 'left', soft: 90, dur: 1 }, { at: 5.06, crop: [0.5, 0.5, 0.86] }],
+  ['fx:fog', { k: 1 }, { crop: [0.5, 0.62, 0.8], at: 9 }], ['fx:relight', { k: 1.4 }, { half: true }], ['fx:portal', {}, { crop: [0.5, 0.5, 0.8] }], ['fx:ring3d', {}, {}], /* 사람은 남고 배경부터 다음 장면으로 */ ['tr:mask', { dir: 'left', soft: 90, dur: 1 }, { at: 5.06, crop: [0.5, 0.5, 0.86] }],
 ];
 const a = await open({ dir, gpu: 'webgl2', quiet: true, screen: 'desk' }); await a.pg.getByText('둘러보기').first().click(); await a.until(() => window.__eight.screen.value === 'edit' && window.__eight.doc.value.assets.length >= 5); await a.idle();
 await a.ev(([W, H]) => {

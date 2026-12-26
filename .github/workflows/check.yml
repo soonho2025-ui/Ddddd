@@ -44,13 +44,15 @@ jobs:
       - name: 화면 없이 도는 시험
         run: node tests/all.mjs --quick
       - name: 브라우저 시험 (WebGL2)
-        run: node tests/browser/run.mjs color comp flow gpu lite mask media restore sdk style text trans --b webgl2 --limit 240 -v
+        run: node tests/browser/run.mjs color comp flow gpu light lite mask media restore sdk style text trans --b webgl2 --limit 240 -v
       - name: 앱 만들기 (설치판과 한 파일 판)
         run: |
           node build.mjs
           node build.mjs --single --lite --out build/one
       - name: 앱을 눌러 보는 시험
-        run: node tests/app/run.mjs basic pwa -j 2
+        run: |
+          node tests/app/run.mjs basic pwa put.app step.app -j 2
+          node tests/app/run.mjs lost.app -j 2 --no-build
       - if: always()
         uses: actions/upload-artifact@v4
         with:

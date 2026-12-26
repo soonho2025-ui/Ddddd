@@ -1,6 +1,6 @@
-import { bt, once, ok, eq, near, rd } from './harness.ts';
+import { bt, once, ok, eq, near, rd, type Img } from './harness.ts'; import type { Tex } from '../../src/gpu/gpu.ts';
 import engine from '../../src/wasm/engine.wasm';
-import { Kernel } from '../../src/core/kernel.ts'; import { openMedia } from '../../src/media/open.ts'; import { FrameStore, roadOf } from '../../src/media/store.ts'; import { Grab } from '../../src/vision/grab.ts'; import { PcmBank } from '../../src/media/pcm.ts'; import { pickFrame } from '../../src/core/speed.ts'; import { frameStart, SR, TPS } from '../../src/core/time.ts';
+import { Kernel } from '../../src/core/kernel.ts'; import { openMedia } from '../../src/media/open.ts'; import { farthest, FrameStore, roadOf, SAME } from '../../src/media/store.ts'; import { Grab } from '../../src/vision/grab.ts'; import { PcmBank } from '../../src/media/pcm.ts'; import { pickFrame } from '../../src/core/speed.ts'; import { frameStart, SR, TPS } from '../../src/core/time.ts';
 const K = Kernel.openSync(engine as unknown as Uint8Array<ArrayBuffer>);
 const load = async (c: any, n: string) => openMedia(new Blob([await c.file(`/build/media/${n}`)], { type: n.endsWith('wav') ? 'audio/wav' : 'video/mp4' }), n, K);
 /** 프레임 위쪽 16칸에 새긴 번호 읽기 */
@@ -33,10 +33,19 @@ once('음원: 44.1kHz도 48kHz 표본으로 이어지고 클릭 위치가 정확
   const o = await load(c, 'sine441.wav'), b = new PcmBank(); b.add('s', o.pcm!); const d = (await b.whole('s'))[0]; const w = 2 * Math.PI * 997 / SR, A = 20000 / 32768; let e = 0; for (const x of [SR * 5, SR * 10]) for (let i = x - 300; i < x + 300; i++) e = Math.max(e, Math.abs(d[i]! - A * Math.sin(w * i))); c.log('경계 부근 최대 오차', e.toExponential(2)); ok(e < 1e-3, `경계 오차 ${e}`); o.dispose();
 });
 void TPS;
-bt('[N05] 재생할 때 쓰는 빠른 길로 올려도 멈춘 화면과 같은 색이다. 어느 길이 빠른지는 멈춰 있는 동안 잰다', async c => {
-  let worst = 0; for (const f of ['cfr30.mp4', 'tag601.mp4', 'rot90.mp4']) {
-    const o = await load(c, f), st = new FrameStore(c.g, { budget: 4e7 }), id = o.asset.id; st.add(o.asset, { reader: o.reader! }); await st.ensure([[id, 1], [id, 2]]); const still = await rd(c.g, st.get(id, 2)!); const t0 = performance.now(); while (Object.values(st.ways).some(v => v < 0) && performance.now() - t0 < 25000) await new Promise(z => setTimeout(z, 50)); const w = st.ways; ok(Object.values(w).every(v => v === 0 || v === 1), `${f} 고른 길 ${JSON.stringify(w)}`);
-    for (const pick of [0, 1] as const) for (const k of Object.keys(w)) { const r = roadOf(c.g.gpu, k), was = r.pick; r.pick = pick; st.brisk = true; st.clear(); await st.ensure([[id, 2]]); const play = await rd(c.g, st.get(id, 2)!); st.brisk = false; r.pick = was; eq([play.w, play.h], [still.w, still.h], f); let d = 0; for (let i = 0; i < still.d.length; i++) d = Math.max(d, Math.abs(still.d[i]! - play.d[i]!)); worst = Math.max(worst, d); ok(d <= 0.02, `${f} 길 ${pick} 가장 다른 곳 ${(d * 255).toFixed(2)}/255`); } st.clear(); o.dispose(); if (f === 'cfr30.mp4') c.log(`고른 길 ${JSON.stringify(w)}`); } c.log(`두 길의 가장 큰 차이 ${(worst * 255).toFixed(2)}/255`);
+bt('[N05] 재생할 때 고른 빠른 길로 올려도 멈춘 화면과 같은 색이고, 멈춘 화면은 내보내는 그림과 같다', async c => {
+  const hold = (ms: number) => { const t = performance.now(); while (performance.now() - t < ms); }, blank = () => { for (const k of Object.keys(new FrameStore(c.g, { budget: 1e6 }).ways)) Object.assign(roadOf(c.g.gpu, k), { pick: -1, busy: false, off: undefined, ms: undefined }); };
+  const far = (a: Img, b: Img) => { let m = 0, s = 0, n = 0; for (let i = 0; i < a.d.length; i++) { const d = Math.abs(a.d[i]! - b.d[i]!); m = Math.max(m, d); s += d; if (d > SAME) n++; } const f = farthest(b.d, a.d, a.w, a.h); return { f, say: `색 ${(f * 255).toFixed(2)} 화소 ${(m * 255).toFixed(1)}/255, 평균 ${((s / a.d.length) * 255).toFixed(2)}, 다른 화소 ${((100 * n) / a.d.length).toFixed(1)}%` }; };
+  for (const f of ['cfr30.mp4', 'tag601.mp4', 'rot90.mp4']) {
+    const o = await load(c, f), id = o.asset.id, exact = new FrameStore(c.g, { budget: 4e7, precise: true }); exact.add(o.asset, { reader: o.reader!.twin() }); await exact.ensure([[id, 2]]); const truth = await rd(c.g, exact.get(id, 2)!); exact.clear();
+    /* 있는 그대로 한 번, 그리고 빠른 두 길의 색이 틀리게 나오는 기기를 흉내 내어 한 번: 어느 때든 고른 길의 색이 멈춘 화면과 같아야 한다 */
+    for (const wrong of [false, true]) {
+      blank(); const st = new FrameStore(c.g, { budget: 4e7 }) as any; st.add(o.asset, { reader: o.reader!.twin() }); if (wrong) { const dim = (t: Tex): Tex => { const q = c.g.gpu.make(t.w, t.h, 'srgb8'); c.g.gpu.run('copy', q, [t], { k: 0.9 }); c.g.gpu.free(t); return q; }, direct = st.directTex.bind(st), raw = st.rawTex.bind(st); st.directTex = (...a: unknown[]) => dim(direct(...a)); st.rawTex = async (...a: unknown[]) => dim(await raw(...a)); }
+      await st.ensure([[id, 1], [id, 2]]); const t0 = performance.now(), keys = Object.keys(st.ways).filter(k => roadOf(c.g.gpu, k).busy || roadOf(c.g.gpu, k).pick >= 0) /* 이 영상의 꼴만 */; while (keys.some(k => roadOf(c.g.gpu, k).pick < 0) && performance.now() - t0 < 25000) await new Promise(z => setTimeout(z, 40)); ok(!keys.some(k => roadOf(c.g.gpu, k).pick < 0), `${f} 재지 못했다 ${JSON.stringify(st.ways)}`); st.clear();
+      await st.ensure([[id, 2]]); const still = await rd(c.g, st.get(id, 2)!), a = far(truth, still); ok(a.f <= SAME || !wrong, `${f} 멈춘 화면이 내보내기와 다르다: ${a.say}`); st.clear(); st.brisk = true; await st.ensure([[id, 2]]); const play = await rd(c.g, st.get(id, 2)!), b = far(still, play); st.brisk = false; eq([play.w, play.h], [still.w, still.h], f);
+      const says = keys.map(k => { const r = roadOf(c.g.gpu, k); return `${k} → 길 ${r.pick} (ms ${r.ms?.map(v => v.toFixed(1)).join('/')}, 색 차이 ${r.off?.map(v => (v < 0 ? '-' : (v * 255).toFixed(2))).join('/')})`; }).join(' · '); c.log(`${f}${wrong ? ' 색이 틀린 기기' : ''} ${says} · 멈춤↔내보내기 ${a.say} · 재생↔멈춤 ${b.say}`);
+      ok(a.f <= SAME, `${f} 멈춘 화면이 내보내기와 다르다: ${a.say}`); ok(b.f <= SAME, `${f} 재생 화면이 멈춘 화면과 다르다: ${b.say}`); if (wrong) for (const k of keys) eq(roadOf(c.g.gpu, k).pick, 2, `색이 틀린 길을 골랐다 ${k}`); st.clear();
+    } o.dispose(); } blank();
 });
 bt('[N09] 풀려서 올라오고 있는 장을 또 청해도 처음부터 다시 풀지 않고, 도중에 화질을 바꿔도 새 크기로 받는다', async c => {
   const o = await load(c, 'cfr30.mp4'), st = new FrameStore(c.g, { budget: 8e7 }), id = o.asset.id, r = o.reader!; st.add(o.asset, { reader: r }); /* 재생처럼 앞의 네 장을 쉬지 않고 되풀이해 청한다 */ const late: Promise<void>[] = []; for (let i = 0; i < 40; i++) { for (let k = 0; k < 6; k++) { late.push(st.ensure([0, 1, 2, 3].map(d => [id, i + d] as const))); await Promise.resolve(); } await st.ensure([[id, i]]); eq(await code(c.g, st.get(id, i)!), i, `${i}번`); }

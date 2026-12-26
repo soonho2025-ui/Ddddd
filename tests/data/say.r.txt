@@ -1,0 +1,109 @@
+# 규칙을 고치기 전에 답을 먼저 적고 처음 돌려 맞은 비율을 잰 묶음: 두 일을 함께 시키기("~하면서"), 바뀌기("~다가"), 처음에·끝에 하는 일
+#이름 지우, 하린
+번쩍이면서 흔들리게 해줘 → fx.hit {"type":"flash"} + fx.hit {"type":"shake"}
+드롭에서 번쩍이면서 흔들리게 → fx.pulse {"type":"flash"} @{"sec":"후렴"} + fx.pulse {"type":"shake"} @{"sec":"후렴"}
+흔들리면서 번쩍이게 → fx.hit {"type":"shake"} + fx.hit {"type":"flash"}
+비트마다 번쩍이면서 흔들리게 → fx.beat {"type":"flash","every":1} + fx.beat {"type":"shake","every":1}
+후렴에서 흔들리면서 번쩍 → fx.pulse {"type":"shake"} @{"sec":"후렴"} + fx.pulse {"type":"flash"} @{"sec":"후렴"}
+느려지면서 흑백으로 → speed.set {"v":0.5} [cut] + fx.all {"type":"bw"} [cut]
+느려지면서 줌인해줘 → speed.set {"v":0.5} + cam.zoom {"a":1}
+커지면서 돌게 해줘 → cam.zoom {"a":1} + cam.spin
+화면이 돌면서 커지게 → cam.spin + cam.zoom {"a":1}
+어두워지면서 끝나게 해줘 → tr.fade {"i":0}
+음악이 작아지면서 끝나게 해줘 → sound.fade {"o":2,"to":"music"}
+글자가 커지면서 사라지게 → text.tune {"what":"text","out":"zoom"}
+점점 커지면서 사라지게 → cam.zoom {"a":1} @{"from":"end"} + tr.fade {"i":0}
+화면이 하얘지면서 끝나게 → tr.fade {"i":0,"type":"flash"}
+흐려지면서 끝나게 해줘 → tr.fade {"i":0,"type":"blur"}
+밝아지면서 시작하게 해줘 → tr.fade {"o":0}
+화면이 멀어지면서 끝나게 → cam.zoom {"b":1} @{"from":"end"}
+느려지면서 끝나게 해줘 → speed.set {"v":0.5} @{"from":"end"}
+확대되면서 흔들리게 → cam.zoom {"a":1} + fx.hit {"type":"shake"}
+줌인하면서 흑백으로 바꿔줘 → cam.zoom {"a":1} + fx.all {"type":"bw"} [cut]
+어두워지면서 음악도 작아지게 → tr.fade {"i":0,"sound":true}
+화면이 어두워지면서 소리도 줄어들게 → tr.fade {"i":0,"sound":true}
+흔들리면서 넘어가게 해줘 → tr:whip
+화면이 커지게 해줘 → cam.zoom {"a":1}
+화면이 작아지게 해줘 → cam.zoom {"b":1}
+화면이 돌게 해줘 → cam.spin
+돌아가게 해줘 → cam.spin
+화면이 떨리게 해줘 → fx.hit {"type":"shake"}
+화면이 돌아가게 해줘 → cam.spin
+글자 서서히 사라지게 해줘 → text.tune {"what":"text","out":"fade"}
+하얗게 끝내줘 → tr.fade {"i":0,"type":"flash"}
+흐려지게 끝내줘 → tr.fade {"i":0,"type":"blur"}
+현장음이랑 음악 줄여줘 → sound.gain {"db":"<0","to":"cam"} + sound.gain {"db":"<0","to":"music"}
+음악이랑 현장음 다 키워줘 → sound.gain {"db":">0","to":"music"} + sound.gain {"db":">0","to":"cam"}
+음악하고 목소리 키워줘 → sound.gain {"db":">0","to":"music"} + sound.gain {"db":">0","to":"voice"}
+음악이랑 효과음 꺼줘 → sound.mute {"what":"music","on":false} + sfx.off
+처음에 흑백으로 해줘 → fx.all {"type":"bw"} @{"from":"start"}
+끝에 어둡게 해줘 → tr.fade {"i":0}
+시작할 때 줌인해줘 → cam.zoom {"a":1} @{"from":"start"}
+끝날 때 줌아웃해줘 → cam.zoom {"b":1} @{"from":"end"}
+끝에 느려지게 해줘 → speed.set {"v":0.5} @{"from":"end"}
+마지막에 슬로우모션으로 → speed.set {"v":0.5} @{"from":"end"}
+처음에 흔들리게 해줘 → fx.hit {"type":"shake"} @{"from":"start"}
+끝에 사람만 남겨줘 → people.only @{"from":"end"}
+처음에 배경 흐리게 → people.bg {"kind":"blur"} @{"from":"start"}
+마지막에 폭죽 터뜨려줘 → fx:particles {"shape":"confetti"} @{"from":"end"}
+끝에 꽃가루 날려줘 → fx:particles {"shape":"confetti"} @{"from":"end"}
+끝에 번쩍하게 해줘 → fx.pulse {"type":"flash"} @{"from":"end"}
+처음에 안개 깔아줘 → fx:fog @{"from":"start"}
+끝에 정면 카메라로 바꿔줘 → angle.next {"to":"front"} @{"from":"end"}
+처음에 정면 카메라로 → angle.next {"to":"front"} @{"from":"start"}
+끝에만 컬러로 해줘 → fx.all {"type":"bw"} @{"from":"end","not":true}
+처음에 음악 크게 해줘 → sound.gain {"db":">0","to":"music"} @{"from":"start"}
+끝에 음악 줄여줘 → sound.fade {"o":2,"to":"music"}
+마지막에 두 번 반복해줘 → speed.loop {"n":2} @{"from":"end"}
+처음엔 흑백이었다가 컬러로 바뀌게 → fx.all {"type":"bw"} @{"part":"early"}
+흑백에서 컬러로 바뀌게 해줘 → fx.all {"type":"bw"} @{"part":"early"}
+처음에는 느리게 하다가 나중에 빠르게 → speed.set {"v":0.5} @{"part":"early"} + speed.set {"v":">1"} @{"part":"late"}
+흑백이다가 후렴부터 컬러로 → fx.all {"type":"bw"} @{"sec":"후렴","side":"before"}
+어둡다가 후렴에서 밝아지게 → color.bright {"ev":"<0"} @{"sec":"후렴","side":"before"}
+작게 시작해서 점점 커지게 → cam.zoom {"a":1}
+처음에는 전신으로 보여주다가 후렴에서 얼굴 크게 → cam.follow {"kind":"full"} @{"sec":"후렴","side":"before"} + cam.follow {"kind":"face"} @{"sec":"후렴"}
+조용하다가 후렴에서 음악 크게 → sound.gain {"db":"<0","to":"music"} @{"sec":"후렴","side":"before"}
+화면이 까매졌다가 밝아지게 → tr:black
+흐릿했다가 선명해지게 → tr.fade {"o":0,"type":"blur"}
+처음에 이름 나오게 해줘 → people.name @{"from":"start"}
+마지막에 이름 나오게 → people.name @{"from":"end"}
+끝에 인스타 아이디 넣어줘 → text.put @{"from":"end"}
+마지막에 천천히 어두워지게 → tr.fade {"i":0}
+끝부분에 화면 흔들어줘 → fx.hit {"type":"shake"} @{"part":"tail"}
+시작하자마자 번쩍하게 → fx.pulse {"type":"flash"} @{"from":"start"}
+처음 시작할 때 화면이 밝아지게 → tr.fade {"o":0}
+처음부터 흑백으로 → fx.all {"type":"bw"}
+끝까지 흑백으로 → fx.all {"type":"bw"} @{"from":"here"}
+마지막 동작 느리게 → speed.set {"v":0.5} @{"from":"end"}
+마지막 포즈에서 번쩍 → fx.pulse {"type":"flash"} @{"from":"end"}
+첫 박에 번쩍 → fx.beat {"type":"flash","every":4}
+첫 비트에 화면 흔들어줘 → fx.beat {"type":"shake","every":4}
+걸어가면서 춤추는 부분 잘라줘 → ?
+돌면서 점프하는 데 느리게 → speed.peak
+웃으면서 끝나는 장면 남겨줘 → ?
+노래 부르면서 춤추는 부분만 남겨줘 → edit.slim {"side":"both","idle":true}
+화면이 커졌다 작아졌다 하게 → fx.beat {"type":"punch"}
+빨라졌다가 느려지게 해줘 → speed.ramp
+번쩍이면서 전환되게 → tr:flash
+돌면서 전환되게 해줘 → tr:spin
+제목이 커지면서 나오게 → text.tune {"what":"title","in":"zoom"}
+제목이 흐려지면서 사라지게 → text.tune {"what":"title","out":"fade"}
+이름이 튀어나오면서 나타나게 → text.tune {"what":"name","in":"pop"}
+음악 커지면서 시작하게 → sound.fade {"i":2,"to":"music"}
+소리가 점점 커지면서 시작 → sound.fade {"i":2}
+영상이 서서히 나타나면서 시작하게 → tr.fade {"o":0}
+박자에 맞춰 흔들리면서 번쩍이게 → fx.beat {"type":"shake","every":1} + fx.beat {"type":"flash","every":1}
+확대하면서 느리게 → cam.zoom {"a":1} + speed.set {"v":0.5}
+줌아웃하면서 어둡게 끝내줘 → cam.zoom {"b":1} @{"from":"end"} + tr.fade {"i":0}
+배경 흐려지면서 사람만 선명하게 → people.bg {"kind":"blur"}
+끝날 때 음악이랑 화면 같이 꺼지게 → tr.fade {"i":0,"sound":true}
+음악이랑 화면이 같이 끝나게 해줘 → song.fit
+음악 줄이면서 끝내줘 → sound.fade {"o":2,"to":"music"}
+사람들이 사라지면서 끝나게 → people.gone @{"from":"end"}
+처음 3초 흑백으로 했다가 컬러로 → fx.all {"type":"bw"} @{"from":"start","s":3}
+후렴 전까지 흑백이다가 컬러로 → fx.all {"type":"bw"} @{"sec":"후렴","side":"before"}
+마지막에 박수 소리 넣어줘 → sfx.put {"id":"applause"} at -1.5
+끝나고 박수 소리 나게 해줘 → sfx.put {"id":"applause"} at -1.5
+시작 전에 카운트 넣어줘 → prac.countin
+끝에 로고 넣어줘 → file.add {"kind":"photo","over":true} @{"from":"end"}
+처음에 제목이랑 이름 넣어줘 → text.put {"style":"title"} @{"from":"start"} + people.name @{"from":"start"}

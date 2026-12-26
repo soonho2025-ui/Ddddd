@@ -1,0 +1,110 @@
+# 비슷하지만 다른 말(N21): 두 가지를 함께 시키는 말, 처음과 끝, 짧은 말의 이웃. 규칙을 만든 뒤에 적었으므로 처음 맞은 비율을 재는 묶음이 아니라 되돌아가지 않게 지키는 묶음이다
+어둡게 끝내줘 → tr.fade {"i":0,"type":"black"}
+검은 화면으로 끝내줘 → tr.fade {"i":0,"type":"black"}
+밝게 시작하게 → tr.fade {"o":0,"type":"flash"}
+어둡게 시작해줘 → tr.fade {"o":0,"type":"black"}
+검은 화면에서 시작하게 → tr.fade {"o":0,"type":"black"}
+끝을 하얗게 → tr.fade {"i":0,"type":"flash"}
+끝을 흐리게 → tr.fade {"i":0,"type":"blur"}
+영상 끝에 하얘지게 → tr.fade {"i":0,"type":"flash"}
+화면이 까매졌다 켜지게 → tr:black
+처음엔 흑백으로 하고 후렴부터 컬러로 → fx.all {"type":"bw"} @{"sec":"후렴","side":"before"}
+처음에는 흑백, 나중에는 컬러 → fx.all {"type":"bw"} @{"part":"early"}
+앞에는 어둡게 뒤에는 밝게 → color.bright {"ev":"<0"} @{"part":"early"}
+잠깐 멈췄다가 다시 움직이게 → speed.freeze
+제목 서서히 사라지게 → text.tune {"what":"title","out":"fade"}
+# 흠을 이르는 말은 시키는 말이 아니다
+화면이 흔들리면서 끊겨 → fix.steady
+화면이 덜덜 떨려 → fix.steady
+밝아졌다가 어두워졌다가 해 → fx:deflicker
+화면이 계속 깜빡거려 → fx:deflicker
+얼굴만 나와서 답답해 → cam.follow {"near":-1}
+안개 낀 것처럼 뿌예 → color.contrast
+중간에 사람 지나가 → people.gone {"who":"stray"}
+뒤에 자꾸 사람 지나다녀 → people.gone {"who":"stray"}
+# 어디인지 알 수 없는 대목과 사람 이야기는 알아들은 척하지 않는다
+웃으면서 끝나는 장면 남겨줘 → ?
+돌면서 점프하는 데 멈춰줘 → ?
+손만 들고 있는 부분 잘라줘 → ?
+눈 감은 부분 지워줘 → ?
+눈을 크게 떠서 이상해 → ?
+연기 연습 영상이야 → ?
+발만 나와 → ?
+노래 이름 뭐야 → ?
+지금 보이는 장면 잘라줘 → split
+# 바닥 안개와 날리는 것: 넣기와 빼기
+무대에 안개 깔아줘 → fx:fog
+드라이아이스 효과 넣어줘 → fx:fog
+보라색 안개 깔아줘 → fx:fog {"col":"#a06bff"}
+안개 더 진하게 → last {"how":"more","what":"fog"}
+안개 빼줘 → off {"what":"fog"}
+꽃가루 치워줘 → off {"what":"party"}
+꽃가루 그만 날려 → off {"what":"party"}
+꽃가루 날리는 거 없애줘 → off {"what":"party"}
+눈 내리는 거 빼줘 → off {"what":"party"}
+# 소리
+음악 조용하게 해줘 → sound.gain {"db":"<0","to":"music"}
+마지막 동작에서 음악 멈춰줘 → sound.mute {"what":"music","on":false} @{"from":"end"}
+후렴에서 음악 멈춰줘 → sound.mute {"what":"music","on":false} @{"sec":"후렴"}
+음악 멈춰줘 → play.stop
+음악이랑 목소리 비율 맞춰줘 → sound.duck
+박수 소리랑 환호 소리 넣어줘 → sfx.put {"id":"applause"} + sfx.put {"id":"crowd"}
+춤 끝나고 박수 소리 넣어줘 → sfx.put {"id":"applause"} at -1.5
+화면이랑 음악 같이 끝나게 → song.fit
+음악이랑 춤이 안 맞아 → sync.fit
+# 크기와 틀
+화면 크게 해줘 → cam.size {"k":">1"}
+화면 꽉 차게 → cam.fit {"fit":"cover"}
+영상 좀 줄여줘 → auto.highlight
+영상 짧게 줄여줘 → auto.highlight
+인스타용으로 바꿔줘 → out.vertical
+유튜브에 맞게 바꿔줘 → out.vertical {"w":1920,"h":1080}
+인스타에 올릴 거야 → out.vertical
+표정 잘 보이게 해줘 → cam.follow {"kind":"face"}
+춤 잘 보이게 해줘 → cam.follow {"kind":"full"}
+# 처음과 끝, 끝까지, 중간
+처음에 멈춰 있다가 시작 → speed.freeze {"at":0}
+처음 2초 멈췄다가 시작하게 → speed.freeze {"at":0,"s":2}
+끝에 3초 멈춰줘 → speed.freeze {"end":true,"s":3}
+끝까지 틀어줘 → play.go
+끝까지 다 지워줘 → edit.trim {"side":"tail"}
+중간부터 흑백으로 → fx.all {"type":"bw"} @{"part":"half2"}
+춤 끝나고 걸어 나가는 거 잘라줘 → edit.slim {"side":"tail"}
+# 돌기, 색, 이름, 글
+돌게 해줘 → cam.spin
+한 바퀴 돌게 → cam.spin
+한 번 흔들어줘 → fx.pulse {"type":"shake"}
+한 번만 더 해줘 → last {"how":"again"}
+한 번 커졌다 작아지게 → fx.pulse {"type":"punch"}
+컬러로 바꿔줘 → off {"what":"bw"}
+센터만 컬러로 → people.color {"who":"center"}
+후렴만 컬러로 → fx.all {"type":"bw"} @{"sec":"후렴","not":true}
+이름 나오게 → people.name
+이름 안 나오게 해줘 → off {"what":"name"}
+인스타 아이디 넣어줘 → text.put {"style":"cap"}
+오늘 날짜 넣어줘 → text.put {"date":true}
+자막 색 바꿔줘 → text.tune {"what":"cap","color":"next"}
+제목 노란색으로 → text.tune {"what":"title","color":"#ffd84d"}
+제목이랑 이름 지워줘 → off {"what":"title"} + off {"what":"name"}
+# 칭찬
+춤 진짜 잘 춘다 → last {"how":"keep"}
+우리 센터 표정 너무 잘한다 → last {"how":"keep"}
+# 가진 파일을 어디에 넣을지 짚는 말. 고치기 전에는 "맨 앞에 영상 하나 붙여줘"가 박자 숫자를, "여기에 사진 한 장"이 화면 저장을, "이 컷 뒤에 영상"이 컷 합치기를 했다
+맨 앞에 영상 하나 붙여줘 → file.add {"kind":"video","at":"start"}
+처음에 인트로 영상 넣어줘 → file.add {"kind":"video","at":"start"}
+작년 공연 영상 앞에 붙여줘 → file.add {"kind":"video","at":"start"}
+여기에 다른 영상 넣어줘 → file.add {"kind":"video","at":"here"}
+여기에 사진 한 장 끼워 넣어줘 → file.add {"kind":"photo","at":"here"}
+이 컷 뒤에 영상 붙여줘 → file.add {"kind":"video","at":"next"}
+이 장면 다음에 사진 보여줘 → file.add {"kind":"photo","at":"next"}
+두 번째 컷 뒤에 사진 넣어줘 → file.add {"kind":"photo","at":"next","cut":2}
+마지막 컷 앞에 영상 붙여줘 → file.add {"kind":"video","at":"prev","cut":-1}
+5초에 사진 넣어줘 → file.add {"kind":"photo","at":"here"} at 5
+중간에 우리 팀 사진 넣어줘 → file.add {"kind":"photo","at":"mid"}
+마지막에 단체 사진 넣어줘 → file.add {"kind":"photo"}
+사진 한 장 넣어줘 → file.add {"kind":"photo"}
+후렴에 사진 넣어줘 → file.add {"kind":"photo"} @{"sec":"후렴"}
+배경에 사진 넣어줘 → people.bg {"kind":"image"}
+사진처럼 멈춰줘 → speed.freeze
+느린 영상 넣어줘 → speed.set {"v":"<1"}
+두 번째 컷 뒤에 자막 넣어줘 → text.put {"style":"cap"}

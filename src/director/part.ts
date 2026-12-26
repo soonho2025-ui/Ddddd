@@ -13,13 +13,14 @@ export function leadOf(s: string): Lead | null {
   const v = VERSE.exec(s); if (v) { const n = nthOf(v[1]); if (n) return { r: { sec: '절', nth: n }, j: v[2] ?? '', rest: v[3]!.trim() }; }
   for (const [r, sec] of SEC) { const m = r.exec(s); if (m) { const nth = nthOf(m[1]); return { r: { sec, ...(nth ? { nth } : {}) }, j: m[2] ?? '', rest: m[3]!.trim() }; } } return null;
 }
-const NAME = { head: '앞', mid: '가운데', tail: '끝', here: '이', half1: '앞 절반', half2: '뒤 절반' } as const;
+const NAME = { head: '앞', mid: '가운데', tail: '끝', here: '이', half1: '앞 절반', half2: '뒤 절반', early: '앞쪽', late: '뒤쪽' } as const;
 /** 작품(길이 E)을 앞·가운데·끝으로 가르는 두 자리. 삼분의 일에 가까운 곡의 구간 경계(starts), 없으면 가까운 마디의 첫 박(downs), 그것도 없으면 딱 삼분의 일 */
 /** 작품을 반으로 가르는 자리 */ export const halfOf = (E: number, starts: readonly number[] = [], downs: readonly number[] = []): number => { const near = (w: number, l: readonly number[]): number | undefined => l.filter(t => Math.abs(t - E / 2) <= w * E).sort((a, b) => Math.abs(a - E / 2) - Math.abs(b - E / 2))[0]; return near(0.06, starts) ?? near(0.12, downs) ?? E / 2; };
 export function bordersOf(E: number, starts: readonly number[] = [], downs: readonly number[] = []): [number, number] {
   const near = (want: number, lo: number, hi: number, l: readonly number[]): number | undefined => l.filter(t => t >= lo * E && t <= hi * E).sort((a, b) => Math.abs(a - want * E) - Math.abs(b - want * E))[0];
   return [near(1 / 3, 0.2, 0.45, starts) ?? near(1 / 3, 0.22, 0.45, downs) ?? E / 3, near(2 / 3, 0.55, 0.8, starts) ?? near(2 / 3, 0.55, 0.78, downs) ?? (E * 2) / 3];
 }
+/** 분위기가 바뀌는 자리: 첫 후렴이 앞뒤로 여섯에 하나는 남겨 두고 시작하면 거기, 아니면 가운데에 가까운 구간이나 마디 */ export const turnAt = (E: number, chorus: readonly number[] = [], starts: readonly number[] = [], downs: readonly number[] = []): number => chorus.find(t => t >= E * 0.15 && t <= E * 0.85) ?? halfOf(E, starts, downs);
 /** 대목을 짚고 짧게 해 달라거나, 지우거나, 그것만 남기라는 말 */
 export function slimPart(l: Lead): Cmd | null {
   const t = l.rest.toLowerCase().replace(/[\s!?~…,.ㅠㅜㅋㅎ]+/g, ''), part = l.r.part, few = '(?:너무|넘|좀더|좀|조금만|조금|더|살짝|약간|확|훨씬|많이|한|지나치게|쓸데없이)*', half = /^(?:딱)?(?:반|절반|반토막)(?:으로|만|정도로|정도만|만큼)?(?:딱)?(?:줄|잘라|자르|짧|남|만들|날려|쳐)/.test(t), long = new RegExp(`^${few}(?:길(?!게)|늘어|늘어지|루즈|질질)`).test(t) && /^(이|가|은|는|도)?$/.test(l.j), less = new RegExp(`^${few}(?:짧게|짧아|줄여|줄이|줄였|짤막하게)`).test(t) && /^(은|는|을|를|만|도)?$/.test(l.j);

@@ -1,0 +1,82 @@
+# 짧게 시키는 말: 화면이 어떻게 되게, 무엇을 날려 달라, 처음과 끝에, 두 소리를 함께. 규칙을 쓰기 전에 기대를 먼저 적었다
+화면이 점점 커지게 해줘 → cam.zoom {"a":1}
+화면이 점점 작아지게 해줘 → cam.zoom {"b":1}
+화면 좀 키워줘 → cam.size {"k":">1"}
+화면 좀 크게 해줘 → cam.size {"k":">1"}
+화면 조금만 작게 → cam.size {"k":"<1"}
+화면이 빙글빙글 돌게 해줘 → cam.spin
+화면 회전시켜줘 → cam.spin
+번쩍번쩍하게 해줘 → fx.beat {"type":"flash"}
+계속 번쩍거리게 해줘 → fx.beat {"type":"flash"}
+한 번 번쩍이게 해줘 → fx.pulse {"type":"flash"}
+딱 한 번만 흔들리게 해줘 → fx.pulse {"type":"shake"}
+화면이 덜덜 떨리게 해줘 → fx:shake
+화면이 하얘지게 해줘 → fx.pulse {"type":"flash"}
+화면이 까매지게 해줘 → tr.fade {"i":0}
+첫 박마다 번쩍이게 → fx.beat {"type":"flash","every":4}
+네 박마다 번쩍이게 → fx.beat {"type":"flash","every":4}
+첫 박에 맞춰 화면 커지게 → fx.beat {"type":"punch","every":4}
+커졌다 작아졌다 하게 해줘 → fx.beat {"type":"punch"}
+박자마다 커졌다 작아졌다 하게 → fx.beat {"type":"punch","every":1}
+화면이 울렁거리게 해줘 → fx:ripple
+화면이 물결치게 해줘 → fx:ripple
+안개 깔아줘 → fx:fog
+바닥에 연기 깔아줘 → fx:fog
+드라이아이스 나오게 해줘 → fx:fog
+안개 빼줘 → off {"what":"fog"}
+꽃가루 날려줘 → fx:particles {"shape":"confetti"}
+꽃잎 날리게 해줘 → fx:particles {"shape":"petal"}
+벚꽃 날려줘 → fx:particles {"shape":"petal"}
+눈 내리게 해줘 → fx:particles {"shape":"snow"}
+하트 뿌려줘 → fx:particles {"shape":"heart"}
+별 떨어지게 해줘 → fx:particles {"shape":"star"}
+불꽃 터지게 해줘 → fx:particles {"shape":"spark"}
+꽃가루 치워줘 → off {"what":"party"}
+얼굴만 나오게 해줘 → cam.follow {"kind":"face"}
+발만 나오게 해줘 → cam.follow {"kind":"feet"}
+상체만 나오게 → cam.follow {"kind":"bust"}
+컬러로 바꿔줘 → off {"what":"bw"}
+다시 컬러로 해줘 → off {"what":"bw"}
+음악 조용하게 해줘 → sound.gain {"db":"<0"}
+소리 조용히 해줘 → sound.gain {"db":"<0"}
+끝에 멈춰줘 → speed.freeze {"end":true}
+마지막 포즈에서 멈춰줘 → speed.freeze {"end":true}
+마지막 동작에서 2초 멈춰줘 → speed.freeze {"end":true,"s":2}
+처음에 멈춰줘 → speed.freeze {"at":0}
+처음 2초 멈췄다가 시작하게 → speed.freeze {"at":0,"s":2}
+처음에 천천히 → speed.set {"v":"<1"} @{"from":"start"}
+처음에는 천천히 가게 해줘 → speed.set {"v":"<1"} @{"from":"start"}
+마지막에 슬로우 걸어줘 → speed.set {"v":"<1"} @{"from":"end"}
+마지막 동작만 슬로우로 → speed.set {"v":"<1"} @{"from":"end"}
+끝에 하트 뿌려줘 → fx:particles {"shape":"heart"} @{"from":"end"}
+처음에 안개 끼게 해줘 → fx:fog @{"from":"start"}
+끝에만 컬러로 해줘 → fx.all {"type":"bw"} @{"from":"end","not":true}
+처음에만 흑백 → fx.all {"type":"bw"} @{"from":"start"}
+끝에 얼굴 크게 보여줘 → cam.follow {"kind":"face"} @{"from":"end"}
+처음에 발만 보여줘 → cam.follow {"kind":"feet"} @{"from":"start"}
+마지막에 전체 다 나오게 → cam.follow {"kind":"group"} @{"from":"end"}
+끝에 이름 크게 넣어줘 → people.name @{"from":"end"}
+처음에 내 인스타 아이디 나오게 → text.put @{"from":"start"}
+끝에 유튜브 채널 이름 넣어줘 → text.put @{"from":"end"}
+시작할 때 날짜 넣어줘 → text.put @{"from":"start"}
+끝에 박수 소리 넣어줘 → sfx.put {"id":"applause"} at -1.5
+끝나면 환호성 나오게 → sfx.put {"id":"crowd"} at -1.5
+음악이랑 영상이 같이 끝나게 → song.fit
+영상 끝날 때 노래도 끝나게 → song.fit
+끝에 서서히 어두워지면서 음악도 작아지게 → tr.fade {"i":0,"sound":true}
+음악이랑 목소리 둘 다 키워줘 → sound.gain {"db":">0","to":"music"} + sound.gain {"db":">0","to":"voice"}
+음악이랑 현장음 꺼줘 → sound.mute {"what":"music","on":false} + sound.mute {"what":"cam","on":false}
+현장음하고 음악 둘 다 작게 → sound.gain {"db":"<0","to":"cam"} + sound.gain {"db":"<0","to":"music"}
+박수 소리랑 환호 소리 넣어줘 → sfx.put {"id":"applause"} + sfx.put {"id":"crowd"}
+빙글빙글 돌면서 커지게 → cam.spin + cam.zoom {"a":1}
+# 처음 돌린 뒤에 바로잡은 바람 둘: 사람에게 다가가거나 물러나는 일도 같은 뜻이다(처음 맞은 비율 35/80 → 37/80)
+화면이 너무 커 → cam.follow {"near":-1}
+화면이 작아 보여 → cam.follow {"near":1}
+끝까지 밝게 → color.bright {"ev":">0"} @{"from":"here"}
+끝까지 천천히 → speed.set {"v":"<1"} @{"from":"here"}
+처음부터 끝까지 흑백으로 → fx.all {"type":"bw"}
+여기부터 흔들리게 → fx.hit {"type":"shake"} @{"from":"here"}
+중간에 한 번 번쩍 → fx.pulse {"type":"flash"} @{"part":"mid"}
+중간에 제목 넣어줘 → text.put {"style":"title"} @{"part":"mid"}
+연기를 정말 잘하네 → last {"how":"keep"}
+눈을 감고 있어 → ?
