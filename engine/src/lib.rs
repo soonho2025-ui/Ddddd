@@ -3,6 +3,7 @@
 pub mod audio; pub mod flow; pub mod solve; mod track;
 pub mod beat;
 pub mod fft;
+pub mod fill; pub mod lines;
 pub mod gif;
 pub mod loud; pub mod matte;
 pub mod plane;

@@ -11,10 +11,12 @@ export interface Matte { kind: 'matte'; n: number; w: number; h: number; ch: 1; 
 export interface DepthMap { kind: 'depth'; n: number; w: number; h: number; frames: (Uint8Array | null)[]; /** 거리값 0과 255가 뜻하는 거리(m) */ near?: number; far?: number; /** 초점거리(화면 높이 단위) */ focal?: number; base?: Uint8Array; cut?: (Uint8Array | null)[]; who?: (Uint8Array | null)[]; /** 사람 번호 → 프레임마다의 거리값 0..255 */ z?: Record<number, Uint8Array>; step?: number; /** 사람 영역(cut·who)을 빌려 온 인물 자료. 저장할 때는 겹쳐 담지 않는다. */ of?: string }
 export interface Series { kind: 'series'; n: number; dim: number; v: Float32Array; /** 초당 표본(프레임 기준이면 0) */ rate: number }
 export interface Plate { kind: 'plate'; w: number; h: number; px: Uint8Array }
+/** 지운 자리를 메운 그림(N71). 알파 255는 메운 곳, 128은 그대로인 둘레, 0은 그때 사람이 가려 모르는 곳. box는 원본에서의 자리(비율), at은 그린 원본 장 */
+export interface Patch { kind: 'patch'; w: number; h: number; px: Uint8Array; box: [x0: number, y0: number, x1: number, y1: number]; at?: number; /** 같은 네모의 본래 모습(지우기 전, 사람 없이). 앞에 선 사람을 가려내는 데 쓴다. 알파 0은 모르는 곳 */ was?: Uint8Array }
 export interface Lut { kind: 'lut'; size: number; dim: 1 | 3; rgb: Float32Array; min: number[]; max: number[]; name?: string }
 export interface FaceTrack { kind: 'face'; n: number; people: { id: number; box: Float32Array }[] }
 export interface Camera { kind: 'camera'; n: number; /** 초점거리(화면 폭 = 1) */ f: number; /** 프레임마다 R(9)·t(3): 카메라 좌표 = R·세계 + t (오른쪽, 아래, 앞) */ rt: Float64Array; /** 고정된 점들의 세계 자리 xyz */ pts: Float32Array; /** 제자리에서 돌리기만 한 카메라(깊이를 모른다) */ rot?: boolean; info?: { rms: number; used: number } }
-export type Datum = PointTrack | PoseTrack | MatTrack | Matte | DepthMap | Series | Plate | Lut | FaceTrack | Camera;
+export type Datum = PointTrack | PoseTrack | MatTrack | Matte | DepthMap | Series | Plate | Patch | Lut | FaceTrack | Camera;
 export interface Spill { load(id: Id): Promise<Datum | null>; save(id: Id, d: Datum): Promise<void> }
 
 /** 꼬리표(#사람, 그 사람만 빼려면 #-사람)를 떼고 자료 번호만 */

@@ -24,6 +24,53 @@ fn main(uv: vec2f, px: vec2f) -> vec4f { let a = l_a(px); let c = s_c(uv); let g
 @@ h_fill | s a d soft avail m | h:mat3x3f k:f32
 // 가져온 무늬에 둘레와의 차이를 더해 메운다. 가져올 곳이 가려진 데는 둘레의 색으로 채운다. 마스크 0인 곳은 원본과 완전히 같다
 fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let t = u.h * vec3f(uv, 1.0); let q = t.xy / t.z; let v = s_avail(q).r * inside(q); let f = mix(s_soft(uv).rgb, max(s_a(q).rgb + s_d(uv).rgb, vec3f(0.0)), v); return mix(s, vec4f(f, 1.0) * max(s.a, 1e-6), s_m(uv).r * u.k); }
+@@ h_light | s a g | h:mat3x3f
+// 메운 그림(a)의 그대로인 둘레와 지금 장이 얼마나 밝고 어떤 빛인지의 비. 사람(g)이 가린 데와 모르는 데는 쓰지 않는다
+fn main(uv: vec2f, px: vec2f) -> vec4f { let t = u.h * vec3f(uv, 1.0); let q = t.xy / t.z; let a = s_a(q); let w = inside(q) * sat(1.0 - 10.0 * abs(a.a - 0.502)) * sat(1.0 - 6.0 * s_g(uv).r); let l = log((max(s_s(uv).rgb, vec3f(0.0)) + 0.008) / (a.rgb + 0.008)); return vec4f(clamp(l, vec3f(-4.0), vec3f(4.0)) * w, w); }
+@@ h_far | s b d | h:mat3x3f one:vec2f
+// 지우기 전의 본래 모습(b)을 지금 장의 자리와 빛으로 옮기고, 지금 화소와 얼마나 다른지를 알파에 적는다. 본래 모습을 모르는 곳은 -1
+fn main(uv: vec2f, px: vec2f) -> vec4f {
+  let t = u.h * vec3f(uv, 1.0); let q = t.xy / t.z; if (inside(q) < 0.5 || s_b(q).a < 0.5) { return vec4f(0.0, 0.0, 0.0, -1.0); }
+  let l = exp(s_d(uv).rgb); let es = to_srgb(max(s_s(uv).rgb, vec3f(0.0))); var o = vec4f(0.0, 0.0, 0.0, 9.0);
+  for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let c = max((s_b(q + vec2f(f32(x), f32(y)) * u.one).rgb + 0.008) * l - 0.008, vec3f(0.0)); let z = abs(to_srgb(c) - es); let r = max(z.x, max(z.y, z.z)) + 0.004 * f32(abs(x) + abs(y)); if (r < o.a) { o = vec4f(c, r); } } }
+  return o; }
+@@ h_fore | s e g | r:f32
+// 본래 배경이 섞이지 않은 것이 확실한 사람의 색만(무게를 곱해 둔다): 저도, 둘레의 어느 화소도 본래 모습(e)과 같지 않은 곳. 압축으로 색이 번지는 두세 화소 안쪽이면 온전히(1), 바로 곁이면 조금 덜(0.6) 믿는다
+fn main(uv: vec2f, px: vec2f) -> vec4f {
+  let d = d_s(); let g = s_g(uv).r; var n = s_e(uv).a; if (n < 0.0) { n = select(0.0, 1.0, g > 0.98); } var m = n;
+  for (var i = 0; i < 8; i++) { let a = f32(i) * 0.7853982; let v = vec2f(cos(a), sin(a)) * u.r / d; let x = s_e(uv + v).a; let y = s_e(uv + v * 2.6).a; n = min(n, select(x, 1.0, x < 0.0)); m = min(m, select(y, 1.0, y < 0.0)); }
+  let w = sstep(0.06, 0.13, n) * sstep(0.3, 0.7, g) * mix(0.6, 1.0, sstep(0.05, 0.1, m)); return vec4f(max(s_s(uv).rgb, vec3f(0.0)) * w, w); }
+@@ h_bare | s e g | r:f32
+// 사람 영역(g)이 잘못 나뉘어 덮은 배경을 걷어 낸다: 저와 곁의 화소가 무늬나 뚜렷한 색까지 본래 모습(e) 그대로인 곳. 색만으로 가를 때는 곁의 평균까지 같아야 한다
+fn main(uv: vec2f, px: vec2f) -> vec4f {
+  let g = s_g(uv).r; let e = s_e(uv); if (g < 0.01 || e.a < 0.0 || e.a > 0.08) { return vec4f(g); }
+  let d = d_s(); let eb = to_srgb(e.rgb); var n = 1.0; var drift = e.a; var m = 1.0; var lean = to_srgb(max(s_s(uv).rgb, vec3f(0.0))) - eb; var lo = luma(eb); var hi = lo;
+  for (var i = 0; i < 24; i++) { let j = f32(i / 8); let z = 0.7853982 * f32(i % 8) + 0.39 * j; let p = uv + vec2f(cos(z), sin(z)) * u.r * (1.0 + j * (1.0 + 0.42 * j)) / d; let b = s_e(p); if (b.a < 0.0) { continue; }
+    let w = 1.0 / (1.0 + j); n += w; drift += w * min(b.a, 0.25); if (b.a < 0.12) { let v = to_srgb(b.rgb); m += w; lean += w * (to_srgb(max(s_s(p).rgb, vec3f(0.0))) - v); if (b.a < 0.08) { let y = luma(v); lo = min(lo, y); hi = max(hi, y); } } }
+  let off = abs(lean) / m; let vivid = sstep(0.16, 0.26, max(eb.r, max(eb.g, eb.b)) - min(eb.r, min(eb.g, eb.b))) * (1.0 - sstep(0.018, 0.035, max(off.r, max(off.g, off.b))));
+  return vec4f(g * (1.0 - max(sstep(0.1, 0.22, hi - lo), vivid) * (1.0 - sstep(0.07, 0.11, drift / n)) * (1.0 - sstep(0.05, 0.08, e.a)))); }
+@@ h_swap | s a e d q g o m | h:mat3x3f k:f32 r:f32
+// 앞에 사람이 선 자리의 메우기. 지우기 전의 본래 모습(e)을 알므로, 화소마다 사람의 색과 본래 배경의 색이 얼마씩 섞였는지를 풀어 배경의 몫만 메운 색으로 바꾼다.
+// q: 확실한 사람의 색, g: 사람 영역, o: 그것을 넓게 흐린 것. 배경이 곁에 보이지 않는 몸 안쪽은 건드리지 않는다
+fn main(uv: vec2f, px: vec2f) -> vec4f {
+  let s = s_s(uv); let t = u.h * vec3f(uv, 1.0); let w = t.xy / t.z; let a = s_a(w); let on = s_m(uv).r * u.k * inside(w) * sat(a.a * 2.04 - 1.04); if (on <= 0.0) { return s; }
+  let n = max((a.rgb + 0.008) * exp(s_d(uv).rgb) - 0.008, vec3f(0.0)); let e = s_e(uv); let g = s_g(uv).r; let wide = s_o(uv).r; let c = max(s.rgb, vec3f(0.0)); if (e.a < 0.0) { return mix(s, vec4f(mix(n, c, g), 1.0) * max(s.a, 1e-6), on); }
+  if (wide < 0.004) { return mix(s, vec4f(n, 1.0) * max(s.a, 1e-6), on); }
+  let d = d_s(); let ec = to_srgb(c); let eb = to_srgb(e.rgb);
+  /* 본래 배경이 얼마나 가까이 보이는가(몇 번째 고리), 곁의 여덟 화소 가운데 배경이 몇인가 */ var ring = 6.0; var close = 0.0; for (var i = 0; i < 48; i++) { let j = f32(i / 8); if (j > ring) { break; } let z = 0.7853982 * f32(i % 8) + 0.39 * j; let b = s_e(uv + vec2f(cos(z), sin(z)) * u.r * (1.0 + j * (1.0 + 0.42 * j)) / d).a; if (b >= 0.0 && b < 0.05) { ring = min(ring, j); if (i < 8) { close += 1.0; } } }
+  /* 곁의 사람 색마다, 그 색과 본래 배경의 색을 얼마씩 섞으면 지금 색이 되는지 풀어 본다. 곁의 색도 이미 섞였을 수 있으니, 비슷하게 맞으면 배경에서 더 먼 색을 믿는다. 배경이 멀면 섞이지 않았다고 보는 쪽이 낫다 */
+  var best = 9.0; var cost = 9.0; var man = 1.0; var fc = c;
+  for (var i = 0; i < 48; i++) { let j = f32(i / 8); let z = 0.7853982 * f32(i % 8) + 0.39 * j; let f4 = s_q(uv + vec2f(cos(z), sin(z)) * u.r * (1.0 + j * (1.0 + 0.42 * j)) / d); if (f4.a < 0.5) { continue; } let f = f4.rgb / f4.a; let ax = f - e.rgb; if (length(to_srgb(f) - eb) < 0.08) { continue; }
+    let v = sat(dot(c - e.rgb, ax) / max(dot(ax, ax), 1e-6)); let off = length(to_srgb(e.rgb + ax * v) - ec); let sum = off + 0.1 * v + 0.002 * j + 0.12 * (1.0 - min(f4.a, 1.0)) + 0.04 * (1.0 - v) * max(0.0, ring - 1.0); if (sum < best) { best = sum; cost = off; man = v; fc = f; } }
+  let near = 1.0 - sstep(1.0, 3.0, ring); var clean = 0.0; if (cost > 8.0) { man = max(sstep(0.05, 0.14, e.a), sstep(0.4, 0.8, g)); } else {
+    /* 압축으로 색만 번진 화소는 섞인 비율로 설명되지 않는다. 배경 쪽으로 물든 것이면 곁의 사람 색으로 다시 칠한다 */ let ef = to_srgb(fc); let cf = (ec - luma(ec)) - (ef - luma(ef)); let bf = (eb - luma(eb)) - (ef - luma(ef)); let spill = sstep(0.7, 0.9, dot(cf, bf) / max(length(cf) * length(bf), 1e-4)) * sstep(0.02, 0.06, length(cf)) * (1.0 - sstep(0.28, 0.4, cost)); clean = near * max(spill, sstep(0.015, 0.05, cost) * (1.0 - sstep(0.08, 0.15, cost)));
+    man = mix(man, max(man, sstep(0.05, 0.14, e.a)), sstep(0.06, 0.15, cost) * (1.0 - clean)); man = mix(1.0, man, 1.0 - sstep(4.5, 5.5, ring)); }
+  /* 영역 안쪽 깊은 곳은 사람이다. 영역 바깥에서는 뚜렷이 다를 때만 사람으로 본다 */ let deep = sstep(0.94, 0.995, wide); man = max(man * mix(sstep(0.05, 0.13, e.a), 1.0, sstep(0.3, 0.7, g)), deep);
+  /* 사람 영역 바깥에 외딴 점으로 남은 차이는 무늬의 가는 선이 조금 어긋난 것이다 */ man *= sstep(0.004, 0.05, wide) * (1.0 - sstep(5.0, 7.0, close) * (1.0 - sstep(0.1, 0.4, g)));
+  let own = max(c + (n - e.rgb) * (1.0 - man), vec3f(0.0)); return mix(s, vec4f(mix(n, mix(own, mix(n, fc, man), clean * (1.0 - deep)), sstep(0.02, 0.2, man)), 1.0) * max(s.a, 1e-6), on); }
+@@ h_lay | s a d m | h:mat3x3f k:f32
+// 메운 그림을 지금 장의 빛에 맞춰 얹는다. 칠한 자리라도 그대로 두기로 한 둘레와 앞에 선 사람은 원본과 완전히 같다
+fn main(uv: vec2f, px: vec2f) -> vec4f { let s = s_s(uv); let t = u.h * vec3f(uv, 1.0); let q = t.xy / t.z; let a = s_a(q); let f = max((a.rgb + 0.008) * exp(s_d(uv).rgb) - 0.008, vec3f(0.0)); return mix(s, vec4f(f, 1.0) * max(s.a, 1e-6), s_m(uv).r * u.k * inside(q) * sat(a.a * 2.04 - 1.04)); }
 @@ k_shadow | a b | gy:f32 k:vec2f col:vec4f soft:f32 far:f32
 // 바닥선 gy 아래로 드리운 그림자. 높이 h의 점은 (h·kx, h·ky)만큼 떨어진 바닥에 맺힌다. b는 흐린 윤곽.
 fn main(uv: vec2f, px: vec2f) -> vec4f { let d = d_a(); let p = px + 0.5; let ky = select(u.k.y, 1e-3 * sign(u.k.y + 1e-9), abs(u.k.y) < 1e-3); let h = (p.y - u.gy) / ky; if (h < 0.0) { return vec4f(0.0); } let q = vec2f(p.x - h * u.k.x, u.gy - h) / d; let n = clamp(h / max(u.soft, 1.0), 0.0, 1.0); let a = mix(s_a(q).a, s_b(q).a, n) * inside(q) * (1.0 - clamp(h / u.far, 0.0, 1.0) * 0.7); return vec4f(u.col.rgb, 1.0) * u.col.a * a; }

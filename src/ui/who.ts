@@ -53,7 +53,7 @@ export async function castAll(s: Studio, ws: readonly Who[], home: Clip, T: Tick
   const l: Cast[] = []; for (const w of ws) l.push(await castOf(s, w, home, T, cs)); const id = (w: Who): number | null | undefined => l[ws.indexOf(w)]?.at.get(home.id); if (ws.includes('left') && ws.includes('right') && id('left') && id('left') === id('right')) throw new Error('이 장면에는 한 명만 보입니다');
   const note = [...new Set(l.flatMap(x => (x.note ? [x.note] : [])))].join(' · '); return { at: new Map(cs.map(c => [c.id, [...new Set(l.flatMap(x => x.at.get(c.id) || []))]])), ...(note ? { note } : {}) };
 }
-/** 이 컷에 그 사람이 나오나 */ const seen = async (s: Studio, c: Clip, id: number): Promise<boolean> => { const d = await needPose(s, c), u = usedRange(s, c, 0), p = d?.people.find(x => x.id === id); return !!p && p.a < u.to && p.b >= u.from; };
+/** 이 컷에 그 사람이 나오나 */ export const seen = async (s: Studio, c: Clip, id: number): Promise<boolean> => { const d = await needPose(s, c), u = usedRange(s, c, 0), p = d?.people.find(x => x.id === id); return !!p && p.a < u.to && p.b >= u.from; };
 // ── 여럿을 한꺼번에 ──
 export type Crew = 'stray' | 'rear'; /** 아무도 고르지 못했을 때 할 말 */ export const NOCREW: Record<Crew, string> = { stray: '춤추지 않는 사람을 찾지 못했습니다. ‘왼쪽 사람 지워줘’처럼 짚어 주세요', rear: '모두 비슷한 줄에 서 있어 뒤에 선 사람을 가리지 못했습니다. ‘왼쪽 사람 흐리게 해줘’처럼 짚어 주세요' };
 /** 컷마다, 춤과 상관없이 찍힌 사람들(stray)이나 뒤에 선 사람들(rear)의 번호. 같은 영상의 컷들은 함께 보고 정하고, 다른 카메라에서도 같은 사람을 고른다. 그 컷에 나오지 않는 사람은 뺀다. 지금 보는 컷에서 줄이 가려지지 않으면 같은 춤을 찍은 다른 카메라의 컷에서 가린다(note에 어디서 보았는지) */

@@ -56,7 +56,7 @@ export interface Clip {
 /** view: 이 클립의 구도(kind는 얼마나 크게), tag: 사람 위에 붙은 글자, mark: 몸의 한 곳을 가리키는 설명. asset과 who는 재어 만든 영상과 그 영상에서의 번호(비면 모두) */
 export interface Aim { k: 'view' | 'tag' | 'mark'; asset: Id; who: number[]; kind?: string; part?: string; opt?: Record<string, any> }
 export type MaskOp = 'add' | 'sub' | 'int' | 'max';
-export interface Mask { id: Id; type: string; on: boolean; op: MaskOp; inv?: boolean; feather?: Anim; grow?: Anim; op_?: Anim; p: Record<string, any>; /** cut: 클립을 잘라 냄(기본), fx: 효과 범위로만 사용 */ use?: 'cut' | 'fx'; /** 손으로 그린 것이면 그 밑에 있던 영상. 다른 카메라의 화면에는 맞지 않는다 */ of?: Id; /** 그린 것의 이름(간판, 번호판…) */ name?: string }
+export interface Mask { id: Id; type: string; on: boolean; op: MaskOp; inv?: boolean; feather?: Anim; grow?: Anim; op_?: Anim; p: Record<string, any>; /** cut: 클립을 잘라 냄(기본), fx: 효과 범위로만 사용 */ use?: 'cut' | 'fx'; /** 손으로 그린 것이면 그 밑에 있던 영상. 다른 카메라의 화면에는 맞지 않는다 */ of?: Id; /** 그린 것의 이름(간판, 번호판…) */ name?: string; /** 이 마스크와 한 몸으로 쓴다(효과가 그 마스크를 부르면 둘을 합친 영역에 걸린다). 신발 두 짝처럼 따로 움직이는 것들 */ with?: Id; /** 고른 사람이 나오지 않는 이 컷의 영상. 아무도 없는 마스크로 친다. p에는 그 사람이 나오는 카메라에서의 번호가 남아 있어, 나오는 카메라로 바꾸면 다시 이어진다 */ away?: Id }
 
 export type TrackKind = 'video' | 'audio';
 export interface Track { id: Id; kind: TrackKind; name: string; clips: Clip[]; on: boolean; lock?: boolean; solo?: boolean; mute?: boolean; gain: Anim; pan: Anim; fx: Fx[]; /** 소리 효과 */ afx?: Fx[]; role?: 'program' | 'overlay' | 'text' | 'music' | 'voice' | 'fx' | 'live' }

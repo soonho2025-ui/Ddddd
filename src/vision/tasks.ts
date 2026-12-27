@@ -1,5 +1,5 @@
 /** 작업자가 실행하는 순수 계산 목록 */
-import { type Kernel, out } from '../core/kernel.ts'; import { blurOf, noiseOf } from './flaw.ts'; import { bendOf, combOf, deadOf, edges, fringeOf, tiltOf, topFirst } from './bend.ts'; import { type Box, type Cut, type Held, type M9, type Swatch, cling, cutOut, firm, home, lean, pyr, seek, swab, swatch } from './cling.ts';
+import { type Kernel, out } from '../core/kernel.ts'; import { blurOf, noiseOf } from './flaw.ts'; import { bendOf, combOf, deadOf, edges, fringeOf, tiltOf, topFirst } from './bend.ts'; import { type Box, type Cut, type Held, type M9, type Swatch, cling, cutOut, firm, home, lean, pyr, seek, swab, swatch } from './cling.ts'; import { type Hole, fillIn } from './heal.ts';
 export interface Done { out: any; move?: Transferable[] }
 export const TASKS: Record<string, (k: Kernel, x: any, st: Record<string, any>) => Done> = {
   /** 두 화면의 왕복 움직임 */
@@ -70,7 +70,7 @@ TASKS.cling = (_k, x, st) => {
   return { out: { made, got, cut } };
 };
 /** 멈춰 있는 면의 기울기 비율 찾기, 여러 장을 겹쳐 깨끗한 무늬 만들기 */
-TASKS.lean = (_k, x) => ({ out: lean(x.s, x.cuts, x.at, x.off) }); TASKS.swab = (_k, x) => ({ out: swab(x.s, x.w, x.h, x.cuts, x.Hs) });
+TASKS.fill = (k, x) => { const r = fillIn(k, x as Hole); return { out: r, move: r ? [r.d.px.buffer] : [] }; }; TASKS.lean = (_k, x) => ({ out: lean(x.s, x.cuts, x.at, x.off) }); TASKS.swab = (_k, x) => ({ out: swab(x.s, x.w, x.h, x.cuts, x.Hs) });
 /** 모은 점 길로 카메라를 푼다. obs: 장, 점, x, y(가운데 기준) */
 TASKS.solve3d = (k, x) => { const { obs, nf, np, wide, hint = 0 } = x as { obs: Float64Array; nf: number; np: number; wide: number; hint?: number }; const rt = new Float64Array(nf * 12), pts = new Float64Array(np * 4), info = new Float64Array(3), n = k.call('cam_solve', obs, obs.length / 4, nf, np, wide, hint, out(rt), out(pts), out(info)); return { out: n ? { rt, pts, f: info[0]!, rms: info[1]!, rot: info[2]! > 0, used: n } : null }; };
 /** 점 여러 개를 이어서 추적한다. 무늬 맞춤으로 어긋남을 되돌리고, 놓치면 ok=0으로 알린다. */

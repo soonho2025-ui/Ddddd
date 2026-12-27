@@ -15,7 +15,7 @@ export function sliceClip(c: Clip, a: Tick, b: Tick, fresh = false): Clip {
   if (a) { r.tf = shiftAll(c.tf, -a); r.fx = c.fx.map(f => ({ ...f, p: shiftAll(f.p, -a), ...(f.mix !== undefined ? { mix: shiftAll(f.mix, -a) } : {}) })); if (c.masks) r.masks = c.masks.map(m => shiftAll(m, -a)); if (c.aud) r.aud = { ...c.aud, gain: shiftAll(c.aud.gain, -a), pan: shiftAll(c.aud.pan, -a) }; if (c.gen) r.gen = { ...c.gen, p: shiftAll(c.gen.p, -a) }; }
   if (a > 0) { delete r.tin; if (r.aud) r.aud = { ...r.aud, fi: 0, lead: 0 }; }
   if (b < D) { delete r.tout; if (r.aud) r.aud = { ...r.aud, fo: 0, tail: 0 }; }
-  if (fresh) { r.fx = r.fx.map(f => ({ ...f, id: uid('f') })); if (r.masks) r.masks = r.masks.map(m => ({ ...m, id: uid('m') })); }
+  /* 마스크의 번호는 그대로 둔다. 효과와, 사람 뒤로 보낸 글자가 그 번호로 마스크를 찾으므로 새로 붙이면 나눈 뒤쪽에서 가린 것이 풀린다 */ if (fresh) r.fx = r.fx.map(f => ({ ...f, id: uid('f') }));
   return r;
 }
 /** 트랙의 [a,b)를 비운다. 걸친 클립은 잘라 남긴다. */

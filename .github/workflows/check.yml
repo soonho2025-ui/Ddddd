@@ -53,6 +53,8 @@ jobs:
         run: |
           node tests/app/run.mjs basic pwa put.app step.app -j 2
           node tests/app/run.mjs lost.app -j 2 --no-build
+      - name: 사람을 부르고 물건을 칠해 보는 시험
+        run: node tests/app/run.mjs crew.app thing.app -j 2 --no-build
       - if: always()
         uses: actions/upload-artifact@v4
         with:
