@@ -34,6 +34,12 @@ try:  # one legacy function that allocates without bound gets MemoryError (recor
         resource.setrlimit(resource.RLIMIT_DATA, (int(_gb * 2 ** 30), int(_gb * 2 ** 30)))
 except (ImportError, ValueError, OSError):
     pass
+try:  # 215 test harness (12-27): when the session's shared memory limit is hit, the kernel should end a worker (its
+    # module is then retried or recorded as out of memory), never the corpus driver that holds the run's state
+    with open("/proc/self/oom_score_adj", "w") as _f:
+        _f.write(os.environ.get("PM215_WORKER_OOM_ADJ", "800"))
+except OSError:
+    pass
 
 if os.environ.get("PM214_NATCOV_DIR"):
     # function-level evidence for C/C++ (gcov), JS (V8 call counts) and Lua (call hook) that legacy functions build
