@@ -17,5 +17,5 @@ app('[N21][N70] 가진 사진을 말한 자리에 넣는다: 맨 앞이면 춤�
   /* 한순간의 일 */ await say('끝에 한 번 번쩍'); r = await look(); a.ok(r.fx[0][1][0] > 13.4 && r.fx[0][1][0] < 14.5, `끝나기 바로 앞의 센 박 ${r.fx[0][1]}`); await undo('끝 번쩍'); await say('중간에 한 번 번쩍'); r = await look(); a.eq(r.fx[0][1], [7.5], '한가운데 박'); await undo('중간 번쩍');
   await say('후렴에서 이름표 보여줘'); r = await look(); a.eq(r.program.length, 1, '이름표 때문에 영상을 나누지 않는다'); a.eq(r.text.map(c => c.slice(1)), [[7.5, 15]], '그 대목에만'); await undo('이름표');
   await say('오늘 날짜 넣어줘'); r = await look(); a.ok(/^20\d\d\.\d\d\.\d\d$/.test(r.text[0][0]), `날짜 ${r.text[0][0]}`); await undo('날짜');
-  const z = await say('흑백으로 바꾸고 뭔가 있어 보이게 해줘'); a.eq(z.did.length, 1, '알아들은 일은 한다'); a.eq(z.miss, ['‘뭔가 있어 보이게 해줘’'], '못 알아들은 마디'); a.ok(/알아듣지 못했습니다/.test(z.toast), z.toast); a.log(z.toast);
+  const z = await say('흑백으로 바꾸고 뭔가 몽글몽글하게 해줘'); a.eq(z.did.length, 1, '알아들은 일은 한다'); a.eq(z.miss, ['‘뭔가 몽글몽글하게 해줘’'], '못 알아들은 마디'); a.ok(/알아듣지 못했습니다/.test(z.toast), z.toast); a.log(z.toast);
 });

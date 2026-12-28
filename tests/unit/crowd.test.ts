@@ -11,7 +11,7 @@ test('[N21] 사람이 아닌 것의 번호와 자리, 따옴표 안의 글은 �
 });
 test('[N21] 묶은 사람들은 명령마다 그대로 돌아오고, 가짜 이름은 남지 않는다', () => {
   for (const [s, acts, w] of [['지우랑 하린만 컬러로 하고 이름표 달아줘', ['people.color', 'people.name'], ['@지우', '@하린']], ['왼쪽 두 명 빼고 흐리게 해줘', ['people.blur'], [1, 2]], ['1번이랑 2번 얼굴 가려줘', ['people.mosaic'], ['#1', '#2']]] as [string, string[], Who[]][]) { const c = parse(s, N); assert.deepEqual(c.map(x => x.act), acts, s); for (const x of c) assert.deepEqual(x.args.who, w, `${s} ${x.act} ${JSON.stringify(x.args)}`); assert.ok(!JSON.stringify(c).includes('모둠'), s); }
-  const lost: string[] = []; parse('지우랑 하린만 컬러로 하고 지우랑 하린 뭔가 있어 보이게 해줘', N, lost); assert.ok(lost.every(x => !x.includes('모둠')), lost.join('/')); for (const s of ['지우랑 하린 좀 어떻게 해줘', '양쪽 사람 이상해', '1번이랑 3번 사람 말이야']) assert.ok(!JSON.stringify(suggest(s, 4, N)).includes('모둠'), s);
+  const lost: string[] = []; parse('지우랑 하린만 컬러로 하고 지우랑 하린 뭔가 몽글몽글하게 해줘', N, lost); assert.ok(lost.every(x => !x.includes('모둠')), lost.join('/')); for (const s of ['지우랑 하린 좀 어떻게 해줘', '양쪽 사람 이상해', '1번이랑 3번 사람 말이야']) assert.ok(!JSON.stringify(suggest(s, 4, N)).includes('모둠'), s);
 });
 test('[N21] 여럿을 부르는 이름은 토씨까지 자연스럽다', () => {
   for (const [w, s] of [[['@지우', '@하린'], '지우와 하린'], [['@하린', '@지우'], '하린과 지우'], [['@지우', '@하린', '@민지'], '지우, 하린과 민지'], [['left', 'right'], '양쪽 사람'], [[1, 2], '왼쪽 2명'], [[-1, -2, -3], '오른쪽 3명'], [[1, 3], '왼쪽에서 1번째와 3번째 사람'], [['front', 'front2'], '앞 2명'], [['center', 'center2', 'center3'], '가운데 3명'], [['#1', '#3'], '1번과 3번 사람'], [['me', '@지우'], '나와 지우'], [['@지우'], '지우']] as [Who[], string][]) assert.equal(whoName(w), s);
