@@ -102,6 +102,7 @@ export function genClip(kind: ClipKind, start: Tick, dur: Tick, gen: Clip['gen']
 }
 export const newTrack = (kind: TrackKind, name: string, role?: Track['role'], clips: Clip[] = []): Track => ({ id: uid('t'), kind, name, clips, on: true, gain: 0, pan: 0, fx: [], ...(role ? { role } : {}) });
 export const newFx = (type: string, p: Record<string, any> = {}, extra: Partial<Fx> = {}): Fx => ({ id: uid('f'), type, on: true, p, ...extra });
+/** 속까지 같은가. 문서는 고치지 않은 가지를 그대로 나누어 쓰므로, 새로 만든 곳만 들여다보게 되어 빠르다. 값이 없는 칸과 undefined는 같다 */ export function equal(a: unknown, b: unknown): boolean { if (Object.is(a, b)) return true; if (typeof a !== 'object' || typeof b !== 'object' || !a || !b || Array.isArray(a) !== Array.isArray(b) || ArrayBuffer.isView(a) || ArrayBuffer.isView(b)) return false; if (Array.isArray(a) && a.length !== (b as unknown[]).length) return false; const x = a as Record<string, unknown>, y = b as Record<string, unknown>; for (const k in x) if (!equal(x[k], y[k])) return false; for (const k in y) if (y[k] !== undefined && x[k] === undefined) return false; return true; }
 export const newMask = (type: string, p: Record<string, any> = {}, extra: Partial<Mask> = {}): Mask => ({ id: uid('m'), type, on: true, op: 'add', p, ...extra });
 export const marker = (t: Tick, name = '', kind: Marker['kind'] = 'mark', extra: Partial<Marker> = {}): Marker => ({ id: uid('k'), t, name, kind, ...extra });
 

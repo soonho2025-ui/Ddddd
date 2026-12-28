@@ -34,7 +34,7 @@ const html = `<!DOCTYPE html>
 <header class="top"><a class="logo" href="#top">8COUNT</a><nav aria-label="차례">${CH.map(([id, n], i) => `<a href="#${id}"><i>${i + 1}</i><span>${n}</span></a>`).join('')}</nav></header>
 <main id="top"><div class="hero"><h1>${esc(words.title)}</h1><p>${md(words.lead)}</p></div>
 ${part(1, 'start', '첫 영상 만들기', words.startLead, `<ol class="steps">${steps}</ol>`)}
-${part(2, 'say', '말로 시키기', words.sayLead, `<div class="says">${sayHtml}</div>`)}
+${part(2, 'say', '말로 시키기', words.sayLead, `<div class="says">${sayHtml}</div>${para(words.sayMore)}`)}
 ${part(3, 'looks', '표현 47가지', words.looksLead, kinds.map(k => `<h3 class="kind">${esc(k)}</h3><div class="recs">${RECIPES.filter(r => r.kind === k).map(recipeHtml).join('')}</div>`).join(''))}
 ${part(4, 'techs', '기법 251가지', words.techLead, `<div class="find"><label><span class="sr">기법 찾기</span><input type="search" id="q" placeholder="예: 느리게, 네온, 자막, D07" autocomplete="off"></label><div class="chips" role="group" aria-label="갈래">${chips}</div><p id="cnt" role="status">251가지</p></div><div class="techs">${techs.map(techHtml).join('')}</div>`)}
 ${part(5, 'studio', '연습실', words.studioLead, `<div class="studio">${shot('practice', '연습실 화면')}<div>${para(words.studio)}</div></div>`)}

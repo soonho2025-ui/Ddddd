@@ -8,10 +8,10 @@ const RANK = /^(front|back|center)(\d+)$/, RN: Record<string, string> = { front:
 /** 여럿을 부른 것인가 */ export const isMany = (w: unknown): w is readonly Who[] => Array.isArray(w);
 /** 부르는 말 */ export const whoName = (w: Who | readonly Who[] | undefined, d = '춤추는 사람'): string => (w === undefined ? d : isMany(w) ? (w.length > 1 ? manyName(w) : whoName(w[0], d)) : typeof w === 'string' && RANK.test(w) ? w.replace(RANK, (_, k: string, i: string) => (k === 'center' ? `가운데에서 ${i}번째로 가까운 사람` : `${RN[k]}에서 ${i}번째 사람`)) : typeof w === 'number' ? `${w < 0 ? '오른쪽' : '왼쪽'}에서 ${Math.abs(w)}번째 사람` : w[0] === '#' ? `${w.slice(1)}번 사람` : w[0] === '@' ? w.slice(1).replace(PART, '') : PN[w]!);
 const MAN = '사람|멤버|댄서|애|친구|분'; /** 번호 뒤에 와서 사람의 번호임을 알려 주는 말("2번 얼굴", "3번 빼고") */ export const OF_MAN = '빼고|말고|남기고|두고|제외|얼굴|표정|뼈대|관절|테두리|윤곽|실루엣|이름|분신|손끝|발끝|손목|발목|동선|이동선|발자국|손(?!뼉)|발(?!구르|소리|을)|팔(?!굽)|다리|몸|옷|머리|직캠|혼자|위주|중심|안\\s?(?:보이|나오)';
-const FROM = new RegExp(`(왼쪽|오른쪽|좌측|우측)(?:에서|부터)(${KN})번(?:째)?`), NTH = new RegExp(`(${KN})번째(?:에)?(?:있는|선)?(?:${MAN})`), LEFT = new RegExp(`왼(쪽|편)?(끝)?(에)?(있는|선)?(${MAN})|왼쪽(만|을|를|이|한테)`), RIGHT = new RegExp(`오른(쪽|편)?(끝)?(에)?(있는|선)?(${MAN})|오른쪽(만|을|를|이|한테)`), MIDDLE = new RegExp(`(가운데|센터|중앙|중간)(에)?(있는|선)?(${MAN}|만|를|을|한테|직캠)|센터|주인공`), DEEP = /(맨|제일|가장)?(앞|뒤)(쪽|줄|열)?(에)?(있는|선|서있는)?(사람|멤버|댄서|애|친구)/;
+const FROM = new RegExp(`(왼쪽|오른쪽|좌측|우측)(?:에서|부터)(${KN})번(?:째)?`), NTH = new RegExp(`(${KN})번째(?:에)?(?:있는|선)?(?:${MAN})`), LEFT = new RegExp(`왼(쪽|편)?(끝)?(에)?(있는|선)?(${MAN})|왼쪽(만|을|를|이|한테)`), RIGHT = new RegExp(`오른(쪽|편)?(끝)?(에)?(있는|선)?(${MAN})|오른쪽(만|을|를|이|한테)`), MIDDLE = new RegExp(`(가운데|센터|중앙|중간)(에)?(있는|선)?(${MAN}|만|를|을|한테|직캠)|센터|주인공`), DEEP = /(맨|제일|가장)?(앞|뒤|뒷)(쪽|줄|열)?(에)?(있는|선|서있는)?(사람|멤버|댄서|애|친구)(?!들)/;
 const NUM = new RegExp(`(\\d+)번(?:${MAN}|만|을|를|한테|에게|${OF_MAN})`);
 /** 붙여 쓴 글에서 짚은 사람 */
-/** 춤추지 않는 사람 */ const STRAY = /지나(가|다니)(는|던|간)\S{0,3}(사람|행인|애|분)|행인|구경(하는|하던|중인)?(꾼|사람|애|분)|(모르는|상관없는|엉뚱한|안추는|춤안추는)(사람|애|분)|(서있|앉아있|걸어가|걸어다니)(는|던)(사람|애|분)|옆사람/;
+/** 춤추지 않는 사람 */ const STRAY = /지나(가|다니)(는|던|간)\S{0,3}(사람|행인|애|분)|행인|구경(하는|하던|중인)?(꾼|사람|애|분)|(모르는|상관없는|엉뚱한|안추는|춤안추는)(사람|애|분)|(서있|앉아있|걸어가|걸어다니)(는|던)(사람|애|분)/;
 export function whoOf(t: string): Who | undefined {
   if (STRAY.test(t)) return 'stray';
   const f = FROM.exec(t), v = f ? numOf(f[2]!) : null; if (v) return /오른|우측/.test(f![1]!) ? -v : v; const n = NTH.exec(t), k = n ? numOf(n[1]!) : null; if (k) return k;

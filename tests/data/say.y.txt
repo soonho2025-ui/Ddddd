@@ -1,0 +1,121 @@
+#이름 지우, 하린
+# 하지 말라는 말: 방금 그 일을 했으면 되돌리고, 넣어 둔 것이면 뺀다. 그 일을 해서는 안 된다. 규칙을 만들기 전에 적은 것
+흔들지 마 → last {"how":"not"}
+흔들지 말아줘 → last {"how":"not"}
+화면 흔들지 마 → last {"how":"not"}
+흔들리지 않게 해줘 → fix.steady
+화면 흔들리지 않게 해줘 → fix.steady
+안 흔들리게 해줘 → fix.steady
+화면 안 흔들리게 해줘 → fix.steady
+화면 고정해줘 → fix.steady
+자르지 마 → last {"how":"not"}
+자르지 말아줘 → last {"how":"not"}
+확대하지 마 → last {"how":"not"}
+줌하지 말아줘 → last {"how":"not"}
+느리게 하지 마 → last {"how":"not"}
+빠르게 하지 말아줘 → last {"how":"not"}
+번쩍이지 않게 해줘 → off {"what":"flash"}
+번쩍거리지 마 → last {"how":"not"}
+안 번쩍이게 해줘 → off {"what":"flash"}
+흑백으로 하지 마 → last {"how":"not"}
+음악 끄지 마 → last {"how":"not"}
+음악 줄이지 말아줘 → last {"how":"not"}
+자막 넣지 마 → last {"how":"not"}
+제목 넣지 말아줘 → last {"how":"not"}
+카메라 바꾸지 마 → last {"how":"not"}
+카메라 자주 바꾸지 말아줘 → auto.direct {"mood":"calm"}
+컷 너무 자주 바꾸지 마 → auto.direct {"mood":"calm"}
+반복하지 마 → last {"how":"not"}
+흐리게 하지 마 → last {"how":"not"}
+배경 흐리게 하지 말아줘 → last {"how":"not"}
+좌우 뒤집지 마 → last {"how":"not"}
+사람 따라가지 마 → last {"how":"not"}
+소리 키우지 마 → last {"how":"not"}
+얼굴 가리지 마 → last {"how":"not"}
+모자이크 하지 마 → last {"how":"not"}
+효과 넣지 마 → last {"how":"not"}
+전환 넣지 마 → last {"how":"not"}
+세로로 바꾸지 마 → last {"how":"not"}
+어둡게 하지 마 → last {"how":"not"}
+밝게 하지 말아줘 → last {"how":"not"}
+사람 지우지 마 → last {"how":"not"}
+지우 지우지 마 → last {"how":"not"}
+줌 넣지 말고 그대로 보여줘 → last {"how":"not"}
+페이드인 빼줘 → tr.off {"what":"in"}
+페이드아웃 빼줘 → tr.off {"what":"out"}
+페이드 빼줘 → tr.off {"what":"fade"}
+처음에 페이드인 없애줘 → tr.off {"what":"in"}
+끝에 페이드아웃 없애줘 → tr.off {"what":"out"}
+음악 끊기지 않게 해줘 → sound.cross
+춤 끊기지 않게 해줘 → auto.recipe {"id":"R02"}
+멈추지 않게 해줘 → speed.plain {"what":"freeze"}
+머리 잘리지 않게 해줘 → cam.follow
+발 안 잘리게 해줘 → cam.follow
+얼굴 안 가려지게 해줘 → last {"how":"not"}
+뒷사람 안 보이게 해줘 → people.gone
+음악 안 나오게 해줘 → sound.mute {"what":"music","on":false}
+너무 크게 하지 마 → last {"how":"turn","way":"size","dir":-1}
+너무 빠르게 하지 마 → last {"how":"turn","way":"speed","dir":-1}
+너무 어둡게 하지 말아줘 → last {"how":"turn","way":"light","dir":1}
+그렇게 하지 마 → last {"how":"not"}
+하지 마 → last {"how":"not"}
+건드리지 마 → last {"how":"keep"}
+노래는 건드리지 말고 느리게 해줘 → speed.set {"v":"<1","song":false}
+음악은 건드리지 말고 영상만 느리게 해줘 → speed.set {"v":"<1","song":false}
+카메라 바꾸지 말고 느리게 해줘 → speed.set {"v":"<1"}
+전환 넣지 말고 그냥 붙여줘 → last {"how":"not"}
+페이드인 말고 바로 시작해줘 → tr.off {"what":"in"}
+흔들지 말고 고정해줘 → fix.steady
+그만 흔들어 → last {"how":"not"}
+번쩍이는 거 그만해 → off {"what":"flash"}
+줌 그만해 → off {"what":"cam"}
+후렴에서 멈춰줘 → speed.freeze @{"sec":"후렴"}
+가사에 맞춰 잘라줘 → cut.lyric
+박자 말고 가사에 맞춰 잘라줘 → cut.lyric
+바로 시작해줘 → tr.off {"what":"in"}
+# 여기부터는 규칙을 만든 뒤에 덧붙인 것: 비슷하지만 다르게 읽어야 하는 말
+카메라 바꾸지 말고 그냥 둬 → last {"how":"not"}
+자르지 말고 놔둬 → last {"how":"not"}
+멈추지 마 → speed.plain {"what":"freeze"}
+소리 안 나게 해줘 → sound.mute {"what":"all","on":false}
+춤 안 추는 데 잘라줘 → edit.slim {"idle":true}
+간판 지우지 말고 흐리게 해줘 → thing.on {"what":"간판","how":"blur"}
+얼굴은 가리지 말고 배경만 흐리게 해줘 → people.bg {"kind":"blur"}
+음악은 끄지 말고 현장음만 꺼줘 → sound.mute {"what":"cam","on":false}
+후렴에서는 흔들지 마 → last {"how":"not"}
+후렴에서만 흔들지 마 → fx.hit {"type":"shake"} @{"sec":"후렴","not":true}
+세 번째 컷은 흑백으로 하지 마 → last {"how":"not"}
+제목은 지우지 말고 자막만 지워줘 → off {"what":"cap"}
+화면 흔드는 거 하지 마 → off {"what":"shake"}
+줌하는 거 싫어 → off {"what":"cam"}
+너무 흔들지 마 → last {"how":"less","what":"shake"}
+너무 많이 흔들지 말아줘 → last {"how":"less","what":"shake"}
+너무 자주 번쩍이지 않게 해줘 → off {"what":"flash"}
+너무 밝게 하지 마 → last {"how":"turn","way":"light","dir":-1}
+더 크게 하지 마 → last {"how":"not"}
+음악 그만 줄여 → last {"how":"not"}
+색은 바꾸지 말고 밝기만 올려줘 → color.bright {"ev":">0"}
+사람은 지우지 말고 배경만 지워줘 → mk:person
+얼굴이 안 잘리게 해줘 → cam.follow
+흔들지 말고, 밝게 해줘 → last {"how":"not"} + color.bright {"ev":">0"}
+흑백으로 하지 말고 색 진하게 해줘 → color.sat {"s":">1"}
+나만 가리지 마 → people.mosaic {"who":"me","rest":true}
+하린이 가리지 마 → last {"how":"not"}
+재생하지 마 → last {"how":"not"}
+자막 안 넣어도 돼 → last {"how":"not"}
+흑백으로 안 해도 돼 → last {"how":"not"}
+자막 넣지 않아도 돼 → last {"how":"not"}
+자막 넣을 필요 없어 → last {"how":"not"}
+흔들 필요 없어 → last {"how":"not"}
+자를 필요 없어 → last {"how":"not"}
+모자이크 싫어 → off {"what":"mosaic"}
+번쩍이는 거 싫어 → off {"what":"flash"}
+흑백은 별로야 → off {"what":"bw"}
+이 전환 싫어 → tr.off
+자막 싫어 → off {"what":"cap"}
+이 음악 싫어 → sound.mute {"what":"music","on":false}
+안무 보여줘 → cam.follow {"kind":"full"}
+안 어울려 → ?
+안무가 이름 넣어줘 → text.put
+안쪽 사람만 컬러로 → people.color
+마지막에 멈춰줘 → speed.freeze {"end":true}

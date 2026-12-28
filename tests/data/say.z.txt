@@ -1,0 +1,96 @@
+# 가장 흔한 바람과, 기법 이름의 낱말 하나만 겹치는 말. 규칙을 만들기 전에 적었다.
+멋있게 해줘 → nice {"way":"cool"}
+멋지게 만들어줘 → nice {"way":"cool"}
+영상 멋있게 만들어줘 → nice {"way":"cool"}
+영상 좀 멋있게 → nice {"way":"cool"}
+더 멋있게 해줘 → nice {"way":"cool"}
+간지나게 해줘 → nice {"way":"cool"}
+힙하게 해줘 → nice {"way":"cool"}
+있어 보이게 해줘 → nice {"way":"cool"}
+세련되게 해줘 → nice {"way":"cool"}
+고급스럽게 해줘 → nice {"way":"cool"}
+프로처럼 만들어줘 → nice {"way":"cool"}
+그럴듯하게 만들어줘 → nice {"way":"cool"}
+영상 꾸며줘 → nice {"way":"cool"}
+멋지게 꾸며줘 → nice {"way":"cool"}
+멋진 효과 넣어줘 → nice {"way":"fx"}
+효과 넣어줘 → nice {"way":"fx"}
+효과 좀 많이 넣어줘 → nice {"way":"fx"}
+예쁜 효과 넣어줘 → nice {"way":"fx"}
+재밌게 만들어줘 → nice {"way":"fun"}
+재미있게 해줘 → nice {"way":"fun"}
+예쁘게 해줘 → nice {"way":"pretty"}
+영상 예쁘게 해줘 → nice {"way":"pretty"}
+이쁘게 만들어줘 → nice {"way":"pretty"}
+예쁘게 꾸며줘 → nice {"way":"pretty"}
+감성적으로 해줘 → nice {"way":"mood"}
+분위기 있게 해줘 → nice {"way":"mood"}
+퀄리티 높여줘 → nice {"way":"clean"}
+영상 퀄리티 올려줘 → nice {"way":"clean"}
+완성도 높여줘 → nice {"way":"clean"}
+춤 멋있어 보이게 해줘 → nice {"way":"dance"}
+춤이 멋있게 보이게 해줘 → nice {"way":"dance"}
+안무 살려줘 → nice {"way":"dance"}
+춤 살려줘 → nice {"way":"dance"}
+나 멋있게 나오게 해줘 → nice {"way":"dance","who":"me"}
+얼굴 예쁘게 해줘 → fx:skin
+피부 좋아 보이게 해줘 → fx:skin
+안무 위주로 보여줘 → cam.follow {"kind":"full"}
+화면 예쁘게 해줘 → color.auto
+색감 예쁘게 해줘 → color.auto
+멋있게 편집해줘 → auto.direct
+배경 예쁘게 해줘 → ?
+조명 멋있게 해줘 → ?
+제목 예쁘게 해줘 → nice {"way":"text","what":"title"}
+얼굴 어떻게 좀 해줘 → ?
+음악 어떻게 좀 해봐 → ?
+자막 이상해 → ?
+얼굴 좀 봐줘 → ?
+카메라 좋네 → last {"how":"keep"}
+# 여기부터는 규칙을 만든 뒤에 덧붙인 것
+센터 멋있게 보이게 해줘 → nice {"way":"dance","who":"center"}
+왼쪽 사람 멋있게 해줘 → nice {"way":"dance"}
+우리 춤 멋있게 나오게 해줘 → nice {"way":"dance"}
+후렴 멋있게 해줘 → nice {"way":"cool"} @{"sec":"후렴"}
+이 컷 예쁘게 해줘 → nice {"way":"pretty"} [cut]
+이 부분 멋있게 해줘 → nice {"way":"cool"}
+세 번째 컷 멋있게 해줘 → nice {"way":"cool"} @{"cut":3}
+멋있게 시작해줘 → ?
+음악 멋있는 걸로 바꿔줘 → song.swap
+센 동작마다 줌 → fx.hit {"type":"punch"}
+타격마다 확대해줘 → fx.hit {"type":"punch"}
+네온 테두리 넣어줘 → people.rim
+네온 테두리 빼줘 → off {"what":"rim"}
+소리 크기 맞춰줘 → sound.loud
+유튜브에 맞게 소리 크기 맞춰줘 → sound.loud
+천천히 줌 → cam.zoom
+필터 넣어줘 → nice {"way":"fx"}
+춤선 살려줘 → auto.recipe {"id":"E12"}
+색감 살려줘 → color.sat {"s":">1"}
+얼굴 밝게 해줘 → people.light
+글자 멋있게 해줘 → nice {"way":"text"}
+음악 좋은 걸로 바꿔줘 → song.swap
+제목 손글씨로 바꿔줘 → text.tune {"what":"title","font":"pen"}
+제목 예쁘게 넣어줘 → text.put
+자막 꾸며줘 → nice {"way":"text","what":"cap"}
+# 앞·뒤·옆에 선 사람: 뒷줄은 앱이 가려내고, 앞줄에 몇 명이 섰는지와 누구의 옆인지는 묻는다(규칙을 고친 뒤에 더한 문장)
+뒷줄 지워줘 → people.gone {"rear":true}
+뒷줄 흐리게 해줘 → people.blur {"rear":true}
+뒷줄 어둡게 해줘 → people.light {"rear":true,"ev":"<0"}
+뒷줄 사람들 얼굴 가려줘 → people.mosaic {"rear":true}
+뒷사람 지워줘 → people.gone {"who":"back"}
+앞줄 사람들 지워줘 → people.gone {"who":"@앞줄 사람들"}
+앞줄만 컬러로 → people.color {"who":"@앞줄"}
+옆 사람 지워줘 → people.gone {"who":"@옆 사람"}
+내 옆 사람 지워줘 → people.gone {"who":"@내 옆 사람"}
+옆에 지나가는 사람 지워줘 → people.gone {"who":"stray"}
+내 얼굴 가려줘 → people.mosaic {"who":"me"}
+# 이름 "지우"를 "지워라"로 읽지 않는다. 이름 뒤에 토씨 없이 "둘 다"가 와도 이름이다
+지우랑 하린 둘 다 나오게 잡아줘 → cam.follow {"who":["@지우","@하린"]}
+지우 하린 둘 다 나오게 해줘 → cam.follow {"who":["@지우","@하린"]}
+지우랑 하린 둘 다 밝게 해줘 → people.light {"ev":">0","who":["@지우","@하린"]}
+민수랑 하린 둘만 컬러로 해줘 → people.color {"who":["@민수","@하린"]}
+지우랑 하린 잡아줘 → ?
+지우랑 같이 나오게 해줘 → ?
+이거 지우 줘 → edit.del
+영상 둘 다 밝게 해줘 → color.bright {"ev":">0"}

@@ -26,7 +26,7 @@ const TELLS = {
 /** 이 줄에서 말한 대로 되지 않은 것들 */
 export function faults(r) {
   if (r.err) return [`오류: ${r.err}`]; const o = [], words = [...(r.says ?? []), ...(r.did ?? []), ...(r.miss ?? []).map(m => m.why ?? '')].map(String), did = (r.did ?? []).length, miss = (r.miss ?? []).length;
-  if (r.page?.length) o.push(`쪽 오류: ${r.page}`); if (r.odd?.length || r.refused?.length) o.push(`편집본이 어긋남: ${JSON.stringify([r.odd, r.refused]).slice(0, 200)}`); const b = words.find(w => BROKEN.test(w)); if (b) o.push(`말이 깨짐: ${b}`); if (r.undo === 'bad' && !(r.cmd ?? []).some(c => /^hist\./.test(c.act))) o.push('한 번에 되돌려지지 않음'); if (miss && r.miss.some(m => !String(m.why ?? '').trim())) o.push('까닭 없이 못 함');
+  if (r.page?.length) o.push(`쪽 오류: ${r.page}`); if (r.odd?.length || r.refused?.length) o.push(`편집본이 어긋남: ${JSON.stringify([r.odd, r.refused]).slice(0, 200)}`); const b = words.find(w => BROKEN.test(w)); if (b) o.push(`말이 깨짐: ${b}`); if (r.undo === 'bad' && !(r.cmd ?? []).some(c => /^hist\./.test(c.act) || (c.act === 'last' && c.args?.how === 'not'))) o.push('한 번에 되돌려지지 않음'); if (miss && r.miss.some(m => !String(m.why ?? '').trim())) o.push('까닭 없이 못 함');
   if (r.same && !Object.keys(r.state ?? {}).length && !words.length && !r.whose && Math.abs(r.T[0] - r.T[1]) < 1e-6 && !r.playing) o.push('아무 일도, 아무 말도 없음');
   if (!r.same && miss && !did) o.push('못 했다면서 편집본이 바뀜');
   if (!r.same && !miss && !changed(r) && !(r.cmd ?? []).every(c => PLAIN.test(c.act)) && !ALREADY.test(words.join(' '))) o.push('했다는데 화면도 소리도 그대로');

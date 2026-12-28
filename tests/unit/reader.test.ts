@@ -4,7 +4,8 @@ import { clauses, parse, suggest } from '../../src/director/say.ts'; import { fi
 const NAMES = ['지우', '하린'], files = readdirSync('tests/data').filter(f => /^say\.\w+\.txt$/.test(f)).sort(), all = files.flatMap(f => (load(`tests/data/${f}`) as unknown as { s: string; names: string[] }[]).map(x => ({ s: x.s, names: x.names.length ? x.names : NAMES }))), lost = (s: string, names: readonly string[] = NAMES): string[] => { const l: string[] = []; parse(s, names, l); return l; };
 test('[N21] 못 알아들은 마디만 알린다: 알아들은 문장 묶음에서는 헛알림이 하나도 없다', () => {
   assert.ok(all.length > 2100); const bad = all.filter(({ s, names }) => parse(s, names).length && lost(s, names).length).map(x => x.s); assert.deepEqual(bad, []);
-  for (const [s, w] of [['흑백으로 바꾸고 뭔가 있어 보이게 해줘', '뭔가 있어 보이게'], ['음악 키우고 어쩌구 저쩌구 해줘', '어쩌구 저쩌구'], ['제목 넣고 살짝 간지나게 해줘', '간지나게'], ['화면 밝게 하고 우주선 띄워주고 음악 줄여줘', '우주선']] as const) { const l = lost(s); assert.equal(l.length, 1, `${s} ${l}`); assert.ok(l[0]!.includes(w), l[0]); assert.ok(parse(s, NAMES).length >= 1); }
+  for (const [s, w] of [['흑백으로 바꾸고 뭔가 몽글몽글하게 해줘', '몽글몽글'], ['음악 키우고 어쩌구 저쩌구 해줘', '어쩌구 저쩌구'], ['제목 넣고 살짝 쫄깃하게 해줘', '쫄깃하게'], ['화면 밝게 하고 우주선 띄워주고 음악 줄여줘', '우주선']] as const) { const l = lost(s); assert.equal(l.length, 1, `${s} ${l}`); assert.ok(l[0]!.includes(w), l[0]); assert.ok(parse(s, NAMES).length >= 1); }
+  /* 막연한 바람은 이제 알아듣는다: 무엇을 할지 단추로 묻는다 */ for (const s of ['흑백으로 바꾸고 뭔가 있어 보이게 해줘', '제목 넣고 살짝 간지나게 해줘']) { assert.deepEqual(lost(s), [], s); assert.equal(parse(s, NAMES).at(-1)!.act, 'nice', s); }
   for (const s of ['춤추면서 화면 흔들어줘', '음악만 남기고 다 꺼줘', '안녕 클로드야 흑백으로 바꿔줘', '너무 어두워서 밝게 해줘', '고마워 이제 음악 줄여줘', '배경은 그대로 두고 사람만 밝게', '일단 제목 넣고 그다음에 음악 키워줘']) assert.deepEqual(lost(s), [], s);
 });
 test('[N21] 가진 파일을 놓을 자리: 맨 앞·여기·이 컷 뒤·몇 번째 컷·몇 초를 가려 듣고, 비슷한 다른 말은 건드리지 않는다', () => {

@@ -1,0 +1,57 @@
+#이름 지우, 하린
+# "A 말고 B", "A 대신 B": 앞의 것이 아니라 뒤의 것을 하라는 말. 규칙을 만들기 전에 적은 것
+어둡게 말고 밝게 해줘 → color.bright {"ev":">0"}
+흐리게 말고 선명하게 해줘 → fx:sharpen
+배경 흐리게 말고 어둡게 해줘 → people.bg {"kind":"dim"}
+배경 어둡게 말고 흐리게 해줘 → people.bg {"kind":"blur"}
+빠르게 말고 느리게 해줘 → speed.set {"v":"<1"}
+크게 말고 작게 해줘 → last {"how":"turn","way":"size","dir":-1}
+세로로 말고 가로로 해줘 → out.vertical {"w":1920,"h":1080}
+페이드 말고 플래시로 넘어가줘 → tr:flash
+디졸브 말고 휩으로 바꿔줘 → tr:whip
+흑백 말고 컬러로 해줘 → off {"what":"bw"}
+따뜻하게 말고 차갑게 해줘 → color.temp {"v":"<0"}
+네온색 말고 금빛으로 해줘 → color.look {"id":"gold"}
+클로즈업 말고 전신으로 보여줘 → cam.follow {"kind":"full"}
+왼쪽 카메라 말고 정면 카메라로 바꿔줘 → angle.next {"to":"front"}
+정면 카메라 말고 가까운 카메라로 → angle.next {"to":"close"}
+왼쪽 사람 말고 가운데 사람 따라가줘 → cam.follow {"who":"center"}
+지우 말고 하린 따라가줘 → cam.follow {"who":"@하린"}
+지우 말고 하린만 컬러로 해줘 → people.color {"who":"@하린"}
+음악 말고 현장음 키워줘 → sound.mix
+제목 말고 자막 지워줘 → off {"what":"cap"}
+자막 말고 제목 크게 해줘 → text.tune {"what":"title","size":">1"}
+후렴 말고 도입부 느리게 해줘 → speed.set {"v":"<1"} @{"sec":"도입"}
+후렴 말고 벌스에 번쩍이게 해줘 → fx.pulse {"type":"flash"} @{"sec":"벌스"}
+첫 컷 말고 마지막 컷 지워줘 → edit.range @{"cut":-1}
+두 번째 컷 말고 세 번째 컷 지워줘 → edit.range @{"cut":3}
+2박 말고 4박마다 잘라줘 → cut.beat {"every":4}
+4박마다 말고 2박마다 잘라줘 → cut.beat {"every":2}
+30초 말고 15초로 줄여줘 → auto.highlight {"s":15}
+글자 빨간색 말고 노란색으로 → text.tune {"what":"text","color":"#ffd84d"}
+이 노래 말고 다른 노래로 바꿔줘 → song.swap
+자르지 말고 느리게만 해줘 → speed.set {"v":"<1"}
+느리게 하지 말고 그냥 멈춰줘 → speed.freeze
+멈추지 말고 느리게 해줘 → speed.set {"v":"<1"}
+확대하지 말고 그냥 따라가줘 → cam.follow
+흔들리게 말고 번쩍이게 해줘 → fx.pulse {"type":"flash"}
+손 말고 발 크게 보여줘 → cam.follow {"kind":"feet"}
+오른쪽 말고 왼쪽으로 돌려줘 → view.turn {"deg":-90}
+위에 말고 아래에 자막 넣어줘 → text.put {"style":"cap"}
+자막 위 말고 아래로 옮겨줘 → text.tune {"what":"cap","move":"down"}
+잔잔하게 말고 신나게 편집해줘 → auto.direct {"mood":"fast"}
+박수 소리 말고 발소리 넣어줘 → sfx.steps
+글리치 말고 줌으로 바꿔줘 → cam.zoom
+페이드 대신 플래시로 해줘 → tr:flash
+흑백 대신 세피아로 해줘 → fx:bw
+발소리 대신 박수 소리 넣어줘 → sfx.put {"id":"applause"}
+왼쪽 카메라 대신 정면으로 보여줘 → angle.next {"to":"front"}
+모자이크 말고 흐리게 해줘 → thing.on {"how":"blur","from":"mosaic"}
+블러 말고 모자이크로 해줘 → thing.on {"how":"mosaic","from":"blur"}
+흐리게 말고 모자이크로 → thing.on {"how":"mosaic","from":"blur"}
+가리지 말고 지워줘 → thing.on {"how":"gone","from":"hide"}
+지우지 말고 흐리게 해줘 → thing.on {"how":"blur","from":"gone"}
+가린 거 흐리게 바꿔줘 → thing.on {"how":"blur","from":"hide"}
+얼굴 모자이크 말고 흐리게 해줘 → thing.on {"how":"blur","from":"mosaic","face":true}
+얼굴 블러 처리해줘 → people.mosaic {"who":0,"how":"blur"}
+이 컷만 모자이크 말고 흐리게 해줘 → thing.on {"how":"blur","from":"mosaic"} [cut]
