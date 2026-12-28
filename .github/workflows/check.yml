@@ -2,7 +2,7 @@
 name: 검증
 on:
   push:
-    branches: ['claude/**', main]
+    branches: ['claude/**', 'codex/**', main]
     paths-ignore: ['docs/**', '**/*.md']
   workflow_dispatch:
 permissions:
