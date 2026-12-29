@@ -29,6 +29,7 @@ const STATE: [RegExp, Nay & { so: string }, RegExp?][] = [
 ];
 /** 지나치다는 말 */ const MUCH = /(^|\s)(?:너무|막|심하게|지나치게|많이|마구)(?=\s)/g, OFTEN = /(^|\s)자주(?=\s)/;
 export function nayOf(s0: string): Nay | null {
+  /* 카운트 소리는 넣는 것이 아니라 켜고 끄는 것이다 */ if (/^(?:이제 |좀 |제발 )*(?:메트로놈|카운트|박자?)(?:를|을)?(?: ?소리)?(?:를|을|는|도|좀)? ?(?:내|켜|틀|세|들려 ?주|나오게 ?하|나게 ?하)지\s?(?:좀\s?)?(?:마|말)/.test(s0.trim())) return { so: '카운트 소리 꺼줘' };
   let s = s0.trim(); const free = FREE.exec(s), need = free ? null : NEED.exec(s), root = need && rootOf(need[2]!); if (free) s = `그만 ${free[1] ? `${free[1]} ` : ''}${free[2]}`; else if (LET.test(s)) s = `${LET.exec(s)![1]}지 마`; else if (root) s = `${need![1] ? `${need![1]} ` : ''}${root}지 마`; else { /* "줌하는 거 싫어"는 줌을 빼라는 말이다 */ const h = /지\s?(?:마|말)|^(?:그만|그거|이거|저거|방금)|기(?:가|도|는)?\s?싫/.test(s) && !/는\s?(?:거|것|건|게)(?:를|을|은|는)?\s?(?:좀\s?)?하지\s?(?:마|말)/.test(s) ? null : HATE.exec(s), w = h?.[1]!.replace(/^(?:이|그|저|방금)\s/, (z) => z).trim(); if (w && w.length > 1) return { so: `${w.replace(/는\s?(?:건|게)$/, '는 거')} 빼줘`, off: true }; }
   const m = NO.exec(s), stop = m ? null : STOP.exec(s) ?? LAST.exec(s); if (m || stop) { const stem = (m ? m[1]! : stop![2] ? `${stop![1]} ${stop![2]}` : stop![1]!).trim(); if (m && /(?:건드리|만지|손대)$/.test(stem)) return { yes: '', noun: '', keep: true }; if (/(?:신경\s?쓰|걱정하|놀라|상관하|잊|놓치|멈추|겹치|잘리|보이|나오|들리)$/.test(stem) && m) return null;
     /* 그러지 마, 그렇게 하지 마, 하지 마 */ if (/^(?:이제\s?|제발\s?|좀\s?)*(?:(?:그렇게|이렇게|저렇게|그런\s?거|이런\s?거|그거|이거|그것)(?:은|는|을|를)?(?:\s?좀)?\s?하|그러|이러|하)$/.test(stem)) return { yes: '', noun: '', any: true };

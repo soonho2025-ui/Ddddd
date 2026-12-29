@@ -23,6 +23,12 @@ const TELLS = {
   'out.vertical': (a, r) => (r.facts && !a.kind ? ['화면 모양', a.w ? Math.abs(r.facts.b.w / r.facts.b.h - a.w / a.h) < 0.02 : r.facts.b.h > r.facts.b.w] : null),
   'view.flip': (a, r) => (r.cmd[0].range ? null : ['뒤집힘', looks(r).some(x => x.m?.[3] === 1) || !looks(r).length]),
 };
+/** 편집본이 아니라 재생하는 방법을 바꾸는 일: 바뀐 뒤의 앱 상태가 말한 대로인가. 바뀌지 않은 상태는 줄에 적히지 않는다 */
+const STATES = {
+  'prac.count': (a, s) => ['카운트 소리', a.on === false ? s.tally === '0' : Number(s.tally) > 0],
+  'prac.loop': (a, s) => ['되풀이', !!s.loop && s.loop !== 'null' && (!a.count || Number(s.tally) > 0)],
+  'prac.slow': (a, s) => (a.make ? null : ['느리게 되풀이', !!s.loop && s.loop !== 'null' && Number(s.speed) === (a.v ?? 0.75)]),
+};
 /** 이 줄에서 말한 대로 되지 않은 것들 */
 export function faults(r) {
   if (r.err) return [`오류: ${r.err}`]; const o = [], words = [...(r.says ?? []), ...(r.did ?? []), ...(r.miss ?? []).map(m => m.why ?? '')].map(String), did = (r.did ?? []).length, miss = (r.miss ?? []).length;
@@ -30,6 +36,7 @@ export function faults(r) {
   if (r.same && !Object.keys(r.state ?? {}).length && !words.length && !r.whose && Math.abs(r.T[0] - r.T[1]) < 1e-6 && !r.playing) o.push('아무 일도, 아무 말도 없음');
   if (!r.same && miss && !did) o.push('못 했다면서 편집본이 바뀜');
   if (!r.same && !miss && !changed(r) && !(r.cmd ?? []).every(c => PLAIN.test(c.act)) && !ALREADY.test(words.join(' '))) o.push('했다는데 화면도 소리도 그대로');
+  if (!miss) for (const c of r.cmd ?? []) { const f = STATES[c.act]?.(c.args ?? {}, r.state ?? {}); if (f && !f[1]) o.push(`${f[0]}: 말한 대로가 아님`); }
   if (r.cmd?.length === 1 && !miss && !r.same) { const f = TELLS[r.cmd[0].act]?.(r.cmd[0].args ?? {}, r); if (f && !f[1]) o.push(`${f[0]}이(가) 말한 쪽과 다름`); }
   return o;
 }

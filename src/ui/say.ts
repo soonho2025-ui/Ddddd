@@ -24,7 +24,7 @@ async function onPart(act: string, a: Record<string, any>, r: Range): Promise<bo
 let asked: Cmd[] = []; /** 시킨 말과 다른 길로 했을 때, 실제로 한 일의 이름 */ let called = '';
 /** 하지 못한 일이 남긴 자국(구간 나누기)을 지운다. 그사이 얻은 분석 자료는 남긴다 */
 const wipe = (was: Seq, at: number): void => { if (S.hist.cur === at || q().id !== was.id) return; const p = S.doc.peek(), o = S.hist.node(at).doc; if (p.data === o.data && p.assets === o.assets) { S.hist.forget(at); S.goto(at); } else if (q() !== was) S.edit(S.hist.node().label, () => was); };
-/** 한 번에 구간을 통째로 받아 스스로 다루는 동작 */ const WHOLE = /^(edit\.(range|keep|slim|room|again)|fx\.(pulse|burst)$|speed\.set|off|text\.(timing|clear)|cut\.(shift|move|join)|sfx\.move|fx\.move)$/;
+/** 한 번에 구간을 통째로 받아 스스로 다루는 동작 */ const WHOLE = /^(edit\.(range|keep|slim|room|again)|fx\.(pulse|burst)$|speed\.set|off|text\.(timing|clear)|cut\.(shift|move|join)|sfx\.(move|beat)|fx\.move)$/;
 async function one(c: Cmd): Promise<boolean> {
   const no = (e: unknown): false => { if (e instanceof Ask) asked = e.alt; if (!(e instanceof Need) && (globalThis as any).__strict && !(e as Error).message) throw e; S.say((e as Error).message, e instanceof Need ? 'info' : 'bad'); return false; };
   try {

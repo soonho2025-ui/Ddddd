@@ -1,0 +1,62 @@
+# 카운트 소리(N50)와, 소리 하나를 짚어 지우라는 말
+카운트 소리 켜줘 → prac.count {"on":true}
+메트로놈 켜줘 → prac.count {"on":true}
+메트로놈 틀어줘 → prac.count {"on":true}
+메트로놈 꺼줘 → prac.count {"on":false}
+메트로놈 그만 → prac.count {"on":false}
+박자 소리 켜줘 → prac.count {"on":true}
+카운트 소리 꺼줘 → prac.count {"on":false}
+카운트 소리 없애줘 → prac.count {"on":false}
+카운트 소리 시끄러워 → prac.count {"on":false}
+박마다 소리 나게 해줘 → prac.count {"on":true}
+카운트 세면서 반복해줘 → prac.count {"on":true} + prac.loop
+카운트 소리랑 같이 이 구간 반복해줘 → prac.loop {"count":true}
+박자 세어 줘 → prac.count {"on":true}
+박자 세줘 → prac.count {"on":true}
+박 세줘 → prac.count {"on":true}
+연습할 때 카운트 들려줘 → prac.count {"on":true}
+메트로놈 소리랑 같이 구간 반복 → prac.loop {"count":true}
+메트로놈 켜고 8박씩 반복해줘 → prac.count {"on":true} + prac.loop {"len":8}
+하나 둘 셋 넷 소리 들리게 해줘 → prac.count {"on":true}
+딱딱 소리 꺼줘 → prac.count {"on":false}
+박자마다 똑딱 소리 넣어줘 → prac.count {"on":true}
+카운트 소리 더 크게 해줘 → prac.count {"on":true,"by":1}
+메트로놈 소리 좀 줄여줘 → prac.count {"on":true,"by":-1}
+카운트 소리 내지 마 → prac.count {"on":false}
+메트로놈 켜고 느리게 연습할래 → prac.count {"on":true} + prac.slow
+시작 전에 카운트 소리 넣어줘 → prac.countin
+카운트 세고 시작하자 → prac.countin
+하나 둘 셋 하고 시작하게 → prac.countin
+카운트 넣어줘 → text.count
+카운트 숫자 띄워줘 → text.count
+박자 숫자 보여줘 → text.count
+박자마다 박수 소리 넣어줘 → sfx.beat {"id":"clap"}
+소리 꺼줘 → sound.mute {"on":false}
+소리 켜줘 → sound.mute {"on":true}
+틱틱거리는 소리 없애줘 → off {"word":"틱틱거리는소리"}
+카운트 소리 안 나게 해줘 → prac.count {"on":false}
+카운트 소리 나지 않게 해줘 → prac.count {"on":false}
+메트로놈 켜지 마 → prac.count {"on":false}
+카운트 세지 마 → prac.count {"on":false}
+박자마다 박수 넣어줘 → sfx.beat {"id":"clap"}
+박자에 맞춰 소리 넣어줘 → sfx.beat {"id":"clap"}
+네 박마다 쿵 소리 넣어줘 → sfx.beat {"id":"punch","every":4}
+비트마다 손가락 튕기는 소리 넣어줘 → sfx.beat {"id":"snap"}
+박자마다 소리 넣어줘 → sfx.beat {"id":"clap"}
+후렴에서만 박자마다 박수 소리 넣어줘 → sfx.beat {"id":"clap"} @{"sec":"후렴"}
+박수 소리 넣어줘 → sfx.put {"id":"applause"}
+탁탁 튀는 소리 없애줘 → off {"word":"탁탁튀는소리"}
+마이크 치는 소리 없애줘 → off {"word":"마이크치는소리"}
+기침 소리 꺼줘 → off {"word":"기침소리"}
+삐 소리 없애줘 → off {"word":"삐소리"}
+이상한 소리 없애줘 → sound.clean {"nr":14}
+거슬리는 소리 없애줘 → sound.clean {"nr":14}
+윙윙대는 소리 지워줘 → sound.clean {"nr":14}
+모든 소리 없애줘 → sound.mute {"what":"all","on":false}
+나오는 소리 다 꺼줘 → sound.mute {"what":"all","on":false}
+후렴에서는 소리 꺼줘 → sound.mute {"what":"all","on":false} @{"sec":"후렴"}
+영상 전체 소리 꺼줘 → sound.mute {"on":false}
+소리 좀 꺼줘 → sound.mute {"what":"all","on":false}
+마이크 소리 꺼줘 → off {"word":"마이크소리"}
+마이크 소리 크게 해줘 → sound.gain
+스피커 소리 키워줘 → sound.gain {"db":5}

@@ -3,7 +3,7 @@ import '../audio/tasks.ts'; import '../fx/index.ts';
 import type { Kernel } from '../core/kernel.ts';
 import type { Asset, Id, Project, Seq } from '../core/model.ts';
 import { Deriver } from '../audio/derive.ts'; import { genPcm } from '../audio/gen.ts'; import { Mixer } from '../audio/mixer.ts';
-import { MemPcm, PcmBank, type Stereo } from '../media/pcm.ts'; import { openMedia, openSound } from '../media/open.ts';
+import { MemPcm, PcmBank, type PcmSource, type Stereo } from '../media/pcm.ts'; import { openMedia, openSound } from '../media/open.ts';
 import type { Lab } from '../vision/lab.ts'; import { GL2, type Gpu, WGPU } from '../gpu/gpu.ts'; import { Gfx } from '../gpu/gfx.ts';
 import { FrameStore } from '../media/store.ts'; import { Bank } from '../render/bank.ts'; import { Flows } from '../render/flow.ts'; import { Renderer } from '../render/renderer.ts';
 /** 원본을 여는 재료. 파일이거나 이미 풀어 둔 소리다. */
@@ -11,8 +11,8 @@ export interface Source { blob?: Blob; pcm?: Stereo; name?: string }
 export class Sound {
   readonly bank = new PcmBank(); readonly derive: Deriver; readonly mixer: Mixer; readonly k: Kernel; readonly lab: Lab;
   constructor(k: Kernel, lab: Lab) { this.k = k; this.lab = lab; this.derive = new Deriver(this.bank, lab, k); this.mixer = new Mixer(this.bank, k); }
-  async attach(a: Asset, s: Source): Promise<boolean> { if (s.pcm) { this.bank.add(a.id, new MemPcm(s.pcm[0], s.pcm[1])); return true; } const g = genPcm(a); if (g) { this.bank.add(a.id, g); return true; } if (!s.blob || a.kind === 'image' || !a.audio) return false; const p = await openSound(s.blob, this.k); if (p) this.bank.add(a.id, p); return !!p; }
-  detach(id: Id): void { this.bank.remove(id); }
+  async attach(a: Asset, s: Source): Promise<boolean> { const add = (x: PcmSource | null): boolean => { if (x) { this.bank.add(a.id, x); this.derive.touch(a.id); } return !!x; }; if (s.pcm) return add(new MemPcm(s.pcm[0], s.pcm[1])); const g = genPcm(a); if (g) return add(g); if (!s.blob || a.kind === 'image' || !a.audio) return false; return add(await openSound(s.blob, this.k)); }
+  detach(id: Id): void { this.bank.remove(id); this.derive.touch(id); }
   set(p: Project, q: Seq): void { this.derive.set(p); this.mixer.set(p, q); }
 }
 export type Backend = 'auto' | 'webgpu' | 'webgl2';
