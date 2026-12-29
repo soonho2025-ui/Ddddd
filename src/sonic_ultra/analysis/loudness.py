@@ -182,11 +182,18 @@ def oversampling_factor(sr: int) -> int:
     return 8 if sr <= 50000 else 4 if sr <= 100000 else 2
 
 
-def true_peak_block(x: np.ndarray, sr: int) -> np.ndarray:
-    """Per-channel linear true peak of ``(channels, n)``; edges are zero-padded."""
+def true_peak_block(x: np.ndarray, sr: int, context: int = 0) -> np.ndarray:
+    """Per-channel linear true peak of ``(channels, n)``; edges are zero-padded.
+
+    ``context`` frames at both ends feed the interpolator but are not measured.
+    """
     up = oversampling_factor(sr)
     h = _tp_filter(up)
     y = signal.upfirdn(h, x, up=up, axis=-1)
+    if context:
+        d = (len(h) - 1) // 2
+        y = y[:, d + context * up : d + (x.shape[-1] - context) * up]
+        x = x[:, context : x.shape[-1] - context]
     return np.maximum(np.abs(y).max(axis=-1), np.abs(x).max(axis=-1))
 
 

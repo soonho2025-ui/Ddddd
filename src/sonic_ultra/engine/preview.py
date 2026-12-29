@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
+
 import numpy as np
 from scipy.ndimage import uniform_filter1d
 
 from ..analysis.analyzer import Analysis
+from ..analysis.loudness import measure, true_peak
 from ..core.audio import AudioStore
+from ..core.job import Progress
+from .pipeline import ORDER, Plan, render
 
 
 def _best_window(score: np.ndarray, rate: float, seconds: float, onsets: np.ndarray | None = None) -> tuple[float, float]:
@@ -51,7 +56,7 @@ def predicted_preview(a: Analysis, seconds: float = 15.0) -> tuple[float, float]
     d = a.clipping.density[:n]
     if d.size and d.max() > 0:
         score[: d.size] += 2 * d / d.max()
-    for e in a.clicks.events:
+    for e in a.clicks.certain if a.clicks.convincing else []:
         score[min(n - 1, int(e[1] / a.sr))] += 1.0
     s = a.spectral
     hi = s.band_avg[:, (s.centres > 2500) & (s.centres < 7000)].sum(axis=1)
@@ -64,4 +69,58 @@ def predicted_preview(a: Analysis, seconds: float = 15.0) -> tuple[float, float]
     st = a.loudness.short_term[::10][:n]
     if st.size:
         score[: st.size] += np.clip((st - (a.loudness.integrated - 4)) / 6, 0, 1.0)
+        score[: st.size] *= np.clip((st - (a.loudness.integrated - 14)) / 8, 0, 1.0)  # fades show nothing
     return _best_window(score, 1.0, seconds, np.array([q.start for q in a.sections]))
+
+
+def render_preview(
+    source: AudioStore, a: Analysis, plan: Plan, span: tuple[float, float], stems=None, progress: Progress | None = None
+) -> tuple[AudioStore, float, float]:
+    """Render only ``span`` (seconds) through the export pipeline.
+
+    Returns a store as long as the song, silent outside the window, plus the
+    playback gains (dB, original and preview) that equalise loudness inside it.
+    The mastering gain normally follows from the loudness of the whole song; for
+    a preview it is taken from the window, which can differ by a constant level.
+    """
+    progress = progress or Progress()
+    sr = source.sr
+    s, e = max(0, int(span[0] * sr)), min(source.frames, int(span[1] * sr))
+    before = measure(source, s, e).integrated
+    chain = [k for k in ORDER if k != "mastering"]
+    part = render(source, plan, chain, s, e, stems, progress.sub(0, 0.8))
+    m = plan.modules["mastering"]
+    if m.enabled:
+        plan = deepcopy(plan)
+        m = plan.modules["mastering"]
+        level = measure(part).integrated
+        if plan.target_lufs is not None:
+            goal = plan.target_lufs + before - a.loudness.integrated
+        else:
+            goal = before
+        gain = goal - level if level > -70 and before > -70 else 0.0
+        over = float(true_peak(part).max()) + gain - m.params.get("ceiling", -1.0) - m.params.get("max_gr", 3.0)
+        m.data["gain_db"] = float(gain - max(0.0, over))
+        done = render(part, plan, ["mastering"], progress=progress.sub(0.8, 0.95))
+        part.close()
+        part = done
+    after = measure(part).integrated
+    full = AudioStore.allocate(source.frames, source.channels, sr, source.data.dtype)
+    full.data[s:e] = part.data
+    part.close()
+    d = after - before
+    progress.report(1.0)
+    return (full, 0.0, -d) if d > 0 else (full, d, 0.0)
+
+
+def difference_envelope(source: AudioStore, output: AudioStore, gain: float, hop: int, progress: Progress | None = None):
+    """Largest absolute difference per ``hop`` frames, for drawing."""
+    progress = progress or Progress()
+    out = np.zeros(-(-source.frames // hop), np.float32)
+    size = hop * 1024
+    for a in range(0, source.frames, size):
+        d = np.abs(output.data[a : a + size] - gain * source.data[a : a + size]).max(axis=1)
+        starts = np.arange(0, d.size, hop)
+        out[a // hop : a // hop + starts.size] = np.maximum.reduceat(d, starts)
+        progress.report(min(1.0, (a + size) / source.frames))
+    return out

@@ -65,9 +65,8 @@ class _Builder:
         else:
             self.off("declip", "skip.declip")
 
-        strong = a.clicks.certain
-        if len(strong) >= 3 or any(e[3] > 80 for e in strong):
-            self.on("declick", w, "why.declick", count=len(strong)).data["events"] = a.clicks.events
+        if a.clicks.convincing:
+            self.on("declick", w, "why.declick", count=a.clicks.count).data["events"] = a.clicks.events
         elif a.clicks.percussive:
             self.off("declick", "skip.declick_rhythmic", count=a.clicks.percussive)
         else:
@@ -180,7 +179,7 @@ class _Builder:
         elif everywhere and not self.mods["dynamic_eq"].enabled:
             self.on("dynamic_eq", 0.6, "want.resonance")
         m = self.mods["dynamic_eq"]
-        m.data.update(curve_freqs=GRID_FREQS, curve_db=tone_curve, limit_freqs=a.spectral.centres, limit_db=limit)
+        m.data.update(curve_freqs=GRID_FREQS, curve_db=tone_curve, limit_freqs=a.spectral.centres, limit_db=limit, usual_db=usual)
         m.params["resonance_cut"] = 4.0 if everywhere else 2.0 if found else 0.0
 
     # --- bass --------------------------------------------------------------
@@ -265,10 +264,12 @@ class _Builder:
         p, d = self.mods["vocal"].params, self.mods["vocal"].data
         spread = t.sibilance_p99 - t.sibilance_p75
         limit = max(t.sibilance_p75 + 6.0, -3.0)
-        strong = a.vocal > 0.2 and t.sibilance_p99 > limit + 2.0 and t.sibilance_events_per_min > 4
+        # A click looks like a very short "s"; those are the business of the declicker.
+        rate = t.sibilance_events_per_min - (a.clicks.count / max(a.duration / 60, 0.1) if self.mods["declick"].enabled else 0.0)
+        strong = a.vocal > 0.3 and t.sibilance_p99 > limit + 2.0 and rate > 4
         if strong:
             p["deess"] = round(float(np.clip((t.sibilance_p99 - limit) * 0.6, 1.0, 5.0)) * 2) / 2
-            self.on("vocal", 0.8, "why.sibilance", freq=t.sibilance_freq, rate=t.sibilance_events_per_min, excess=spread)
+            self.on("vocal", 0.8, "why.sibilance", freq=t.sibilance_freq, rate=rate, excess=spread)
         elif self.style("deess") and a.vocal > 0.15:
             p["deess"] = self.style("deess")
             self.on("vocal", 0.7, "want.deess")
@@ -531,6 +532,16 @@ def prepare_manual(plan: Plan, a: Analysis, key: str) -> None:
         p.setdefault("drive", 2.0)
     elif key == "dynamics" and "thresholds" not in d:
         _Builder(a, PRESETS[plan.preset])._thresholds(m, 75)
+    elif key == "dynamic_eq":
+        # Switched on by hand: also correct what lies inside the tolerance of the automatic mode.
+        v = tonal_view(a)
+        v.tolerance = v.tolerance * 0.3
+        curve = v.correction(0.5, a.lossy.cutoff_hz or 20000.0, False, np.zeros(v.freqs.size, bool))
+        d["curve_db"] = np.interp(np.log2(GRID_FREQS), np.log2(v.freqs), curve)
+        d["limit_db"] = d.get("usual_db", d.get("limit_db"))
+        p["resonance_cut"] = 2.0
+    elif key == "vocal":
+        d["sib_limit"] = a.tone.sibilance_p75 + 3.0
     elif key == "high":
         top = a.spectral.band_avg[:, (a.spectral.centres > 9000) & (a.spectral.centres < 16000)].sum(axis=1)
         d.setdefault("air_floor_db", 60.2 + float(np.percentile(10 * np.log10(top + 1e-12), 25)))

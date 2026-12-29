@@ -9,7 +9,7 @@ import numpy as np
 from ..analysis.analyzer import Analysis
 from ..core.audio import AudioStore
 from ..core.job import Progress
-from .pipeline import Plan
+from .pipeline import MODULES, ORDER, Plan, render
 from .presets import PRESETS
 from .quality import Reference, alignment
 
@@ -66,13 +66,24 @@ def verify(source: AudioStore, output: AudioStore, before: Analysis, after: Anal
     if plan.modules["mastering"].enabled:
         checks.append(Check("true_peak", after.true_peak_max <= ceiling + 0.05, after.true_peak_max, ceiling, "dBTP", ("mastering",)))
     new_clip = after.clipping.runs - before.clipping.runs
-    checks.append(Check("clipping", new_clip <= 0, float(max(0, new_clip)), 0.0, "", ("mastering",)))
+    chance = 2.0 + source.duration / 60  # a few equal neighbouring samples occur in any music
+    checks.append(Check("clipping", new_clip <= chance, float(max(0, new_clip)), chance, "", ("mastering",)))
 
-    comps = []
+    # Removed hiss, hum and clicks also lower a band. The tone of the music is
+    # therefore judged against the repaired signal, not against the damage.
+    repair = [k for k in ORDER if MODULES[k].group == "restore" and k != "extension" and plan.effective(k) > 0]
+    comps, tones = [], []
     for i, (s, e) in enumerate(_sample(source)):
         ref = Reference(source.read(s, e), source.sr)
         if ref.loud > -60:
-            comps.append(ref.compare(output.read(s, e)))
+            y = output.read(s, e)
+            comps.append(ref.compare(y))
+            if repair:
+                with_repair = render(source, plan, repair, s, e, progress=Progress(cancel=progress.cancel))
+                tones.append(Reference(with_repair.read(0, e - s), source.sr).compare(y))
+                with_repair.close()
+            else:
+                tones.append(comps[-1])
         progress.report((i + 1) / 5)
     bands = np.mean([c.band_change for c in comps], axis=0) if comps else np.zeros(1)
     freqs = comps[0].band_freqs if comps else np.zeros(1)
@@ -80,14 +91,14 @@ def verify(source: AudioStore, output: AudioStore, before: Analysis, after: Anal
     cutoff = before.lossy.cutoff_hz if generated else 1e9
     zone = (freqs >= 40) & (freqs <= min(16000.0, cutoff * 0.9))
     if comps and zone.any():
-        peak = float(np.abs(bands[zone]).max())
-        low = float(bands[(freqs >= 40) & (freqs <= 160)].max(initial=0.0))
+        tone = np.mean([c.band_change for c in tones], axis=0)
+        peak = float(np.abs(tone[zone]).max())
+        low = float(tone[(freqs >= 40) & (freqs <= 160)].max(initial=0.0))
         tone_mods = ("dynamic_eq", "bass", "high", "vocal", "dynamics")
         checks.append(Check("balance", peak <= pre.max_band_change, peak, pre.max_band_change, "dB", tone_mods))
         checks.append(Check("bass_boost", low <= 4.0, low, 4.0, "dB", ("bass", "dynamic_eq", "dynamics")))
-        added = float(max(c.added_db for c in comps))
-        limit = -12.0 if plan.effective("declip") or plan.effective("declick") else -22.0
-        checks.append(Check("distortion", added <= limit, added, limit, "dB", ("warmth", "bass", "dynamics", "transient", "extension")))
+        added = float(max(c.added_db for c in tones))
+        checks.append(Check("distortion", added <= -22.0, added, -22.0, "dB", ("warmth", "bass", "dynamics", "transient", "extension")))
 
     loss = before.dynamics.plr - after.dynamics.plr
     # Lowering an over-the-top true peak to the ceiling costs PLR without touching the music.

@@ -47,3 +47,11 @@ markers = [
     "slow: long-running stability or full-pipeline tests",
     "gui: tests that need a Qt platform (offscreen is enough)",
 ]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+ignore = ["B008", "E501", "E702"]  # E501: translated sentences stay on one line

@@ -82,12 +82,13 @@ def make_plan(
         apply_reference(plan, a, opt.reference, opt.reference_amount)
     for key, o in opt.overrides.items():
         m = plan.modules[key]
+        if o.enabled and not m.enabled:
+            planner.prepare_manual(plan, a, key)
         m.params.update(o.params)
         if o.strength is not None:
             m.strength = float(np.clip(o.strength, 0, 1))
         if o.enabled is not None:
             if o.enabled and not m.enabled:
-                planner.prepare_manual(plan, a, key)
                 if o.strength is None:
                     m.strength = 0.7
                 m.reasons.append(("why.manual", {}))

@@ -56,8 +56,9 @@ def _scan_flat_tops(x, floor, tol, min_run, sign):
             j += 1
         run = j - i + 1
         if run >= min_run and j < n - 2:
-            before = v - x[i - 2] * sign
-            after = v - x[j + 2] * sign
+            # Treble riding on the wave may touch the ceiling again right next to the run.
+            before = max(v - x[i - 1] * sign, v - x[i - 2] * sign)
+            after = max(v - x[j + 1] * sign, v - x[j + 2] * sign)
             if before > 12 * tol and after > 12 * tol:
                 starts.append(i)
                 lengths.append(run)
@@ -124,6 +125,22 @@ class ClickResult:
         """Events far outside anything music does. Weaker ones only count next to these."""
         return [e for e in self.events if e[3] >= 30]
 
+    @property
+    def count(self) -> int:
+        """Certain clicks as heard: both channels at once are one click."""
+        n, last = 0, -1000
+        for _, at, _, _ in self.certain:
+            n += at - last > 400
+            last = at
+        return n
+
+    @property
+    def convincing(self) -> bool:
+        """Enough to repair without being asked. Next to a beat, a few strays may be missed drum hits."""
+        if self.percussive:
+            return self.count >= max(4, 0.05 * self.percussive)
+        return self.count >= 2 or any(e[3] > 80 for e in self.events)
+
 
 def _on_beat_grid(times: np.ndarray) -> bool:
     """True when event times share a common period, as programmed percussion does.
@@ -184,18 +201,72 @@ def _repeats(times: np.ndarray) -> bool:
     return True
 
 
+def _pattern(times: np.ndarray) -> np.ndarray:
+    """Marks the events of a repeating pattern when accidents are mixed in.
+
+    The spacing of all pairs is collected. A spacing that occurs far more often
+    than random times would produce belongs to a rhythm, and only the events
+    that take part in it are marked. Spacings of record revolutions are left out.
+    """
+    mark = np.zeros(times.size, bool)
+    step, tol = 0.002, 0.004
+    lags: list[float] = []
+    for _ in range(24):
+        left = np.flatnonzero(~mark)
+        t = times[left]
+        if t.size < 6:
+            break
+        span = max(t[-1] - t[0], 1.0)
+        i, j = np.triu_indices(t.size, 1)
+        gap = t[j] - t[i]
+        near = (gap > 0.09) & (gap < min(17.0, 0.7 * span))
+        i, j, gap = i[near], j[near], gap[near]
+        if gap.size < 6:
+            break
+        counts = np.bincount((gap / step).astype(int))
+        c = np.convolve(counts, np.ones(4), "same")
+        lag = (np.arange(c.size) + 0.5) * step
+        expected = t.size**2 / span * np.clip(1 - lag / span, 0.05, 1) * 4 * step
+        for r in REVOLUTIONS:
+            c[np.abs(lag - r * np.maximum(1, np.round(lag / r))) < 0.012] = 0
+        c[c < np.maximum(6, expected + 6 * np.sqrt(expected) + 1)] = 0
+        if not c.any():
+            break
+        best = lag[np.argmax((c - expected) / np.sqrt(expected + 1))]
+        best = np.median(gap[np.abs(gap - best) < 2 * tol])
+        part = np.abs(gap - best) < tol
+        mark[left[i[part]]] = mark[left[j[part]]] = True
+        lags.append(float(best))
+    # A hit whose partner went undetected still falls on a known place in the bar or beat.
+    sure = mark.copy()
+    enough = max(2, round(0.04 * sure.sum()))
+    for period in {v / k for v in lags for k in (1, 2, 4, 8) if v / k > 0.3}:
+        phase = np.mod(times, period)
+        d = np.abs(phase[:, None] - phase[None, sure])
+        mark |= (np.minimum(d, period - d) < tol).sum(axis=1) >= enough
+    return mark
+
+
 def _percussion(times: np.ndarray) -> np.ndarray:
     """Marks events that share a beat with their neighbours; tempo may change in a song."""
     mark = np.zeros(times.size, bool)
     if _scratch(times):
         return mark
+    start = 0
+    while start < times.size:
+        stop = min(int(np.searchsorted(times, times[start] + 60.0)), start + 1500)
+        mark[start:stop] |= _pattern(times[start:stop])
+        start = max(start + 1, start + (stop - start) // 2) if stop < times.size else times.size
+    # Loosely played percussion shows no exact spacing. Then the events are judged as a group.
+    left = np.flatnonzero(~mark) if mark.mean() > 0.3 else np.arange(times.size)
+    t = times[left]
     for window in (np.inf, 40.0):
         start = 0
-        while start < times.size:
-            stop = int(np.searchsorted(times, times[start] + window))
-            if _on_beat_grid(times[start:stop]) or _repeats(times[start:stop]):
-                mark[start:stop] = True
-            start = max(start + 1, start + (stop - start) // 2) if stop < times.size else times.size
+        while start < t.size:
+            stop = int(np.searchsorted(t, t[start] + window))
+            if _on_beat_grid(t[start:stop]) or _repeats(t[start:stop]):
+                mark[left[start:stop]] = True
+            start = max(start + 1, start + (stop - start) // 2) if stop < t.size else t.size
     return mark
 
 

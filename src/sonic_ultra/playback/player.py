@@ -88,6 +88,19 @@ class Player:
     # --- controls ----------------------------------------------------------
 
     @property
+    def can_compare(self) -> bool:
+        return self._state.enhanced is not None
+
+    @property
+    def gains(self) -> tuple[float, float]:
+        """Linear gains of original and enhanced when loudness is matched."""
+        return self._state.gain_original, self._state.gain_enhanced
+
+    @property
+    def delta_gain(self) -> float:
+        return self._state.delta_gain
+
+    @property
     def mode(self) -> str:
         return self._state.mode
 

@@ -155,6 +155,8 @@ def separate(source: AudioStore, model: ChunkModel, label: str = "", progress: P
                 raise ModelUnavailableError("the separation model produced invalid samples")
             for j, s in enumerate(STEMS):
                 part = y[rows[s]].sum(axis=0)
+                if s == "bass":
+                    part = part + mean  # the offset removed above; the stems must add up to the song
                 acc[j] += (part if mix.channels == 2 else part.mean(axis=0, keepdims=True)) * window
             weight += window
             n = stride if i + 1 < len(starts) else mix.frames - a

@@ -6,7 +6,7 @@ import numpy as np
 from scipy import signal
 from scipy.ndimage import minimum_filter1d
 
-from ..analysis.loudness import _tp_filter
+from ..analysis.loudness import _tp_filter, oversampling_factor
 from ..core.jit import jit
 from .base import DspModule, ParamSpec
 
@@ -39,7 +39,7 @@ def limiter_gain(x: np.ndarray, sr: int, ceiling: float, lookahead_ms: float, re
     a window of the same length. Every averaged value is a mean of values that
     are each low enough for the peak, so the result can never exceed it.
     """
-    up = 4 if sr <= 50000 else 2
+    up = oversampling_factor(sr)  # same grid as the meter that checks the result
     if np.abs(x).max() * 2.0 < ceiling:
         return None
     h = _tp_filter(up)
@@ -85,11 +85,16 @@ class Mastering(DspModule):
     def process(self, x, ctx, cfg):
         gain = float(cfg.data.get("gain_db", 0.0))
         y = x * 10 ** (gain / 20) if gain else x
-        # 0.05 dB guard band covers what the 4x estimate and gain motion can miss.
+        # 0.05 dB guard band covers what the estimate can miss.
         ceiling = 10 ** ((self.p(cfg, "ceiling") - 0.05) / 20)
-        g = limiter_gain(y, ctx.sr, ceiling, self.p(cfg, "lookahead"), self.p(cfg, "release"))
+        ahead, release = self.p(cfg, "lookahead"), self.p(cfg, "release")
+        g = limiter_gain(y, ctx.sr, ceiling, ahead, release)
         if g is None:
             return y
+        # The moving gain shifts inter-sample peaks a little; a second look catches them.
+        rest = limiter_gain(y * g, ctx.sr, ceiling, ahead, release)
+        if rest is not None:
+            g = g * rest
         kept = g[ctx.core]
         ctx.meters["limiter.max_gr"] = max(ctx.meters.get("limiter.max_gr", 0.0), float(-20 * np.log10(kept.min())))
         ctx.add_meter("limiter.active_samples", (kept < 0.989).sum())

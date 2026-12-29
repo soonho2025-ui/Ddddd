@@ -37,7 +37,7 @@ def metrics(a: Analysis) -> dict[str, float | None]:
         "dr": a.dynamics.dr,
         "noise": noise_floor(a),
         "clipping": float(a.clipping.runs),
-        "clicks": float(len(a.clicks.certain)),
+        "clicks": float(a.clicks.count),
         "correlation": a.stereo.correlation,
         "mono_loss": a.stereo.mono_loss_db,
         "balance": a.stereo.balance_db,
@@ -89,6 +89,7 @@ def build_report(r: EnhanceResult, name: str = "", export: Any = None) -> dict:
         "match": {"original_db": r.gain_original, "enhanced_db": r.gain_enhanced},
         "before": metrics(a), "after": metrics(b),
         "generated_db": r.generated_db,
+        "notes": [reason(n) for n in plan.notes],
         "limiter_max_gr": r.meters.get("limiter.max_gr", 0.0),
         "modules": [
             {
@@ -254,6 +255,7 @@ def to_html(rep: dict) -> str:
         parts.append(f'<p class="lead">{escape(t("report.match", gain=gain))}</p>')
         if rep["generated_db"] is not None:
             parts.append(f'<p class="lead">{escape(t("report.generated", level=rep["generated_db"]))}</p>')
+    parts += [f'<p class="lead">{escape(n)}</p>' for n in rep["notes"]]
     head = f"<tr><th></th><th>{t('ab.original')}</th><th>{t('ab.enhanced')}</th><th>{t('report.change')}</th></tr>"
     parts.append(f'<section class="card"><h2>{t("report.measurements")}</h2><table class="num">{head}{_metric_rows(rep)}</table></section>')
     if not rep["no_action"]:

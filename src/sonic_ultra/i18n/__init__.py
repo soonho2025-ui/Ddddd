@@ -6,6 +6,9 @@ import locale
 import logging
 
 from .strings import STRINGS
+from .ui import UI
+
+STRINGS.update(UI)
 
 LANGUAGES = {"ko": "한국어", "en": "English"}
 _log = logging.getLogger(__name__)

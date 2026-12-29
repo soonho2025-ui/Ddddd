@@ -102,8 +102,7 @@ def song(seconds: float = 20.0, sr: int = SR, bpm: float = 120.0, level: float =
     for h in range(1, 9):
         lead += np.sin(h * phase) / h**1.3
     lead *= 0.16 * env
-    room = signal.lfilter([1], [1, -0.4], g.standard_normal(n)) * 0.0
-    mix = np.stack([drums + bass + lead + left + room, drums + bass + lead + right + room], axis=1)
+    mix = np.stack([drums + bass + lead + left, drums + bass + lead + right], axis=1)
     return (mix / np.abs(mix).max() * level * 2).astype(np.float64)
 
 

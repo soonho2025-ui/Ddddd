@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 import synth
+
 from sonic_ultra.analysis import loudness
 from sonic_ultra.io import ffmpeg
 
