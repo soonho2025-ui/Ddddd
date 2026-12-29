@@ -27,8 +27,8 @@ def _ramp(v: float, a: float, b: float) -> float:
 
 
 class _Builder:
-    def __init__(self, a: Analysis, preset: Preset, stems: bool) -> None:
-        self.a, self.pre, self.has_stems = a, preset, stems
+    def __init__(self, a: Analysis, preset: Preset, stems=None) -> None:
+        self.a, self.pre, self.sources = a, preset, stems
         self.view: TonalView = tonal_view(a)
         self.mods = {k: ModuleConfig(k) for k in ORDER}
         self.is_stereo = a.stereo.is_stereo and not a.stereo.dual_mono
@@ -65,7 +65,7 @@ class _Builder:
         else:
             self.off("declip", "skip.declip")
 
-        strong = [e for e in a.clicks.events if e[3] >= 30]
+        strong = a.clicks.certain
         if len(strong) >= 3 or any(e[3] > 80 for e in strong):
             self.on("declick", w, "why.declick", count=len(strong)).data["events"] = a.clicks.events
         elif a.clicks.percussive:
@@ -416,14 +416,25 @@ class _Builder:
         self.off("spatial", "skip.spatial")
 
     def stems(self) -> None:
-        if not self.has_stems:
+        q = getattr(self.sources, "quality", None)
+        if q is None:
             self.off("stems", "skip.stems")
             return
-        a = self.a
+        if not q.usable:
+            self.off("stems", "skip.stems_quality", residual=q.residual_db)
+            return
         p = self.mods["stems"].params
         focus = self.style("vocal_stem")
-        p.update(vocal_unmask=2.0 + focus, kick_bass=2.0, vocal_level=0.75 * focus)
-        self.on("stems", 0.8, "want.stems", ratio=a.masking.get("center_to_side_db", 0.0))
+        voice, kick = q.has("vocals") and q.has("other"), q.has("drums") and q.has("bass")
+        p.update(
+            vocal_unmask=2.0 + focus if voice else 0.0,
+            vocal_level=0.75 * focus if voice else 0.0,
+            kick_bass=2.0 if kick else 0.0,
+        )
+        if voice or kick:
+            self.on("stems", 0.8, "want.stems", residual=q.residual_db)
+        else:
+            self.off("stems", "skip.stems_empty")
 
     def mastering(self) -> None:
         a = self.a
@@ -465,13 +476,13 @@ def section_automation(a: Analysis, plan: Plan) -> list[tuple[float, float, dict
     return [(s, e, {k: v for k, v in f.items() if k in varied}) for s, e, f in out] if varied else []
 
 
-def build_plan(a: Analysis, preset: str = "auto", intensity: float = 0.5, stems_available: bool = False) -> Plan:
+def build_plan(a: Analysis, preset: str = "auto", intensity: float = 0.5, stems=None) -> Plan:
     pre = PRESETS[preset]
     if a.silent:
         plan = Plan(preset, intensity, modules={k: ModuleConfig(k) for k in ORDER})
         plan.notes.append(("note.silent", {}))
         return plan
-    b = _Builder(a, pre, stems_available)
+    b = _Builder(a, pre, stems)
     if a.duration < SHORTEST:  # too little music to judge its tone or dynamics
         b.repairs()
         b.mastering()
@@ -519,7 +530,7 @@ def prepare_manual(plan: Plan, a: Analysis, key: str) -> None:
         d.setdefault("rms_db", a.loudness.integrated + 0.7)
         p.setdefault("drive", 2.0)
     elif key == "dynamics" and "thresholds" not in d:
-        _Builder(a, PRESETS[plan.preset], False)._thresholds(m, 75)
+        _Builder(a, PRESETS[plan.preset])._thresholds(m, 75)
     elif key == "high":
         top = a.spectral.band_avg[:, (a.spectral.centres > 9000) & (a.spectral.centres < 16000)].sum(axis=1)
         d.setdefault("air_floor_db", 60.2 + float(np.percentile(10 * np.log10(top + 1e-12), 25)))

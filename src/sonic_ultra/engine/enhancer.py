@@ -76,7 +76,7 @@ def make_plan(
 ) -> tuple[Plan, list[guard.GuardFinding]]:
     """Steps 2-5: find causes, choose modules, set conservative and safe amounts."""
     progress = progress or Progress()
-    plan = planner.build_plan(a, opt.preset, opt.intensity, stems is not None)
+    plan = planner.build_plan(a, opt.preset, opt.intensity, stems)
     plan.unlock_safety = opt.unlock_safety
     if opt.reference is not None and not a.silent:
         apply_reference(plan, a, opt.reference, opt.reference_amount)

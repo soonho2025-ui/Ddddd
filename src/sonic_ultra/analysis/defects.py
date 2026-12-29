@@ -119,6 +119,11 @@ class ClickResult:
     per_minute: float = 0.0
     percussive: int = 0  # look-alikes that sat on a beat grid and were discarded
 
+    @property
+    def certain(self) -> list[tuple[int, int, int, float]]:
+        """Events far outside anything music does. Weaker ones only count next to these."""
+        return [e for e in self.events if e[3] >= 30]
+
 
 def _on_beat_grid(times: np.ndarray) -> bool:
     """True when event times share a common period, as programmed percussion does.
