@@ -32,6 +32,16 @@ class _Builder:
         self.view: TonalView = tonal_view(a)
         self.mods = {k: ModuleConfig(k) for k in ORDER}
         self.is_stereo = a.stereo.is_stereo and not a.stereo.dual_mono
+        self.voice = self._voice()
+
+    def _voice(self) -> float:
+        """How surely somebody sings, 0..1. A separated vocal beats the estimate from the mix."""
+        q = getattr(self.sources, "quality", None)
+        if q is None or not q.usable:
+            return self.a.vocal
+        if not q.has("vocals"):
+            return 0.0
+        return max(self.a.vocal, _ramp(q.presence_db["vocals"], -24.0, -12.0))
 
     def on(self, key: str, strength: float, reason: str, **values) -> ModuleConfig:
         m = self.mods[key]
@@ -266,11 +276,11 @@ class _Builder:
         limit = max(t.sibilance_p75 + 6.0, -3.0)
         # A click looks like a very short "s"; those are the business of the declicker.
         rate = t.sibilance_events_per_min - (a.clicks.count / max(a.duration / 60, 0.1) if self.mods["declick"].enabled else 0.0)
-        strong = a.vocal > 0.3 and t.sibilance_p99 > limit + 2.0 and rate > 4
+        strong = self.voice > 0.3 and t.sibilance_p99 > limit + 2.0 and rate > 4
         if strong:
             p["deess"] = round(float(np.clip((t.sibilance_p99 - limit) * 0.6, 1.0, 5.0)) * 2) / 2
             self.on("vocal", 0.8, "why.sibilance", freq=t.sibilance_freq, rate=rate, excess=spread)
-        elif self.style("deess") and a.vocal > 0.15:
+        elif self.style("deess") and self.voice > 0.15:
             p["deess"] = self.style("deess")
             self.on("vocal", 0.7, "want.deess")
         mid = s.band_mid if self.is_stereo else s.band_avg
@@ -284,7 +294,7 @@ class _Builder:
         )
         masked = a.masking.get("center_masked_pct", 0.0)
         ratio = a.masking.get("center_to_side_db", 20.0)
-        sure = _ramp(a.vocal, 0.15, 0.45)
+        sure = _ramp(self.voice, 0.15, 0.45)
         calm = _ramp(t.harshness_p90, 0.0, -6.0)
         if self.is_stereo and masked > 45 and sure > 0.3 and self.pre.correct >= 0.5:
             p["unmask"] = 1.0
@@ -396,8 +406,11 @@ class _Builder:
             return
         p = self.mods["spatial"].params
         off = st.center_offset_db
-        if st.center_confidence > 0.4 and 0.4 < abs(off) < 4 and np.sign(st.balance_db) == np.sign(off):
-            p["balance"] = round(float(np.clip(off, -2.5, 2.5)), 2)
+        # A channel fault shifts the centre and the whole song alike. A centre that
+        # is off while the song as a whole is level is the choice of the mixer.
+        whole = st.balance_db * np.sign(off)
+        if st.center_confidence > 0.4 and 0.4 < abs(off) < 4 and whole > 0.5 * abs(off):
+            p["balance"] = round(float(np.sign(off) * min(abs(off), whole + 0.5, 2.5)), 2)
             self.on("spatial", 1.0, "why.balance", offset=off)
         if st.correlation_low5 < -0.35 or st.mono_loss_db < -3.6:
             cut = 1.5 + 2.0 * _ramp(st.mono_loss_db, -3.4, -8)

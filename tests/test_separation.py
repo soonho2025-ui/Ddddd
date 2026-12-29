@@ -1,5 +1,7 @@
 """Stem separation around a stand-in model. The pretrained networks are tested apart (docs/TESTING.md)."""
 
+import types
+
 import numpy as np
 import pytest
 import synth
@@ -12,6 +14,7 @@ from sonic_ultra.core import AudioStore
 from sonic_ultra.core.errors import CancelledError, ModelUnavailableError
 from sonic_ultra.core.job import CancelToken, Progress
 from sonic_ultra.engine.enhancer import EnhanceOptions, enhance
+from sonic_ultra.engine.planner import build_plan
 
 SR = 44100
 
@@ -62,6 +65,22 @@ def test_poor_separation_is_not_used():
     stems.close()
 
 
+def test_separated_voice_outranks_the_estimate():
+    from sonic_ultra.ai.separate import StemQuality
+
+    a = analyze(store(synth.song(8.0)))
+    a.vocal, a.tone.harshness_p90 = 0.1, -8.0
+
+    def presence(db):
+        q = StemQuality(-40.0, {"vocals": db, "other": -1.0}, {"vocals": 0.1, "other": 0.1})
+        stems = types.SimpleNamespace(quality=q)
+        return build_plan(a, "vocal_focus", 0.5, stems).modules["vocal"].params["presence"]
+
+    guess = build_plan(a, "vocal_focus").modules["vocal"].params["presence"]
+    assert presence(-3.0) > 1.5 * guess
+    assert presence(-60.0) <= guess
+
+
 def test_invalid_model_output_is_refused():
     class Broken(BandSplit):
         def run(self, x):
@@ -83,3 +102,59 @@ def test_everything_works_without_a_model(monkeypatch):
     assert all(runtime.status(c) == "install" for c in runtime.MODELS.values())
     with pytest.raises(ModelUnavailableError):
         runtime.download(next(iter(runtime.MODELS.values())))
+
+
+def test_download_falls_back_to_the_authors_and_can_be_cancelled(monkeypatch, tmp_path):
+    """Blocked hub, then the authors' server; a wrong or half file never counts as a model."""
+    import hashlib
+    import sys
+
+    weights = b"weights" * 200_000
+    good = hashlib.sha256(weights).hexdigest()[:8]
+    remote = tmp_path / "remote"
+    remote.mkdir()
+    (remote / "files.txt").write_text("")
+    (remote / "htdemucs.yaml").write_text("models: ['abc']")
+    source = tmp_path / "server" / f"abc-{good}.th"
+    source.parent.mkdir()
+
+    def check(path, checksum):
+        if hashlib.sha256(path.read_bytes()).hexdigest()[: len(checksum)] != checksum:
+            raise RuntimeError("Invalid checksum")
+
+    def module(name, **attrs):
+        m = types.ModuleType(name)
+        m.__dict__.update(attrs)
+        monkeypatch.setitem(sys.modules, name, m)
+
+    module("demucs")
+    module("demucs.hf", DEFAULT_NAMESPACE="n", hf_repo_name=lambda n: n)
+    module("demucs.pretrained", REMOTE_ROOT=remote, _parse_remote_files=lambda _p: {"abc": source.as_uri()})
+    module("demucs.repo", check_checksum=check)
+
+    def blocked(*_a):
+        raise OSError("403")
+
+    monkeypatch.setattr(runtime, "installed", lambda _c: True)
+    monkeypatch.setattr(runtime, "_from_hub", blocked)
+    monkeypatch.setattr(runtime, "user_cache_dir", lambda: tmp_path / "cache")
+    monkeypatch.delenv("SONIC_ULTRA_DEMUCS_DIR", raising=False)
+    card = runtime.MODELS["htdemucs"]
+
+    source.write_bytes(weights[:-5])
+    with pytest.raises(ModelUnavailableError):
+        runtime.download(card)
+    assert runtime.local_repo("htdemucs") is None
+
+    source.write_bytes(weights)
+    token = CancelToken()
+    with pytest.raises(CancelledError):
+        runtime.download(card, Progress(lambda f, _s: f > 0.4 and token.cancel(), token))
+    assert runtime.local_repo("htdemucs") is None
+
+    seen = []
+    runtime.download(card, Progress(lambda f, _s: seen.append(f)))
+    assert runtime.local_repo("htdemucs") == tmp_path / "cache" / "demucs"
+    assert len(seen) > 2
+    assert not list((tmp_path / "cache").rglob("*.part"))
+    assert runtime.local_repo("htdemucs_ft") is None

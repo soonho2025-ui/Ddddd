@@ -17,20 +17,13 @@ import os
 import sys
 from pathlib import Path
 
+from .paths import user_cache_dir
+
 _BUNDLE = Path(sys._MEIPASS) if getattr(sys, "frozen", False) else None
 
 
-def _user_cache() -> Path:
-    home = Path.home()
-    if sys.platform == "win32":
-        return Path(os.environ.get("LOCALAPPDATA", home / "AppData" / "Local")) / "SONIC ULTRA AI" / "Cache"
-    if sys.platform == "darwin":
-        return home / "Library" / "Caches" / "SONIC ULTRA AI"
-    return Path(os.environ.get("XDG_CACHE_HOME", home / ".cache")) / "sonic-ultra-ai"
-
-
 if _BUNDLE is not None:
-    os.environ.setdefault("NUMBA_CACHE_DIR", str(_user_cache() / "numba"))
+    os.environ.setdefault("NUMBA_CACHE_DIR", str(user_cache_dir() / "numba"))
 
 import numba  # noqa: E402  the folder above must be known first
 

@@ -79,6 +79,16 @@ def test_full_intensity_is_not_everything_at_maximum(worn):
     assert min(plan.modules[k].safe_max for k in ORDER) < 1.0 or len(plan.active()) < len(ORDER) - 2
 
 
+def test_balance_is_corrected_only_when_the_whole_song_leans(song44):
+    """A tilted channel is a fault; an off-centre singer in a level mix is a choice."""
+    a = analyze(store(song44 * [1.0, 10 ** (-1.5 / 20)]))
+    plan, _ = make_plan(store(song44), a, EnhanceOptions())
+    assert plan.modules["spatial"].params["balance"] == pytest.approx(-1.5, abs=0.4)
+    a.stereo.balance_db = -0.05  # same centre, but the song as a whole is level
+    plan, _ = make_plan(store(song44), a, EnhanceOptions())
+    assert not plan.modules["spatial"].params.get("balance")
+
+
 def test_zero_intensity_changes_nothing(worn):
     s, a = worn
     plan, _ = make_plan(s, a, EnhanceOptions(preset="studio_master", intensity=0.0), calibrate=False)

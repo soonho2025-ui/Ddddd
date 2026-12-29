@@ -44,7 +44,7 @@ class TorchDemucs:
             from demucs.pretrained import get_model
 
             try:
-                model = get_model(name, repo=runtime.local_repo())
+                model = get_model(name, repo=runtime.local_repo(name))
             except Exception as e:
                 raise ModelUnavailableError(f"cannot load {name}: {e}") from e
         self.model = model.eval()
@@ -76,7 +76,7 @@ class OnnxDemucs:
             from demucs_onnx._hub import MODEL_REGISTRY
 
             info = MODEL_REGISTRY[name]
-            path = runtime._hf_cached(info.repo, info.filename_fp32)
+            path = runtime.onnx_file(name)
             if path is None:
                 raise FileNotFoundError(info.filename_fp32)
             self.device = device or runtime.devices("onnx")[0].key
