@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.nbi
+*.nbc
+.venv/
+venv*/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.idea/
+.vscode/
+.DS_Store
+*.log
+/exports/
