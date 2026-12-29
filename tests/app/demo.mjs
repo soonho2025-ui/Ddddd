@@ -1,2 +1,2 @@
 /** 맛보기 무대를 연다. 정의에 없는 조절값이나 뜻밖의 오류를 모두 실패로 본다. */
-export const demo = async a => { await a.ev(() => { globalThis.__strict = true; }); await a.pg.getByText('둘러보기').first().click(); await a.until(() => window.__eight.screen.value === 'edit' && window.__eight.doc.value.assets.length >= 5, null, 60000); await a.idle(); };
+export const demo = async a => { await a.ev(() => { globalThis.__strict = true; /* 알림은 몇 초 뒤 스스로 사라진다. 느린 컴퓨터에서도 읽을 수 있게 나올 때마다 적어 둔다 */ window.__note = ''; window.__eight.toast.subscribe(t => { if (t) window.__note = t.text; }); }); await a.pg.getByText('둘러보기').first().click(); await a.until(() => window.__eight.screen.value === 'edit' && window.__eight.doc.value.assets.length >= 5, null, 60000); await a.idle(); };
