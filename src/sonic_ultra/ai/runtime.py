@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 from ..core.errors import ModelUnavailableError
 from ..core.job import Progress
+from ..i18n import tr
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,11 @@ MODELS: dict[str, ModelCard] = {
                   "https://github.com/StemSplit/demucs-onnx", "model.htdemucs_onnx"),
     )
 }  # fmt: skip
+
+
+def install_hint(card: ModelCard) -> str:
+    """How to get the missing package. A packaged program cannot install one."""
+    return tr("models.frozen") if getattr(sys, "frozen", False) else tr("models.pip", pip=card.pip)
 
 
 def installed(card: ModelCard) -> bool:

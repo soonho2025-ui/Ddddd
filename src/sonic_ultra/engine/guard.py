@@ -141,7 +141,7 @@ def calibrate(
             finding = GuardFinding(key, 0.0, None)
             first: tuple[str, float, float] | None = None
             for step in STEPS:
-                def bad(i, step=step, refs=refs, wet=wet, key=key, lim=lim):
+                def bad(i, state=state, step=step, refs=refs, wet=wet, key=key, lim=lim):
                     x, ctx = state[i]
                     y = x + step * (wet[i] - x)
                     v = violations(refs[i].compare(y[:, ctx.core]), lim)

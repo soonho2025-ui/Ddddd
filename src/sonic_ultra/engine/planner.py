@@ -102,24 +102,24 @@ class _Builder:
         m.data.update(psd=n.psd, trust=n.trust, freqs=a.spectral.freqs)
 
     def _lossy(self, w: float) -> None:
-        a, l = self.a, self.a.lossy
+        a, lossy = self.a, self.a.lossy
         rate = a.info.bitrate_bps / 1000 if a.info else 0
         # Bit rate below which each codec is usually distinguishable from the source.
         limit = {"mp3": 170, "aac": 140, "vorbis": 120, "opus": 80}.get(a.info.codec if a.info else "", 0)
-        low_rate = l.codec_known and 0 < rate <= limit
-        if low_rate or (l.suspected and l.confidence > 0.6 and l.cutoff_hz < 17500):
+        low_rate = lossy.codec_known and 0 < rate <= limit
+        if low_rate or (lossy.suspected and lossy.confidence > 0.6 and lossy.cutoff_hz < 17500):
             s = w * (0.8 if low_rate and rate <= 0.75 * limit else 0.55)
-            m = self.on("artifacts", s, "why.artifacts", rate=rate, cutoff=l.cutoff_hz)
-            m.data["top_hz"] = l.cutoff_hz or 16000.0
+            m = self.on("artifacts", s, "why.artifacts", rate=rate, cutoff=lossy.cutoff_hz)
+            m.data["top_hz"] = lossy.cutoff_hz or 16000.0
         else:
             self.off("artifacts", "skip.artifacts")
         gen = self.pre.generate
-        if l.suspected and l.drop_db >= 20 and 9500 <= l.cutoff_hz <= 17900:
+        if lossy.suspected and lossy.drop_db >= 20 and 9500 <= lossy.cutoff_hz <= 17900:
             if gen > 0:
-                m = self.on("extension", gen, "why.extension", cutoff=l.cutoff_hz, drop=l.drop_db)
-                m.data["cutoff_hz"] = l.cutoff_hz
+                m = self.on("extension", gen, "why.extension", cutoff=lossy.cutoff_hz, drop=lossy.drop_db)
+                m.data["cutoff_hz"] = lossy.cutoff_hz
             else:
-                self.off("extension", "skip.extension_pref", cutoff=l.cutoff_hz)
+                self.off("extension", "skip.extension_pref", cutoff=lossy.cutoff_hz)
         else:
             self.off("extension", "skip.extension")
 

@@ -151,7 +151,7 @@ def _models() -> int:
         st = runtime.status(m)
         print(f"{m.key}  [{tr('model.status.' + st)}]  {m.license}\n  {tr(m.notes)}\n  {m.source}")
         if st == "install":
-            print(f"  pip install {m.pip}")
+            print(f"  {runtime.install_hint(m)}")
     return 0
 
 

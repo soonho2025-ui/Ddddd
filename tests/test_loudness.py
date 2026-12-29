@@ -8,6 +8,7 @@ import soundfile as sf
 import synth
 
 from sonic_ultra.analysis import loudness
+from sonic_ultra.core import AudioStore
 from sonic_ultra.io import ffmpeg
 
 
@@ -81,3 +82,13 @@ def test_streaming_meter_is_block_size_independent(store_of, song44):
 def test_silence_is_reported_not_crashed(store_of):
     r = loudness.measure(store_of(np.zeros((44100, 2))))
     assert r.integrated == loudness.SILENCE_LUFS and r.lra == 0
+
+
+def test_true_peak_ignores_block_borders():
+    """A long file is measured in blocks; cutting the wave must not look like a peak."""
+    sr = 48000
+    t = np.arange(12 * sr) / sr
+    x = 0.5 * np.sin(2 * np.pi * 60 * t + 1.1) + 0.3 * np.sin(2 * np.pi * 41 * t)
+    exact = 20 * np.log10(np.abs(x).max())
+    got = loudness.true_peak(AudioStore(np.stack([x, -x], 1).astype(np.float32), sr))
+    assert np.abs(got - exact).max() < 0.02

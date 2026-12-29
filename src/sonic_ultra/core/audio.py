@@ -16,23 +16,57 @@ import numpy as np
 MEMMAP_THRESHOLD_BYTES = 768 * 1024 * 1024
 
 
+def _hold(file) -> bool:
+    """Lock an open file for this process. The system releases it even after a crash."""
+    try:
+        if os.name == "nt":
+            import msvcrt
+
+            msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
+
+
 class Workspace:
     """Private temporary directory for one process; removed on exit.
 
     Decoded audio is the user's own music, so the directory is created with
     owner-only permissions (``mkdtemp`` guarantees 0700 on POSIX) and never
-    leaves the machine.
+    leaves the machine. After a crash or a power cut the next start removes
+    what was left: a folder whose lock can be taken has no living owner.
     """
 
+    PREFIX = "sonic-ultra-"
+    LOCK = ".lock"
     _lock = threading.Lock()
     _root: Path | None = None
+    _held = None
 
     @classmethod
     def root(cls) -> Path:
         with cls._lock:
             if cls._root is None or not cls._root.exists():
-                cls._root = Path(tempfile.mkdtemp(prefix="sonic-ultra-"))
+                cls._sweep()
+                cls._root = Path(tempfile.mkdtemp(prefix=cls.PREFIX))
+                cls._held = open(cls._root / cls.LOCK, "wb+")  # noqa: SIM115  stays open on purpose
+                _hold(cls._held)
             return cls._root
+
+    @classmethod
+    def _sweep(cls) -> None:
+        for folder in Path(tempfile.gettempdir()).glob(cls.PREFIX + "*"):
+            try:
+                with open(folder / cls.LOCK, "rb+") as f:
+                    orphan = _hold(f)
+            except OSError:
+                continue  # not ours, or just being created
+            if orphan:
+                shutil.rmtree(folder, ignore_errors=True)
 
     @classmethod
     def new_file(cls, suffix: str) -> Path:
@@ -42,6 +76,9 @@ class Workspace:
     def cleanup(cls) -> None:
         with cls._lock:
             if cls._root is not None:
+                if cls._held is not None:
+                    cls._held.close()
+                    cls._held = None
                 shutil.rmtree(cls._root, ignore_errors=True)
                 cls._root = None
 

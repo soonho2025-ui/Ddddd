@@ -178,3 +178,33 @@ def test_large_buffers_use_a_memory_map():
     assert s.read(-10, 10)[0].tolist() == [0.0] * 10 + [0.5] * 10
     s.close()
     assert not path.exists()
+
+
+def test_leftovers_of_a_crash_are_removed(tmp_path, monkeypatch):
+    """Decoded music must not stay on the disk when the program was killed."""
+    import os
+    import subprocess
+    import sys
+    import tempfile
+
+    from sonic_ultra.core.audio import Workspace
+
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    code = "import tempfile,sys,time; tempfile.tempdir=sys.argv[1]; from sonic_ultra.core.audio import Workspace; Workspace.new_file('.dec').write_bytes(b'music'); print('up', flush=True); time.sleep(60)"  # noqa: E501
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}
+    alive, dead = (subprocess.Popen([sys.executable, "-c", code, str(tmp_path)], stdout=subprocess.PIPE, env=env) for _ in range(2))
+    try:
+        assert alive.stdout.readline() and dead.stdout.readline()
+        dead.kill()
+        dead.wait()
+        foreign = tmp_path / "sonic-ultra-foreign"
+        foreign.mkdir()
+        monkeypatch.setattr(Workspace, "_root", None)
+        monkeypatch.setattr(Workspace, "_held", None)
+        Workspace.root()
+        left = {p.name for p in tmp_path.iterdir()}
+        assert len(left) == 3 and foreign.name in left and Workspace.root().name in left
+        Workspace.cleanup()
+    finally:
+        alive.kill()
+        alive.wait()

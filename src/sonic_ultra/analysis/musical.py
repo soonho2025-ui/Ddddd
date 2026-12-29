@@ -74,8 +74,8 @@ def time_features(store: AudioStore, progress: Progress | None = None) -> TimeFe
         def m(v):
             return v.reshape(-1, hop).mean(axis=1)
 
-        l, r = x[0], x[-1]
-        out["ll"][i:j], out["rr"][i:j], out["lr"][i:j] = m(l * l), m(r * r), m(l * r)
+        le, ri = x[0], x[-1]
+        out["ll"][i:j], out["rr"][i:j], out["lr"][i:j] = m(le * le), m(ri * ri), m(le * ri)
         out["bll"][i:j], out["brr"][i:j] = m(lo[0] ** 2), m(lo[-1] ** 2)
         out["blr"][i:j] = m(lo[0] * lo[-1])
         out["hi"][i:j] = m((hi**2).mean(axis=0))

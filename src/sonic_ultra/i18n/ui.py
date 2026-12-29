@@ -188,6 +188,8 @@ UI: dict[str, tuple[str, str]] = {
                        "Code and model licence {license}. The MUSDB18-HQ training data has academic-use terms, so check before commercial use."),
     "models.download": ("모델 내려받기", "Download model"),
     "models.pip": ("먼저 패키지를 설치하세요: pip install {pip}", "Install the package first: pip install {pip}"),
+    "models.frozen": ("이 실행 파일에는 분리 엔진이 들어 있지 않습니다. Python으로 설치하거나 분리 엔진을 넣어 다시 빌드하면 쓸 수 있습니다.",
+                      "This packaged build does not contain the separation engine. Install with Python, or build it with the engine included."),
     "models.device": ("실행 장치: {name}", "Runs on: {name}"),
     # --- settings ---
     "settings.language": ("언어", "Language"),

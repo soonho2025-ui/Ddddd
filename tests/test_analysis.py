@@ -64,6 +64,16 @@ def test_drums_are_not_clicks(store_of):
         assert not c.convincing, (seconds, bpm, c.count)
 
 
+def test_few_sequenced_glitches_are_music():
+    from sonic_ultra.analysis.defects import _percussion
+
+    g = synth.rng(3)
+    beats = np.array([0, 4, 9, 28]) * 0.375 + 0.074
+    assert _percussion(beats + g.normal(0, 5e-5, 4)).all()
+    wrong = [_percussion(np.sort(g.uniform(0, 30, n))).any() for n in (4, 5, 6) for _ in range(150)]
+    assert np.mean(wrong) < 0.05
+
+
 def test_record_scratch_is_not_a_rhythm():
     from sonic_ultra.analysis.defects import _percussion
 
@@ -72,6 +82,7 @@ def test_record_scratch_is_not_a_rhythm():
         ticks = np.arange(0.4, 60, turn)
         t = np.sort(np.concatenate([ticks + g.normal(0, 0.002, ticks.size), g.uniform(0, 60, 10)]))
         assert _percussion(t).mean() < 0.1
+        assert not _percussion(ticks[:5]).any()
 
 
 @pytest.mark.parametrize("base", [50.0, 60.0])

@@ -496,7 +496,7 @@ class ModelsDialog(Dialog):
             link.setStyleSheet("padding: 4px 0;")
             link.setMinimumHeight(28)
             if st == "install":
-                hint = label(tr("models.pip", pip=m.pip), "dim", wrap=True)
+                hint = label(runtime.install_hint(m), "dim", wrap=True)
                 hint.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
                 col.addWidget(hint)
                 col.addLayout(row(link, None))

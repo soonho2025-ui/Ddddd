@@ -211,7 +211,7 @@ def true_peak(store: AudioStore, progress: Progress | None = None) -> np.ndarray
             break
         a = starts[k]
         x = store.read(a - pad, min(store.frames, a + size) + pad)
-        peak = np.maximum(peak, true_peak_block(x, store.sr))
+        peak = np.maximum(peak, true_peak_block(x, store.sr, context=pad))  # block borders are not peaks
         progress.report((i + 1) / len(starts))
     return 20 * np.log10(np.maximum(peak, 1e-9))
 
