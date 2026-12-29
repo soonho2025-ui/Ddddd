@@ -12,7 +12,7 @@
 
 ```
 src/sonic_ultra/
-  core/       AudioStore(RAM 또는 메모리맵), 작업 진행·취소, 오류, Numba 래퍼
+  core/       AudioStore(RAM 또는 메모리맵), 작업 진행·취소, 오류, Numba 래퍼, 사용자 폴더
   io/         디코드(libsndfile·FFmpeg), 인코드, 리샘플(soxr), 디더
   analysis/   라우드니스·트루 피크, 스펙트럼, 결함 검출, 음악적 특성
   dsp/        독립 처리 모듈 17개 (복원 7 · 향상 9 · 마스터링 1)
