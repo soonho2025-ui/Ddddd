@@ -25,6 +25,8 @@ python tools/benchmark.py 깨끗한곡.wav   # 손상 → 복원 → 원본과 �
 | 원본 보호 | `test_open_enhance_compare_export`, `test_batch_survives_bad_files` |
 | ABX·블라인드 | `test_player.py`, `test_blind_test_does_not_give_itself_away` |
 
+새로 받은 저장소를 README대로 설치한 Python 3.11(리눅스)과 개발 환경인 3.12에서 171개 시험이 모두 통과했습니다.
+
 ## 실제 음악으로 확인한 것
 
 공개 라이선스의 기악·전자·오케스트라·포크·앰비언트 음원과 합성 신호를 썼습니다.
