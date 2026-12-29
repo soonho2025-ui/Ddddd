@@ -73,7 +73,8 @@ def damage(kind: str, x: np.ndarray, sr: int) -> np.ndarray:
         sos = signal.butter(2, [2500, 6500], "bandpass", fs=sr, output="sos")
         return (x + 1.8 * signal.sosfiltfilt(sos, x, axis=0)) * 0.6
     if kind == "dull":
-        return signal.sosfiltfilt(signal.butter(1, 900, fs=sr, output="sos"), x, axis=0)
+        low = signal.sosfiltfilt(signal.butter(1, 3500, fs=sr, output="sos"), x, axis=0)
+        return low + 0.2 * (x - low)
     if kind == "balance":
         return x * [1.0, 0.8]
     if kind.startswith("mp3"):

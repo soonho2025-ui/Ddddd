@@ -12,7 +12,7 @@ from scipy.ndimage import median_filter, uniform_filter1d
 
 from ..core.jit import jit
 from .base import DspModule, ParamSpec
-from .filters import highpass0, peaking_sos
+from .filters import highpass0
 from .stft import Stft, rate_factor
 
 
@@ -231,33 +231,52 @@ def _ar_interpolate(seg, a, b, order):
 
 
 class Dehum(DspModule):
-    """Bell cuts on the detected mains harmonics.
+    """Subtracts an estimate of the hum instead of notching its frequencies.
 
-    Each cut is only as deep as the line stands above its surroundings, so a
-    harmonic is brought level with the music instead of leaving a hole.
+    The analysis follows amplitude and phase of every mains harmonic through
+    the song, mostly from quiet moments. Subtracting those slow sinusoids
+    removes the hum but keeps a bass note that shares its frequency.
 
-    Side effect: narrow filters ring. The bandwidth is therefore kept at 1.5 Hz
-    or wider (ring time constant 0.2 s) and nothing outside +-2 Hz is touched.
+    Side effects: a notch would hollow out bass notes and ring; subtraction
+    does neither. A wrong estimate could *add* a tone, therefore the estimate
+    shrinks when its phase is inconsistent and never exceeds the level
+    measured in quiet moments.
     """
 
     key = "dehum"
     group = "restore"
-    specs = (
-        ParamSpec("max_depth", 30.0, 6.0, 48.0, 1.0, "dB"),
-        ParamSpec("bandwidth", 2.0, 1.5, 6.0, 0.1, "Hz"),
-    )
+    specs = (ParamSpec("lines", 20.0, 1.0, 20.0, 1.0, ""),)
 
     def process(self, x, ctx, cfg):
-        from scipy.signal import sosfilt
+        track = cfg.data.get("track")
+        if track is None:
+            return x
+        return x - _hum_wave(
+            track.z[: x.shape[0], : int(self.p(cfg, "lines"))], 2 * np.pi * track.freqs / ctx.sr,
+            track.rate / ctx.sr, ctx.start, x.shape[1],
+        )  # fmt: skip
 
-        lines = cfg.data.get("harmonics") or []
-        depth_max, bw = self.p(cfg, "max_depth"), self.p(cfg, "bandwidth")
-        sos = [
-            peaking_sos(f, -min(depth_max, prom), bw * (1 + f / 600), ctx.sr)
-            for f, prom, _ in lines
-            if f < ctx.sr * 0.45 and prom > 3
-        ]
-        return sosfilt(np.concatenate(sos), x, axis=-1) if sos else x
+
+@jit
+def _hum_wave(z, w, step, start, n):
+    """``2 Re(z(t) exp(jwt))`` summed over lines, ``z`` interpolated linearly."""
+    ch, lines, points = z.shape
+    out = np.zeros((ch, n))
+    span = 256
+    for a in range(0, n, span):
+        b = min(n, a + span)
+        for k in range(min(lines, w.shape[0])):
+            ph = np.mod(w[k] * (start + a), 2 * np.pi)
+            wr, wi = np.cos(w[k]), np.sin(w[k])
+            for c in range(ch):
+                cr, ci = np.cos(ph), np.sin(ph)
+                for i in range(a, b):
+                    pos = min(max((start + i) * step, 0.0), points - 1.0)
+                    j = min(int(pos), max(points - 2, 0))
+                    q = z[c, k, j] + (pos - j) * (z[c, k, min(j + 1, points - 1)] - z[c, k, j])
+                    out[c, i] += 2 * (q.real * cr - q.imag * ci)
+                    cr, ci = cr * wr - ci * wi, cr * wi + ci * wr
+    return out
 
 
 # --- broadband noise -------------------------------------------------------

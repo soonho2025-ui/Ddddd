@@ -164,9 +164,8 @@ def enhance(
 
     adjustments: list[tuple[str, float, str]] = []
     for attempt in range(MAX_READJUST + 1):
-        lo = 0.2 + 0.0 * attempt
         meters: dict[str, float] = {}
-        out = render_master(source, a, plan, stems, progress.sub(lo, 0.72, "step.render"), meters)
+        out = render_master(source, a, plan, stems, progress.sub(0.2, 0.72, "step.render"), meters)
         try:
             after = analyze(out, None, progress.sub(0.72, 0.92, "step.compare"))
             after.lossy.codec_known = a.lossy.codec_known

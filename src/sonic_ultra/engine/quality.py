@@ -113,11 +113,9 @@ class Reference:
         c.added_db = float(_db(residual / max(yy.sum(), EPS)))
 
         # Quiet but audible detail above 4 kHz: did it survive?
-        sel = self.freqs[None, :] > 0
         hi = (self.freqs > 4000) & (self.freqs < 15000)
         a = _db((self.spec[:, :, hi].real ** 2 + self.spec[:, :, hi].imag ** 2).sum(axis=0))
         b = _db((spec[:, :, hi].real ** 2 + spec[:, :, hi].imag ** 2).sum(axis=0))
-        del sel
         lo_q, hi_q = np.percentile(a, [40, 70])
         cellsel = (a > lo_q) & (a < hi_q) & (a > -15)
         if cellsel.any():

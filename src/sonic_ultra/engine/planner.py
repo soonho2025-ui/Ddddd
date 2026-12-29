@@ -17,6 +17,7 @@ from .pipeline import ORDER, Plan
 from .presets import PRESETS, Preset
 from .tonal import TonalView, tonal_view
 
+SHORTEST = 6.0  # seconds
 GRID_FREQS = np.geomspace(20, 22000, 360)
 
 
@@ -48,7 +49,8 @@ class _Builder:
 
     # --- restoration -------------------------------------------------------
 
-    def restoration(self) -> None:
+    def repairs(self) -> None:
+        """Damage that is visible in the waveform itself, whatever the music."""
         a, w = self.a, self.pre.repair
         dc = float(np.abs(a.time.dc).max())
         if dc > 1e-3:
@@ -58,24 +60,25 @@ class _Builder:
 
         c = a.clipping
         per_min = c.runs * 60 / max(a.duration, 1)
-        if any(p or n for p, n in c.levels) and (per_min >= 2 or c.longest_run >= 6):
+        if any(p or n for p, n in c.levels) and ((c.runs >= 6 and per_min >= 2) or c.longest_run >= 6):
             self.on("declip", w, "why.declip", runs=c.runs, longest=c.longest_run).data["levels"] = c.levels
         else:
             self.off("declip", "skip.declip")
 
         strong = [e for e in a.clicks.events if e[3] >= 30]
-        if a.clicks.rhythmic and strong:
-            self.off("declick", "skip.declick_rhythmic", count=len(strong))
-        elif len(strong) >= 3 or any(e[3] > 80 for e in strong):
+        if len(strong) >= 3 or any(e[3] > 80 for e in strong):
             self.on("declick", w, "why.declick", count=len(strong)).data["events"] = a.clicks.events
+        elif a.clicks.percussive:
+            self.off("declick", "skip.declick_rhythmic", count=a.clicks.percussive)
         else:
             self.off("declick", "skip.declick")
 
+    def restoration(self) -> None:
+        a, w = self.a, self.pre.repair
         if a.hum.base_hz:
             top = max(h[1] for h in a.hum.harmonics)
-            self.on("dehum", w, "why.dehum", base=a.hum.base_hz, lines=len(a.hum.harmonics), prominence=top).data[
-                "harmonics"
-            ] = a.hum.harmonics
+            m = self.on("dehum", w, "why.dehum", base=a.hum.base_hz, lines=len(a.hum.harmonics), prominence=top)
+            m.data["track"] = a.hum.track
         else:
             self.off("dehum", "skip.dehum")
 
@@ -139,7 +142,7 @@ class _Builder:
         curve = v.correction(self.pre.correct, lossy_top, modern, noisy)
         tone_curve = np.interp(np.log2(GRID_FREQS), np.log2(v.freqs), curve)
         peak = float(np.abs(tone_curve).max())
-        if peak >= 0.4:
+        if peak >= 0.7:
             i = int(np.argmax(np.abs(tone_curve)))
             self.on("dynamic_eq", 0.8, "why.tone", freq=GRID_FREQS[i], gain=tone_curve[i])
         else:
@@ -161,37 +164,42 @@ class _Builder:
                 tone_curve -= g * np.clip(np.log2(GRID_FREQS / 4500) / 1.5, 0, 1)
                 self.on("dynamic_eq", 0.7, "want.soften", gain=-g)
 
-        limit = np.maximum(t.band_p90 + 1.0, 4.0)
-        if t.resonances:
-            for f0, excess, _, _ in t.resonances:
-                cut = min(4.0, (excess - 4.0) * 0.5) * min(1.0, 0.5 + self.pre.correct / 2)
-                if cut > 0.3:
-                    tone_curve -= cut * bell(f0, 1 / 14)
-            f0, excess, *_ = t.resonances[0]
-            self.on("dynamic_eq", 0.8, "why.resonance", freq=f0, excess=excess, count=len(t.resonances))
-        m = self.mods["dynamic_eq"]
-        if self.style("resonance") or t.resonances:
-            limit = np.minimum(limit, 6.5)
-        if self.style("resonance") and not m.enabled:
+        # Level-dependent control works only where a resonance was found, unless the
+        # preset asks for it everywhere (live recordings, room modes).
+        everywhere = self.style("resonance") > 0
+        usual = np.maximum(t.band_p90 + 1.0, 4.0)
+        limit = np.minimum(usual, 6.5) if everywhere else np.full(usual.size, 60.0)
+        found = [(f0, ex, min(4.0, (ex - 6.5) * 0.55 * (0.5 + self.pre.correct / 2))) for f0, ex, *_ in t.resonances]
+        found = [q for q in found if q[2] >= 0.4]
+        for f0, _, cut in found:
+            tone_curve -= cut * bell(f0, 1 / 14)
+            near = np.abs(np.log2(a.spectral.centres / f0)) < 1 / 8
+            limit[near] = np.minimum(limit[near], usual[near])
+        if found:
+            self.on("dynamic_eq", 0.8, "why.resonance", freq=found[0][0], excess=found[0][1], count=len(found))
+        elif everywhere and not self.mods["dynamic_eq"].enabled:
             self.on("dynamic_eq", 0.6, "want.resonance")
+        m = self.mods["dynamic_eq"]
         m.data.update(curve_freqs=GRID_FREQS, curve_db=tone_curve, limit_freqs=a.spectral.centres, limit_db=limit)
-        m.params["resonance_cut"] = 4.0 if t.resonances or self.style("resonance") else 2.0
+        m.params["resonance_cut"] = 4.0 if everywhere else 2.0 if found else 0.0
 
     # --- bass --------------------------------------------------------------
 
     def bass(self) -> None:
         a, v, t = self.a, self.view, self.a.tone
         p = self.mods["bass"].params
-        if t.subsonic_db > -26:
-            p["subsonic_hz"] = 20.0
+        if t.subsonic_db > -20:
+            p["subsonic_hz"] = 15.0
             self.on("bass", 1.0, "why.subsonic", level=t.subsonic_db)
         # Wide lows are normal in orchestral and live recordings. Only energy that
         # cancels in mono is a defect; bass-focused presets are stricter.
-        edge = 0.6 if self.style("depth") else 0.15
+        edge = 0.6 if self.style("depth") else 0.0
         if self.is_stereo and a.stereo.low_correlation < edge:
             p["mono"] = round(0.4 + 0.5 * _ramp(a.stereo.low_correlation, edge, -0.5), 2)
             self.on("bass", 0.9, "why.low_phase", corr=a.stereo.low_correlation)
-        mud = max(0.0, (t.boom_excess_db - 5.0) * 0.7) * (0.6 + 0.4 * self.pre.correct)
+        mud = min(2.5, max(0.0, (t.boom_excess_db - 6.0) * 0.5)) * (0.6 + 0.4 * self.pre.correct)
+        if a.profile.label in ("acoustic", "orchestral"):  # a cello may live there
+            mud *= 0.6
         want = self.style("unmud") * _ramp(v.mean(160, 400), -2, 4)
         if mud > 0.3:
             self.on("bass", 0.8, "why.boom", freq=t.boom_freq, excess=t.boom_excess_db)
@@ -420,7 +428,8 @@ class _Builder:
     def mastering(self) -> None:
         a = self.a
         busy = any(m.enabled for k, m in self.mods.items() if k != "mastering")
-        over = a.true_peak_max > 0.0
+        # Hot modern masters often pass 0 dBTP by a hair; that alone is no reason to touch them.
+        over = a.true_peak_max > 0.5
         if self.pre.target_lufs is not None:
             m = self.on("mastering", 1.0, "want.master", target=self.pre.target_lufs)
         elif busy or over:
@@ -463,6 +472,13 @@ def build_plan(a: Analysis, preset: str = "auto", intensity: float = 0.5, stems_
         plan.notes.append(("note.silent", {}))
         return plan
     b = _Builder(a, pre, stems_available)
+    if a.duration < SHORTEST:  # too little music to judge its tone or dynamics
+        b.repairs()
+        b.mastering()
+        plan = Plan(preset, intensity, modules=b.mods, target_lufs=pre.target_lufs)
+        plan.notes.append(("note.short", {"seconds": SHORTEST}))
+        return plan
+    b.repairs()
     b.restoration()
     b.stems()
     b.tone()
@@ -490,7 +506,7 @@ def prepare_manual(plan: Plan, a: Analysis, key: str) -> None:
     elif key == "declick":
         d.setdefault("events", a.clicks.events)
     elif key == "dehum":
-        d.setdefault("harmonics", a.hum.harmonics)
+        d.setdefault("track", a.hum.track)
     elif key == "denoise":
         d.setdefault("psd", a.noise.psd)
         d.setdefault("trust", a.noise.trust)

@@ -21,7 +21,7 @@ from ..dsp.base import ChunkContext
 from ..dsp.stft import rate_factor
 from .pipeline import GRID, MODULES, ORDER, ChunkLayout, Plan
 from .presets import PRESETS
-from .quality import Comparison, Reference, loudness_of, musical_noise_ratio
+from .quality import Comparison, Reference, musical_noise_ratio
 
 STEPS = (1.0, 0.85, 0.7, 0.55, 0.4, 0.28, 0.18)
 
@@ -46,7 +46,7 @@ LIMITS: dict[str, Limits] = {
     "dc": Limits(added=0),
     # A repaired peak is new information by definition; crest must rise, not fall.
     "declip": Limits(added=-14, crest_gain=7.0, crest_loss=0.2),
-    "declick": Limits(added=-12, crest_loss=12.0),
+    "declick": Limits(added=-12, crest_loss=20.0, cut=15.0),  # clicks are peaks and treble
     "dehum": Limits(cut=20.0, added=-20),
     "denoise": Limits(cut=2.0, added=-36, detail=-3.5, corr=0.2),
     "artifacts": Limits(added=-36, cut=1.0),
@@ -177,6 +177,3 @@ def _limits_for(key: str, preset) -> Limits:
                          "boost_high": 5.0, "cut": 6.0, "detail": -6.0})  # fmt: skip
     return lim
 
-
-def estimate_loudness(source: AudioStore, start: int, stop: int) -> float:
-    return loudness_of(source.read(start, stop), source.sr)

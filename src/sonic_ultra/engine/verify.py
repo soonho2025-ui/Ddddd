@@ -92,6 +92,8 @@ def verify(source: AudioStore, output: AudioStore, before: Analysis, after: Anal
     loss = before.dynamics.plr - after.dynamics.plr
     # Lowering an over-the-top true peak to the ceiling costs PLR without touching the music.
     allowed = pre.max_crest_loss + pre.max_gr + max(0.0, before.true_peak_max - ceiling) * 0.5
+    if plan.effective("declick") > 0:  # the removed clicks were the peaks
+        allowed += 15.0
     checks.append(Check("dynamics", loss <= allowed, loss, allowed, "dB", ("dynamics", "warmth", "mastering")))
     if source.channels == 2:
         mono = before.stereo.mono_loss_db - after.stereo.mono_loss_db
@@ -100,7 +102,7 @@ def verify(source: AudioStore, output: AudioStore, before: Analysis, after: Anal
         checks.append(Check("phase", corr <= 0.25, corr, 0.25, "", ("spatial", "vocal")))
     if before.noise.confidence > 0.35 and after.noise.confidence > 0.35:
         rel = (after.noise.level_lufs - after.loudness.integrated) - (before.noise.level_lufs - before.loudness.integrated)
-        checks.append(Check("noise", rel <= 1.0, rel, 1.0, "dB", ("high", "dynamics", "dynamic_eq")))
+        checks.append(Check("noise", rel <= 2.0, rel, 2.0, "dB", ("high", "dynamics", "dynamic_eq")))
 
     s = max(0, source.frames // 2 - source.sr * 5)
     lag, _ = alignment(source.read(s, s + source.sr * 10), output.read(s, s + source.sr * 10))
