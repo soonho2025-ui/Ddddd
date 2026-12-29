@@ -1,6 +1,7 @@
 """The window itself, driven the way a user drives it."""
 
 import hashlib
+import json
 import os
 import time
 
@@ -250,3 +251,13 @@ def test_drawing_is_fast_enough(window, qtbot, worn):
     w.toggle_play()
     assert per < 0.08
     assert playback is not None
+
+
+def test_self_check_passes_and_leaves_evidence(window, tmp_path):
+    from sonic_ultra.ui import selfcheck
+
+    code = selfcheck.run(window, tmp_path / "점검")
+    report = json.loads((tmp_path / "점검" / "self-check.json").read_text(encoding="utf-8"))
+    assert code == 0, report
+    assert report["original_untouched"] and report["export"]["frames_match"]
+    assert len(list((tmp_path / "점검").glob("*.png"))) == 4

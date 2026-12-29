@@ -43,7 +43,10 @@ exe = EXE(
     console=False,
     icon=str(ICONS / icon) if icon and (ICONS / icon).exists() else None,
 )
-bundle = COLLECT(exe, a.binaries, a.datas, name="SONIC ULTRA AI")
+programs = [exe]
+if sys.platform == "win32":  # a windowed program cannot print; this one can
+    programs.append(EXE(pyz, a.scripts, exclude_binaries=True, name="sonic-ultra-cli", console=True, icon=str(ICONS / icon)))
+bundle = COLLECT(*programs, a.binaries, a.datas, name="SONIC ULTRA AI")
 if sys.platform == "darwin":
     app = BUNDLE(
         bundle,

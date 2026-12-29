@@ -1,5 +1,9 @@
 """Gapless comparison of original, enhanced and difference signal.
 
+Every start, stop, jump and loop turn passes through a 5 ms fade: a wave that is
+cut in the middle is heard as a click, and a click could be mistaken for a flaw
+of the version that is being judged.
+
 All three share one playhead. Switching is a 20 ms crossfade at the same
 musical moment, and the louder version is attenuated by the measured loudness
 difference, so nothing wins just because it is louder.
@@ -23,7 +27,9 @@ from ..core.audio import AudioStore
 _log = logging.getLogger(__name__)
 
 MODES = ("original", "enhanced", "difference")
-FADE_MS = 20.0
+FADE_MS = 20.0  # between versions
+EDGE_MS = 5.0  # around silence and jumps
+BUFFER_S = 0.2  # 35 ms ran dry while a song was being processed on all cores
 RING = 1 << 17
 
 
@@ -48,8 +54,10 @@ class Player:
         self._state = _State()
         self._lock = threading.Lock()
         self._position = 0
+        self._jump: int | None = None  # waits until the fade-out is done
         self._weights = np.array([1.0, 0.0, 0.0])
-        self._level = 0.0  # fades in and out on play and pause
+        self._gains = np.ones(3)
+        self._level = 0.0  # 0 = silent, 1 = up; every edge goes through it
         self._volume = self._state.volume
         self._playing = False
         self._stream = None
@@ -62,6 +70,7 @@ class Player:
         self.device: int | None = None  # None = system default
         self.silent = False  # no usable output device; the playhead still moves
         self.latency = 0.0
+        self.underruns = 0  # moments in which the device got nothing to play
         self.on_finished: Callable[[], None] | None = None
 
     # --- contents ----------------------------------------------------------
@@ -71,7 +80,7 @@ class Player:
         with self._lock:
             self._state = replace(self._state, original=original, enhanced=None, mode="original", loop=None,
                                   gain_original=1.0, gain_enhanced=1.0, delta_gain=1.0)  # fmt: skip
-            self._position = 0
+            self._position, self._jump, self._level = 0, None, 0.0
             self._weights = np.array([1.0, 0.0, 0.0])
 
     def set_enhanced(self, store: AudioStore | None, gain_original_db=0.0, gain_enhanced_db=0.0, delta_gain=1.0) -> None:
@@ -160,14 +169,15 @@ class Player:
 
     @property
     def position(self) -> int:
-        return self._position
+        jump = self._jump
+        return self._position if jump is None else jump
 
     @property
     def audible_position(self) -> int:
         """Playhead minus what is still waiting in the output buffer."""
         if not self._playing:
-            return self._position
-        return max(0, self._position - int(self.latency * self.sr))
+            return self.position
+        return max(0, self.position - int(self.latency * self.sr))
 
     @property
     def playing(self) -> bool:
@@ -175,9 +185,11 @@ class Player:
 
     def seek(self, frame: int) -> None:
         with self._lock:
-            self._position = int(np.clip(frame, 0, max(0, self.frames - 1)))
-            self._level = 0.0
-            self._fifo = self._fifo[:0]
+            target = int(np.clip(frame, 0, max(0, self.frames - 1)))
+            if self._level > 0:
+                self._jump = target
+            else:
+                self._position, self._jump = target, None
 
     # --- signal ------------------------------------------------------------
 
@@ -186,41 +198,59 @@ class Player:
         out = np.zeros((n, 2), np.float32)
         with self._lock:
             s = self._state
-            if s.original is None or not self._playing:
+            if s.original is None:
                 return out
+            edge = max(1, int(EDGE_MS * s.original.sr / 1000))
             done = 0
             while done < n:
-                if s.loop and self._position >= s.loop[1]:
-                    self._position = s.loop[0]
-                    self._level = 0.0
-                end = s.loop[1] if s.loop and self._position < s.loop[1] else s.original.frames
-                m = min(n - done, end - self._position)
-                if m <= 0:
-                    self._playing = False
+                looping = s.loop is not None
+                if looping and self._position >= s.loop[1] and self._jump is None:
+                    self._jump = s.loop[0]
+                leaving = self._jump is not None or not self._playing
+                if leaving and self._level <= 0:
+                    if self._jump is not None:
+                        self._position, self._jump = self._jump, None
+                        continue
+                    break  # paused
+                left = (s.loop[1] if looping and self._position < s.loop[1] else s.original.frames) - self._position
+                if left <= 0:
+                    self._playing, self._level, self._jump = False, 0.0, None
                     break
-                out[done : done + m] = self._mix(s, self._position, m)
+                m = min(n - done, left)
+                if leaving:
+                    m = min(m, max(1, int(np.ceil(self._level * edge))))
+                elif looping:  # come down in time for the turn
+                    leaving = left <= edge
+                    m = m if leaving else min(m, left - edge)
+                out[done : done + m] = self._mix(s, self._position, m, -1.0 / edge if leaving else 1.0 / edge)
                 self._position += m
                 done += m
-        self._remember(out)
+        if done or self._playing:
+            self._remember(out)
         v0, v1 = self._volume, s.volume
         self._volume = v1
         return np.clip(out * np.linspace(v0, v1, n, dtype=np.float32)[:, None], -1.0, 1.0)
 
-    def _mix(self, s: _State, a: int, m: int) -> np.ndarray:
+    def _mix(self, s: _State, a: int, m: int, slope: float) -> np.ndarray:
         go, ge = (s.gain_original, s.gain_enhanced) if s.matched else (1.0, 1.0)
         target = np.array([s.mode == k for k in MODES], float)
         step = 1000.0 / (FADE_MS * s.original.sr)
-        ramp = np.arange(1, m + 1) * step
-        w = self._weights[:, None] + np.clip(target - self._weights, -1, 1)[:, None] * np.minimum(ramp, 1.0)
+        ramp = np.arange(1, m + 1)
+        w = self._weights[:, None] + np.clip(target - self._weights, -1, 1)[:, None] * np.minimum(ramp * step, 1.0)
+        gains = np.array([go, ge, s.diff_boost])
+        # A new gain is reached within the block; from silence it applies at once.
+        g = gains[:, None] if self._level <= 0 else self._gains[:, None] + (gains - self._gains)[:, None] * (ramp / m)
+        self._gains = gains
+        wg = w * g
         x = _stereo(s.original.data[a : a + m])
-        y = x * go * w[0][:, None]
+        y = x * wg[0][:, None]
         if s.enhanced is not None and (w[1:].any()):
             e = _stereo(s.enhanced.data[a : a + m])
-            y = y + e * ge * w[1][:, None] + (e - x * s.delta_gain) * s.diff_boost * w[2][:, None]
+            y = y + e * wg[1][:, None] + (e - x * s.delta_gain) * wg[2][:, None]
         self._weights = w[:, -1]
-        fade = np.minimum(self._level + ramp * 4, 1.0)
-        self._level = float(fade[-1])
-        return (y * fade[:, None]).astype(np.float32)
+        level = np.clip(self._level + ramp * slope, 0.0, 1.0)
+        self._level = float(level[-1]) if level[-1] > 1e-9 else 0.0
+        return (y * level[:, None]).astype(np.float32)
 
     # --- meters ------------------------------------------------------------
 
@@ -251,9 +281,8 @@ class Player:
             return
         span = self._state.loop
         start, end = span if span else (0, self.frames)
-        if self._position >= end - 1:
-            self._position = start
-        self._level = 0.0
+        if self.position >= end - 1:
+            self.seek(start)
         self._playing = True
         if self._stream is None and self._clock is None:
             self._open()
@@ -263,6 +292,10 @@ class Player:
 
     def stop(self) -> None:
         self._playing = False
+        if self._stream is not None and threading.current_thread() is threading.main_thread():
+            until = time.perf_counter() + 0.25
+            while self._level > 0 and time.perf_counter() < until:  # let the fade reach the device
+                time.sleep(0.002)
         self._close()
 
     def close(self) -> None:
@@ -284,7 +317,7 @@ class Player:
                 rate = int(sd.query_devices(self.device, "output")["default_samplerate"])
                 self._resampler = soxr.ResampleStream(sr, rate, 2, dtype="float32", quality="HQ")
             self._stream = sd.OutputStream(samplerate=rate, channels=2, dtype="float32", device=self.device,
-                                           latency="high", callback=self._callback)  # fmt: skip
+                                           latency=BUFFER_S, callback=self._callback)  # fmt: skip
             self._stream.start()
             self.latency = float(self._stream.latency)
             self.silent = False
@@ -305,6 +338,7 @@ class Player:
             except Exception as e:
                 _log.warning("closing the audio device failed: %s", e)
             self._stream = None
+        self._level = 0.0
         if self._clock is not None:
             self._stop_clock.set()
             if threading.current_thread() is not self._clock:
@@ -312,8 +346,8 @@ class Player:
             self._clock = None
 
     def _callback(self, outdata, frames, _time, status) -> None:
-        if status:
-            _log.debug("audio output: %s", status)
+        if status.output_underflow:
+            self.underruns += 1
         was = self._playing
         try:
             if self._resampler is None:

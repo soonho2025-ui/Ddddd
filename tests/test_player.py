@@ -2,6 +2,7 @@ import time
 
 import numpy as np
 import pytest
+from scipy import signal
 
 from sonic_ultra.core import AudioStore
 from sonic_ultra.engine.abx import AbxTest, PreferenceTest, binomial_tail
@@ -54,6 +55,49 @@ def test_crossfade_has_no_jump():
     p.mode = "enhanced"
     y = p.render_block(int(SR * FADE_MS / 1000) + 2000)
     assert np.abs(np.diff(y[:, 0])).max() < 0.5 * 2 * np.pi * 100 / SR + 1.1 / (SR * FADE_MS / 1000)
+
+
+def click_level(y):
+    """Loudest content above 3 kHz: a cut in a low tone shows up there."""
+    sos = signal.butter(6, 3000, "high", fs=SR, output="sos")
+    h = signal.sosfilt(sos, y[:, 0])[SR // 25 :]  # without the start of the filter itself
+    return 20 * np.log10(np.abs(h).max() + 1e-12)
+
+
+@pytest.mark.parametrize("action", ["pause", "seek", "loop", "resume", "volume", "gain"])
+def test_no_action_clicks(action):
+    t = np.arange(SR * 4) / SR
+    x = np.stack([0.5 * np.sin(2 * np.pi * 110 * t + 0.3)] * 2, 1).astype(np.float32)
+    p = Player()
+    p.load(AudioStore(x, SR))
+    p.set_enhanced(AudioStore(x, SR), gain_original_db=-6.0)
+    if action == "loop":
+        p.loop = (1000, 1000 + int(0.3003 * SR))
+    if action == "pause":
+        p.seek(37)
+    running(p)
+    y = [p.render_block(417) for _ in range(9)]
+    if action == "pause":
+        p.pause()
+    elif action == "seek":
+        p.seek(100_033)
+        assert p.position == 100_033  # the display follows at once
+    elif action == "resume":
+        p.pause()
+        y += [p.render_block(417) for _ in range(5)]
+        p._playing = True
+    elif action == "volume":
+        p.volume = 0.3
+    elif action == "gain":
+        p.matched = False
+    y += [p.render_block(417) for _ in range(60)]
+    y = np.concatenate(y)
+    assert click_level(y) < -45
+    if action == "pause":
+        assert not y[9 * 417 + SR // 100 :].any()
+        held = p.position
+        p.render_block(4096)
+        assert p.position == held
 
 
 def test_difference_is_silent_for_pure_gain(pair):
