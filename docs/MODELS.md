@@ -13,6 +13,8 @@
 
 ## 설치
 
+[실행 파일](BUILD.md)에는 ONNX 엔진이 들어 있어 모델만 내려받으면 됩니다. Python으로 쓸 때는 하나를 고르세요.
+
 ```bash
 pip install -e ".[ai]"        # PyTorch: CUDA, Apple MPS, CPU
 pip install -e ".[ai-onnx]"   # ONNX Runtime
@@ -31,7 +33,8 @@ python -m sonic_ultra.cli download-model htdemucs
 
 ## 하드웨어
 
-CUDA → Apple MPS → CPU 순으로 고르고, 그래픽 메모리가 부족하면 CPU로 이어서 끝냅니다. CPU만 있어도 동작하지만 느립니다. 4코어 CPU에서 95초 곡의 분석·분리·처리·저장에 60초가 걸렸습니다.
+CUDA → Apple MPS → CPU 순으로 고르고, 그래픽 장치가 모델을 열지 못하거나 메모리가 부족하면 CPU로 이어서 끝냅니다.
+ONNX 엔진은 Mac에서 CPU를 씁니다. Apple CoreML은 이 모델을 컴파일하지 못했습니다. CPU만 있어도 동작하지만 느립니다. 4코어 CPU에서 95초 곡의 분석·분리·처리·저장에 60초가 걸렸습니다.
 
 ## 분리 결과를 쓰는 방법
 
@@ -61,8 +64,9 @@ VOCAL FOCUS(강도 50%)가 1.8–4.5 kHz에서 보컬과 반주를 벌린 정도
 | 포크 | 0.2 dB | **1.9 dB** |
 | 오케스트라 | 0.4 dB | **1.9 dB** |
 
-- ONNX: 같은 가중치를 직접 변환해 앱의 ONNX 경로로 돌렸고, PyTorch 결과와 62–87 dB로 일치했습니다. 배포된 ONNX 파일 자체는 이 환경에서 내려받지 못해 확인하지 못했습니다.
-- `htdemucs_ft`와 GPU 실행은 확인하지 못했습니다.
+- ONNX: 같은 가중치를 직접 변환해 앱의 ONNX 경로로 돌렸고, PyTorch 결과와 62–87 dB로 일치했습니다. 배포된 ONNX 파일은 자동 빌드가 세 운영체제에서 매번 내려받아 분리까지 해 봅니다.
+- `htdemucs_ft`: 포크 15.4 dB(`htdemucs`보다 0.7 dB 높음), 전자음악 16.0 dB(1.2 dB 낮음)로 뚜렷한 이점이 없고 훨씬 느려서 기본값은 `htdemucs`입니다.
+- GPU(CUDA, MPS) 실행은 확인하지 못했습니다.
 - 독창 두 명과 반주 세 곡뿐인 작은 시험입니다. 화음, 랩, 강한 이펙트가 걸린 보컬에서는 결과가 다를 수 있습니다.
 
 ## 검토했지만 넣지 않은 것

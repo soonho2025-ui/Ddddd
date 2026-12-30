@@ -20,10 +20,24 @@
 
 ## 설치와 실행
 
+### 실행 파일 받기 (Windows, macOS, 리눅스)
+
+GitHub에 로그인한 뒤 이 저장소의 **Actions → SONIC ULTRA AI → 초록색으로 끝난 최근 실행 → Artifacts**에서 받습니다. 30일이 지나면 지워지며, 코드를 새로 올리면 다시 만들어집니다.
+
+| 받을 항목 | 압축을 풀고, 안에 든 압축 파일도 푼 뒤 |
+|---|---|
+| `SONIC-ULTRA-AI-Windows` | `SONIC ULTRA AI.exe` 실행 |
+| `SONIC-ULTRA-AI-macOS` (Apple Silicon) | `SONIC ULTRA AI.app` 실행 |
+| `SONIC-ULTRA-AI-Linux` | `SONIC ULTRA AI` 실행 |
+
+코드 서명을 하지 않아 처음 열 때 경고가 나옵니다. 넘어가는 방법은 [docs/BUILD.md](docs/BUILD.md#처음-열-때-나오는-경고)에 있습니다.
+
+### Python으로 실행하기
+
 Python 3.11 이상이 필요합니다. FFmpeg은 함께 설치되므로 따로 준비하지 않아도 됩니다.
 
 ```bash
-git clone https://github.com/soonho2025-ui/Ddddd.git
+git clone -b claude/wizardly-dijkstra-m2y5c8 https://github.com/soonho2025-ui/Ddddd.git
 cd Ddddd
 python -m venv .venv
 .venv\Scripts\activate            # Windows
@@ -35,7 +49,7 @@ python -m sonic_ultra             # 창 실행. 뒤에 파일 이름을 붙이�
 첫 실행은 연산 코드를 컴파일하느라 몇 초 더 걸리고, 그다음부터는 저장된 결과를 씁니다.
 리눅스에서 소리가 나지 않으면 `sudo apt install libportaudio2`를 실행하세요.
 
-**AI 악기 분리(선택)**: `pip install -e ".[ai]"`(PyTorch) 또는 `".[ai-onnx]"`. 자세한 내용은 [docs/MODELS.md](docs/MODELS.md)에 있습니다.
+**AI 악기 분리(선택)**: 실행 파일에는 엔진이 들어 있고 모델만 앱에서 내려받으면 됩니다. Python으로 쓸 때는 `pip install -e ".[ai]"`(PyTorch) 또는 `".[ai-onnx]"`를 먼저 설치하세요. 자세한 내용은 [docs/MODELS.md](docs/MODELS.md)에 있습니다.
 
 ## 사용법
 
@@ -81,7 +95,7 @@ python -m sonic_ultra.cli enhance 노래.wav --reference 기준곡.flac
 - MP3·AAC가 버린 소리는 복구할 수 없습니다. 고역 추정은 **생성된 소리**이며 그 양을 따로 표시합니다. 측정된 개선 폭도 작습니다.
 - 장르·보컬·곡 구간·마스킹은 추정치입니다.
 - 보컬만 또렷하게 키우려면 AI 악기 분리가 필요합니다. 없으면 효과가 작습니다.
-- Windows와 macOS에서는 아직 실행해 보지 않았습니다. 리눅스에서만 확인했습니다.
+- Windows와 macOS에서는 GitHub의 가상 컴퓨터로 시험과 실행 파일 동작을 확인했습니다. 실제 PC·Mac의 사운드 장치와 그래픽 카드로는 확인하지 못했습니다.
 - 사람이 듣는 청취 평가는 아직 하지 않았습니다. [docs/TESTING.md](docs/TESTING.md)의 절차와 내장 블라인드 테스트로 직접 평가할 수 있습니다.
 
 ## 문서
