@@ -103,7 +103,9 @@ class StemQuality:
 
     @property
     def usable(self) -> bool:
-        return self.residual_db < -15.0
+        # Four fine-tuned networks do not agree exactly: -11 dB was measured on a song
+        # whose vocal was separated well (16 dB). A failed separation is near 0 dB.
+        return self.residual_db < -9.0
 
     def has(self, stem: str) -> bool:
         """The stem holds a real part of the song, and not a copy of another one."""

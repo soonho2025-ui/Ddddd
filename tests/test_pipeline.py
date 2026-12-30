@@ -234,6 +234,20 @@ def test_cli(tmp_path, capsys):
     assert main(["models"]) == 0
 
 
+def test_cli_survives_a_terminal_without_hangul(tmp_path):
+    """Windows gives redirected output an old code page; the title must not stop the job."""
+    import os
+    import subprocess
+    import sys
+
+    src = tmp_path / "노래 제목.wav"
+    sf.write(src, np.clip(synth.song(4.0), -0.3, 0.3), SR, "PCM_16")
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p), "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}
+    r = subprocess.run([sys.executable, "-m", "sonic_ultra.cli", "--lang", "ko", "analyze", str(src)], env=env, capture_output=True)
+    assert r.returncode == 0, r.stderr
+    assert b"LUFS" in r.stdout
+
+
 def test_every_text_exists_in_both_languages():
     import re
     from pathlib import Path

@@ -7,6 +7,7 @@ running one; its results are dropped. All signals arrive in the GUI thread.
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from collections.abc import Callable
 from copy import deepcopy
@@ -38,10 +39,14 @@ class Worker(QThread):
     succeeded = Signal(object)
     failed = Signal(str, str)
 
-    def __init__(self, fn: Callable[[Progress], Any], after: list[Worker], parent: QObject | None = None) -> None:
+    def __init__(self, fn: Callable[[Progress], Any], after: list[threading.Event], parent: QObject | None = None) -> None:
         super().__init__(parent)
+        self.setStackSize(16 << 20)  # macOS gives threads of Qt only half a megabyte
         self._fn = fn
-        self._after = after  # cancelled jobs that may still be reading the audio
+        # Cancelled jobs that may still be reading the audio. Their events and not
+        # the threads: Qt deletes a finished thread while others still look at it.
+        self._after = after
+        self.over = threading.Event()
         self.token = CancelToken()
         self._last = (0.0, "")
 
@@ -52,8 +57,8 @@ class Worker(QThread):
             self.progressed.emit(f, stage)
 
     def run(self) -> None:
-        for w in self._after:
-            w.wait()
+        for job in self._after:
+            job.wait()
         self._after = []
         try:
             self.token.check()
@@ -65,6 +70,8 @@ class Worker(QThread):
             self.failed.emit(error_key(e), str(e))
         else:
             self.succeeded.emit(result)
+        finally:
+            self.over.set()
 
 
 class Session(QObject):
@@ -107,7 +114,7 @@ class Session(QObject):
 
     def _start(self, fn: Callable[[Progress], Any], done: Callable[[Any], None], drop: Callable[[Any], None] | None = None) -> None:
         self.cancel(silent=True)
-        w = Worker(fn, list(self._old), self)
+        w = Worker(fn, [old.over for old in self._old], self)
         self._worker = w
 
         def finish(result: Any) -> None:

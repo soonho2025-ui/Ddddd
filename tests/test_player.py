@@ -1,3 +1,4 @@
+import sys
 import time
 
 import numpy as np
@@ -140,13 +141,7 @@ def test_mode_needs_enhanced_version_and_mono_works():
 
 
 def test_silent_clock_runs_in_real_time(pair, monkeypatch):
-    import sounddevice as sd
-
-    def fail(*a, **k):
-        raise sd.PortAudioError("no device")
-
-    monkeypatch.setattr(sd, "check_output_settings", fail)
-    monkeypatch.setattr(sd, "query_devices", fail)
+    monkeypatch.setitem(sys.modules, "sounddevice", None)  # as if the library were missing
     p = Player()
     p.load(pair[0])
     p.play()

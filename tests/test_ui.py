@@ -172,6 +172,26 @@ def test_cancel_keeps_the_window_usable(window, qtbot, worn):
     enhanced(qtbot, w)
 
 
+def test_rapid_cancel_and_restart_never_touches_a_dead_thread(window, qapp, qtbot):
+    """Moving a control quickly starts and cancels jobs faster than Qt deletes their threads."""
+    s, finished = window.session, []
+
+    def job(p):
+        for _ in range(6):
+            time.sleep(0.0005)
+            p.cancel.check()
+        return True
+
+    for i in range(1500):
+        s._start(job, finished.append)
+        if i % 3:
+            qapp.processEvents()
+        s.cancel(silent=True)
+        qapp.processEvents()
+    s._start(job, finished.append)
+    until(qtbot, lambda: finished, 20)
+
+
 def test_bad_file_reports_an_error(window, qtbot, tmp_path):
     bad = tmp_path / "bad.mp3"
     bad.write_text("nothing")

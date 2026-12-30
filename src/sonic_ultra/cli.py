@@ -167,6 +167,9 @@ def _download(key: str, bar: _Bar) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):  # a song title must not stop a job because the terminal lacks a letter
+            stream.reconfigure(errors="replace")
     o = _parser().parse_args(argv)
     set_language(o.lang or detect())
     bar = _Bar(o.quiet)

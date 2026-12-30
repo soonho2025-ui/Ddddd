@@ -375,7 +375,7 @@ class Player:
             delay = due - time.perf_counter()
             if delay > 0:
                 self._stop_clock.wait(delay)
-            else:
+            elif delay < -0.5:  # the computer slept; do not race through what was missed
                 due = time.perf_counter()
 
     def _announce_end(self, was: bool) -> None:
