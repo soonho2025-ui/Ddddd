@@ -46,8 +46,6 @@ export function gyroPath(w: ArrayLike<number>, rate: number, pts: readonly numbe
 }
 /** 바닥선 두 점(화소)에서 수평을 맞추는 회전각(도, 시계 방향 +) */
 export const levelAngle = (a: [number, number], b: [number, number]): number => { let d = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI; if (d > 90) d -= 180; if (d < -90) d += 180; return -d; };
-/** 회전한 화면이 칸을 가득 채우는 배율 */
-export const fillScale = (deg: number, w: number, h: number): number => { const a = (Math.abs(deg) * Math.PI) / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); return Math.max(c + (s * h) / w, c + (s * w) / h); };
 void similarity;
 /** 배경이 얼마나 떠는지: 이웃한 세 장에서 배경 점이 휘어 움직인 양(화면 높이 기준, 제곱평균). m은 장마다의 보정 */
 export function jitter(t: MatTrack, asp: number, m?: readonly M3[]): number { const Q: [number, number][] = [[0.5, 0.5], [0.18, 0.22], [0.82, 0.22], [0.18, 0.78], [0.82, 0.78]]; let s = 0, c = 0; /* 자료의 행렬은 기준 화면 → 그 장이다 */ const M = Array.from({ length: t.n }, (_, i) => rowM(t.m, i * 9)); for (let i = 1; i < t.n - 1; i++) { const inv = minv(M[i]!); for (const q of Q) { const b = mapP(inv, q[0], q[1]); const at = (j: number) => { const z = mapP(M[j]!, b[0], b[1]); return m ? mapP(m[j]!, z[0], z[1]) : z; }; const a = at(i - 1), k = at(i), d = at(i + 1), x = (d[0] - 2 * k[0] + a[0]) * asp, y = d[1] - 2 * k[1] + a[1]; s += x * x + y * y; c++; } } return c ? Math.sqrt(s / c) : 0; }

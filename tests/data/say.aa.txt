@@ -60,3 +60,40 @@
 마이크 소리 꺼줘 → off {"word":"마이크소리"}
 마이크 소리 크게 해줘 → sound.gain
 스피커 소리 키워줘 → sound.gain {"db":5}
+# 나눈 화면(D08-03·D08-04): 비율, 카메라 수, 바둑판, 다시 하나로
+화면을 4대 6으로 나눠줘 → layout.split {"ratio":0.4}
+화면 4:6으로 나눠줘 → layout.split {"ratio":0.4}
+좌우로 3대7로 나눠줘 → layout.split {"ratio":0.3,"dir":"h"}
+위아래로 6대 4로 나눠줘 → layout.split {"ratio":0.6,"dir":"v"}
+2대 1로 화면 나눠줘 → layout.split {"ratio":0.67}
+삼 대 칠로 화면 나눠줘 → layout.split {"ratio":0.3}
+카메라 두 대로 화면 나눠줘 → layout.split {"n":2}
+카메라 세 대로 화면 나눠서 보여줘 → layout.split {"n":3}
+화면 나눠줘 → layout.split
+화면 좌우로 나눠줘 → layout.split {"dir":"h"}
+화면 위아래로 나눠줘 → layout.split {"dir":"v"}
+영상 여섯 개 격자로 보여줘 → layout.wall {"of":6}
+바둑판처럼 아홉 개로 → layout.wall {"n":3}
+여러 영상 바둑판처럼 놔줘 → layout.wall
+여기서 나눠줘 → split
+영상 나눠줘 → split
+3분 2초에서 나눠줘 → split
+화면 나눈 거 풀어줘 → off {"what":"split"}
+화면 나누기 그만 → off {"what":"split"}
+화면 나누기 해제해줘 → off {"what":"split"}
+나눈 화면 합쳐줘 → layout.off
+한 화면으로 돌려줘 → layout.off
+화면 하나로 돌려줘 → layout.off
+다시 한 화면으로 보여줘 → layout.off
+나눠진 화면 하나로 해줘 → layout.off
+나눈 컷 다시 합쳐줘 → cut.join
+# 가려지는 순간에 숨는 컷(D07-03)
+가림 전환 넣어줘 → cut.hide
+손으로 렌즈 가릴 때 바꿔줘 → cut.hide
+화면 가려질 때 컷 숨겨줘 → cut.hide
+가려지는 순간에 넘어가게 해줘 → cut.hide
+손바닥으로 가리면서 다음 장면으로 넘어가게 해줘 → cut.hide
+손으로 카메라 가렸다가 옷 바뀌게 해줘 → cut.hide
+사람이 지나갈 때 바꿔줘 → cut.hide
+사람 지나가면서 바뀌게 → cut.hide
+간판 가려줘 → thing.on {"what":"간판","how":"mosaic"}

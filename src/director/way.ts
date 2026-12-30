@@ -103,7 +103,7 @@ function doing(t: string): Cmd | null {
 }
 /** "사람이 잘 안 보여", "발이 잘려": 무엇이 왜 안 보이는지 */
 function unseen(t: string, who: boolean): Cmd | null {
-  const B = '(?:머리|얼굴|발끝|발|다리|하체|상체|몸|팔|손|손끝|전신)', M = '(?:사람|댄서|멤버|주인공|센터|나|내|애들|친구|모습|동작|춤)', full: Cmd = { act: 'cam.follow', args: { kind: 'full' }, n: '머리부터 발끝까지 보이게 잡습니다' };
+  const B = '(?:머리|얼굴|발끝|발|다리|하체|상체|몸|팔|손|손끝|전신)', M = '(?:사람|댄서|멤버|주인공|센터|나|내|애들|친구|모습|동작|춤)', full: Cmd = { act: 'cam.follow', args: { kind: 'full', whole: true }, n: '잘리지 않게 머리부터 발끝까지 담습니다' };
   let m = new RegExp(`^(.*?)(${B}|${M})(?:들)?(?:이|가|도|은|는)?(?:화면)?(?:밖으로|에서|밖에)?(?:자꾸|계속|좀|너무|살짝|조금|다|반쯤)*(?:화면)?(?:밖으로|에서|밖에)?(?:잘려|잘리|잘렸|잘린|짤려|짤리|짤렸|짤린|벗어나|벗어났|나가|나갔|안담|안들어와)`).exec(t); if (m && !/(줘|주세요)$/.test(t)) return /다섯|여럿|멤버들|사람들|댄서들|애들|모두|전부|다같이/.test(t) ? { act: 'cam.follow', args: { kind: 'group' }, n: '모두 보이게 잡습니다' } : full;
   m = /^(.*?)(?:너무|잘|좀|하나도|거의|전혀|도무지)*안(?:보여|보이|보인|보임|보였|보입)/.exec(t); if (!m || /(안보이게|안보이도록)/.test(t)) return null; const s = m[1]!; if (/배경(이|이랑|에|때문)|뒤(가|에)/.test(s) && new RegExp(M).test(s)) return { act: 'people.bg', args: { kind: 'dim' }, n: '배경을 어둡게 합니다' }; if (/(얼굴|표정)(이|도|은|들이)?$/.test(s)) return { act: 'people.light', args: { part: 'face', ev: 0.6 }, n: '얼굴만 밝게 합니다' }; if (/(발|발끝|다리|하체|전신|스텝)(이|도|은|가|는)?$/.test(s)) return full;
   return who || new RegExp(`${M}(?:들)?(?:이|가|도|은|는)?$`).test(s) ? { act: 'people.light', args: { ev: 0.5 }, n: '춤추는 사람만 밝게 합니다' } : null;

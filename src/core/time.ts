@@ -113,6 +113,11 @@ export function parseTimecode(s: string, r: Rate): Tick {
   if (m[5] === ';') { const d = base === 60 ? 4 : 2, total = h * 60 + mi; n -= d * (total - Math.floor(total / 10)); }
   return (m[1] ? -1 : 1) * frameStart(n, r);
 }
+/** 시작 타임코드가 적힌 파일들이 가장 이른 것보다 얼마나 늦게 시작하는지. 하루의 시각을 그대로 눈금으로 바꾸면 9.85시간 뒤부터 정수가 넘쳐 이웃한 장을 고를 수 있으므로, 모두에게서 같은 시(時)를 먼저 뺀다. 12시간 넘게 벌어진 것은 자정을 넘겨 찍은 것으로 본다. */
+export function tcOffsets(l: readonly { tc: string; rate: Rate }[]): Tick[] {
+  const h = l.map(x => parseInt(x.tc, 10)), hi = Math.max(...h), day = h.map(v => (hi - v > 12 ? v + 24 : v)), lo = Math.min(...day);
+  const t = l.map((x, i) => parseTimecode(x.tc.trim().replace(/^\d+/, String(day[i]! - lo)), x.rate)), t0 = Math.min(...t); return t.map(v => v - t0);
+}
 /** 화면용 시각 0:00.00 */
 export function clock(t: Tick, digits = 2): string {
   const neg = t < 0, k = 10 ** digits; const u = Math.round((Math.abs(t) / TPS) * k);

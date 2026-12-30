@@ -1,5 +1,5 @@
 /** 박자표: 박 위치 목록을 기준으로 하며 템포가 변하거나 흔들려도 같은 함수로 다룬다. */
-import { type Rate, type Tick, TPS, frameAt, frameStart, sec, snapFrame } from './time.ts';
+import { type Rate, type Tick, TICKS_PER_SAMPLE, TPS, frameAt, frameStart, sec, snapFrame } from './time.ts';
 import { type Clip, type Grid, type Hold, type Id, type Project, type Seq, assetOf, durOf, endOf } from './model.ts';
 import { outsAt, srcAt, srcRange } from './speed.ts';
 
@@ -19,7 +19,8 @@ export function withMeter(g: Grid, meter: number, firstBar = 0, phrase = 0): Gri
   const phrases: number[] = []; if (phrase > 0) for (let i = firstBar; i < g.beats.length; i += phrase) phrases.push(i);
   return { ...g, bars, ...(phrase > 0 ? { phrases } : {}) };
 }
-export const gridFromTaps = (taps: Tick[], latency = 0, meter = 4): Grid => withMeter({ beats: [...taps].map(t => t - latency).filter(t => t >= 0).sort((a, b) => a - b), bars: [], source: 'tap' }, meter);
+/** 두드린 순간에 들리던 시각에서 누름이 알려지기까지 늦은 만큼을 빼고 표본에 맞춘다(D01-01) */
+export const tapAt = (heard: Tick, late: Tick): Tick => Math.max(0, Math.round((heard - late) / TICKS_PER_SAMPLE)) * TICKS_PER_SAMPLE;
 
 /** 빠르기가 고른 조각. off는 이 조각에서 잰 박 흔들림(ms) */
 export interface TempoPart { i: number; n: number; bpm: number; t0: number; per: number; off: number }

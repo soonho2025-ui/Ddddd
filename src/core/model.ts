@@ -52,6 +52,7 @@ export interface Clip {
   tf: Xform; blend: Blend; fx: Fx[]; masks?: Mask[]; matte?: { clip: Id; mode: 'alpha' | 'luma' | 'mask'; mask?: Id; inv?: boolean };
   aud?: ClipAudio; tin?: Trans; tout?: Trans; gen?: { type: string; p: Record<string, any> };
   /** 영상 속의 누구를 따라 만든 구도나 이름표인지. 카메라가 바뀌면 같은 사람을 찾아 다시 만든다 */ aim?: Aim;
+  /** 나눈 화면의 칸에 놓기 전의 모습. 나눈 화면을 풀면 이대로 제자리에 돌려놓는다(main: 메인 줄에 있었다) */ lift?: { id: Id; start: Tick; map: Seg[]; tf: Xform; aud?: ClipAudio; main: boolean };
 }
 /** view: 이 클립의 구도(kind는 얼마나 크게), tag: 사람 위에 붙은 글자, mark: 몸의 한 곳을 가리키는 설명. asset과 who는 재어 만든 영상과 그 영상에서의 번호(비면 모두) */
 export interface Aim { k: 'view' | 'tag' | 'mark'; asset: Id; who: number[]; kind?: string; part?: string; opt?: Record<string, any> }

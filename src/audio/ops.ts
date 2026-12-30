@@ -29,17 +29,20 @@ export function replaceSong(q: Seq, clipId: Id, song: Asset, /** 원곡 시각 =
 export function tidyTail(q: Seq, c: Clip, at: Tick): Clip { const E = shotEnd(q), D = E - c.start; if (!E || at > E - TPS / 25 || endOf(c) <= E || D <= 0) return c; const x = sliceClip(c, 0, D); return x.aud ? { ...x, aud: { ...x.aud, fo: Math.max(x.aud.fo, Math.min(Math.round((E - at) * 0.8), Math.round(TPS * 0.12))) } } : x; }
 /** 효과음을 표시에 맞춘다. 소리의 정점이 표시 시각에 온다. */
 export function placeSfx(q: Seq, a: Asset, at: Tick, hit: Tick, link?: Id, gain = 0): { seq: Seq; id: Id } { const start = Math.max(0, at - hit), inn = Math.max(0, hit - at); const [q1, t] = freeTrack(q, 'fx', '효과음', start, start + a.dur); let c = { ...mediaClip(a, start, inn), ...(link ? { link } : {}) }; if (c.aud) c.aud = { ...c.aud, gain }; c = tidyTail(q, c, at); return { seq: place(q1, t.id, c, 'over', false), id: c.id }; }
-/** 고른 효과음들을 새 자리로 옮긴다. 작품 앞으로 넘어가면 맨 앞에 두고, 같은 줄의 다른 소리와 겹치면 빈 줄로 보낸다. 화면이 끝난 뒤로 넘어간 꼬리는 줄인다 */
-export function moveSfx(q0: Seq, hit: (c: Clip, t: Track) => boolean, to: (t: Tick) => Tick): { q: Seq; n: number } {
-  const l = q0.tracks.flatMap(t => (t.kind === 'audio' && !t.lock ? t.clips.filter(c => !c.lock && hit(c, t)).map(c => ({ c, t: t.id, at: Math.max(0, to(c.start)) })) : [])).filter(x => x.at !== x.c.start); if (!l.length) return { q: q0, n: 0 }; const ids = new Set(l.map(x => x.c.id)); let q: Seq = { ...q0, tracks: q0.tracks.map(t => (t.clips.some(c => ids.has(c.id)) ? { ...t, clips: t.clips.filter(c => !ids.has(c.id)) } : t)) };
+/** 고른 효과음들을 새 자리로 옮긴다. 작품 앞으로 넘어가면 맨 앞에 두고(behead면 넘친 머리를 잘라, 소리가 꽂히는 자리를 지킨다), 같은 줄의 다른 소리와 겹치면 빈 줄로 보낸다. 화면이 끝난 뒤로 넘어간 꼬리는 줄인다 */
+export function moveSfx(q0: Seq, hit: (c: Clip, t: Track) => boolean, to: (t: Tick) => Tick, behead = false): { q: Seq; n: number } {
+  const l = q0.tracks.flatMap(t => (t.kind === 'audio' && !t.lock ? t.clips.filter(c => !c.lock && hit(c, t)).map(c => { const at = to(c.start); return { c: behead && at < 0 ? sliceClip(c, -at, durOf(c)) : c, t: t.id, at: Math.max(0, at), was: c.start }; }) : [])).filter(x => x.at !== x.was || x.c.start !== x.was); if (!l.length) return { q: q0, n: 0 }; const ids = new Set(l.map(x => x.c.id)); let q: Seq = { ...q0, tracks: q0.tracks.map(t => (t.clips.some(c => ids.has(c.id)) ? { ...t, clips: t.clips.filter(c => !ids.has(c.id)) } : t)) };
   for (const x of l) { const c = tidyTail(q0, { ...x.c, start: x.at }, x.at), own = q.tracks.find(t => t.id === x.t)!; let t = own; if (own.clips.some(k => k.start < endOf(c) && endOf(k) > c.start)) [q, t] = freeTrack(q, own.role ?? 'fx', '효과음', c.start, endOf(c)); q = { ...q, tracks: q.tracks.map(k => (k.id === t.id ? { ...k, clips: [...k.clips, c].sort((a, b) => a.start - b.start) } : k)) }; } return { q, n: l.length };
 }
-/** 화면을 보며 녹음한 소리의 장치 지연을 뺀다. */
-export const foleyStart = (recStart: Tick, latency: Tick): { start: Tick; srcIn: Tick } => ({ start: Math.max(0, recStart - latency), srcIn: Math.max(0, latency - recStart) });
+/** 화면을 보며 녹음한 소리에서 앞을 몇 표본 잘라야 재생 자리와 맞는가. out은 그 자리의 소리를 내보낸 순간(녹음의 몇 번째 표본), delay는 귀에 닿고 다시 마이크로 들어오기까지의 시간(초) */
+export const foleyLead = (out: number, delay: number): number => Math.max(0, Math.round(out + delay * SR));
 /** 되돌이 클릭 녹음에서 지연(표본)을 잰다. */
 export function loopback(rec: Float32Array, click: Float32Array): number { let best = 0, bv = -Infinity; const n = Math.min(rec.length - click.length, SR); for (let l = 0; l < n; l++) { let s = 0; for (let i = 0; i < click.length; i++) s += rec[l + i]! * click[i]!; if (s > bv) { bv = s; best = l; } } return best; }
-/** 표시(착지 등)를 옮기면 이어 둔 소리와 무음 구간도 같은 표본 수만큼 옮긴다. */
-export function moveLinked(q: Seq, marker: Id, d: Tick): Seq { const s = Math.round(d / TS) * TS; return { ...q, markers: q.markers.map(m => (m.id === marker ? { ...m, t: m.t + s } : m)), tracks: q.tracks.map(t => (t.clips.some(c => c.link === marker) ? { ...t, clips: t.clips.map(c => (c.link === marker ? { ...c, start: Math.max(0, c.start + s) } : c)).sort((a, b) => a.start - b.start) } : t)) }; }
+/** 표시(착지 등)를 to로 옮긴다. 이어 둔 소리와 무음 구간도 같은 표본 수만큼 함께 가므로 서로의 간격이 그대로다. 잠긴 줄의 소리는 두고, 이어 둔 소리가 통째로 작품 앞으로 사라질 만큼 당기지는 않는다. */
+export function moveMarker(q: Seq, id: Id, to: Tick): Seq {
+  const m = q.markers.find(x => x.id === id); if (!m) return q; const own = (c: Clip): boolean => c.link === id, l = q.tracks.flatMap(t => (t.kind === 'audio' && !t.lock ? t.clips.filter(c => own(c) && !c.lock) : [])), least = l.reduce((a, c) => Math.max(a, Math.min(durOf(c), Math.round(TPS / 20)) - endOf(c)), -m.t), d = Math.max(Math.round(to) - m.t, least), s = Math.round(d / TS) * TS;
+  const r: Seq = { ...q, markers: q.markers.map(x => (x.id === id ? { ...x, t: m.t + d } : x)).sort((a, b) => a.t - b.t) }; return s && l.length ? moveSfx(r, own, t => t + s, true).q : r;
+}
 /** 무음 구간: 타격 직전에 음악을 비운다. */
 export const hush = (start: Tick, dur: Tick, to = 'music', db = -80): Clip => genClip('gen', start, dur, { type: 'hush', p: { to, db, fi: 6, fo: 6 } }, { name: '무음' });
 /** 카운트 인: 본편을 뒤로 밀고 앞에 준비 박을 넣는다. */

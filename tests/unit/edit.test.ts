@@ -16,7 +16,7 @@ const see = (p: M.Project, q: M.Seq, n: number, track = 0, r = q.rate): string =
 const starts = (q: M.Seq, k = 0) => q.tracks[k]!.clips.map(c => toSec(c.start));
 const lens = (q: M.Seq, k = 0) => q.tracks[k]!.clips.map(c => frameAt(M.durOf(c), q.rate));
 
-test('[D01-01] 1.020초 탭, 지연 20ms → 48000번 표본', () => assert.equal(toSample(T.gridFromTaps([sec(1.02)], ms(20)).beats[0]!), 48000));
+test('[D01-01] 1.020초 탭, 지연 20ms → 48000번 표본', () => { assert.equal(toSample(T.tapAt(sec(1.02), ms(20))), 48000); assert.equal(T.tapAt(ms(10), ms(20)), 0); });
 test('[D01-03] 120 BPM 4박 뒤 60 BPM: 5번째 박 2초, 6번째 박 3초', () => { const g = T.gridFromTempo([{ beats: 4, bpm: 120 }, { beats: 99, bpm: 60 }], 0, sec(10)); assert.deepEqual([toSec(g.beats[4]!), toSec(g.beats[5]!)], [2, 3]); });
 test('[D01-04] 31번 프레임 컷이 1초 박(허용 50ms)에 맞춰 30번이 된다', () => { assert.equal(frameAt(T.snapCut(F(31), [0, sec(1)], ms(50), R30), R30), 30); assert.equal(frameAt(T.snapCut(F(33), [0, sec(1)], ms(50), R30), R30), 33); });
 test('[D01-05] 박 0·0.5·1.5초의 ½박 컷은 60fps 15·60번', () => assert.deepEqual(T.offbeatCuts([0, sec(0.5), sec(1.5)], 0.5, RATES['60']).map(t => frameAt(t, RATES['60'])), [15, 60]));

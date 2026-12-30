@@ -49,3 +49,15 @@ test('원본 시각의 역조회', () => {
   assert.equal(S.outsAt([S.ramp(sec(2), 0, 0.5, 1.5)], sec(0.75))[0], sec(1)); assert.deepEqual(S.outsAt(S.loopMap([seg(sec(1), 0)], 3), sec(0.5)), [0.5, 1.5, 2.5].map(sec));
   const c = S.speedCurve([[0, 1], [sec(1), 0.3], [sec(2), 1.6]], sec(4), sec(2)); assert.equal(S.srcAt(c, sec(2)).t, sec(6)); assert.equal(rate(60).num, 60); assert.equal(TPS, sec(1));
 });
+test('[D08-04] 다른 카메라·다른 영상이 매 순간 같은 때를 보여 준다: 일정한 속도·느려짐·멈춤·거꾸로·담기지 않은 앞뒤', () => {
+  const len = sec(20); /* 저 영상의 0초가 이 영상의 3초 자리이고, 저쪽 시계가 0.05% 빠르다 */
+  for (const [name, at, ratio] of [['나란히', sec(3), 1], ['시계가 다름', sec(3), 1.0005], ['먼저 켠 카메라', -sec(4), 1], ['나중에 켠 카메라', sec(7), 0.9995]] as [string, number, number][]) for (const [kind, m] of [['그대로', [seg(sec(8), sec(5))]], ['반으로', [seg(sec(8), sec(5), 0.5)]], ['두 배', [seg(sec(4), sec(5), 2)]], ['느려졌다 멈춤', [S.ramp(sec(2), sec(8), 1, 0.25), { d: sec(1), s: sec(9.25), v0: 0, v1: 0 }, seg(sec(2), sec(9.25))]], ['거꾸로', [seg(sec(4), sec(13), -1)]]] as [string, Seg[]][]) {
+    const r = S.sameMoment(m, at, ratio, len); assert.equal(S.mapDur(r.map), S.mapDur(m), `${name}/${kind}: 길이가 달라졌다`); let far = 0, inside = 0; for (let i = 0; i < 400; i++) { const u = Math.round((S.mapDur(m) * i) / 400), want = (S.srcAt(m, u).t - at) / ratio, got = S.srcAt(r.map, u).t; if (want >= 0 && want < len) { far = Math.max(far, Math.abs(got - want)); inside++; } else assert.ok(Math.abs(got - (want < 0 ? 0 : len)) <= 2, `${name}/${kind}: 담기지 않은 때에 처음이나 끝 장면이 아니다`); }
+    assert.ok(far <= TPS / 1e5, `${name}/${kind}: 같은 때에서 ${((far / TPS) * 1000).toFixed(3)}ms 벗어난다`); assert.ok(Math.abs(r.real / S.mapDur(m) - inside / 400) < 0.01, `${name}/${kind}: 담긴 길이를 ${r.real / S.mapDur(m)}로 잘못 셌다(${inside / 400})`);
+  }
+});
+test('길이 맞추기: 길면 뒤를 덜고, 짧으면 원본에 남은 것으로 늘리고, 모자라면 마지막 장면을 멈춘다', () => {
+  const m = [seg(sec(2), sec(1))]; assert.deepEqual(S.toLength(m, sec(1), sec(10)), [seg(sec(1), sec(1))]); assert.deepEqual(S.toLength(m, sec(5), sec(10)), [seg(sec(5), sec(1))]);
+  const s = S.toLength(m, sec(5), sec(4)); assert.equal(S.mapDur(s), sec(5)); assert.equal(S.srcAt(s, sec(2.5)).t, sec(3.5)); assert.ok(sec(4) - S.srcAt(s, sec(4)).t <= 1); assert.ok(S.srcAt(s, sec(4.9)).t < sec(4), '원본 끝을 넘어 읽는다');
+  const b = S.toLength([seg(sec(1), sec(2), -1)], sec(4), sec(10)); assert.equal(S.mapDur(b), sec(4)); assert.equal(S.srcAt(b, sec(1.5)).t, sec(0.5)); assert.equal(S.srcAt(b, sec(3)).t, 0);
+});

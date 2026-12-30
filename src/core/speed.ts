@@ -59,6 +59,18 @@ export function extendMap(m: Seg[], a: Tick, b: Tick): Seg[] {
   if (b > D) { const l = m[m.length - 1]!; r = merge([...r, seg(b - D, l.s + adv(l, l.d), l.v1)]); }
   return r;
 }
+/** 같은 때를 담은 다른 원본의 시간 길. m이 보여 주는 순간마다, 0초가 m의 원본 at에 놓이고 ratio배로 흐르는 원본에서 같은 순간을 보여 준다. 그 원본에 없는 순간은 처음이나 마지막 장면으로 멈춰 둔다(real: 실제로 담긴 길이) */
+export function sameMoment(m: readonly Seg[], at: Tick, ratio: number, len: Tick): { map: Seg[]; real: Tick } {
+  const o: Seg[] = [], hold = (d: Tick, s: Tick): void => { if (d > 0) o.push({ d, s, v0: 0, v1: 0 }); }; let real = 0;
+  for (const g of m) {
+    const s = (g.s - at) / ratio, a = g.v0 / ratio, e = s + segSpan(g) / ratio;
+    if (g.v0 === g.v1 && a !== 0) { const f = a > 0 ? 0 : len - 1, l = a > 0 ? len - 1 : 0, u0 = ((a > 0 ? 0 : len) - s) / a, u1 = ((a > 0 ? len : 0) - s) / a, x = Math.max(0, Math.min(g.d, Math.ceil(u0 - 0.5))), y = Math.max(x, Math.min(g.d, Math.floor(u1 + 0.5))); hold(x, f); if (y > x) { o.push({ ...g, d: y - x, s: Math.max(0, Math.min(len, Math.round(s + a * x))), v0: a, v1: a }); real += y - x; } hold(g.d - y, l); }
+    else if (Math.min(s, e) >= 0 && Math.max(s, e) <= len) { o.push({ ...g, s: Math.round(s), v0: a, v1: g.v1 / ratio }); real += g.d; } else hold(g.d, Math.max(0, Math.min(len - 1, Math.round(s))));
+  }
+  return { map: merge(o), real };
+}
+/** 길이를 D로 맞춘다. 길면 뒤를 덜고, 짧으면 원본에 남은 부분으로 늘리며, 그래도 모자라면 마지막 장면을 멈춰 둔다 */
+export function toLength(m: Seg[], D: Tick, len: Tick): Seg[] { const d = mapDur(m); if (d >= D) return sliceMap(m, 0, D); const l = m[m.length - 1]!, e = l.s + segSpan(l), v = l.v1, room = v > 0 ? Math.floor((len - e) / v) : v < 0 ? Math.floor(e / -v) : Infinity, x = Math.max(0, Math.min(D - d, room)); return merge([...m, ...(x > 0 ? [{ d: x, s: e, v0: v, v1: v }] : []), ...(D - d > x ? [{ d: D - d - x, s: v < 0 ? 0 : Math.max(0, len - 1), v0: 0, v1: 0 }] : [])]); }
 export const shiftMap = (m: Seg[], d: Tick): Seg[] => m.map(s => ({ ...s, s: s.s + d }));
 /** 원본 구간 [lo,hi) */
 export function srcRange(m: Seg[]): [Tick, Tick] {

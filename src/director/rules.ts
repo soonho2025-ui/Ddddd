@@ -15,17 +15,22 @@ export function overlap(a: Circle, b: Circle): number { const d = Math.hypot(a[0
 /** 배치된 그림(l,t,r,b 화소)을 p를 중심으로 몇 배 키워야 화면 w×h가 빈틈없이 덮이는가. 이미 덮고 있으면 1, 한쪽이 아예 비어 덮을 수 없으면 무한대 */
 export const coverFrom = (b: { l: number; t: number; r: number; b: number }, p: readonly [number, number], w: number, h: number): number => { const f = (need: number, have: number): number => (need <= 0.5 ? 1 : have <= 0.5 ? Infinity : need / have); return Math.max(1, f(p[0], p[0] - b.l), f(w - p[0], b.r - p[0]), f(p[1], p[1] - b.t), f(h - p[1], b.b - p[1])); };
 export const fitCircle = (a: Circle, b: Circle, w: number, h: number): { x: number; y: number; sx: number; sy: number } => { const s = a[2] / b[2]; return { x: a[0] - w / 2 - (b[0] - w / 2) * s, y: a[1] - h / 2 - (b[1] - h / 2) * s, sx: s, sy: s }; };
-export type Dir = 'left' | 'right' | 'front';
+export type Dir = 'left' | 'right' | 'front'; /** 화면에서의 쪽을 이르는 말 */ export const WAY: Record<Dir, string> = { left: '왼쪽', right: '오른쪽', front: '앞' };
 /** 시선이 향한 쪽에 놓인 화면을 먼저 보여 준다. */
 export const byGaze = <T extends { dir?: Dir }>(gaze: Dir, list: readonly T[]): T[] => [...list].sort((a, b) => +(b.dir === gaze) - +(a.dir === gaze));
 /** 앞뒤 화면에서 몸이 옮겨 간 양(화면 폭의 비율, +는 오른쪽)이 뒤집혔는가 */
 export const flips = (a: number, b: number, thr = 0.05): boolean => Math.abs(a) >= thr && Math.abs(b) >= thr && Math.sign(a) !== Math.sign(b);
+type Pt = readonly [number, number];
+/** 두 점을 잇는 선에서 카메라가 떨어진 거리. 부호는 선의 어느 쪽인가를 말한다 */
+export const sideOf = (p: Pt, q: Pt, c: Pt): number => ((q[0] - p[0]) * (c[1] - p[1]) - (q[1] - p[1]) * (c[0] - p[0])) / (Math.hypot(q[0] - p[0], q[1] - p[1]) || 1);
+/** 두 거리가 선의 서로 다른 쪽인가. tol 안이면 선 위에 선 것으로 보아 말하지 않는다 */
+export const across = (a: number, b: number, tol = 0.1): boolean => Math.abs(a) > tol && Math.abs(b) > tol && Math.sign(a) !== Math.sign(b);
 /** 카메라가 두 사람을 잇는 선의 반대편으로 넘어갔는가. p·q: 축을 이루는 두 점, tol: 축으로 보는 폭(m) */
-export function crosses(p: readonly [number, number], q: readonly [number, number], a: readonly [number, number], b: readonly [number, number], tol = 0.1): boolean { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, side = (c: readonly [number, number]) => ((q[0] - p[0]) * (c[1] - p[1]) - (q[1] - p[1]) * (c[0] - p[0])) / L; const x = side(a), y = side(b); return Math.abs(x) > tol && Math.abs(y) > tol && Math.sign(x) !== Math.sign(y); }
+export const crosses = (p: Pt, q: Pt, a: Pt, b: Pt, tol = 0.1): boolean => across(sideOf(p, q, a), sideOf(p, q, b), tol);
 /** 두 시점이 벌어진 각도(0..180) */
 export const turnBy = (a: number, b: number): number => { const d = (((b - a) % 360) + 540) % 360 - 180; return Math.abs(d); };
-/** 같은 사람을 비슷한 자리에서 이어 찍으면 튀어 보인다: 30도 미만이면서 크기도 비슷하면 경고 */
-export const tooClose = (a: { deg: number; size?: number }, b: { deg: number; size?: number }, min = 30): boolean => turnBy(a.deg, b.deg) < min - 1e-9 && Math.abs((a.size ?? 0) - (b.size ?? 0)) < 2;
+/** 같은 사람을 비슷한 자리에서 이어 찍으면 튀어 보인다: 30도 미만이면서 화면에서의 키(h)도 1.3배 안쪽으로 비슷하면 경고 */
+export const tooClose = (a: { deg: number; h?: number }, b: { deg: number; h?: number }, min = 30): boolean => turnBy(a.deg, b.deg) < min - 1e-9 && Math.abs(Math.log2((b.h ?? 1) / (a.h ?? 1))) < 0.378;
 /** 한 구간만 다른 크기로 보여 주고 되돌아온다(뒤의 시각은 그대로). */
 export function insertView(q: Seq, id: Id, a: Tick, b: Tick, tf: Partial<Clip['tf']>): Seq { let x = q, cur = id; const c = O.get(q, id).clip; if (b <= a || a < c.start || b > endOf(c)) throw new O.EditError('구간이 클립 밖입니다'); if (a > c.start) { const s = O.split(x, cur, a); x = s.seq; cur = s.right; } if (b < endOf(findClip(x, cur)!.clip)) x = O.split(x, cur, b).seq; return withClip(x, { ...findClip(x, cur)!.clip, tf: { ...findClip(x, cur)!.clip.tf, ...tf } }); }
 export interface Shot { t: Tick; d: Tick; wide: boolean }
@@ -33,7 +38,7 @@ export interface Shot { t: Tick; d: Tick; wide: boolean }
 export function needWide(shots: readonly Shot[], phrases: readonly Tick[], n: number, len: Tick): { a: Tick; b: Tick }[] { const o: { a: Tick; b: Tick }[] = []; let run = 0; for (const s of [...shots].sort((a, b) => a.t - b.t)) { if (s.wide) { run = 0; continue; } if (++run < n) continue; const at = phrases.find(p => p >= s.t + s.d - 1 || (p > s.t && p < s.t + s.d)); if (at !== undefined && !o.some(x => x.a === at) && !shots.some(x => x.wide && x.t < at + len && x.t + x.d > at)) { o.push({ a: at, b: at + len }); run = 0; } } return o; }
 export interface Pose { /** 지지하는 발 */ foot?: 'L' | 'R' | 'both' | 'air'; /** 관절 각도(도) */ ang?: Record<string, number>; /** 몸이 향한 쪽 */ face?: Dir; prop?: string }
 /** 컷 앞뒤의 자세에서 달라진 것만 알려 준다. */
-export function poseDiff(a: Pose, b: Pose, thr = 20): { what: string; from: string; to: string }[] { const F: Record<string, string> = { L: '왼발', R: '오른발', both: '두 발', air: '공중' }, o: { what: string; from: string; to: string }[] = []; if (a.foot && b.foot && a.foot !== b.foot) o.push({ what: '지지하는 발', from: F[a.foot]!, to: F[b.foot]! }); for (const k of Object.keys(a.ang ?? {})) { const x = a.ang![k]!, y = b.ang?.[k]; if (y !== undefined && Math.abs(x - y) > thr) o.push({ what: k, from: `${Math.round(x)}°`, to: `${Math.round(y)}°` }); } if (a.face && b.face && a.face !== b.face) o.push({ what: '몸 방향', from: a.face, to: b.face }); if ((a.prop ?? '') !== (b.prop ?? '')) o.push({ what: '소품·옷', from: a.prop ?? '없음', to: b.prop ?? '없음' }); return o; }
+export function poseDiff(a: Pose, b: Pose, thr = 20): { what: string; from: string; to: string }[] { const F: Record<string, string> = { L: '왼발', R: '오른발', both: '두 발', air: '공중' }, o: { what: string; from: string; to: string }[] = []; if (a.foot && b.foot && a.foot !== b.foot) o.push({ what: '지지하는 발', from: F[a.foot]!, to: F[b.foot]! }); for (const k of Object.keys(a.ang ?? {})) { const x = a.ang![k]!, y = b.ang?.[k]; if (y !== undefined && Math.abs(x - y) > thr) o.push({ what: k, from: `${Math.round(x)}°`, to: `${Math.round(y)}°` }); } if (a.face && b.face && a.face !== b.face) o.push({ what: '몸 방향', from: WAY[a.face], to: WAY[b.face] }); if ((a.prop ?? '') !== (b.prop ?? '')) o.push({ what: '소품·옷', from: a.prop ?? '없음', to: b.prop ?? '없음' }); return o; }
 /** 같은 동작이 든 두 구간을 차례로 놓는다: 동작 앞뒤로 pre·post만큼 */
 export function inTurn(a: { asset: Asset; t: Tick }, b: { asset: Asset; t: Tick }, pre: Tick, post: Tick, start: Tick, mk: (a: Asset, start: Tick, src: Tick, dur: Tick) => Clip): Clip[] { const A = mk(a.asset, start, Math.max(0, a.t - pre), pre + post); return [A, mk(b.asset, endOf(A), Math.max(0, b.t - pre), pre + post)]; }
 /** 멈춰 있다가 갑자기 움직이는 자리를 먼저 보여 준다. 값은 움직임 크기(0..1) */

@@ -9,6 +9,7 @@ const VIEW: Record<ViewMode, number> = { plain: 0, zebra: 1, heat: 2, focus: 3, 
 export interface Compare { p: Project; q: Seq; t: (T: Tick) => Tick; split: number }
 export interface Stats { fps: number; want: number; draw: number; /** 그림 장치에서 한 장에 든 시간(어림) */ gpu: number; q: number; dry: number; miss: number; bytes: number; late: number }
 export interface PlayerOpt { canvas: HTMLCanvasElement; files: Files; kernel: Kernel; lab: Lab; backend?: Backend; maxSide?: number; budget?: number; replace?: () => HTMLCanvasElement }
+/** 소리 장치에 맡긴 소리가 귀에 닿기까지 걸리는 시간(초) */ export const outDelay = (ac: AudioContext): number => ac.outputLatency || ac.baseLatency || 0;
 const bufs = (x: any): Transferable[] => (ArrayBuffer.isView(x) ? [x.buffer as ArrayBuffer] : x && typeof x === 'object' ? Object.values(x).filter(v => ArrayBuffer.isView(v)).map(v => (v as ArrayBufferView).buffer as ArrayBuffer) : []);
 export class Player {
   host!: Host; p!: Project; q!: Seq; T: Tick = 0; playing = false; waiting = false; speed = 1; loop: [Tick, Tick] | null = null; volume = 1; /** 블루투스 등 추가 지연(ms) */ lag = 0;
@@ -75,7 +76,7 @@ export class Player {
   /** 지금 스피커에서 나오는 소리의 시퀀스 시각. 아직 소리가 시작되지 않았으면 null */
   clock(now = performance.now()): Tick | null {
     if (this.hold) return null; if (this.mute || !this.ac || this.ac.state !== 'running') { if (!this.base.at) this.base = { T: this.T, at: now }; let t = this.base.T + ((now - this.base.at) / 1000) * this.speed * SR * TS; if (this.loop && t >= this.loop[1]) t = this.loop[0] + ((t - this.loop[0]) % (this.loop[1] - this.loop[0])); return t; }
-    const r = this.rep; if (!r || !r.on || r.gen < this.gen) return null; const ac = this.ac, o = ac.getOutputTimestamp?.(); let ct = ac.currentTime - (ac.outputLatency || ac.baseLatency || 0); if (o && o.contextTime && o.performanceTime && now - o.performanceTime < 500) { const x = o.contextTime + (now - o.performanceTime) / 1000; if (x <= ac.currentTime + 0.05 && x > ac.currentTime - 0.6) ct = x; } let n = r.n + (ct * SR - r.f) - (this.lag / 1000) * SR; n = Math.max(this.base.T / TS / this.speed, n); if (this.wrap && n >= this.wrap[1]) n = this.wrap[0] + ((n - this.wrap[0]) % (this.wrap[1] - this.wrap[0])); return n * TS * this.speed;
+    const r = this.rep; if (!r || !r.on || r.gen < this.gen) return null; const ac = this.ac, o = ac.getOutputTimestamp?.(); let ct = ac.currentTime - outDelay(ac); if (o && o.contextTime && o.performanceTime && now - o.performanceTime < 500) { const x = o.contextTime + (now - o.performanceTime) / 1000; if (x <= ac.currentTime + 0.05 && x > ac.currentTime - 0.6) ct = x; } let n = r.n + (ct * SR - r.f) - (this.lag / 1000) * SR; n = Math.max(this.base.T / TS / this.speed, n); if (this.wrap && n >= this.wrap[1]) n = this.wrap[0] + ((n - this.wrap[0]) % (this.wrap[1] - this.wrap[0])); return n * TS * this.speed;
   }
   private tick = (now: number): void => {
     this.raf = requestAnimationFrame(this.tick); if (!this.q) return; try {

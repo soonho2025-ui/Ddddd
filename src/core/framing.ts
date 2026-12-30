@@ -35,8 +35,6 @@ export function snapTo(p: [number, number], g: { v: number[]; h: number[] }, tol
 /** 무대 축에서 벗어난 거리(오른쪽 +) */
 export const axisOffset = (x: number, w: number, axis = 0.5): number => x - w * axis;
 export const signed = (v: number): string => `${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}px`;
-/** 선택한 영역이 출력을 가득 채우는 배치 */
-export function detailShot(r: { x: number; y: number; w: number; h: number }, sw: number, sh: number, ow: number, oh: number): { x: number; y: number; sx: number; sy: number } { const f = Math.min(ow / sw, oh / sh), s = Math.min(ow / (r.w * f), oh / (r.h * f)); return { x: (sw / 2 - r.x - r.w / 2) * f * s, y: (sh / 2 - r.y - r.h / 2) * f * s, sx: s, sy: s }; }
 /** 각도만큼 기울여도 모서리가 비지 않는 배율 */ export const coverAt = (deg: number, w: number, h: number): number => { const a = (deg * Math.PI) / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); return Math.max((w * c + h * s) / w, (w * s + h * c) / h); };
 /** 도는 동안 어느 순간에도 모서리가 비지 않는 배율 키: 키와 키 사이는 곧게 이어지므로, 키마다 양옆 구간에서 필요한 가장 큰 배율을 준다. */
 /** 손으로 든 카메라의 흔들림: 시각 t(초)의 [x, y, 기울기]. 큰 흔들림에 잔떨림을 얹었고, 어느 때나 |x| ≤ amp, |y| ≤ amp·0.8, |기울기| ≤ roll이다. */

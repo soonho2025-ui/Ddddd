@@ -9,13 +9,7 @@ import { type FxCtx } from '../render/renderer.ts';
 import { MK, any, bool, color, data, deg, fx, msec, num, pct, pt, px, seed, sel, on } from '../render/types.ts';
 import { type Dab, type PenPt, camMove, srcMatte } from './masks.ts'; import { human, partSel, posed, spot } from './move.ts';
 const C = 'comp', L = 'light';
-// ── 배치 계산 ──
-/** 폭을 비율로 나눈다. 여백을 뺀 폭을 나누므로 합이 정확히 맞는다. */
-export function splitWidths(total: number, gap: number, ratio: readonly number[]): number[] { const r = ratio.reduce((a, b) => a + b, 0), w = total - gap * (ratio.length - 1); const o = ratio.map(x => Math.floor((w * x) / r + 1e-9)); o[o.length - 1]! += w - o.reduce((a, b) => a + b, 0); return o; }
-export type Pane = [number, number, number, number];
-export function gridPanes(W: number, H: number, rows: number, cols: number, gap: number, cr: readonly number[] = new Array(cols).fill(1), rr: readonly number[] = new Array(rows).fill(1)): Pane[] { const w = splitWidths(W, gap, cr), h = splitWidths(H, gap, rr); const o: Pane[] = []; let y = 0; for (let j = 0; j < rows; j++) { let x = 0; for (let i = 0; i < cols; i++) { o.push([x, y, w[i]!, h[j]!]); x += w[i]! + gap; } y += h[j]! + gap; } return o; }
-/** 여러 클립을 칸에 나눠 담는다. 첫 클립은 원래 트랙에 남고 나머지는 겹침 트랙으로 간다. */
-export function layPanes(q: Seq, ids: readonly Id[], panes: readonly Pane[], fit: 'cover' | 'contain' = 'cover'): Seq { return { ...q, tracks: q.tracks.map(t => ({ ...t, clips: t.clips.map(c => { const i = ids.indexOf(c.id); if (i < 0 || !panes[i]) return c; return { ...c, tf: { ...c.tf, pane: panes[i]!, fit, x: 0, y: 0 } }; }) })) }; }
+// ── 배치 계산 ── (칸 나누기는 core/deliver.ts)
 /** 같은 시각에 겹칠 클립들을 필요한 만큼 새 트랙을 만들어 올린다. */
 export function stackClips(q: Seq, cs: readonly Clip[]): Seq { const at = q.tracks.reduce((m, t, i) => (t.kind === 'video' && t.role !== 'text' ? i : m), 0) + 1; const add = cs.map((c, i) => ({ ...newTrack('video', `겹침 ${i + 1}`, 'overlay'), id: uid('t'), clips: [c] })); return { ...q, tracks: [...q.tracks.slice(0, at), ...add, ...q.tracks.slice(at)] }; }
 /** 분신 합성: 첫 테이크는 배경째, 나머지는 인물만 얹는다. 뒤에 올수록 앞에 선다. */

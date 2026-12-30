@@ -29,11 +29,12 @@ export function place(q: Seq, trackId: Id, c: Clip, mode: Place = 'over', follow
   if (mode === 'insert') { q = splitAll(q, c.start, [trackId]); q = ripple(q, trackId, c.start, durOf(c), follow); return withTrack(q, { ...track(q, trackId), clips: sortClips([...track(q, trackId).clips, c]) }); }
   const u = clearRange(t, c.start, endOf(c)); return withTrack(q, { ...u, clips: sortClips([...u.clips, c]) });
 }
-/** t 이후 클립을 d만큼 민다. follow면 음악과 현장음(둘은 편집 뒤에 춤과 다시 맞물린다)을 뺀 잠기지 않은 다른 트랙과 그 트랙의 딸린 마커도 함께 움직인다. */
+/** 노래에 붙은 표시. 나머지(착지, 메모, 장, 손으로 찍은 표시)는 그림에 붙은 것이라 그림을 따라간다 */ export const SONG_MARK = /^(beat|music|section)$/;
+/** t 이후 클립을 d만큼 민다. follow면 음악과 현장음(둘은 편집 뒤에 춤과 다시 맞물린다)을 뺀 잠기지 않은 다른 트랙과 그림에 붙은 표시도 함께 움직인다. */
 export function ripple(q: Seq, trackId: Id, t: Tick, d: Tick, follow = true): Seq {
   if (!d) return q;
   const mv = (x: Track): Track => ({ ...x, clips: x.clips.map(c => (c.start >= t && !c.lock ? { ...c, start: c.start + d } : c)) });
-  return { ...q, tracks: q.tracks.map(x => (x.id === trackId || (follow && !x.lock && x.role !== 'music' && x.role !== 'live' && x.role !== 'program') ? mv(x) : x)), markers: q.markers.map(m => (follow && (m.kind === 'action' || m.kind === 'chapter') && m.t >= t ? { ...m, t: m.t + d } : m)) };
+  return { ...q, tracks: q.tracks.map(x => (x.id === trackId || (follow && !x.lock && x.role !== 'music' && x.role !== 'live' && x.role !== 'program') ? mv(x) : x)), markers: q.markers.map(m => (follow && !SONG_MARK.test(m.kind) && m.t >= t ? { ...m, t: m.t + d } : m)) };
 }
 export function split(q: Seq, id: Id, at: Tick): { seq: Seq; left: Id; right: Id } {
   const { track: t, clip: c } = get(q, id); if (at <= c.start || at >= endOf(c)) throw new EditError('클립 안쪽에서만 나눌 수 있습니다');

@@ -11,9 +11,11 @@ export class History {
   /** key가 같고 1.5초 안이면(끌기·슬라이더) 직전 기록에 합친다. */
   commit(doc: Project, label: string, key?: string): void {
     const c = this.node(); if (doc === c.doc) return; const now = Date.now();
-    if (key && c.key === key && now - c.at < 1500 && c.parent >= 0 && !c.name && !this.nodes.some(n => n.parent === c.id)) { c.doc = doc; c.at = now; this.onchange?.(); return; }
+    if (key && this.going(key, now)) { c.doc = doc; c.at = now; this.onchange?.(); return; }
     const n: Node = { id: this.seq++, parent: c.id, label, at: now, doc, ...(key ? { key } : {}) }; this.nodes.push(n); this.redoOf.set(c.id, n.id); this.cur = n.id; this.prune(); this.onchange?.();
   }
+  /** 같은 key의 끌기가 아직 이어지고 있는가 */ private going(key: string, now = Date.now()): boolean { const c = this.node(); return c.key === key && now - c.at < 1500 && c.parent >= 0 && !c.name && !this.nodes.some(n => n.parent === c.id); }
+  /** 그 끌기를 시작하기 전의 작품. 이어지는 끌기가 없으면 지금 작품 */ base(key: string): Project { return this.going(key) ? this.node(this.node().parent).doc : this.doc; }
   get canUndo(): boolean { return this.node().parent >= 0; }
   get canRedo(): boolean { return this.next() !== undefined; }
   private next(): number | undefined { const r = this.redoOf.get(this.cur); return r !== undefined && this.nodes.some(n => n.id === r) ? r : undefined; }
