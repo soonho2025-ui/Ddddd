@@ -1,5 +1,6 @@
 """Stem separation around a stand-in model. The pretrained networks are tested apart (docs/TESTING.md)."""
 
+import sys
 import types
 
 import numpy as np
@@ -158,3 +159,29 @@ def test_download_falls_back_to_the_authors_and_can_be_cancelled(monkeypatch, tm
     assert len(seen) > 2
     assert not list((tmp_path / "cache").rglob("*.part"))
     assert runtime.local_repo("htdemucs_ft") is None
+
+
+@pytest.mark.parametrize("breaks", ["opening", "running"])
+def test_onnx_falls_back_to_the_cpu(monkeypatch, breaks):
+    """CoreML refused the network on a real Mac; separation must still work there."""
+    from sonic_ultra.ai.separate import OnnxDemucs
+
+    class Session:
+        def __init__(self, path, providers):
+            self.first = providers[0]
+            if breaks == "opening" and self.first != "CPUExecutionProvider":
+                raise RuntimeError("Error compiling model")
+
+        def run(self, names, feed):
+            if self.first != "CPUExecutionProvider":
+                raise RuntimeError("out of memory")
+            return [np.stack([feed["mix"][0]] * 4)[None]]
+
+    info = types.SimpleNamespace(sources=BandSplit.sources, filename_fp32="x.onnx")
+    monkeypatch.setitem(sys.modules, "onnxruntime", types.SimpleNamespace(InferenceSession=Session))
+    monkeypatch.setitem(sys.modules, "demucs_onnx", types.ModuleType("demucs_onnx"))
+    monkeypatch.setitem(sys.modules, "demucs_onnx._hub", types.SimpleNamespace(MODEL_REGISTRY={"htdemucs": info}))
+    monkeypatch.setattr(runtime, "onnx_file", lambda name: "x.onnx")
+    model = OnnxDemucs(device="CUDAExecutionProvider")
+    assert model.run(np.ones((2, 8))).shape == (4, 2, 8)
+    assert model.device == "cpu"

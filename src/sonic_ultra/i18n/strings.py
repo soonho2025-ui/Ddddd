@@ -228,6 +228,7 @@ STRINGS: dict[str, tuple[str, str]] = {
     "skip.spatial": ("스테레오 이미지가 안정적입니다.", "The stereo image is stable."),
     "skip.spatial_mono": ("모노 음원입니다.", "The source is mono."),
     "skip.mastering": ("트루 피크가 안전합니다({peak:+.1f} dBTP).", "True peak is safe ({peak:+.1f} dBTP)."),
+    "skip.idle": ("이 곡에서 고칠 곳을 찾지 못해 소리를 바꾸지 않았습니다.", "Found nothing to work on in this song, so the sound is unchanged."),
     "skip.manual": ("직접 끈 모듈입니다.", "Switched off by you."),
     "note.silent": ("소리가 없는 파일입니다.", "The file is silent."),
     "note.short": ("{seconds:.0f}초보다 짧아 음색과 다이내믹을 판단하지 않고 손상만 고칩니다.", "Shorter than {seconds:.0f} seconds: only damage is repaired, tone and dynamics are not judged."),

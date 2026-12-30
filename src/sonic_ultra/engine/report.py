@@ -93,8 +93,8 @@ def build_report(r: EnhanceResult, name: str = "", export: Any = None) -> dict:
         "limiter_max_gr": r.meters.get("limiter.max_gr", 0.0),
         "modules": [
             {
-                "key": k, "active": plan.effective(k) > 0, "applied": plan.effective(k), "safe_limit": plan.limit(k),
-                "reasons": [reason(q) for q in m.reasons], "off_reason": reason(m.disabled_reason),
+                "key": k, "active": plan.effective(k) > 0 and not m.idle, "applied": plan.effective(k), "safe_limit": plan.limit(k),
+                "reasons": [reason(q) for q in m.reasons], "off_reason": reason(("skip.idle", {}) if m.idle and plan.effective(k) > 0 else m.disabled_reason),
             }
             for k, m in ((k, plan.modules[k]) for k in ORDER)
         ],

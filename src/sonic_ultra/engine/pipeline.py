@@ -93,6 +93,10 @@ class Plan:
     def active(self) -> list[str]:
         return [k for k in ORDER if self.effective(k) > 0]
 
+    def audible(self) -> list[str]:
+        """Active modules that changed something, once a full render has shown it."""
+        return [k for k in self.active() if not self.modules[k].idle]
+
     def is_bypass(self) -> bool:
         return not self.active()
 
@@ -122,6 +126,8 @@ def process_chunk(
             continue
         cfg = plan.modules[key]
         y = MODULES[key].process(x, ctx, cfg)
+        if y is not x and np.abs(y[:, ctx.core] - x[:, ctx.core]).max(initial=0.0) > 2**-24:  # one 24-bit step
+            ctx.add_meter(f"{key}.touched", 1)
         if y is not x and key != "mastering":
             curve = _automation_curve(plan, key, ctx.start, x.shape[1], ctx.sr)
             if curve is not None:

@@ -243,7 +243,7 @@ def download(card: ModelCard, progress: Progress | None = None) -> None:
 
 @dataclass(frozen=True)
 class Device:
-    key: str  # cuda | mps | cpu | an ONNX Runtime provider
+    key: str  # cuda | mps | cpu | CUDAExecutionProvider (ONNX)
     name: str
     memory_gb: float = 0.0
 
@@ -262,9 +262,9 @@ def devices(backend: str) -> list[Device]:
     elif backend == "onnx" and importlib.util.find_spec("onnxruntime"):
         import onnxruntime as ort
 
-        have = ort.get_available_providers()
-        for key, name in (("CUDAExecutionProvider", "NVIDIA GPU"), ("CoreMLExecutionProvider", "Apple CoreML")):
-            if key in have:
-                out.append(Device(key, name))
+        # CoreML is left out: it cannot compile this network ("generic_general_slice:
+        # Invalid values", seen on macOS arm64). Macs separate on the CPU, or on the GPU with PyTorch.
+        if "CUDAExecutionProvider" in ort.get_available_providers():
+            out.append(Device("CUDAExecutionProvider", "NVIDIA GPU"))
     out.append(Device("cpu", "CPU"))
     return out

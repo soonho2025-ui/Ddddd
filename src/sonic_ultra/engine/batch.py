@@ -108,7 +108,7 @@ def _process(item: BatchItem, opt: BatchOptions, notify, cancel: CancelToken) ->
             item.separation = stems.quality
             start = 0.6
         result = enhance(source, a, opt.enhance, stems, p.sub(start, 0.9))
-        item.modules = result.plan.active()
+        item.modules = result.plan.audible()
         item.loudness = (a.loudness.integrated, result.after.loudness.integrated)
         if result.no_action and not opt.copy_untouched:
             item.state = "kept"

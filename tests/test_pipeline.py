@@ -106,6 +106,19 @@ def test_no_treble_is_invented_where_the_music_already_fades():
     assert not chosen["fading"].enabled and chosen["fading"].disabled_reason[0] == "skip.extension_steep"
 
 
+def test_modules_switched_on_by_hand_act_or_say_so():
+    """No dead switches: a module changes the sound, or the result says that it did not."""
+    s = store(synth.song(6.0))
+    a = analyze(s)
+    for keys, acts in {("bass", "vocal", "high", "spatial", "warmth"): True, ("declip", "dehum", "extension"): False}.items():
+        off = {k: ModuleOverride(enabled=k in keys) for k in ORDER if k != "mastering"}
+        r = enhance(s, a, EnhanceOptions(preset="audiophile", overrides=off))
+        assert set(keys) <= set(r.plan.active())
+        assert {k: k in r.plan.audible() for k in keys} == dict.fromkeys(keys, acts)
+        listed = {m["key"] for m in build_report(r)["modules"] if m["active"]}
+        assert (set(keys) <= listed) is acts
+
+
 def test_zero_intensity_changes_nothing(worn):
     s, a = worn
     plan, _ = make_plan(s, a, EnhanceOptions(preset="studio_master", intensity=0.0), calibrate=False)

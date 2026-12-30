@@ -102,7 +102,7 @@ def run(window, folder: Path) -> int:
             until(lambda: (s.result is not None and not s.working) or problems, 240, "enhance")
         if not problems:
             r = s.result
-            report["modules"] = [] if r.no_action else r.plan.active()
+            report["modules"] = [] if r.no_action else r.plan.audible()
             report["checks_failed"] = [] if r.no_action else [c.key for c in r.verification.failed()]
             window.toggle_play()
             pause(1.0)

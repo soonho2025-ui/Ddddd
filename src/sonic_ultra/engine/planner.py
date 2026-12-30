@@ -534,10 +534,23 @@ def build_plan(a: Analysis, preset: str = "auto", intensity: float = 0.5, stems=
     return plan
 
 
+# Modules whose controls all rest at zero would do nothing when switched on by hand.
+# They start gently instead; every value stays visible and adjustable, and the guard still applies.
+STARTING_POINT = {
+    "bass": {"mud": 1.0, "punch": 1.0},
+    "vocal": {"presence": 1.0, "deess": 2.0},
+    "high": {"smooth": 1.0, "air": 0.8},
+    "spatial": {"width_mid": 1.0, "width_high": 1.0},
+}
+
+
 def prepare_manual(plan: Plan, a: Analysis, key: str) -> None:
     """Fill in song-specific data when an expert switches on a module the planner skipped."""
     m = plan.modules[key]
     d, p = m.data, m.params
+    start = STARTING_POINT.get(key, {})
+    if not any(p.get(k) for k in start):
+        p.update(start)
     if key == "dc":
         d.setdefault("offset", a.time.dc.tolist())
     elif key == "declip":

@@ -195,6 +195,8 @@ def enhance(
         out.close()
         progress.cancel.check()
 
+    for key, m in plan.modules.items():
+        m.idle = key != "mastering" and plan.effective(key) > 0 and not meters.get(f"{key}.touched")
     g_o, g_e = matched_gains(a.loudness.integrated, after.loudness.integrated)
     progress.report(1.0)
     return EnhanceResult(plan, out, a, after, False, result, findings or [], adjustments, meters, g_o, g_e)

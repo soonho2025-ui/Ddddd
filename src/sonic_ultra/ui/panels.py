@@ -257,8 +257,11 @@ class ModuleRow(QWidget):
             self.switch.pos_t = float(m.enabled)
         self.switch.blockSignals(False)
         limited = known and m.enabled and plan.limit(self.key) < 0.995
+        idle = m.idle and plan.effective(self.key) > 0
         if self.key == "mastering" or not m.enabled:
             self.state.setText("")
+        elif idle:
+            self.state.setText(tr("ui.idle"))
         elif limited:
             self.state.setText(tr("ui.applied_limit", pct=plan.effective(self.key) * 100, limit=m.safe_max * 100))
         else:
@@ -266,6 +269,8 @@ class ModuleRow(QWidget):
         if self.body is None or not self.more.isChecked():
             return
         lines = [reason(r) for r in m.reasons] if m.enabled else [reason(m.disabled_reason)]
+        if idle:
+            lines.append(tr("skip.idle"))
         self.why.setText("\n".join(t for t in lines if t))
         self.why.setVisible(bool(self.why.text()))
         if self.strength is not None:
@@ -590,7 +595,7 @@ class SummaryView(QWidget):
             self._item("", reason(note), "alert", T.DIM)
         shown = 0
         for k, m in plan.modules.items():
-            if plan.effective(k) <= 0:
+            if plan.effective(k) <= 0 or m.idle:
                 continue
             text = "\n".join(reason(q) for q in m.reasons)
             if k == "mastering" and not any(q[0] != "why.ceiling" for q in m.reasons):

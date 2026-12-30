@@ -8,6 +8,7 @@ signal* (see ``dsp/stems.py``); the mix itself is never replaced by them.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -19,6 +20,8 @@ from ..core.job import Progress
 from ..dsp.stems import STEMS
 from ..io.resample import resample_store
 from . import runtime
+
+_log = logging.getLogger(__name__)
 
 MODEL_SR = 44100
 OVERLAP = 0.25
@@ -80,17 +83,33 @@ class OnnxDemucs:
             if path is None:
                 raise FileNotFoundError(info.filename_fp32)
             self.device = device or runtime.devices("onnx")[0].key
-            providers = ["CPUExecutionProvider"]
-            if self.device != "cpu":
-                providers.insert(0, self.device)
-            self.session = ort.InferenceSession(path, providers=providers)
+            self._open = lambda *first: ort.InferenceSession(path, providers=[*first, "CPUExecutionProvider"])
+            if self.device == "cpu":
+                self.session = self._open()
+            else:
+                try:
+                    self.session = self._open(self.device)
+                except Exception as e:  # the driver cannot build this network; the CPU always can
+                    self._use_cpu(e)
         except Exception as e:
             raise ModelUnavailableError(f"cannot load {name}: {e}") from e
         self.sources = tuple(info.sources)
         self.segment = 343980  # fixed in the exported graph
 
+    def _use_cpu(self, why: Exception) -> None:
+        _log.warning("%s failed, separating on the CPU: %s", self.device, why)
+        self.device = "cpu"
+        self.session = self._open()
+
     def run(self, x):
-        return self.session.run(["stems"], {"mix": x[None].astype(np.float32)})[0][0]
+        feed = {"mix": x[None].astype(np.float32)}
+        try:
+            return self.session.run(["stems"], feed)[0][0]
+        except Exception as e:
+            if self.device == "cpu":
+                raise
+            self._use_cpu(e)
+        return self.session.run(["stems"], feed)[0][0]
 
 
 @dataclass

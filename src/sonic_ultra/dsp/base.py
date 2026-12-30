@@ -42,6 +42,7 @@ class ModuleConfig:
     data: dict[str, Any] = field(default_factory=dict)  # frozen analysis results
     reasons: list[tuple[str, dict]] = field(default_factory=list)  # translation key, values
     disabled_reason: tuple[str, dict] | None = None
+    idle: bool = False  # the last full render changed no sample by a 24-bit step
 
     def param(self, spec_key: str, specs: tuple[ParamSpec, ...]) -> float:
         if spec_key in self.params:

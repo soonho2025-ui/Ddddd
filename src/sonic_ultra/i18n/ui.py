@@ -81,6 +81,7 @@ UI: dict[str, tuple[str, str]] = {
     "ui.advanced": ("고급", "Advanced"),
     "ui.strength": ("강도", "Strength"),
     "ui.applied": ("적용 {pct:.0f}%", "{pct:.0f}% applied"),
+    "ui.idle": ("바뀐 것 없음", "No change"),
     "ui.applied_limit": ("적용 {pct:.0f}% · 안전 한계 {limit:.0f}%", "{pct:.0f}% applied · safe limit {limit:.0f}%"),
     "ui.limits_pending": ("안전 한계는 미리듣기나 AI ENHANCE를 실행할 때 측정합니다.", "Safe limits are measured when you run a preview or AI ENHANCE."),
     "ui.reset": ("자동 설정으로 되돌리기", "Back to automatic settings"),
