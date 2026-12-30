@@ -6,7 +6,7 @@ import { type Frames, between, pickFrame, srcAt } from '../core/speed.ts';
 import { type Tick, TPS, floorFrame, fps, frameLen, rate } from '../core/time.ts';
 import { hexLin } from '../gpu/color.ts';
 import { Gfx } from '../gpu/gfx.ts';
-import { type Fmt, Gpu, type Tex } from '../gpu/gpu.ts';
+import { type Fmt, Gpu, type PassOpt, type Soon, type Tex, type TriOpt, type Uni } from '../gpu/gpu.ts';
 import type { FrameStore } from '../media/store.ts';
 import type { Bank, Datum } from './bank.ts';
 import type { FlowBank } from './flow.ts';
@@ -18,9 +18,10 @@ export { transWin };
 export const BLENDS: Blend[] = ['normal', 'add', 'screen', 'multiply', 'overlay', 'soft', 'hard', 'darken', 'lighten', 'difference', 'exclusion', 'dodge', 'burn', 'subtract', 'luma', 'color'];
 /** 그리지 않고 흐름만 따라가는 장치. 필요한 프레임·자료를 모을 때 쓴다. */
 class NullGpu extends Gpu {
+  /** 곧 그릴 장면이 쓸 셰이더 가운데 처음 보는 것(ahead일 때만 모은다) */ readonly fresh: Soon[] = []; ahead = false; private met = new Set<string>(); private meet(name: string, out: Tex | null, o: TriOpt = {}): void { if (!out || !this.ahead) return; const b = o.blend ?? 'none', k = `${name},${out.fmt},${b},${!!o.depth}`; if (this.met.has(k)) return; this.met.add(k); this.fresh.push([name, out.fmt, b, !!o.depth]); }
   readonly kind = 'webgl2' as const; readonly name = 'null'; readonly maxTex = 16384;
   protected create(w: number, h: number, fmt: Fmt, d: number): Tex { return { id: this.nextId++, w, h, d, fmt, n: null, bytes: 0 }; }
-  protected destroy(): void {} put(): void {} putImage(): void {} video(_: any, w: number, h: number): Tex { return this.make(w, h); } run(): void {} tris(): void {} async read(): Promise<Uint8Array> { return new Uint8Array(4); } resize(): void {} flush(): void {} async finish(): Promise<void> {} prewarm(): void {}
+  protected destroy(): void {} put(): void {} putImage(): void {} video(_: any, w: number, h: number): Tex { return this.make(w, h); } run(name: string, out: Tex | null, _t: Tex[], _u: Uni, o?: PassOpt): void { this.meet(name, out, o); } tris(name: string, out: Tex, _v: Float32Array, _n: number, _t: Tex[], _u: Uni, o?: TriOpt): void { this.meet(name, out, o); } async read(): Promise<Uint8Array> { return new Uint8Array(4); } resize(): void {} flush(): void {} async finish(): Promise<void> {} prewarm(): void {}
 }
 export type Need = { k: 'frame'; a: Id; i: number } | { k: 'data'; id: Id } | { k: 'flow'; a: Id; i: number; j: number; q: string };
 export interface View { p: Project; q: Seq; T: Tick; W: number; H: number; s: number; depth: number }
@@ -84,13 +85,13 @@ export function pickTrack(clips: readonly Clip[], T: Tick): Pick | null {
 
 export interface Opts { lenient?: boolean; hq?: boolean; only?: Id[]; upto?: Id; raw?: boolean; /** 화질을 낮춘 재생: 크게 줄여 그릴 때 표본을 덜 뽑는다(표본 하나가 이미 네 화소를 섞는다) */ fast?: boolean }
 export class Renderer {
-  g: Gfx; private real: Gfx; private dry: Gfx; private memo = new Map<string, Tex>(); private held: Tex[] = []; private needs = new Map<string, Need>(); missing = 0; opt: Opts = {}; private blank: Tex | null = null;
-  constructor(g: Gfx, readonly store: FrameStore, readonly bank: Bank, readonly flows: FlowBank | null = null) { this.g = this.real = g; this.dry = new Gfx(new NullGpu()); }
+  g: Gfx; private real: Gfx; private dry: Gfx; private null_ = new NullGpu(); private memo = new Map<string, Tex>(); private held: Tex[] = []; private needs = new Map<string, Need>(); missing = 0; opt: Opts = {}; private blank: Tex | null = null;
+  constructor(g: Gfx, readonly store: FrameStore, readonly bank: Bank, readonly flows: FlowBank | null = null) { this.g = this.real = g; this.dry = new Gfx(this.null_); }
   get isDry(): boolean { return this.g === this.dry; }
   need(n: Need): void { this.needs.set(n.k === 'frame' ? `f${n.a}:${n.i}` : n.k === 'data' ? `d${n.id}` : `w${n.a}:${n.i}:${n.j}:${n.q}`, n); }
 
   // ── 준비 ──
-  collect(p: Project, q: Seq, T: Tick, W: number, H: number): Need[] { const g = this.g, m = this.memo, h = this.held; this.g = this.dry; this.memo = new Map(); this.held = []; this.needs = new Map(); this.bank.dry = true; try { this.dry.scope(() => { this.draw(p, q, T, W, H); return null; }); } finally { this.g = g; this.memo = m; this.held = h; this.bank.dry = false; } return [...this.needs.values()]; }
+  /** 이 장면에 필요한 것. ahead는 조금 뒤에 그릴 장면이라는 뜻으로, 처음 쓰는 셰이더를 그리기 전에 만들기 시작한다(처음 나오는 효과 앞에서 그림이 멈칫하지 않는다) */ collect(p: Project, q: Seq, T: Tick, W: number, H: number, ahead = false): Need[] { this.null_.ahead = ahead; const g = this.g, m = this.memo, h = this.held; this.g = this.dry; this.memo = new Map(); this.held = []; this.needs = new Map(); this.bank.dry = true; try { this.dry.scope(() => { this.draw(p, q, T, W, H); return null; }); } finally { this.g = g; this.memo = m; this.held = h; this.bank.dry = false; } const l = this.null_.fresh, G = this.real.gpu; if (l.length) G.prewarm(l.splice(0).map(([n, f, b, z]): Soon => [n, f === this.null_.work ? G.work : f, b, z])); return [...this.needs.values()]; }
   missingOf(ns: Need[]): Need[] { return ns.filter(n => (n.k === 'frame' ? !this.store.peek(n.a, n.i) : n.k === 'data' ? !this.bank.has(n.id) : !this.flows?.has(n.a, n.i, n.j, n.q))); }
   async prepare(p: Project, q: Seq, T: Tick, W: number, H: number, firm = true): Promise<void> {
     for (let k = 0; k < 8; k++) { const ns = this.collect(p, q, T, W, H); this.store.pin(ns.filter(n => n.k === 'frame').map(n => [n.a, n.i] as const)); const ms = this.missingOf(ns); if (!ms.length) return; await Promise.all(ms.filter(n => n.k === 'data').map(n => this.bank.ensure(n.id))); await this.store.ensure(ms.filter(n => n.k === 'frame').map(n => [n.a, n.i] as const), firm); for (const n of ms) if (n.k === 'flow') await this.flows!.ensure(n.a, n.i, n.j, n.q); }

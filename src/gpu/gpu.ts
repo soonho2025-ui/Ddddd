@@ -33,6 +33,7 @@ export function packUni(d: ShaderDef, u: Uni, out: Float32Array): void {
   }
 }
 
+/** 곧 그릴 일 하나: 셰이더, 담을 그림의 꼴, 섞는 방식, 깊이를 쓰는지 */ export type Soon = readonly [name: string, fmt: Fmt, blend: string, depth: boolean];
 export abstract class Gpu {
   abstract readonly kind: 'webgpu' | 'webgl2'; abstract readonly name: string; abstract readonly maxTex: number;
   /** 작업 형식. 정밀 모드(rgba32f)는 지원할 때만 켜진다. */ work: Fmt = 'rgba16f'; canPrecise = false; lost = false; onlost?: () => void; /** 장치가 끊긴 것을 알게 되었다 */ protected fell(): void { if (this.lost) return; this.lost = true; this.onlost?.(); } /** 끊겼다고 적고 그만둔다 */ gone(): never { this.fell(); throw new Error(GONE); }
@@ -51,7 +52,7 @@ export abstract class Gpu {
   abstract resize(w: number, h: number): void;
   abstract flush(): void;
   abstract finish(): Promise<void>;
-  abstract prewarm(names: string[]): void;
+  /** 처음 나오는 효과 앞에서 그림이 멈추지 않게, 곧 쓸 것을 앱을 붙들지 않고 미리 만들어 둔다 */ abstract prewarm(l: readonly Soon[]): void;
   /** 지금까지 보낸 일의 끝에 표시를 둔다. */ mark(): void {}
   /** 표시해 둔 일 가운데 그림 장치가 아직 끝내지 못한 것의 수. 밀린 일이 끝없이 쌓이지 않게 하는 데 쓴다 */ get lag(): number { return 0; }
   dispose(): void { this.trim(0); }
@@ -107,7 +108,7 @@ export class GL2 extends Gpu {
     const e = this.begin(name); if (e.ok) return e; const g = this.gl, d = SHADERS[name]!; if (!g.getProgramParameter(e.p, g.LINK_STATUS) && !g.isContextLost()) { const m = (g.getAttachedShaders(e.p) ?? []).map(s => g.getShaderInfoLog(s)).join('\n') + g.getProgramInfoLog(e.p); throw new Error(`셰이더 ${name}: ${m}`); }
     g.useProgram(e.p); d.tex.forEach((_, i) => { const l = g.getUniformLocation(e.p, `_group_0_binding_${i + 2}_fs`); if (l) g.uniform1i(l, i); }); const b = g.getUniformBlockIndex(e.p, 'U_block_0Fragment'); if (b !== g.INVALID_INDEX) g.uniformBlockBinding(e.p, b, 0); e.flip = g.getUniformLocation(e.p, 'flip'); e.ok = true; return e;
   }
-  prewarm(names: string[]): void { for (const n of names) this.begin(n); this.gl.flush(); }
+  prewarm(l: readonly Soon[]): void { let any = false; for (const [n] of l) if (!this.progs.has(n)) { this.begin(n); any = true; } if (any) this.gl.flush(); }
   private bind(name: string, out: Tex | null, tex: Tex[], uni: Uni, o: PassOpt) {
     const g = this.gl, d = SHADERS[name]!, e = this.prog(name); g.useProgram(e.p);
     if (tex.length !== d.tex.length) throw new Error(`${name}: 텍스처 ${d.tex.length}개가 필요하지만 ${tex.length}개를 받았습니다`);
@@ -168,12 +169,14 @@ export class WGPU extends Gpu {
   private layoutOf(d: ShaderDef): GPUBindGroupLayout {
     const u = Object.keys(d.at).length > 0, k = `${u ? 1 : 0},${d.tex.length},${d.dim3}`; let l = this.bgl.get(k); if (!l) { const e: GPUBindGroupLayoutEntry[] = []; if (u) e.push({ binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'uniform', hasDynamicOffset: true } }); if (d.tex.length) e.push({ binding: 1, visibility: GPUShaderStage.FRAGMENT, sampler: { type: 'filtering' } }); d.tex.forEach((_, i) => e.push({ binding: i + 2, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float', viewDimension: d.dim3 & (1 << i) ? '3d' : '2d' } })); l = this.dev.createBindGroupLayout({ entries: e }); this.bgl.set(k, l); } return l;
   }
-  private pipe(name: string, fmt: GPUTextureFormat, blend: string, depth: boolean): GPURenderPipeline {
-    const k = `${name},${fmt},${blend},${depth}`; let p = this.pipes.get(k); if (p) return p; const d = SHADERS[name]; if (!d) throw new Error(`없는 셰이더 ${name}`); let m = this.mods.get(name); if (!m) { m = this.dev.createShaderModule({ code: d.wgsl, label: name }); this.mods.set(name, m); }
+  private plan(name: string, fmt: GPUTextureFormat, blend: string, depth: boolean): GPURenderPipelineDescriptor {
+    const d = SHADERS[name]; if (!d) throw new Error(`없는 셰이더 ${name}`); let m = this.mods.get(name); if (!m) { m = this.dev.createShaderModule({ code: d.wgsl, label: name }); this.mods.set(name, m); }
     const b: GPUBlendComponent = { srcFactor: 'one', dstFactor: blend === 'add' ? 'one' : 'one-minus-src-alpha', operation: 'add' };
-    p = this.dev.createRenderPipeline({ label: name, layout: this.dev.createPipelineLayout({ bindGroupLayouts: [this.layoutOf(d)] }), vertex: { module: this.vsm, entryPoint: d.tri ? 'tri' : 'full', buffers: d.tri ? [{ arrayStride: 40, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x4' }, { shaderLocation: 1, offset: 16, format: 'float32x2' }, { shaderLocation: 2, offset: 24, format: 'float32x4' }] }] : [] }, fragment: { module: m, entryPoint: 'fs', targets: [{ format: fmt, ...(blend !== 'none' ? { blend: { color: b, alpha: b } } : {}) }] }, primitive: { topology: 'triangle-list' }, ...(depth ? { depthStencil: { format: 'depth24plus' as const, depthWriteEnabled: true, depthCompare: 'less-equal' as const } } : {}) }); this.pipes.set(k, p); return p;
+    return { label: name, layout: this.dev.createPipelineLayout({ bindGroupLayouts: [this.layoutOf(d)] }), vertex: { module: this.vsm, entryPoint: d.tri ? 'tri' : 'full', buffers: d.tri ? [{ arrayStride: 40, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x4' }, { shaderLocation: 1, offset: 16, format: 'float32x2' }, { shaderLocation: 2, offset: 24, format: 'float32x4' }] }] : [] }, fragment: { module: m, entryPoint: 'fs', targets: [{ format: fmt, ...(blend !== 'none' ? { blend: { color: b, alpha: b } } : {}) }] }, primitive: { topology: 'triangle-list' }, ...(depth ? { depthStencil: { format: 'depth24plus' as const, depthWriteEnabled: true, depthCompare: 'less-equal' as const } } : {}) };
   }
-  prewarm(names: string[]): void { for (const n of names) this.pipe(n, this.gf(this.work), 'none', false); }
+  private pipe(name: string, fmt: GPUTextureFormat, blend: string, depth: boolean): GPURenderPipeline { const k = `${name},${fmt},${blend},${depth}`; let p = this.pipes.get(k); if (!p) this.pipes.set(k, (p = this.dev.createRenderPipeline(this.plan(name, fmt, blend, depth)))); return p; }
+  /** 만드는 중인 것 */ private soon = new Set<string>();
+  prewarm(l: readonly Soon[]): void { for (const [name, f, blend, depth] of l) { const fmt = this.gf(f), k = `${name},${fmt},${blend},${depth}`; if (this.pipes.has(k) || this.soon.has(k)) continue; this.soon.add(k); this.dev.createRenderPipelineAsync(this.plan(name, fmt, blend, depth)).then(p => { if (!this.pipes.has(k)) this.pipes.set(k, p); }, () => {}).finally(() => { this.soon.delete(k); }); } }
   private draw(name: string, out: Tex | null, tex: Tex[], uni: Uni, o: TriOpt, v?: Float32Array, count = 3): void {
     const d = SHADERS[name]; if (!d) throw new Error(`없는 셰이더 ${name}`); if (tex.length !== d.tex.length) throw new Error(`${name}: 텍스처 ${d.tex.length}개가 필요하지만 ${tex.length}개를 받았습니다`); const has = Object.keys(d.at).length > 0, size = Math.ceil(d.size / 256) * 256; if (has && (this.at + size) * 1 > this.ringData.byteLength) this.flush();
     const enc = (this.enc ??= this.dev.createCommandEncoder()); let off = 0; if (has) { off = this.at; const s = this.ringData.subarray(off / 4, off / 4 + d.size / 4); s.fill(0); packUni(d, uni, s); this.at += size; }
