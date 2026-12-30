@@ -64,9 +64,11 @@ jobs:
       - name: System libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -yq libportaudio2 xvfb libegl1 libgl1 libopengl0 libfontconfig1 libdbus-1-3 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1
-      - run: python -m pip install -e ".[build]"
+      - run: python -m pip install -e ".[build,ai-onnx]"
       - run: python packaging/make_icons.py
       - run: pyinstaller --noconfirm packaging/sonic_ultra.spec
+        env:
+          SONIC_ULTRA_WITH_AI: onnx
       - name: Start the built program and let it test itself
         run: |
           case "$RUNNER_OS" in
@@ -82,18 +84,16 @@ jobs:
           "${cli[@]}" --lang ko analyze cli/*.mp3
           ls -l cli
           exit $code
-      - name: Small picture of the window for the log
-        if: ${{ !cancelled() }}
+      - name: Download the separation model and use it, inside the built program
         run: |
-          python - <<'EOF'
-          import base64, pathlib
-          from PySide6.QtCore import QBuffer, Qt
-          from PySide6.QtGui import QImage
-          im = QImage("self-check/2-enhanced.png").scaledToWidth(1300, Qt.TransformationMode.SmoothTransformation)
-          b = QBuffer(); b.open(QBuffer.OpenModeFlag.WriteOnly); im.save(b, "JPG", 72)
-          t = base64.b64encode(bytes(b.data())).decode()
-          print("\n".join("PIC " + t[i:i + 4000] for i in range(0, len(t), 4000)))
-          EOF
+          case "$RUNNER_OS" in
+            Windows) cli=("dist/SONIC ULTRA AI/sonic-ultra-cli.exe") ;;
+            macOS) cli=("dist/SONIC ULTRA AI.app/Contents/MacOS/SONIC ULTRA AI" --cli) ;;
+            *) cli=("dist/SONIC ULTRA AI/SONIC ULTRA AI" --cli) ;;
+          esac
+          "${cli[@]}" --lang en --quiet download-model htdemucs_onnx
+          "${cli[@]}" --lang en --quiet enhance self-check/*song.wav -o stems -p deep_bass --stems -f wav | tee stems.txt
+          grep -q "Separation: error of the sum -[1-9]" stems.txt
       - name: Pack
         if: ${{ !cancelled() }}
         run: |

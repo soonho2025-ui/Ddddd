@@ -125,13 +125,29 @@ class _Builder:
             self.off("artifacts", "skip.artifacts")
         gen = self.pre.generate
         if lossy.suspected and lossy.drop_db >= 20 and 9500 <= lossy.cutoff_hz <= 17900:
-            if gen > 0:
+            fall = self._treble_fall(lossy.cutoff_hz)
+            if fall > 9.5:
+                # The music fades out before the cutoff. In the songs measured for
+                # docs/ALGORITHMS.md, inventing treble here made them brighter than the original.
+                self.off("extension", "skip.extension_steep", cutoff=lossy.cutoff_hz, fall=fall)
+            elif gen > 0:
                 m = self.on("extension", gen, "why.extension", cutoff=lossy.cutoff_hz, drop=lossy.drop_db)
                 m.data["cutoff_hz"] = lossy.cutoff_hz
             else:
                 self.off("extension", "skip.extension_pref", cutoff=lossy.cutoff_hz)
         else:
             self.off("extension", "skip.extension")
+
+    def _treble_fall(self, cutoff: float) -> float:
+        """How much the last part below the cutoff is weaker than the part before it, in dB."""
+        s = self.a.spectral
+        psd = s.ltas
+
+        def level(lo: float, hi: float) -> float:
+            sel = (s.freqs > lo) & (s.freqs < hi)
+            return float(10 * np.log10(psd[sel].mean() + 1e-12)) if sel.any() else -120.0
+
+        return level(0.72 * cutoff, 0.84 * cutoff) - level(0.84 * cutoff, cutoff - 500)
 
     # --- tone --------------------------------------------------------------
 

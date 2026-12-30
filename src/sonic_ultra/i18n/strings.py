@@ -213,6 +213,7 @@ STRINGS: dict[str, tuple[str, str]] = {
     "skip.denoise_unsure": ("잡음인지 음악의 일부인지 확실하지 않아 건드리지 않습니다.", "Not certain whether this is noise or music, so it is left alone."),
     "skip.artifacts": ("눈에 띄는 손실 압축 손상이 없습니다.", "No notable compression damage."),
     "skip.extension": ("고역이 잘려 있지 않습니다.", "The treble is not cut off."),
+    "skip.extension_steep": ("{cutoff:.0f} Hz 바로 아래에서 이미 {fall:.0f} dB 약해지는 곡이라 고역을 만들지 않습니다.", "The music already falls by {fall:.0f} dB just below {cutoff:.0f} Hz, so no treble is generated."),
     "skip.extension_pref": ("{cutoff:.0f} Hz 위가 비어 있지만 이 프리셋은 새 소리를 만들지 않습니다.", "Nothing above {cutoff:.0f} Hz, but this preset does not generate content."),
     "skip.stems": ("AI 악기 분리를 사용하지 않습니다.", "AI stem separation is not in use."),
     "skip.stems_quality": ("분리 품질이 부족해 사용하지 않습니다(잔차 {residual:.0f} dB).", "Separation quality is too low to use (residual {residual:.0f} dB)."),

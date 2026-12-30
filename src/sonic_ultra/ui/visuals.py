@@ -210,6 +210,18 @@ class WaveView(TimeCanvas):
             low, high = np.minimum.reduceat(lo, idx), np.maximum.reduceat(hi, idx)
         return np.minimum(low, high), np.maximum(low, high)
 
+    def _full_scale(self) -> float:
+        """Level that touches the edge. Original and enhanced share it: one height, one level."""
+        if self.mode == "difference":
+            return max(1e-4, self._loudest("difference"))
+        return max(0.05, self._loudest("original"), self._loudest("enhanced"))
+
+    def _loudest(self, mode: str) -> float:
+        _, _, lo, hi = self._sources.get(mode) or (None, 0, None, None)
+        if lo is None or not lo.size:
+            return 0.0
+        return float(max(-lo.min(), hi.max()))
+
     def _blank(self) -> QPixmap:
         dpr = self.devicePixelRatioF()
         pm = QPixmap(int(self.width() * dpr), int(self.height() * dpr))
@@ -226,12 +238,7 @@ class WaveView(TimeCanvas):
         y0, y1 = self.TOP, h - self.BOTTOM
         mid, amp = (y0 + y1) / 2, (y1 - y0) / 2
         env = self._envelope(self.mode, w)
-        base = self._sources.get("original")
-        peak = 1.0
-        if self.mode != "difference" and base is not None and base[2] is not None and base[2].size:
-            peak = max(0.05, float(max(-base[2].min(), base[3].max())))
-        if self.mode == "difference" and env is not None:
-            peak = max(1e-4, float(np.abs(self._sources["difference"][3]).max(initial=0)))
+        peak = self._full_scale()
         if self.preview and self.mode != "original":
             ghost = self._envelope("original", w)  # the part that has not been rendered yet
             if ghost is not None:

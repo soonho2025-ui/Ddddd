@@ -131,6 +131,10 @@ def _enhance(o: argparse.Namespace, bar: _Bar) -> int:
             if item.state == "done":
                 b, a = item.loudness
                 print(f"{f.name} -> {item.export.path}  ({b:.1f} -> {a:.1f} LUFS, {item.export.true_peak_dbtp:.1f} dBTP)")
+                print("  " + ", ".join(tr(f"module.{k}") for k in item.modules))
+                if q := item.separation:
+                    found = ", ".join(tr(f"stem.{k}") for k in q.presence_db if q.has(k)) or "-"
+                    print("  " + tr("report.separation", residual=q.residual_db, found=found))
                 for n in item.export.notes:
                     print(f"  {tr(n)}")
             elif item.state == "kept":

@@ -29,6 +29,7 @@ class BatchItem:
     export: ExportReport | None = None
     loudness: tuple[float, float] | None = None
     modules: list[str] = field(default_factory=list)
+    separation: object | None = None  # StemQuality when stems were used
 
 
 @dataclass
@@ -104,6 +105,7 @@ def _process(item: BatchItem, opt: BatchOptions, notify, cancel: CancelToken) ->
         start = 0.25
         if opt.enhance.use_stems and not a.silent:
             stems = _separate(source, p.sub(0.25, 0.6, "step.separate"))
+            item.separation = stems.quality
             start = 0.6
         result = enhance(source, a, opt.enhance, stems, p.sub(start, 0.9))
         item.modules = result.plan.active()

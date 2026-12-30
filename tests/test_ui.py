@@ -172,6 +172,24 @@ def test_cancel_keeps_the_window_usable(window, qtbot, worn):
     enhanced(qtbot, w)
 
 
+def test_restored_peaks_stay_inside_the_waveform(window, qtbot, tmp_path):
+    """Declipping raises peaks above the original; both versions share one scale."""
+    from sonic_ultra.ui import selfcheck
+
+    song = tmp_path / "clipped.wav"
+    sf.write(song, selfcheck.damaged_song(), selfcheck.RATE, "PCM_16")
+    opened(qtbot, window, song)
+    before = window.wave._full_scale()
+    enhanced(qtbot, window)
+    wave = window.wave
+    assert wave.mode == "enhanced"
+    assert wave._full_scale() > 1.05 * before
+    shape = wave._render()[0].toImage()
+    scale = shape.devicePixelRatio()
+    rows = [any(shape.pixelColor(x, int(y * scale)).alpha() for x in range(0, shape.width(), 3)) for y in (wave.TOP - 2, wave.height() - wave.BOTTOM + 2)]
+    assert rows == [False, False]
+
+
 def test_rapid_cancel_and_restart_never_touches_a_dead_thread(window, qapp, qtbot):
     """Moving a control quickly starts and cancels jobs faster than Qt deletes their threads."""
     s, finished = window.session, []

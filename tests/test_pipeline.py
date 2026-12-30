@@ -89,6 +89,23 @@ def test_balance_is_corrected_only_when_the_whole_song_leans(song44):
     assert not plan.modules["spatial"].params.get("balance")
 
 
+def test_no_treble_is_invented_where_the_music_already_fades():
+    from scipy import signal
+
+    n = 12 * SR
+    noise = np.random.default_rng(3).standard_normal((n, 2)) * 0.05
+    pink = signal.sosfilt(signal.butter(1, 2500, fs=SR, output="sos"), noise, axis=0)
+    wall = signal.butter(18, 15500, fs=SR, output="sos")
+    fading = signal.sosfiltfilt(signal.butter(3, 9500, fs=SR, output="sos"), pink, axis=0)
+    chosen = {}
+    for name, x in {"open": pink, "fading": fading}.items():
+        a = analyze(store(signal.sosfiltfilt(wall, x, axis=0)))
+        a.lossy.suspected, a.lossy.cutoff_hz, a.lossy.drop_db = True, 15500.0, 40.0
+        chosen[name] = make_plan(store(x), a, EnhanceOptions(preset="lossy_repair"))[0].modules["extension"]
+    assert chosen["open"].enabled
+    assert not chosen["fading"].enabled and chosen["fading"].disabled_reason[0] == "skip.extension_steep"
+
+
 def test_zero_intensity_changes_nothing(worn):
     s, a = worn
     plan, _ = make_plan(s, a, EnhanceOptions(preset="studio_master", intensity=0.0), calibrate=False)
@@ -260,6 +277,7 @@ def test_every_text_exists_in_both_languages():
         used |= set(re.findall(r'\btr\(\s*"([a-z_.0-9]+)"', f.read_text("utf-8")))
     import sonic_ultra.i18n  # noqa: F401  merges the window texts
 
+    used |= {f"stem.{k}" for k in ("vocals", "drums", "bass", "other")}
     assert not {k for k in used if k not in STRINGS and not k.endswith(".")}
     holes = lambda t: sorted(re.findall(r"\{(\w+)", t))  # noqa: E731
     assert not [k for k, (ko, en) in STRINGS.items() if not ko or not en or holes(ko) != holes(en)]
