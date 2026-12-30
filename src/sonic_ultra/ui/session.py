@@ -274,6 +274,10 @@ class Session(QObject):
 
         def done(both) -> None:
             r, difference = both
+            known = self._calibrated
+            if known is not None and known[0] == self._key(opt):  # the module list shows this plan
+                for k, m in r.plan.modules.items():
+                    known[1].modules[k].idle = m.idle
             mode = self.player.mode
             self._forget_result()
             self.result, self.difference = r, difference

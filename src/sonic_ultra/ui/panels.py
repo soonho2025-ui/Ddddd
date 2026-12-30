@@ -684,7 +684,7 @@ class SidePanel(QWidget):
         self.show_tab(self._tab)
         session.options_changed.connect(self.refresh_options)
         session.changed.connect(self.refresh)
-        session.busy.connect(lambda _: self.refresh_busy())
+        session.busy.connect(self.refresh_busy)  # a lambda would outlive this panel when the view is rebuilt
         session.progressed.connect(self._progress)
         self._amount_label()
         self.refresh()

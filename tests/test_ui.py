@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import time
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -13,7 +14,7 @@ from benchmark import damage
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6")
-from PySide6.QtCore import QSettings, QStandardPaths  # noqa: E402
+from PySide6.QtCore import QSettings, QStandardPaths, QTimer  # noqa: E402
 
 from sonic_ultra.io import ExportSpec  # noqa: E402
 from sonic_ultra.playback import player as playback  # noqa: E402
@@ -105,6 +106,22 @@ def test_open_enhance_compare_export(window, qtbot, worn, tmp_path):
     assert Path(out.path).with_suffix(".html").exists()
 
 
+def test_export_button_works_on_first_use(window, qapp, qtbot, worn, monkeypatch):
+    """Every click of a new user: the export button, the save button, the suggested name."""
+    before, asked = worn.read_bytes(), []
+    monkeypatch.setattr(dialogs.QFileDialog, "getSaveFileName", lambda _w, _t, start, _k: (asked.append(start) or start, ""))
+    opened(qtbot, window, worn)
+    enhanced(qtbot, window)
+    saved = []
+    window.session.exported.connect(saved.extend)
+    QTimer.singleShot(100, lambda: qapp.activeModalWidget().save.click())
+    window.side.export.click()
+    until(qtbot, lambda: saved, 30)
+    assert Path(asked[0]) == worn.parent / "worn (SONIC ULTRA).flac"
+    assert sf.info(asked[0]).frames == sf.info(worn).frames
+    assert worn.read_bytes() == before
+
+
 def test_good_song_shows_the_exact_message(window, qtbot, good):
     opened(qtbot, window, good)
     enhanced(qtbot, window)
@@ -170,6 +187,21 @@ def test_cancel_keeps_the_window_usable(window, qtbot, worn):
     until(qtbot, lambda: not w.session.working, 10)
     assert w.session.result is None
     enhanced(qtbot, w)
+
+
+def test_module_list_tells_what_changed_nothing(window, qtbot, good):
+    from sonic_ultra.i18n import tr
+    from sonic_ultra.ui.panels import ModulesTab
+
+    opened(qtbot, window, good)
+    window._set_expert("expert")  # rebuilds the view; the old one must not hear the session any more
+    until(qtbot, lambda: window.side.expert, 5)
+    for k in ("bass", "dehum"):
+        window.session.override(k, enabled=True)
+    enhanced(qtbot, window)
+    rows = window.findChild(ModulesTab).rows
+    assert rows["dehum"].state.text() == tr("ui.idle")
+    assert rows["bass"].state.text() not in ("", tr("ui.idle"))
 
 
 def test_restored_peaks_stay_inside_the_waveform(window, qtbot, tmp_path):

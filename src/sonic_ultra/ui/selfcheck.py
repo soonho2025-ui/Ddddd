@@ -17,12 +17,12 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from PySide6.QtCore import QElapsedTimer, qVersion
+from PySide6.QtCore import QElapsedTimer, QSettings, qVersion
 from PySide6.QtWidgets import QApplication
 
 from .. import __version__
-from ..io.encoder import ExportSpec
 from ..playback.player import MODES, output_devices
+from .dialogs import ExportDialog
 
 RATE = 44100
 
@@ -116,7 +116,11 @@ def run(window, folder: Path) -> int:
             window.toggle_play()
             done: list = []
             s.exported.connect(done.append)
-            s.export(out, ExportSpec(format="flac", bit_depth=24))
+            QSettings().remove("export/folder")  # as on the very first use
+            dialog = ExportDialog(s, window)  # through the real buttons, only the system's file dialog is answered here
+            dialog.form.fmt.set_value("flac")
+            dialog.ask = lambda start, kinds: str(out)
+            dialog.save.click()
             until(lambda: done or problems, 120, "export")
             y, sr = sf.read(out)
             report["export"] = {"frames_match": len(y) == len(x) and sr == RATE, "finite": bool(np.isfinite(y).all())}

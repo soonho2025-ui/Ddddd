@@ -159,11 +159,10 @@ class ExportDialog(Dialog):
     def _save(self) -> None:
         info = self.session.info
         ext = {"aac": ".m4a"}.get(self.form.fmt.value, "." + self.form.fmt.value)
-        folder = Path(str(QSettings().value("export/folder", "") or info.path.parent))
-        if not folder.is_dir():
-            folder = Path(info.path).parent
+        last = str(QSettings().value("export/folder", "") or "")
+        folder = Path(last) if last and Path(last).is_dir() else Path(info.path).parent
         start = folder / f"{Path(info.name).stem}{SUFFIX}{ext}"
-        path, _ = QFileDialog.getSaveFileName(self, tr("export.title"), str(start), f"{self.form.fmt.value.upper()} (*{ext})")
+        path = self.ask(str(start), f"{self.form.fmt.value.upper()} (*{ext})")
         if not path:
             return
         QSettings().setValue("export/folder", str(Path(path).parent))
@@ -171,6 +170,10 @@ class ExportDialog(Dialog):
         self.session.export(path, self.form.spec(self.session.options.ceiling_dbtp), self.stems.isChecked(),
                             self.report.isChecked(), overwrite=asked)  # fmt: skip
         self.accept()
+
+    def ask(self, start: str, kinds: str) -> str:
+        """Where to save, from the system's own dialog; empty when cancelled."""
+        return QFileDialog.getSaveFileName(self, tr("export.title"), start, kinds)[0]
 
 
 class BatchDialog(Dialog):
