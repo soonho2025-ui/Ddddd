@@ -82,6 +82,18 @@ jobs:
           "${cli[@]}" --lang ko analyze cli/*.mp3
           ls -l cli
           exit $code
+      - name: Small picture of the window for the log
+        if: ${{ !cancelled() }}
+        run: |
+          python - <<'EOF'
+          import base64, pathlib
+          from PySide6.QtCore import QBuffer, Qt
+          from PySide6.QtGui import QImage
+          im = QImage("self-check/2-enhanced.png").scaledToWidth(1300, Qt.TransformationMode.SmoothTransformation)
+          b = QBuffer(); b.open(QBuffer.OpenModeFlag.WriteOnly); im.save(b, "JPG", 72)
+          t = base64.b64encode(bytes(b.data())).decode()
+          print("\n".join("PIC " + t[i:i + 4000] for i in range(0, len(t), 4000)))
+          EOF
       - name: Pack
         if: ${{ !cancelled() }}
         run: |
