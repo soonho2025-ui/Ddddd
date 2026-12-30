@@ -18,7 +18,7 @@ export const clothes = (da: PoseTrack, db: PoseTrack): Map<number, number> => { 
 const memo = new WeakMap<PoseTrack, WeakMap<PoseTrack, Map<number, number>>>();
 function link(s: Studio, a: Id, da: PoseTrack, b: Id, db: PoseTrack): Map<number, number> {
   if (da === db) return new Map(da.people.map(p => [p.id, p.id])); const old = memo.get(da)?.get(db); if (old) return old; const p = s.doc.peek(), set = a === b ? undefined : setFor(p, a, b), va = assetOf(p, a)!, vb = assetOf(p, b)!, r = (x: typeof va): number => (x.rate ? fps(x.rate) : 30);
-  const m = a === b ? sameTake(da, db) : set ? samePeople(da, db, frames(s, set, a, b), r(va), r(vb), va.w! / va.h!, vb.w! / vb.h!).who : clothes(da, db); let w = memo.get(da); if (!w) memo.set(da, (w = new WeakMap())); w.set(db, m); return m;
+  /* 두 자료가 같은 때를 담은 곳이 없으면(저마다 다른 대목만 분석했으면) 춤으로는 견줄 수 없으니 옷으로 */ const prs = a !== b && set ? frames(s, set, a, b, da, db) : [], m = a === b ? sameTake(da, db) : prs.length >= 5 ? samePeople(da, db, prs, r(va), r(vb), va.w! / va.h!, vb.w! / vb.h!).who : clothes(da, db); let w = memo.get(da); if (!w) memo.set(da, (w = new WeakMap())); w.set(db, m); return m;
 }
 /** 클립 a에서 id인 사람이 클립 b에서는 몇 번인가. 없거나 알 수 없으면 null */
 export async function sameIn(s: Studio, a: Clip, id: number, b: Clip): Promise<number | null> { if (a.id === b.id) return id; const da = await needPose(s, a), db = da ? await needPose(s, b) : null; if (!da || !db) return null; const k = link(s, a.asset!, da, b.asset!, db).get(id); return k !== undefined && db.people.some(p => p.id === k) ? k : null; }

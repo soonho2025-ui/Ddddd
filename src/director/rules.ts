@@ -1,6 +1,6 @@
 /** 컷을 잇는 규칙: 동작·모양·시선·방향·축을 맞추고, 어긋나면 알려 준다. */
-import { type Asset, type Clip, type Id, type Project, type Seq, type SyncSet, assetOf, durOf, endOf, findClip, withClip, withTrack } from '../core/model.ts';
-import { type Rate, type Tick, TPS, frameStart, frameAt, floorFrame } from '../core/time.ts'; import { srcAt } from '../core/speed.ts'; import * as O from '../core/ops.ts';
+import { type Asset, type Clip, type Id, type Project, type Seq, type SyncSet, assetOf, durOf, endOf, findClip, mediaClip, withClip, withTrack } from '../core/model.ts';
+import { type Rate, type Tick, TPS, frameLen, frameStart, frameAt, floorFrame } from '../core/time.ts'; import { outsAt, srcAt, srcRange } from '../core/speed.ts'; import * as O from '../core/ops.ts';
 const nearF = (t: Tick, r: Rate): Tick => frameStart(Math.max(0, Math.round(t / frameStart(1, r))), r);
 /** 원본의 어떤 시각이 클립의 어디(출력 길이 기준)에 보이는가. 없으면 null */
 export function whereIs(c: Clip, src: Tick, r: Rate): Tick | null { const n = frameAt(durOf(c), r); let best = -1, d = Infinity; for (let i = 0; i <= n; i++) { const u = frameStart(i, r), e = Math.abs(srcAt(c.map, Math.min(u, durOf(c) - 1)).t + (i === n ? 1 : 0) - src); if (e < d) { d = e; best = i; } } return best >= 0 && d <= frameStart(1, r) * 0.75 ? frameStart(best, r) : null; }
@@ -46,10 +46,24 @@ export const smash = <T extends { before: number; after: number }>(l: readonly T
 export interface Take { asset: Id; a: Tick; b: Tick; section: string; rate: number }
 /** 구간 이름으로 거르고 평점 높은 순으로 */
 export const takes = (l: readonly Take[], section?: string): Take[] => l.filter(t => !section || t.section === section).sort((a, b) => b.rate - a.rate || a.a - b.a);
+/** 구간마다 별점이 가장 높은 테이크로 잇는다. 이미 그 테이크가 놓인 구간은 다듬은 자리와 걸어 둔 효과까지 그대로 두고, 더 좋은 테이크가 생긴 구간만 갈아 끼운다(D03-08). 음악을 따로 깔아 두었으면 자리와 길이를 지켜 춤이 음악에서 밀리지 않게 한다. put은 갈아 끼우거나 새로 넣은 구간, kept는 그대로 둔 구간 */
+export function bestTakes(p: Project, q0: Seq, trackId: Id, l: readonly Take[]): { q: Seq; put: string[]; kept: string[] } {
+  const r = q0.rate, e = frameLen(r), names = [...new Set(l.map(t => t.section))], best = new Map(names.map(n => [n, takes(l, n)[0]!] as const)), row = (q: Seq): Clip[] => q.tracks.find(t => t.id === trackId)!.clips, put = new Set<string>(), kept = new Set<string>();
+  /* 한 클립이 여러 구간에 걸쳐 있으면 구간이 바뀌는 자리에서 나눈다 */ const parted = (use: (t: Take) => boolean): Seq => row(q0).reduce((q, c) => (c.kind === 'media' ? O.splitMany(q, c.id, [...new Set(l.filter(t => t.asset === c.asset && use(t)).flatMap(t => [t.a, t.b]).flatMap(s => outsAt(c.map, s)).map(u => nearF(c.start + u, r)))].filter(t => t - c.start > e * 1.5 && endOf(c) - t > e * 1.5)) : q), q0);
+  const inn = (c: Clip, t: Take): boolean => { const [a, b] = srcRange(c.map); return t.asset === c.asset && a >= t.a - e && b <= t.b + e; }, of = (c: Clip): Take | undefined => { const m = c.kind === 'media' ? l.filter(t => inn(c, t)) : []; return m.find(t => t.section === c.section) ?? m[0]; }, good = (c: Clip, t: Take): boolean => inn(c, best.get(t.section)!);
+  const song = q0.tracks.some(t => t.role === 'music' && t.clips.length > 0), loud = row(q0).some(c => c.aud?.on), lay = (t: Take, at: Tick, d: Tick, s: Tick, was?: Clip): Clip => { const k = mediaClip(assetOf(p, t.asset)!, at, s, d, { section: t.section, name: `${t.section} · ★${t.rate}` }); if (k.aud) k.aud = { ...k.aud, on: was?.aud ? was.aud.on : loud || !song, ...(was?.aud ? { gain: was.aud.gain } : {}) }; if (was?.tf.fit) k.tf = { ...k.tf, fit: was.tf.fit }; return k; }, add = (o: Clip[], l: readonly string[]): void => { for (const n of l) { const t = best.get(n)!; o.push(lay(t, o.length ? endOf(o[o.length - 1]!) : 0, nearF(t.b - t.a, r), t.a)); put.add(n); } };
+  const all = row(parted(() => true)), swap = new Set(all.flatMap(c => { const t = of(c); return t && !good(c, t) ? [t.section] : []; })), out: Clip[] = [];
+  /* 테이크로 넣어 둔 영상이 하나도 놓여 있지 않으면 처음부터 새로 잇는다 */ if (!all.some(c => of(c))) { add(out, names); return { q: withTrack(q0, { ...q0.tracks.find(t => t.id === trackId)!, clips: out }), put: [...put], kept: [] }; }
+  for (const c of all) { const t = of(c); if (t && good(c, t)) kept.add(t.section); } let q = parted(t => swap.has(t.section)), gone = 0; const cs = row(q), late: [Tick, Tick][] = [];
+  for (let i = 0; i < cs.length; i++) { const c = cs[i]!, t = of(c); if (!t || good(c, t)) { out.push(gone ? { ...c, start: c.start + gone } : c); continue; }
+    let j = i; for (let n = cs[j + 1]; n && n.start === endOf(cs[j]!); n = cs[j + 1]) { const u = of(n); if (u?.section !== t.section || good(n, u)) break; j++; }
+    /* 다듬어 둔 구간이면 같은 만큼 들어간 자리부터, 같은 길이로 */ const z = cs[j]!, R = endOf(z) - c.start, b = best.get(t.section)!, a = assetOf(p, b.asset)!, s0 = srcAt(c.map, 0).t, whole = s0 <= t.a + e * 1.5 && srcAt(z.map, durOf(z) - 1).t >= (of(z) ?? t).b - e * 1.5, d = Math.min(whole && !song ? nearF(b.b - b.a, r) : R, floorFrame(a.dur, r)), s = Math.max(0, Math.min(a.dur - d, b.a + Math.max(0, s0 - t.a)));
+    out.push(lay(b, c.start + gone, d, s, c)); put.add(t.section); if (d !== R) { late.push([endOf(z), d - R]); gone += d - R; } i = j; }
+  add(out, names.filter(n => !put.has(n) && !kept.has(n))); if (!put.size) return { q: q0, put: [], kept: [...kept] };
+  for (const [t, d] of late.reverse()) q = O.ripple(q, trackId, t, d); return { q: withTrack(q, { ...q.tracks.find(t => t.id === trackId)!, clips: out }), put: [...put], kept: [...kept].filter(n => !put.has(n)) };
+}
 /** 대표 화면을 두고 한 구간만 다른 카메라로 */
 export const visit = (p: Project, q: Seq, trackId: Id, a: Tick, b: Tick, asset: Id): Seq => O.switchAngle(p, q, trackId, a, asset, b);
-/** 재생하면서 누른 순간을 그때 보이던 장으로 되돌려 자른다. lag: 누른 뒤 신호가 온 시간 */
-export const liveCut = (p: Project, q: Seq, trackId: Id, t: Tick, lag: Tick, asset: Id): Seq => O.switchAngle(p, q, trackId, floorFrame(Math.max(0, t - lag), q.rate), asset);
 /** 여러 원본의 같은 신호(박수·불빛)를 한 시각에 맞춘다. */
 export function alignAt(q: Seq, items: readonly { id: Id; t: Tick }[], at: Tick): Seq { let x = q; for (const { id, t } of items) { const f = findClip(x, id); if (!f) continue; const u = whereIs(f.clip, t, q.rate); if (u === null) throw new O.EditError('클립 안에서 신호를 찾지 못했습니다'); const s = nearF(at - u, q.rate); if (s < 0) throw new O.EditError('시작보다 앞으로는 옮길 수 없습니다'); x = withTrack(x, { ...findClip(x, id)!.track, clips: findClip(x, id)!.track.clips.map(c => (c.id === id ? { ...c, start: s } : c)).sort((a, b) => a.start - b.start) }); } return x; }
 /** 여러 시점에서 같은 순간을 차례로 돌려 멈춘 듯 보이게 한다. each: 시점마다의 장수 */

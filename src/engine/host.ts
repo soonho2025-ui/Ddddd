@@ -1,10 +1,10 @@
 /** 편집 문서를 소리와 화면으로 바꾸는 데 필요한 부품 묶음. 미리보기·음향 작업자·내보내기 작업자가 함께 쓴다. */
 import '../audio/tasks.ts'; import '../fx/index.ts';
 import type { Kernel } from '../core/kernel.ts';
-import type { Asset, Id, Project, Seq } from '../core/model.ts';
+import type { Asset, Id, Project, Seq } from '../core/model.ts'; import type { Tick } from '../core/time.ts';
 import { Deriver } from '../audio/derive.ts'; import { genPcm } from '../audio/gen.ts'; import { Mixer } from '../audio/mixer.ts';
 import { MemPcm, PcmBank, type PcmSource, type Stereo } from '../media/pcm.ts'; import { openMedia, openSound } from '../media/open.ts';
-import type { Lab } from '../vision/lab.ts'; import { GL2, type Gpu, WGPU } from '../gpu/gpu.ts'; import { Gfx } from '../gpu/gfx.ts';
+import type { Lab } from '../vision/lab.ts'; import { GL2, type Gpu, type Tex, WGPU } from '../gpu/gpu.ts'; import { Gfx } from '../gpu/gfx.ts';
 import { FrameStore } from '../media/store.ts'; import { Bank } from '../render/bank.ts'; import { Flows } from '../render/flow.ts'; import { Renderer } from '../render/renderer.ts';
 /** 원본을 여는 재료. 파일이거나 이미 풀어 둔 소리다. */
 export interface Source { blob?: Blob; pcm?: Stereo; name?: string }
@@ -25,4 +25,6 @@ export class Host {
   /** 원본을 연결한다. 이미 아는 원본이면 프레임 표만 새로 읽는다. */
   async attach(a: Asset, s: Source, progress?: (t: string) => void): Promise<string[]> { if (a.kind === 'audio' || !s.blob) return []; const m = await openMedia(s.blob, s.name ?? a.name, this.k, a, progress); this.store.add(a, { ...(m.reader ? { reader: m.reader } : {}), ...(m.bitmap ? { bitmap: m.bitmap } : {}) }); return m.warn; }
   detach(id: Id): void { this.store.remove(id); this.flows.clear(id); }
+  /** 저장할 그림 한 장. 미리보기는 원본을 줄여 읽으므로, 따로 원본 크기로 읽어 그린다 */
+  async full<X>(p: Project, q: Seq, T: Tick, W: number, H: number, use: (t: Tex) => Promise<X>): Promise<X> { const st = this.store.lane({ maxSide: 8192, budget: 4e8 }), fl = new Flows(st, this.lab, 640), r = new Renderer(this.g, st, this.bank, fl); try { const t = await r.still(p, q, T, W, H); try { return await use(t); } finally { r.release(t); } } finally { r.close(); fl.clear(); st.close(); } }
 }

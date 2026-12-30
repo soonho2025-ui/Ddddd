@@ -2,14 +2,10 @@
 import { type Clip, type Grid, type Id, type Marker, type Mask, type Project, type Seq, type Track, durOf, endOf, genClip, newMask, newSeq, newTrack, seqEnd, uid } from '../core/model.ts'; import { type Rate, type Tick, TPS, floorFrame, frameLen, frameStart, sec } from '../core/time.ts'; import { EditError, setOf, sliceClip, snapLen } from '../core/ops.ts'; import { isCurve } from '../core/anim.ts'; import { type Frames, pickFrame, srcAt } from '../core/speed.ts'; import { type M3, homography, mapP } from '../core/mat.ts'; import { beatOf, timeOf } from '../core/tempo.ts';
 import { type Body, pt } from './pose.ts'; import { contacts } from './feet.ts'; import type { Spot } from './formation.ts';
 // ── 거울 (D14-01) ──
-/** 폭 w인 화면에서 열 x가 거울에서 가는 열 */ export const mirrorCol = (x: number, w: number): number => w - 1 - x;
 const neg = (v: any): any => (isCurve(v) ? { k: (v.k as any[]).map(k => ({ ...k, v: -k.v })) } : -v || 0);
 /** 화면 전체를 좌우로 뒤집는다. 영상만 뒤집고 글자와 도형은 바로 보인다. */
 export function mirror(q: Seq, on = !isMirrored(q)): Seq { return { ...q, mode: on ? 'mirror' : undefined, tracks: q.tracks.map(t => (t.kind !== 'video' || t.role === 'text' ? t : { ...t, clips: t.clips.map(c => (c.kind !== 'media' && c.kind !== 'seq') || !!c.tf.flip === on ? c : { ...c, tf: { ...c.tf, flip: on, x: neg(c.tf.x), rot: neg(c.tf.rot), ax: neg(c.tf.ax) } }) })) }; }
 export const isMirrored = (q: Seq): boolean => q.mode === 'mirror';
-// ── 박자 이름 (D14-03) ──
-/** 이 시각에 입으로 세는 말: 정박은 숫자, 반 박은 &, 네 등분은 e·&·a */
-export function sayCount(g: Grid, t: Tick, per = 8, div: 1 | 2 | 4 = 2, words: readonly string[] = ['e', '&', 'a']): string { const x = beatOf(g, t) + 1e-9, i = Math.floor(x), s = Math.floor((x - i) * div); let o = g.bars[0] ?? 0; for (const p of g.phrases ?? []) if (p <= i) o = p; const n = ((((i - o) % per) + per) % per) + 1; return !s ? String(n) : div === 2 ? words[1]! : words[s - 1]!; }
 // ── 연습 편집본 만들기 (D14-04·05·06) ──
 export interface Unit { a: Tick; b: Tick; /** 빠르기 */ v?: number; tf?: Partial<Clip['tf']>; label?: string; mirror?: boolean; /** 이 조각 앞에 쉬는 시간 */ rest?: Tick }
 const sc = (v: any, k: number): any => (isCurve(v) ? { k: (v.k as any[]).map(x => ({ ...x, t: Math.round(x.t * k) })) } : v);

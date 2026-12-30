@@ -98,7 +98,7 @@ export class Renderer {
   }
   /** 준비된 자료로 한 장을 그린다. 결과는 호출한 쪽이 release()해야 한다. */
   frame(p: Project, q: Seq, T: Tick, W: number, H: number, opt: Opts = {}): Tex { this.missing = 0; this.opt = opt; this.needs = new Map(); try { return this.g.scope(() => { const t = this.draw(p, q, T, W, H); return this.g.detach(t); }); } finally { for (const t of this.held) this.g.gpu.free(t); this.held = []; this.memo.clear(); this.opt = {}; } }
-  release(t: Tex): void { this.g.gpu.free(t); }
+  release(t: Tex): void { this.g.gpu.free(t); } /** 잠깐 쓰고 버리는 그리기 도구를 치운다 */ close(): void { if (this.blank) this.real.gpu.free(this.blank); this.blank = null; }
   async still(p: Project, q: Seq, T: Tick, W: number, H: number, opt: Opts = {}): Promise<Tex> { await this.prepare(p, q, T, W, H); return this.frame(p, q, T, W, H, opt); }
   /** 한 장을 그리는 동안 다시 쓰기 위해 잡아 둔다. */
   private keep(k: string, f: () => Tex): Tex { const e = this.memo.get(k); if (e) return e; const store = new Set(this.held); const t = this.g.scope(f); if (!store.has(t) && this.owned(t)) { this.g.detach(t); this.held.push(t); } this.memo.set(k, t); return t; }

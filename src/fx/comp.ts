@@ -7,7 +7,7 @@ import { type DepthMap, type Matte, type Patch, type Plate, type PoseTrack, bare
 import { groundAt } from '../dance/ground.ts'; import { anchorAt } from '../render/anchor.ts';
 import { type FxCtx } from '../render/renderer.ts';
 import { MK, any, bool, color, data, deg, fx, msec, num, pct, pt, px, seed, sel, on } from '../render/types.ts';
-import { type Dab, type PenPt, camMove, srcMatte } from './masks.ts'; import { human, partSel, posed, spot } from './move.ts';
+import { type Dab, camMove, srcMatte } from './masks.ts'; import type { PenPt } from '../core/pen.ts'; import { human, partSel, posed, spot } from './move.ts';
 const C = 'comp', L = 'light';
 // ── 배치 계산 ── (칸 나누기는 core/deliver.ts)
 /** 같은 시각에 겹칠 클립들을 필요한 만큼 새 트랙을 만들어 올린다. */

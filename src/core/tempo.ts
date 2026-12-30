@@ -56,6 +56,8 @@ export function countAt(g: Grid, t: Tick, per = 8, sub = 1): { count: number; su
   const r = i - o, m = ((r % per) + per) % per; const bar = lower(g.bars, i);
   return { count: m + 1, sub: Math.floor(f * sub), bar, phrase: g.phrases?.length ? lower(g.phrases, i) : Math.floor(r / per), frac: f, beat: i };
 }
+/** 입으로 세는 말: 정박은 숫자, 반 박은 &, 네 등분은 e·&·a (D14-03) */
+export const spoken = (n: { count: number; frac: number }, div: 1 | 2 | 4 = 2): string => { const s = Math.floor(n.frac * div); return !s ? String(n.count) : div === 2 ? '&' : ['e', '&', 'a'][s - 1]!; };
 /** 박 번호 a..b 사이의 시각들(간격 step박). */
 export function beatTimes(g: Grid, from: Tick, to: Tick, step = 1, phase = 0): Tick[] {
   const o: Tick[] = []; for (let x = Math.ceil((beatOf(g, from) - phase) / step - 1e-9) * step + phase; ; x += step) { const t = timeOf(g, x); if (t >= to) break; if (t >= from) o.push(t); } return o;

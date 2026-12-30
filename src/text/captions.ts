@@ -1,11 +1,7 @@
 /** 자막·가사 파일과 시간 조절 */
-import { type Rate, type Tick, ceilFrame, frameAt, ms, toMs } from '../core/time.ts';
+import { type Tick, ms, toMs } from '../core/time.ts';
 import { type Cue, cueLines } from './cues.ts';
 export interface Line extends Cue { words?: Cue[] }
-/** 자막 시각을 함께 옮긴다. 0초 앞으로는 가지 않는다. */
-export const nudgeCaption = <T extends Cue>(cs: readonly T[], d: Tick): T[] => cs.map(c => ({ ...c, a: Math.max(0, c.a + d), b: Math.max(0, c.b + d) })).filter(c => c.b > c.a);
-/** 보이는 첫 장과 마지막 장(포함) */
-export const captionFrames = (c: Cue, r: Rate): [number, number] => [frameAt(ceilFrame(c.a, r), r), frameAt(ceilFrame(c.b, r), r) - 1];
 const p2 = (n: number, w = 2) => String(n).padStart(w, '0');
 const stamp = (t: Tick, sep: string): string => { const m = Math.max(0, Math.round(toMs(t))); return `${p2(Math.floor(m / 3.6e6))}:${p2(Math.floor(m / 6e4) % 60)}:${p2(Math.floor(m / 1000) % 60)}${sep}${p2(m % 1000, 3)}`; };
 const unstamp = (s: string): Tick | null => { const m = /^(?:(\d+):)?(\d{1,2}):(\d{1,2})[.,](\d{1,3})/.exec(s.trim()); return m ? ms(((+(m[1] ?? 0) * 60 + +m[2]!) * 60 + +m[3]!) * 1000 + +m[4]!.padEnd(3, '0')) : null; };

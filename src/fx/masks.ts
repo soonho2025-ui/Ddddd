@@ -3,7 +3,7 @@ import { type FxCtx, type MaskCtx, canvas2d } from '../render/renderer.ts';
 import { type Tex } from '../gpu/gpu.ts';
 import { type Datum, type DepthMap, type FaceTrack, type Matte, type PointTrack, type PoseTrack, bare, crewId, jointAt, crewOn, mapAt, matAt, type MatTrack, picked, pointAt } from '../render/bank.ts';
 import { type M3, mapP, minv, mmul, zoomAt } from '../core/mat.ts'; import { rowM } from '../vision/stab.ts'; import { isCurve } from '../core/anim.ts'; import { human, posed } from './move.ts';
-import { coverage, flatten } from '../core/raster.ts';
+import { coverage, flatten } from '../core/raster.ts'; import type { PenPt } from '../core/pen.ts';
 import { any, bool, color, data, deg, maskT, num, pct, pt, px, sel, on } from '../render/types.ts';
 
 type Pt = [number, number]; /** 화면의 한 점을 옮기는 법과 그때의 배율 */ export interface Ride { at(x: number, y: number): Pt; z: number }
@@ -35,14 +35,18 @@ export function wrap(d: PoseTrack | null, who: number, limb: string, f: number, 
   const foot = limb.startsWith('foot'), A = foot ? J(27 + s) : J(15 + s), l = foot ? [J(29 + s), J(31 + s), to(J(29 + s), A, 0.35), to(J(31 + s), A, 0.3)] : [A, J(17 + s), J(19 + s), J(21 + s), to(A, J(19 + s), 1.8), to(A, J(17 + s), 1.6)], r = T * (foot ? 0.115 : 0.075) + more, o: [number, number][] = []; for (const q of l) for (let i = 0; i < 12; i++) o.push([q[0]! + Math.cos((i * Math.PI) / 6) * r, q[1]! + Math.sin((i * Math.PI) / 6) * r]);
   /* 볼록 껍질 */ o.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = (v: [number, number][]): [number, number][] => { const h: [number, number][] = []; for (const q of v) { while (h.length > 1 && (h[h.length - 1]![0] - h[h.length - 2]![0]) * (q[1] - h[h.length - 2]![1]) - (h[h.length - 1]![1] - h[h.length - 2]![1]) * (q[0] - h[h.length - 2]![0]) <= 0) h.pop(); h.push(q); } h.pop(); return h; }; return [...half(o), ...half([...o].reverse())].map(([x, y]) => [x / asp, y]);
 }
-/** 추적 자료가 있으면 기준 프레임에서의 위치 차이만큼 도형을 옮긴다. */
-function follow(c: MaskCtx, x: number, y: number): [number, number] {
-  const f = c.frame, tr = c.data<any>('track'); if (!tr) return [x, y]; const r = c.num('ref');
-  if (tr.kind === 'point') { const p = pointAt(tr as PointTrack, f), q = pointAt(tr as PointTrack, r); return r < 0 ? [p[0], p[1]] : [x + p[0] - q[0], y + p[1] - q[1]]; }
-  if (tr.kind === 'mat') return mapP(camMove(tr as MatTrack, f, r), x, y);
-  if (tr.kind === 'pose') { const j = c.num('joint'), l = crewOn(String(c.p_track ?? '')), p = jointAt(tr as PoseTrack, l[0]! > 0 ? l[0]! : c.num('person'), j, f); if (!p) return [-9, -9]; return [p[0], p[1]]; }
-  return [x, y];
+/** 도형의 가운데가 f번 장에서 놓이는 곳. 자세를 따라가면 처음 자리와 상관없이 그 관절에 놓인다 */
+export function shapeRide(tr: Datum | null, f: number, o: { ref: number; joint?: number; who?: number }): Ride {
+  if (tr?.kind === 'point') { const p = pointAt(tr, f), q = pointAt(tr, o.ref); return { at: o.ref < 0 ? () => [p[0], p[1]] : (x, y) => [x + p[0] - q[0], y + p[1] - q[1]], z: 1 }; }
+  if (tr?.kind === 'pose') { const p = jointAt(tr, o.who ?? 0, o.joint ?? 0, f); return { at: () => (p ? [p[0], p[1]] : [-9, -9]), z: 1 }; } return rideOf(tr?.kind === 'mat' ? tr : null, f, o);
 }
+/** 누구를 따라가는가: 자료 이름 뒤에 붙은 사람이 먼저다 */ const whoOf = (track: unknown, person: unknown, drawn: boolean): number => { const k = crewOn(String(track ?? ''))[0]; return (drawn ? k : k! > 0 ? k : undefined) ?? Number(person ?? 0); };
+/** 화면에서 손으로 고칠 때 쓰는, 마스크가 f번 장에서 정말로 놓이는 법. 그릴 때와 같은 셈이다. 따라가는 것이 없으면 null */
+export function maskRide(m: { type: string; p: Record<string, any> }, d: Datum | null, f: number): Ride | null { if (!m.p.track || !d) return null; const pen = m.type === 'pen', o = { ref: Number(m.p.ref ?? 0), joint: Number(m.p.joint ?? 0), who: whoOf(m.p.track, m.p.person, pen) }; return pen ? rideOf(d, f, o) : shapeRide(d, f, o); }
+/** 옮겨 놓인 자리에서 거꾸로, 처음 그린 장에서의 자리를 찾는다 */
+export function unride(r: Ride, q: Pt): Pt { let [x, y] = q; for (let k = 0; k < 12; k++) { const e = r.at(x, y), X = q[0] - e[0], Y = q[1] - e[1]; if (Math.abs(X) + Math.abs(Y) < 1e-10) break; const h = 1e-4, a = r.at(x + h, y), b = r.at(x, y + h), A = (a[0] - e[0]) / h, B = (b[0] - e[0]) / h, C = (a[1] - e[1]) / h, D = (b[1] - e[1]) / h, t = A * D - B * C; if (Math.abs(t) < 1e-9) break; x += (X * D - B * Y) / t; y += (A * Y - C * X) / t; } return [x, y]; }
+/** 추적 자료가 있으면 기준 프레임에서의 위치 차이만큼 도형을 옮긴다. */
+const follow = (c: MaskCtx, x: number, y: number): [number, number] => { const tr = c.data<Datum>('track'); return tr ? shapeRide(tr, c.frame, { ref: c.num('ref'), joint: c.num('joint'), who: whoOf(c.p_track, c.num('person'), false) }).at(x, y) : [x, y]; };
 const trk = (many: boolean) => [data('track', '따라갈 추적', 'ride'), ...on((_, kind) => /^(point|mat)$/.test(kind('track') ?? '') || (!many && kind('track') === 'pose'), { ...num('ref', '기준 프레임', 0, -1, 1e7, 1), still: true }), ...posed(human('사람', false, many), { ...num('joint', '따라갈 곳', 0, 0, 32, 1), still: true })], /** 손으로 그린 모양은 한 사람을 따라 움직인다 */ TRK = trk(false);
 const KIND: Record<string, number> = { ellipse: 0, rect: 1, linear: 2, diamond: 3 };
 for (const [id, name] of [['ellipse', '타원'], ['rect', '사각형'], ['linear', '직선 경계'], ['diamond', '마름모']] as const)
@@ -51,19 +55,14 @@ for (const [id, name] of [['ellipse', '타원'], ['rect', '사각형'], ['linear
   });
 /** 캔버스에 그린 그림을 마스크로 올린다. */
 const paint = (c: MaskCtx, f: (x: any) => void, key?: string): Tex => { const mk = () => { const t = c.g.tmp(c.w, c.h, 'rgba8'); if (!c.r.isDry) { const { canvas, ctx } = canvas2d(c.w, c.h); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.w, c.h); ctx.fillStyle = ctx.strokeStyle = '#fff'; f(ctx); c.g.gpu.putImage(t, canvas); } return t; }; return key && !c.r.isDry ? c.r.bank.texture(key, mk) : mk(); };
-export type PenPt = [x: number, y: number, ix: number, iy: number, ox: number, oy: number];
-/** 펜 경로: 점마다 [x, y, 들어오는 손잡이, 나가는 손잡이(상대값)] */
-export function tracePath(ctx: any, p: PenPt[], w: number, h: number, closed = true, m: (x: number, y: number) => [number, number] = (x, y) => [x, y]): void { if (!p.length) return; const P = (x: number, y: number) => { const q = m(x, y); return [q[0] * w, q[1] * h] as const; }; ctx.beginPath(); ctx.moveTo(...P(p[0]![0], p[0]![1])); for (let i = 1; i <= p.length - (closed ? 0 : 1); i++) { const a = p[i - 1]!, b = p[i % p.length]!; ctx.bezierCurveTo(...P(a[0] + a[4], a[1] + a[5]), ...P(b[0] + b[2], b[1] + b[3]), ...P(b[0], b[1])); } if (closed) ctx.closePath(); }
 /** 펜 경로를 잘게 나눈 다각형(화소 좌표) */
 export function polyOf(p: PenPt[], w: number, h: number, m: (x: number, y: number) => [number, number] = (x, y) => [x, y], closed = true): [number, number][] { const P = (x: number, y: number) => { const q = m(x, y); return [q[0] * w, q[1] * h]; }; const o: [number, number][] = [P(p[0]![0], p[0]![1]) as [number, number]]; for (let i = 1; i <= p.length - (closed ? 0 : 1); i++) { const a = p[i - 1]!, b = p[i % p.length]!; flatten(P(a[0], a[1]), P(a[0] + a[4], a[1] + a[5]), P(b[0] + b[2], b[1] + b[3]), P(b[0], b[1]), o); } return o; }
-/** 모양을 바꾸지 않고 경로 i번째 선분의 t 위치에 점을 넣는다(드카스텔조 분할). */
-export function insertPoint(p: PenPt[], i: number, t: number): PenPt[] { const a = p[i]!, b = p[(i + 1) % p.length]!; const L = (x: number[], y: number[]) => x.map((v, k) => v + (y[k]! - v) * t); const p0 = [a[0], a[1]], p1 = [a[0] + a[4], a[1] + a[5]], p2 = [b[0] + b[2], b[1] + b[3]], p3 = [b[0], b[1]]; const q0 = L(p0, p1), q1 = L(p1, p2), q2 = L(p2, p3), r0 = L(q0, q1), r1 = L(q1, q2), s = L(r0, r1); const o = p.map(x => [...x] as PenPt); o[i]![4] = q0[0]! - a[0]; o[i]![5] = q0[1]! - a[1]; const j = (i + 1) % p.length; o[j]![2] = q2[0]! - b[0]; o[j]![3] = q2[1]! - b[1]; o.splice(i + 1, 0, [s[0]!, s[1]!, r0[0]! - s[0]!, r0[1]! - s[1]!, r1[0]! - s[0]!, r1[1]! - s[1]!]); return o; }
 export const corner = (...p: [number, number][]): PenPt[] => p.map(([x, y]) => [x, y, 0, 0, 0, 0]);
 /** 움직이는 값이면 키마다 모두 그런가 */ const every = (a: any, f: (v: readonly unknown[]) => boolean): boolean => (isCurve(a) ? a.k.every(k => f((k.v as unknown[]) ?? [])) : f((a as unknown[]) ?? []));
 maskT('pen', ['D06-09', 'D06-10'], '펜 경로', [any('path', '경로', 'path', []), ...TRK], c => { const p = c.val<PenPt[]>('path') ?? [], mv = c.data<any>('track'), to = drawn(c, mv), at0 = to.at(0, 0), at1 = to.at(1, 1); const key = `pen|${c.w}x${c.h}|${JSON.stringify(p)}|${mv ? [...at0, ...at1, to.at(1, 0)] : ''}`; const mk = () => { const t = c.g.tmp(c.w, c.h, 'r8'); if (!c.r.isDry && p.length > 2) c.g.gpu.put(t, coverage([polyOf(p, c.w, c.h, mv ? to.at : undefined)], c.w, c.h)); else if (!c.r.isDry) c.g.gpu.put(t, new Uint8Array(c.w * c.h)); return t; }; return key.length < 6000 && !c.r.isDry ? c.r.bank.texture(key, mk) : mk(); }, { empty: p => every(p.path, v => v.length < 3) });
 /** 붓으로 그은 획 하나. 점은 원본 비율, r은 원본 화소 */
 export interface Dab { p: [number, number, number][]; r: number; /** 지우개 */ e?: boolean; /** 빙 둘러 그린 것이면 안쪽까지 */ fill?: boolean; /** 그은 장(원본 프레임) */ f?: number; /** 몸에 붙은 것이면 그 사람과 부위 */ on?: [who: number, limb: string] }
-/** 손으로 그린 모양이 지금 장에서 놓일 곳 */ const drawn = (c: MaskCtx, d: any, ref = c.num('ref')): Ride => rideOf(d, c.frame, { ref, joint: c.num('joint'), who: crewOn(String(c.p_track ?? ''))[0] ?? c.num('person') });
+/** 손으로 그린 모양이 지금 장에서 놓일 곳 */ const drawn = (c: MaskCtx, d: any, ref = c.num('ref')): Ride => rideOf(d, c.frame, { ref, joint: c.num('joint'), who: whoOf(c.p_track, c.num('person'), true) });
 const tags = new WeakMap<object, number>(); let tag = 0; /** 같은 묶음이면 같은 번호 */ const tagOf = (o: object): number => { let n = tags.get(o); if (!n) tags.set(o, (n = ++tag)); return n; };
 maskT('brush', ['D06-10', 'D06-16', 'N71'], '붓', [any('strokes', '획', 'strokes', []), ...TRK, { ...data('pose', '몸에 붙은 획이 따라갈 자세', 'pose'), opt: true }, { ...data('front', '그 앞에 선 사람은 빼기', 'matte'), opt: true }, { ...data('skin', '몸에 칠한 것은 사람 안에서만', 'matte'), opt: true }], c => {
   const s = c.val<Dab[]>('strokes') ?? [], tr = c.data<any>('track'), body = c.data<PoseTrack>('pose'), fr = c.data<Matte>('front'), skin = s.some(k => k.on && !k.e) ? c.data<Matte>('skin') : null, more = fr || skin ? c.grow : 0, still = !tr && !s.some(k => k.on), at = (k: Dab): Ride => (k.on ? onLimb(body, k.on[0], k.on[1], c.frame, k.f ?? c.num('ref'), c.w / c.h) : tr ? drawn(c, tr, k.f) : { at: (x, y) => [x, y], z: 1 });

@@ -44,6 +44,7 @@ export class FrameStore {
   private bind(e: Entry, r: VideoReader): void { const id = e.asset.id; r.patient = this.precise || !!this.main; r.onFrame = (i, f) => this.ingest(e, i, f); r.onExtra = (i, f) => (this.cache.has(`${id}:${i}`) ? false : this.thin || this.precise ? undefined : this.ingest(e, i, f)); }
   private bindLite(e: Entry, l: LiteSrc): void { const id = e.asset.id; l.reader.patient = !!this.main; l.reader.onFrame = (i, f) => this.ingest(e, i, f, l); l.reader.onExtra = (i, f) => (this.cache.has(`${id}:${i}`) ? false : this.thin ? undefined : this.ingest(e, i, f, l)); }
   remove(id: Id): void { const e = this.src.get(id); if (!e) return; e.reader?.dispose(); e.lite?.dispose(); this.src.delete(id); this.drop(id); }
+  /** 곁 보관소를 닫는다: 해독기와 그림을 놓아준다 */ close(): void { for (const id of [...this.src.keys()]) this.remove(id); this.clear(); }
   /** 가벼운 사본을 잇거나(null이면) 뗀다. 이미 풀어 둔 화면은 그대로 쓴다. 곁 보관소와 정밀 보관소는 언제나 원본을 읽는다. */
   lite(id: Id, l: LiteSrc | null): void { const e = this.src.get(id); if (!e) { l?.dispose(); return; } e.lite?.dispose(); if (!l) { delete e.lite; return; } e.lite = l; this.bindLite(e, l); }
   /** 지금 이 원본을 읽는 해독기: 사본이 화면 크기에 모자라지 않으면 사본 */
